@@ -1,0 +1,266 @@
+// Dynamic Live FX Rate Service (Free No-Key APIs + 6-Hour localStorage Cache)
+
+(function() {
+  const FX_CACHE_KEY = "jpTripPlanner_fx_cache_v1";
+  const FX_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+  const FX_FETCH_TIMEOUT_MS = 8000;
+  const FX_SUPPORTED_CODES = ["SGD", "USD", "EUR", "GBP", "AUD", "MYR", "HKD", "TWD", "KRW"];
+  const FX_PRIMARY_URL = "https://open.er-api.com/v6/latest/JPY";
+  const FX_FALLBACK_URL = "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/jpy.json";
+
+  function roundFx2(val) {
+    if (typeof val !== "number" || !isFinite(val) || val <= 0) return null;
+    const rounded = Math.round(val * 100) / 100;
+    if (rounded <= 0 || rounded > 9999) return null;
+    return rounded;
+  }
+
+  function readFxCache() {
+    try {
+      if (typeof localStorage === "undefined") return null;
+      const raw = localStorage.getItem(FX_CACHE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object" || !parsed.rates || typeof parsed.rates !== "object") {
+        return null;
+      }
+      return parsed;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writeFxCache(entry) {
+    try {
+      if (typeof localStorage === "undefined") return;
+      localStorage.setItem(FX_CACHE_KEY, JSON.stringify(entry));
+    } catch (e) {
+      // Ignore storage quota or private-mode errors
+    }
+  }
+
+  function isCacheFresh(entry) {
+    if (!entry || typeof entry.fetchedAt !== "number" || !entry.rates) return false;
+    return (Date.now() - entry.fetchedAt) < FX_CACHE_TTL_MS;
+  }
+
+  function extractRatesFromMap(rawMap, lowercaseKeys) {
+    if (!rawMap || typeof rawMap !== "object") return null;
+    const rates = {};
+    let count = 0;
+    for (let i = 0; i < FX_SUPPORTED_CODES.length; i++) {
+      const code = FX_SUPPORTED_CODES[i];
+      const rawVal = Number(rawMap[lowercaseKeys ? code.toLowerCase() : code]);
+      if (isFinite(rawVal) && rawVal > 0) {
+        const jpyPerUnit = roundFx2(1 / rawVal);
+        if (jpyPerUnit !== null) {
+          rates[code] = jpyPerUnit;
+          count++;
+        }
+      }
+    }
+    return count > 0 ? rates : null;
+  }
+
+  async function fetchJsonWithTimeout(url, timeoutMs) {
+    if (typeof fetch !== "function") {
+      throw new Error("fetch_unavailable");
+    }
+    const hasAbort = typeof AbortController === "function";
+    const controller = hasAbort ? new AbortController() : null;
+    const timer = hasAbort ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    try {
+      const resp = await fetch(url, controller ? { signal: controller.signal } : undefined);
+      if (!resp || !resp.ok) {
+        throw new Error("http_error_" + (resp ? resp.status : "unknown"));
+      }
+      return await resp.json();
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  async function fetchFromPrimary() {
+    const data = await fetchJsonWithTimeout(FX_PRIMARY_URL, FX_FETCH_TIMEOUT_MS);
+    const rates = extractRatesFromMap(data && data.rates, false);
+    if (!rates) throw new Error("invalid_primary_payload");
+    return { fetchedAt: Date.now(), source: "open.er-api.com", rates };
+  }
+
+  async function fetchFromFallback() {
+    const data = await fetchJsonWithTimeout(FX_FALLBACK_URL, FX_FETCH_TIMEOUT_MS);
+    const rates = extractRatesFromMap(data && data.jpy, true);
+    if (!rates) throw new Error("invalid_fallback_payload");
+    return { fetchedAt: Date.now(), source: "fawazahmed0", rates };
+  }
+
+  function formatClockHHMM(ts) {
+    const d = new Date(ts);
+    if (isNaN(d.getTime())) return "";
+    const hh = String(d.getHours()).padStart(2, "0");
+    const mm = String(d.getMinutes()).padStart(2, "0");
+    return `${hh}:${mm}`;
+  }
+
+  window.getCachedFxEntry = function() {
+    return readFxCache();
+  };
+
+  window.fetchLiveFxRates = async function(opts) {
+    const options = opts || {};
+    const cached = readFxCache();
+    if (!options.force && isCacheFresh(cached)) {
+      return {
+        ok: true,
+        fromCache: true,
+        fetchedAt: cached.fetchedAt,
+        source: cached.source || "cache",
+        rates: cached.rates
+      };
+    }
+    if (typeof fetch !== "function") {
+      if (cached && cached.rates) {
+        return {
+          ok: true,
+          fromCache: true,
+          stale: true,
+          fetchedAt: cached.fetchedAt,
+          source: cached.source || "cache",
+          rates: cached.rates
+        };
+      }
+      return { ok: false, error: "fetch_unavailable", rates: null };
+    }
+
+    let entry = null;
+    try {
+      entry = await fetchFromPrimary();
+    } catch (primaryErr) {
+      try {
+        entry = await fetchFromFallback();
+      } catch (fallbackErr) {
+        entry = null;
+      }
+    }
+
+    if (entry) {
+      writeFxCache(entry);
+      return {
+        ok: true,
+        fromCache: false,
+        fetchedAt: entry.fetchedAt,
+        source: entry.source,
+        rates: entry.rates
+      };
+    }
+
+    if (cached && cached.rates) {
+      return {
+        ok: true,
+        fromCache: true,
+        stale: true,
+        fetchedAt: cached.fetchedAt,
+        source: cached.source || "cache",
+        rates: cached.rates
+      };
+    }
+    return { ok: false, error: "network_error", rates: null };
+  };
+
+  window.applyFxRateForCurrency = async function(code, opts) {
+    const options = opts || {};
+    const st = window.state;
+    const targetCode = String(code || (st && st.currencyCode) || "SGD").toUpperCase();
+    if (!options.force && st && st.fxManualOverride) {
+      return { applied: false, reason: "manual_override" };
+    }
+
+    let res;
+    try {
+      res = await window.fetchLiveFxRates({ force: !!options.force, silent: !!options.silent });
+    } catch (e) {
+      res = { ok: false, error: "unexpected_error", rates: null };
+    }
+
+    if (!res || !res.ok || !res.rates || typeof res.rates[targetCode] !== "number") {
+      if (st && !st.fxManualOverride && st.fxSource !== "live" && st.fxSource !== "cached") {
+        st.fxSource = "offline";
+      }
+      if (typeof window.renderStaticChrome === "function") {
+        window.renderStaticChrome();
+      }
+      return { applied: false, reason: "unavailable" };
+    }
+
+    if (st && String(st.currencyCode || "").toUpperCase() !== targetCode) {
+      return { applied: false, reason: "currency_changed" };
+    }
+    if (!options.force && st && st.fxManualOverride) {
+      return { applied: false, reason: "manual_override" };
+    }
+
+    if (st) {
+      st.fxRate = res.rates[targetCode];
+      st.fxLastUpdated = res.fetchedAt;
+      st.fxSource = res.fromCache ? "cached" : "live";
+      if (options.force) st.fxManualOverride = false;
+    }
+
+    const fxInp = typeof document !== "undefined" ? document.getElementById("fxRateInput") : null;
+    if (fxInp && document.activeElement !== fxInp && st) {
+      fxInp.value = String(st.fxRate);
+    }
+    if (typeof window.saveState === "function") window.saveState();
+    if (typeof window.refreshActiveViews === "function") window.refreshActiveViews();
+
+    return {
+      applied: true,
+      rate: st ? st.fxRate : res.rates[targetCode],
+      source: st ? st.fxSource : (res.fromCache ? "cached" : "live"),
+      fetchedAt: res.fetchedAt
+    };
+  };
+
+  window.refreshFxRate = async function() {
+    const st = window.state;
+    const code = (st && st.currencyCode) || "SGD";
+    const en = typeof window.isEn === "function" ? window.isEn() : true;
+    if (st) st.fxManualOverride = false;
+
+    const res = await window.applyFxRateForCurrency(code, { force: true, silent: true });
+    if (typeof window.showToast === "function") {
+      if (res && res.applied) {
+        window.showToast(en
+          ? `🔄 Live FX updated: 1 ${code} = ¥${res.rate}`
+          : `🔄 最新為替を取得しました（1 ${code} = ${res.rate}円）`);
+      } else {
+        window.showToast(en
+          ? "⚠️ Unable to fetch live FX rate (offline or API unavailable)"
+          : "⚠️ 最新為替レートを取得できませんでした（オフラインまたは接続不可）");
+      }
+    }
+    return res;
+  };
+
+  window.initLiveFxOnStartup = function() {
+    const st = window.state;
+    if (st && st.fxManualOverride) return;
+    const code = (st && st.currencyCode) || "SGD";
+    Promise.resolve(window.applyFxRateForCurrency(code, { force: false, silent: true })).catch(() => {});
+  };
+
+  window.getFxStatusMeta = function(en) {
+    const isEn = typeof en === "boolean" ? en : (typeof window.isEn === "function" ? window.isEn() : true);
+    const st = window.state || {};
+    if (st.fxManualOverride || st.fxSource === "manual") {
+      return { mode: "manual", text: isEn ? "Manual" : "手動" };
+    }
+    if (st.fxSource === "live" && st.fxLastUpdated) {
+      return { mode: "live", text: (isEn ? "Live • " : "最新 • ") + formatClockHHMM(st.fxLastUpdated) };
+    }
+    if (st.fxSource === "cached" && st.fxLastUpdated) {
+      return { mode: "cached", text: (isEn ? "Cached • " : "キャッシュ • ") + formatClockHHMM(st.fxLastUpdated) };
+    }
+    return { mode: "offline", text: isEn ? "Offline" : "オフライン" };
+  };
+})();

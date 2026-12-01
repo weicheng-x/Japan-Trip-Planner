@@ -3,10 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://open.er-api.com https://cdn.jsdelivr.net;">
 <title>Japan Master Trip & Budget Planner (EN ⇄ JP)</title>
 <link rel="stylesheet" href="styles/themes.css">
-<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/layout.css">
+<link rel="stylesheet" href="styles/map.css">
+<link rel="stylesheet" href="styles/schedule.css">
+<link rel="stylesheet" href="styles/components.css">
 </head>
 <body data-season="autumn">
 
@@ -226,7 +229,7 @@
         <div class="fx-control-card">
           <div class="fx-label" id="fxLabelBox">
             FX (SGD ↔ JPY)
-            <span>0–9999 (2 d.p.)</span>
+            <span id="fxStatusMeta" data-mode="offline">Offline</span>
           </div>
           <div class="fx-input-group">
             <span id="fxBaseUnitSpan">1 SGD =</span>
@@ -235,6 +238,7 @@
               oninput="handleFxInput(this, false)"
               onchange="handleFxInput(this, true)">
             <span id="fxUnitLabel">JPY</span>
+            <button type="button" class="btn" id="btnRefreshFx" onclick="window.refreshFxRate()" style="padding:2px 6px;font-size:11px;margin-left:2px;" title="Refresh live FX rate" aria-label="Refresh live FX rate">🔄</button>
           </div>
         </div>
 
@@ -525,19 +529,26 @@
 <script src="data/cities-catalog.js"></script>
 <script src="data/hotels-catalog.js"></script>
 <script src="data/catalogs.js"></script>
+<script src="data/preset-helpers.js"></script>
+<script src="data/preset-tokyo-kobe-spring.js"></script>
 <script src="data/presets.js"></script>
 <script src="data/feb2027-preset.js"></script>
 <script src="js/utils.js"></script>
+<script src="js/fx-service.js"></script>
 <script src="js/excel-export.js"></script>
 <script src="js/themes.js"></script>
 <script src="js/state.js"></script>
 <script src="js/preset-manager.js"></script>
+<script src="js/preset-io.js"></script>
+<script src="js/wizard-map.js"></script>
 <script src="js/wizard-picker.js"></script>
+<script src="js/map-geo.js"></script>
 <script src="js/map.js"></script>
 <script src="js/map-interact.js"></script>
 <script src="js/render-rail.js"></script>
 <script src="js/render-chrome.js"></script>
 <script src="js/render-overview.js"></script>
+<script src="js/schedule-slots.js"></script>
 <script src="js/schedule-actions.js"></script>
 <script src="js/render-schedule.js"></script>
 <script src="js/render-hotels.js"></script>

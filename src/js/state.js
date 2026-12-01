@@ -9,6 +9,9 @@ window.state = {
   lang: "en",
   currencyCode: "SGD",
   fxRate: 122,
+  fxManualOverride: false,
+  fxLastUpdated: null,
+  fxSource: "default",
   paxCount: 1,
   budgetMode: "group", // "group" | "per_person"
   shareHotelRoom: true,
@@ -302,14 +305,30 @@ window.jumpToRegionSchedule = function(regKey) {
 window.updateCurrencyCode = function(code) {
   const meta = (window.CURRENCY_META && window.CURRENCY_META[code]) || window.CURRENCY_META.SGD;
   state.currencyCode = code;
-  state.fxRate = meta.defaultRate;
+  state.fxManualOverride = false;
+  const cachedEntry = typeof window.getCachedFxEntry === "function" ? window.getCachedFxEntry() : null;
+  const cachedRate = cachedEntry && cachedEntry.rates && typeof cachedEntry.rates[code] === "number"
+    ? cachedEntry.rates[code]
+    : null;
+  if (cachedRate !== null) {
+    state.fxRate = cachedRate;
+    state.fxLastUpdated = cachedEntry.fetchedAt || null;
+    state.fxSource = "cached";
+  } else {
+    state.fxRate = meta.defaultRate;
+    state.fxLastUpdated = null;
+    state.fxSource = "default";
+  }
   const fxInp = document.getElementById("fxRateInput");
   if (fxInp) fxInp.value = state.fxRate;
   window.saveState();
-  window.renderAll();
+  window.refreshActiveViews();
   window.showToast(window.isEn()
-    ? `💱 Switched currency to ${code} (1 ${code} = ¥${meta.defaultRate})`
-    : `💱 通貨を ${code}（1 ${code} = ${meta.defaultRate}円）に切り替えました`);
+    ? `💱 Switched currency to ${code} (1 ${code} = ¥${state.fxRate})`
+    : `💱 通貨を ${code}（1 ${code} = ${state.fxRate}円）に切り替えました`);
+  if (typeof window.applyFxRateForCurrency === "function") {
+    Promise.resolve(window.applyFxRateForCurrency(code, { silent: true })).catch(() => {});
+  }
 };
 
 window.handleFxKeydown = function(e) {
@@ -332,6 +351,8 @@ window.handleFxInput = function(el, isBlurOrChange) {
     if (isBlurOrChange) {
       el.value = "0";
       state.fxRate = 0;
+      state.fxManualOverride = true;
+      state.fxSource = "manual";
       window.saveState();
       window.refreshActiveViews();
     } else {
@@ -347,6 +368,8 @@ window.handleFxInput = function(el, isBlurOrChange) {
   }
   if (el.value !== cleaned) el.value = cleaned;
   state.fxRate = num;
+  state.fxManualOverride = true;
+  state.fxSource = "manual";
   window.saveState();
   window.refreshActiveViews();
 };

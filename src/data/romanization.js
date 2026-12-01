@@ -8,7 +8,10 @@
     return String(rawText || "")
       .replace(/\bhotel\s+nikko\b/gi, " ")
       .replace(/\bsaga[\s-]*arashiyama\b/gi, " arashiyama ")
-      .replace(/\bsaga\s+scenic\s+railway\b/gi, " arashiyama ");
+      .replace(/\bsaga\s+scenic\s+railway\b/gi, " arashiyama ")
+      .replace(/\bnyu+t(?:o|ou|oo)\s+tegata\b/gi, " ")
+      .replace(/nyūtō\s+tegata/gi, " ")
+      .replace(/入湯手形/g, " ");
   };
 
   window.normalizeJapanRomaji = function(str) {

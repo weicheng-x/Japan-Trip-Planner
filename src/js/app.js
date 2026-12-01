@@ -90,5 +90,8 @@
   }
 
   window.ensureAllDaysHaveTimeSlots();
-  window.renderAll();
+  window.renderActiveViews();
+  if (typeof window.initLiveFxOnStartup === "function") {
+    window.initLiveFxOnStartup();
+  }
 })();

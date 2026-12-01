@@ -211,11 +211,28 @@ window.renderStaticChrome = function() {
   if (fxInp && document.activeElement !== fxInp && state.fxRate !== undefined) fxInp.value = String(state.fxRate);
 
   const cCode = state.currencyCode || "SGD";
-  document.getElementById("fxLabelBox").innerHTML = en
-    ? `FX (${window.escapeHtml(cCode)} ↔ JPY)<span>0–9999 (2 d.p.)</span>`
-    : `為替 (${window.escapeHtml(cCode)} ↔ JPY)<span>0〜9999</span>`;
+  const fxMeta = typeof window.getFxStatusMeta === "function"
+    ? window.getFxStatusMeta(en)
+    : { mode: "offline", text: en ? "Offline" : "オフライン" };
+  document.getElementById("fxLabelBox").innerHTML = (en
+    ? `FX (${window.escapeHtml(cCode)} ↔ JPY)`
+    : `為替 (${window.escapeHtml(cCode)} ↔ JPY)`)
+    + `<span id="fxStatusMeta" data-mode="${window.escapeHtml(fxMeta.mode)}">${window.escapeHtml(fxMeta.text)}</span>`;
   document.getElementById("fxBaseUnitSpan").textContent = `1 ${cCode} =`;
   document.getElementById("fxUnitLabel").textContent = en ? "JPY" : "円";
+
+  const fxStatusEl = document.getElementById("fxStatusMeta");
+  if (fxStatusEl) {
+    fxStatusEl.textContent = fxMeta.text;
+    if (fxStatusEl.dataset) fxStatusEl.dataset.mode = fxMeta.mode;
+    else if (typeof fxStatusEl.setAttribute === "function") fxStatusEl.setAttribute("data-mode", fxMeta.mode);
+  }
+  const fxRefreshBtn = document.getElementById("btnRefreshFx");
+  if (fxRefreshBtn) {
+    fxRefreshBtn.textContent = "🔄";
+    fxRefreshBtn.title = en ? "Refresh live FX rate" : "最新の為替レートを取得";
+    if (typeof fxRefreshBtn.setAttribute === "function") fxRefreshBtn.setAttribute("aria-label", fxRefreshBtn.title);
+  }
 
   document.getElementById("themeBtn").textContent = state.darkMode
     ? (en ? "☀️ Light Mode" : "☀️ ライト表示")

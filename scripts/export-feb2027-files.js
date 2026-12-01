@@ -41,36 +41,9 @@ ctx.window = ctx;
 ctx.self = ctx;
 vm.createContext(ctx);
 
-[
-  "data/tohoku22.js",
-  "data/romanization.js",
-  "data/japan-geo.js",
-  "data/gazetteer.js",
-  "data/japan-places-index.js",
-  "data/prefectures-catalog.js",
-  "data/cities-catalog.js",
-  "data/hotels-catalog.js",
-  "data/catalogs.js",
-  "data/presets.js",
-  "data/feb2027-preset.js",
-  "js/utils.js",
-  "js/excel-export.js",
-  "js/themes.js",
-  "js/state.js",
-  "js/preset-manager.js",
-  "js/wizard-picker.js",
-  "js/map.js",
-  "js/map-interact.js",
-  "js/render-rail.js",
-  "js/render-chrome.js",
-  "js/render-overview.js",
-  "js/schedule-actions.js",
-  "js/render-schedule.js",
-  "js/render-hotels.js",
-  "js/render-budget.js",
-  "js/render-extras.js",
-  "js/app.js"
-].forEach(rel => {
+const indexHtml = fs.readFileSync(path.join(srcDir, "index.html"), "utf8");
+const scriptOrder = [...indexHtml.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]);
+scriptOrder.forEach(rel => {
   vm.runInContext(fs.readFileSync(path.join(srcDir, rel), "utf8"), ctx, { filename: rel });
 });
 

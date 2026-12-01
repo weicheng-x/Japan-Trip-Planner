@@ -11,13 +11,21 @@ fs.mkdirSync(outDir, { recursive: true });
 
 let html = fs.readFileSync(path.join(srcDir, "index.html"), "utf8");
 
-// Inline CSS files
-const themesCss = fs.readFileSync(path.join(srcDir, "styles", "themes.css"), "utf8");
-const baseCss = fs.readFileSync(path.join(srcDir, "styles", "base.css"), "utf8");
-html = html.replace(
-  /<link rel="stylesheet" href="styles\/themes\.css">\s*<link rel="stylesheet" href="styles\/base\.css">/,
-  `<style>\n${themesCss}\n\n${baseCss}\n</style>`
-);
+// Collect & inline all local <link rel="stylesheet" href="styles/..."> tags in order
+const cssTags = [...html.matchAll(/<link rel="stylesheet" href="(styles\/[^"]+)">/g)];
+if (cssTags.length > 0) {
+  let bundledCss = "";
+  for (const m of cssTags) {
+    const relPath = m[1];
+    const cssText = fs.readFileSync(path.join(srcDir, relPath), "utf8");
+    bundledCss += `\n/* === ${relPath} === */\n${cssText}\n`;
+  }
+  const firstCssTag = cssTags[0][0];
+  const lastCssTag = cssTags[cssTags.length - 1][0];
+  const cssStart = html.indexOf(firstCssTag);
+  const cssEnd = html.indexOf(lastCssTag) + lastCssTag.length;
+  html = html.slice(0, cssStart) + `<style>\n${bundledCss}\n</style>` + html.slice(cssEnd);
+}
 
 // Build base64 data URI map for the 4 seasonal hero backdrops
 const assetMap = {

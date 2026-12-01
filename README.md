@@ -11,7 +11,9 @@ Interactive **Japan Master Trip & Budget Planner** available as a live **Web App
 
 - **Bilingual Interface (`EN ⇄ JP`):** Toggle seamlessly between English and Japanese across schedules, maps, hotels, budgets, gourmet picks, transit notes, and UI controls.
 - **4 Seasonal Themes + Light / Dark Modes:** Spring Sakura, Summer Fireworks, Autumn Foliage, and Winter Snow scenes with matching typography, palettes, and light/dark appearance toggles.
-- **7 Built-In Japan Regional Presets + Pre-Seeded Feb 2027 Itinerary:** Start from curated regional itineraries or explore the included **16-Day Winter + Early Sakura Itinerary (Feb 21 – Mar 8, 2027)** (`itineraries/Winter_Sakura_16d_Feb2027.jptrip.json` and `.xlsx`).
+- **8 Built-In Japan Regional Presets + Pre-Seeded Feb 2027 Itinerary:** Start from curated regional itineraries (including the new **11-Day Spring Tokyo → Kobe** preset) or explore the included **16-Day Winter + Early Sakura Itinerary (Feb 21 – Mar 8, 2027)** (`itineraries/Winter_Sakura_16d_Feb2027.jptrip.json` and `.xlsx`).
+- **Dynamic Live FX Rate (`v3.0.0`):** Auto-fetches live exchange rates for all supported currencies (`SGD`, `USD`, `AUD`, `EUR`, `GBP`, `MYR`, `HKD`, `TWD`, `KRW`, `CNY`) with 6-hour `localStorage` caching, manual override support, offline fallback, and a one-click `🔄` refresh button.
+- **Modular Architecture & UX Polish (`v3.0.0`):** Split `base.css`, `presets.js`, `map.js`, `wizard-picker.js`, `preset-manager.js`, and `schedule-actions.js` into focused modules; eliminated false-positive `kyushu8` Akita pins and duplicate prefecture-named city pins; single-row 9-tab desktop nav bar; compact Pick-on-Map wizard modal; and faster lazy rendering.
 - **Interactive Japan Route Map & Schedule Builder:** SVG route map synced with daily/hourly time-slot editing and city stops.
 - **Hotels, Multi-Currency Budget & Rail Pass Optimizer:** Track nightly stays, reconcile transport/accommodation/dining/shopping budgets across currencies, and compare Pay-As-You-Go vs. JR Pass options.
 - **Curated Tabelog Gourmet Guide, Transit & Shopping Tabs:** Built-in dining highlights, local transit references, and shopping checklist.

@@ -81,14 +81,14 @@
     }
   };
 
-  function getDynamicRegionPills() {
+  function getDynamicRegionPills(dayPrefMap) {
     const en = window.isEn();
     const days = (window.curData().days) || [];
     const groups = new Map();
     days.forEach(d => {
-      const pref = typeof window.getPrimaryPrefectureForDay === "function"
-        ? window.getPrimaryPrefectureForDay(d)
-        : null;
+      const pref = dayPrefMap
+        ? (dayPrefMap.get(d) || null)
+        : (typeof window.getPrimaryPrefectureForDay === "function" ? window.getPrimaryPrefectureForDay(d) : null);
       const key = pref ? `PREF:${pref.id}` : (d.region || (en ? "Other" : "その他"));
       if (!groups.has(key)) groups.set(key, { key, pref, count: 0 });
       groups.get(key).count += 1;
@@ -197,7 +197,12 @@
     window.ensureAllDaysHaveTimeSlots();
     const en = window.isEn();
     const daysList = (window.curData().days) || [];
-    const pills = getDynamicRegionPills();
+    const dayPrefMap = new Map();
+    const hasPrefFn = typeof window.getPrimaryPrefectureForDay === "function";
+    daysList.forEach(d => {
+      dayPrefMap.set(d, hasPrefFn ? window.getPrimaryPrefectureForDay(d) : null);
+    });
+    const pills = getDynamicRegionPills(dayPrefMap);
 
     window.getMatchedJapanLocations();
 
@@ -240,9 +245,7 @@
       const k = String(state.activeRegionKey || "");
       if (k.startsWith("PREF:")) {
         const targetPrefId = k.slice(5);
-        const pref = typeof window.getPrimaryPrefectureForDay === "function"
-          ? window.getPrimaryPrefectureForDay(d)
-          : null;
+        const pref = dayPrefMap.get(d) || null;
         return !!(pref && pref.id === targetPrefId);
       }
       return d.region === k;
@@ -289,9 +292,7 @@
         </span>
       ` : "";
 
-      const dayPref = typeof window.getPrimaryPrefectureForDay === "function"
-        ? window.getPrimaryPrefectureForDay(d)
-        : null;
+      const dayPref = dayPrefMap.get(d) || null;
       const prefBadgeHtml = dayPref
         ? `<span class="pref-day-badge" title="${en ? "Detected Prefecture" : "判定された都道府県"}">📍 ${window.escapeHtml(en ? `${dayPref.nameEn} Pref.` : dayPref.nameJa)}</span>`
         : "";

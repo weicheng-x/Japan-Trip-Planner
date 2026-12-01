@@ -79,36 +79,8 @@ function createDomSandbox() {
   ctx.self = ctx;
   vm.createContext(ctx);
 
-  const loadOrder = [
-    "data/tohoku22.js",
-    "data/romanization.js",
-    "data/japan-geo.js",
-    "data/gazetteer.js",
-    "data/japan-places-index.js",
-    "data/prefectures-catalog.js",
-    "data/cities-catalog.js",
-    "data/hotels-catalog.js",
-    "data/catalogs.js",
-    "data/presets.js",
-    "data/feb2027-preset.js",
-    "js/utils.js",
-    "js/excel-export.js",
-    "js/themes.js",
-    "js/state.js",
-    "js/preset-manager.js",
-    "js/wizard-picker.js",
-    "js/map.js",
-    "js/map-interact.js",
-    "js/render-rail.js",
-    "js/render-chrome.js",
-    "js/render-overview.js",
-    "js/schedule-actions.js",
-    "js/render-schedule.js",
-    "js/render-hotels.js",
-    "js/render-budget.js",
-    "js/render-extras.js",
-    "js/app.js"
-  ];
+  const indexHtml = fs.readFileSync(path.join(srcDir, "index.html"), "utf8");
+  const loadOrder = [...indexHtml.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]);
   loadOrder.forEach(rel => {
     vm.runInContext(fs.readFileSync(path.join(srcDir, rel), "utf8"), ctx, { filename: rel });
   });
@@ -118,8 +90,8 @@ function createDomSandbox() {
 function run() {
   const { ctx, getEl } = createDomSandbox();
 
-  // 1. Preset catalog check (7 built-in, no customBlank, pre-seeded Feb 2027)
-  assert.strictEqual(ctx.PRESET_CATALOG_META.length, 7, "Expected 7 built-in presets");
+  // 1. Preset catalog check (8 built-in, no customBlank, pre-seeded Feb 2027)
+  assert.strictEqual(ctx.PRESET_CATALOG_META.length, 8, "Expected 8 built-in presets");
   assert(!ctx.PRESET_CATALOG_META.some(p => p.id === "customBlank"), "customBlank must not be in dropdown");
   assert(ctx.state.savedCustomPresets.some(p => p.id === "userpreset_feb2027_16d"), "Feb 2027 preset must be pre-seeded");
 
@@ -315,7 +287,7 @@ function run() {
   const presetExport = ctx.buildPresetExportPayload();
   assert.strictEqual(presetExport.envelope.schema, "jp-trip-planner-preset-v2");
   assert.strictEqual(presetExport.envelope.appVersion, ctx.APP_VERSION);
-  assert.strictEqual(ctx.APP_VERSION, "2.2.0");
+  assert.strictEqual(ctx.APP_VERSION, "3.0.0");
   const xlsx = ctx.buildExcelWorkbookPayload();
   assert(xlsx.bytes.length > 20000);
   assert.strictEqual(xlsx.bytes[0], 0x50);
@@ -829,6 +801,57 @@ function run() {
   assert(getEl("overviewLeftCol").innerHTML.includes("1,747 municipalities"), "Overview How-To copy must reflect 1,747 municipalities");
   const mainLodOut = ctx.buildDynamicCityLayerContent(ymNorth, true, "yamagata");
   assert(typeof ctx.renderMunicipalityLodLayer === "function" && mainLodOut.html.includes("cho_mogami_yamagata"), "Shared renderMunicipalityLodLayer must power both maps");
+
+  // 34. v3.0.0 Deduplicated Map Pins (tohoku22, okinawa7) & Zero Akita on kyushu8
+  ctx.loadTripPreset("kyushu8", { skipUndo: true, force: true });
+  const kyushuStops = ctx.getMatchedJapanLocations();
+  assert(!kyushuStops.some(s => s.prefId === "akita" || s.id === "nyuto"),
+    `kyushu8 must have zero Akita/Nyuto false-positive pins, got: ${kyushuStops.map(s => s.id).join(",")}`);
+
+  ctx.loadTripPreset("okinawa7", { skipUndo: true, force: true });
+  const okinawaStops = ctx.getMatchedJapanLocations();
+  assert(!okinawaStops.some(s => s.id === "shi_okinawa_okinawa"),
+    `okinawa7 must not plot redundant generic shi_okinawa_okinawa alongside Naha, got: ${okinawaStops.map(s => s.id).join(",")}`);
+
+  ctx.loadTripPreset("tohoku22", { skipUndo: true, force: true });
+  const tohokuStops = ctx.getMatchedJapanLocations();
+  assert(!tohokuStops.some(s => s.id === "shi_saitama_saitama"),
+    "tohoku22 must not plot redundant shi_saitama_saitama alongside Omiya");
+  assert(!tohokuStops.some(s => s.id === "shi_yamagata_yamagata"),
+    "tohoku22 must not plot redundant shi_yamagata_yamagata alongside Yamagata City");
+
+  // 35. v3.0.0 New 11-Day Spring Tokyo -> Kobe Preset
+  assert(ctx.PRESET_CATALOG_META.some(p => p.id === "tokyoKobe11"), "tokyoKobe11 must be in PRESET_CATALOG_META");
+  ctx.loadTripPreset("tokyoKobe11", { skipUndo: true, force: true });
+  assert.strictEqual(ctx.state.dataEn.days.length, 11, "tokyoKobe11 must have 11 days");
+  assert.strictEqual(ctx.state.dataJa.days.length, 11, "tokyoKobe11 JA must have 11 days");
+  assert(ctx.state.dataEn.hotels.length >= 3, "tokyoKobe11 must include curated hotels");
+  const tkStops = ctx.getMatchedJapanLocations();
+  assert(tkStops.some(s => s.prefId === "tokyo") && tkStops.some(s => s.prefId === "hyogo"),
+    `tokyoKobe11 must span Tokyo to Hyogo/Kobe, got prefs: ${tkStops.map(s => s.prefId).join(",")}`);
+
+  // 36. v3.0.0 Dynamic Live FX Service (manual, cache, fallback)
+  assert.strictEqual(typeof ctx.fetchLiveFxRates, "function", "fetchLiveFxRates must be exposed");
+  assert.strictEqual(typeof ctx.getCachedFxEntry, "function", "getCachedFxEntry must be exposed");
+  assert.strictEqual(typeof ctx.refreshFxRate, "function", "refreshFxRate must be exposed");
+  assert.strictEqual(ctx.APP_VERSION, "3.0.0", "APP_VERSION must be 3.0.0");
+  // Manual override marks mode as manual
+  const fxInp = getEl("fxRateInput");
+  fxInp.value = "118.50";
+  ctx.handleFxInput(fxInp, true);
+  assert.strictEqual(ctx.state.fxRate, 118.5, "Manual FX edit must update state.fxRate");
+  assert(
+    ctx.state.fxManualOverride === true || ctx.state.fxRateSource === "manual" || getEl("fxStatusMeta").attrs["data-mode"] === "manual",
+    "Manual FX edit must mark FX status as manual"
+  );
+  // Cached rate readback
+  ctx.localStorage.setItem("jpTripPlanner_fx_cache_v1", JSON.stringify({
+    fetchedAt: Date.now(),
+    source: "test",
+    rates: { SGD: 121.5, USD: 152.4 }
+  }));
+  const cachedEntry = ctx.getCachedFxEntry();
+  assert(cachedEntry && cachedEntry.rates && Math.abs(cachedEntry.rates.USD - 152.4) < 0.01, "getCachedFxEntry must return fresh cached entry");
 
   console.log("ALL_UNIT_AND_AUDIT_TESTS_PASSED");
 }

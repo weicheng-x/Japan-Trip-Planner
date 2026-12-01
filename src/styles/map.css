@@ -1,0 +1,349 @@
+/* Map Controls & Container */
+.map-control-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+  margin-bottom: 12px;
+  background: var(--surface-alt);
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.map-tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.map-tag-chip button {
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 800;
+  cursor: pointer;
+  margin-left: 2px;
+}
+.route-svg-wrap,
+.route-svg-wrap.gmaps-stage {
+  background: #9CC0F9;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+}
+body.dark-mode .route-svg-wrap,
+body.dark-mode .route-svg-wrap.gmaps-stage {
+  background: #17263C;
+}
+
+.gmaps-svg {
+  display: block;
+  width: 100%;
+  height: 460px;
+  cursor: grab;
+  touch-action: none;
+}
+.gmaps-svg:active {
+  cursor: grabbing;
+}
+
+.gmaps-pref {
+  fill: #EBECE8;
+  stroke: #C5CCD6;
+  cursor: pointer;
+  transition: fill 0.14s ease;
+}
+.gmaps-pref:hover {
+  fill: #E2E7EC;
+}
+.gmaps-pref.has-stop {
+  fill: #F6F3E7;
+}
+.gmaps-pref.has-stop:hover {
+  fill: #EFEAD8;
+}
+.gmaps-pref.is-focused {
+  fill: #FFF8E1;
+}
+body.dark-mode .gmaps-pref {
+  fill: #242F3E;
+  stroke: #3B4D63;
+}
+body.dark-mode .gmaps-pref:hover {
+  fill: #2E3D52;
+}
+body.dark-mode .gmaps-pref.has-stop {
+  fill: #2B394B;
+}
+body.dark-mode .gmaps-pref.has-stop:hover {
+  fill: #34465C;
+}
+body.dark-mode .gmaps-pref.is-focused {
+  fill: #334155;
+}
+
+.gmaps-highlight-boundary {
+  pointer-events: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.gmaps-muni-poly {
+  fill: rgba(255, 255, 255, 0.14);
+  stroke: #94A3B8;
+  cursor: pointer;
+  transition: fill 0.12s ease;
+}
+.gmaps-muni-poly:hover {
+  fill: rgba(26, 115, 232, 0.22);
+  stroke: #1A73E8;
+}
+body.dark-mode .gmaps-muni-poly {
+  fill: rgba(255, 255, 255, 0.03);
+  stroke: #475569;
+}
+body.dark-mode .gmaps-muni-poly:hover {
+  fill: rgba(96, 165, 250, 0.24);
+  stroke: #60A5FA;
+}
+.gmaps-muni-label {
+  fill: #475569;
+  stroke: rgba(255, 255, 255, 0.92);
+  paint-order: stroke fill;
+  font-weight: 700;
+  pointer-events: none;
+}
+body.dark-mode .gmaps-muni-label {
+  fill: #CBD5E1;
+  stroke: rgba(15, 23, 42, 0.92);
+}
+
+.gmaps-route-casing {
+  stroke: #FFFFFF;
+  pointer-events: none;
+}
+.gmaps-route-line {
+  stroke: #1A73E8;
+  pointer-events: none;
+}
+.gmaps-route-air {
+  stroke: #F29900;
+  pointer-events: none;
+}
+body.dark-mode .gmaps-route-casing {
+  stroke: #0F172A;
+}
+body.dark-mode .gmaps-route-line {
+  stroke: #60A5FA;
+}
+body.dark-mode .gmaps-route-air {
+  stroke: #FBBF24;
+}
+
+.gmaps-pref-label {
+  fill: #5F6368;
+  stroke: rgba(255, 255, 255, 0.92);
+  paint-order: stroke fill;
+  cursor: pointer;
+}
+body.dark-mode .gmaps-pref-label {
+  fill: #CBD5E1;
+  stroke: rgba(15, 23, 42, 0.92);
+}
+
+.map-node {
+  cursor: pointer;
+}
+.map-node:hover > g {
+  filter: brightness(1.08) drop-shadow(0 2px 5px rgba(0, 0, 0, 0.35));
+}
+
+.gmaps-pin-label {
+  fill: #202124;
+  stroke: rgba(255, 255, 255, 0.95);
+  paint-order: stroke fill;
+  pointer-events: none;
+}
+.gmaps-pin-label.is-selected {
+  fill: #C5221F;
+}
+body.dark-mode .gmaps-pin-label {
+  fill: #F8FAFC;
+  stroke: rgba(15, 23, 42, 0.95);
+}
+body.dark-mode .gmaps-pin-label.is-selected {
+  fill: #FCA5A5;
+}
+
+.gmaps-place-card {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 5;
+  max-width: 290px;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px 13px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.16);
+}
+body.dark-mode .gmaps-place-card {
+  background: rgba(30, 41, 59, 0.96);
+  border-color: #475569;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+}
+.gmaps-place-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.gmaps-place-scope {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #1A73E8;
+  margin-bottom: 2px;
+}
+body.dark-mode .gmaps-place-scope {
+  color: #60A5FA;
+}
+.gmaps-place-title {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--ink);
+  margin: 0 0 4px;
+}
+.gmaps-place-meta {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}
+.gmaps-place-hotel {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--surface-alt);
+  padding: 4px 7px;
+  border-radius: 6px;
+  margin-bottom: 7px;
+}
+.gmaps-place-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.gmaps-card-close {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 17px;
+  line-height: 1;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 2px 5px;
+  border-radius: 6px;
+}
+.gmaps-card-close:hover {
+  background: var(--surface-alt);
+  color: var(--ink);
+}
+
+.gmaps-zoom-controls {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+  background: rgba(255, 255, 255, 0.96);
+}
+body.dark-mode .gmaps-zoom-controls {
+  background: rgba(30, 41, 59, 0.96);
+  border-color: #475569;
+}
+.gmaps-ctrl-btn {
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gmaps-ctrl-btn:last-child {
+  border-bottom: none;
+}
+.gmaps-ctrl-btn:hover {
+  background: var(--surface-alt);
+}
+
+
+/* Prefecture Grouping Badges & Interactive Map Prefecture Zoom */
+.pref-day-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--indigo);
+  background: rgba(79, 70, 229, 0.08);
+  border: 1px solid rgba(79, 70, 229, 0.24);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+body.dark-mode .pref-day-badge {
+  color: #C7D2FE;
+  background: rgba(99, 102, 241, 0.2);
+  border-color: rgba(129, 140, 248, 0.35);
+}
+.map-pref-zoom-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding: 7px 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.map-pref-bar-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ink-muted);
+  margin-right: 2px;
+}
+.map-pref-chip {
+  font-size: 11.5px !important;
+  padding: 3px 9px !important;
+}
+.map-pref-chip.active {
+  background: var(--accent) !important;
+  color: #FFFFFF !important;
+  border-color: var(--accent) !important;
+}
+.map-pref-back {
+  font-size: 11.5px !important;
+  padding: 3px 9px !important;
+  font-weight: 800;
+}
