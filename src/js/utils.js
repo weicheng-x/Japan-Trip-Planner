@@ -66,13 +66,6 @@ window.fmtJpy = function(val) {
   return "¥" + Math.round(Number(val) || 0).toLocaleString("en-US");
 };
 
-window.convertJpyToCurrency = function(jpyVal, fxRate) {
-  const r = Number(fxRate);
-  if (!Number.isFinite(r) || r <= 0) return 0;
-  const yen = Math.round(Number(jpyVal) || 0);
-  return Math.round((yen * 100) / r) / 100;
-};
-
 window.fmtSgd = function(jpyVal) {
   const code = state.currencyCode || "SGD";
   const meta = (window.CURRENCY_META && window.CURRENCY_META[code]) || { symbol: "S$", defaultRate: 122 };
@@ -129,61 +122,37 @@ window.debounce = function(fn, waitMs) {
   };
 };
 
-window.getBudgetMultiplier = function() {
-  const pax = Math.max(1, Math.min(99, parseInt(state.paxCount, 10) || 1));
-  return state.budgetMode === "per_person" ? pax : 1;
+window.sanitizeFilenameBase = function(raw, fallback, maxLen) {
+  const base = String(raw || "")
+    .replace(/[\\/:*?"<>|\[\]]+/g, "_")
+    .replace(/\s+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .slice(0, maxLen || 60);
+  return base || fallback || "Japan_Trip_Plan";
+};
+
+window.triggerBlobDownload = function(data, mimeType, filename) {
+  const blob = new Blob([data], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
 window.computeBudgetSummary = function() {
-  const dList = (window.curData().days) || [];
-  const pax = Math.max(1, Math.min(99, parseInt(state.paxCount, 10) || 1));
-  const isPerPersonMode = state.budgetMode === "per_person";
-
-  let rawStay = 0, rawTravel = 0, rawFun = 0, rawUnbookedAdd = 0;
-  dList.forEach(d => {
-    rawStay += Number(d.stay) || 0;
-    rawTravel += Number(d.travelBase) || 0;
-    rawFun += Number(d.fun) || 0;
-    rawUnbookedAdd += Number(d.travelActualAdd) || 0;
+  return window.computeBudgetSummaryPure({
+    days: (window.curData().days) || [],
+    paxCount: state.paxCount,
+    budgetMode: state.budgetMode,
+    shareHotelRoom: state.shareHotelRoom,
+    syncedLocalTransit: state.syncedLocalTransit,
+    shoppingList: state.shoppingList,
+    taxFreeEnabled: state.taxFreeEnabled
   });
-
-  // In per_person mode: travel & fun scale by pax; stay scales by pax unless shareHotelRoom is checked
-  const stayMult = isPerPersonMode ? (state.shareHotelRoom ? 1 : pax) : 1;
-  const personMult = isPerPersonMode ? pax : 1;
-
-  const stayGroup = rawStay * stayMult;
-  const travelGroup = rawTravel * personMult;
-  const funGroup = rawFun * personMult;
-  const unmergedTransitGroup = state.syncedLocalTransit ? 0 : (rawUnbookedAdd * personMult);
-
-  const items = Array.isArray(state.shoppingList) ? state.shoppingList : [];
-  let shoppingGross = 0;
-  items.forEach(item => {
-    const p = Math.max(0, Number(item.price) || 0);
-    const q = Math.max(1, parseInt(item.qty, 10) || 1);
-    shoppingGross += p * q;
-  });
-  const taxFreeDiscount = (state.taxFreeEnabled && shoppingGross >= 5000) ? Math.floor(shoppingGross / 11) : 0;
-  const shoppingNet = Math.max(0, shoppingGross - taxFreeDiscount);
-
-  const itineraryBaselineGroup = stayGroup + travelGroup + funGroup;
-  const finalGrandTotalGroup = itineraryBaselineGroup + unmergedTransitGroup + shoppingNet;
-  const perPaxFinal = Math.round(finalGrandTotalGroup / pax);
-
-  return {
-    pax,
-    isPerPersonMode,
-    stayGroup,
-    travelGroup,
-    funGroup,
-    unmergedTransitGroup,
-    shoppingGross,
-    taxFreeDiscount,
-    shoppingNet,
-    itineraryBaselineGroup,
-    finalGrandTotalGroup,
-    perPaxFinal
-  };
 };
 
 window.buildCsvPayload = function() {
@@ -223,7 +192,7 @@ window.buildCsvPayload = function() {
   rows.push(["", "", "", "", window.csvSafeCell(en ? `Final Grand Total (${summary.pax} Pax)` : `最終総合計 (${summary.pax}名)`), "", summary.stayGroup, summary.travelGroup + summary.unmergedTransitGroup, summary.funGroup + summary.shoppingNet, summary.finalGrandTotalGroup, conv(summary.finalGrandTotalGroup)]);
 
   const rawTitle = (en ? state.customTitleEn : state.customTitleJa) || "Japan_Trip_Plan";
-  const safeBase = rawTitle.replace(/[\\/:*?"<>|\[\]]+/g, "_").replace(/\s+/g, "_").replace(/^_+|_+$/g, "").slice(0, 60) || "Japan_Trip_Plan";
+  const safeBase = window.sanitizeFilenameBase(rawTitle, "Japan_Trip_Plan", 60);
   const filename = `${safeBase}_${en ? "EN" : "JP"}.csv`;
   // Prepend UTF-8 BOM so Windows Excel renders Japanese characters properly
   const csv = "\uFEFF" + rows.map(r => r.join(",")).join("\n");
@@ -242,15 +211,7 @@ window.exportCsv = async function() {
     }
     return;
   }
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  window.triggerBlobDownload(csv, "text/csv;charset=utf-8;", filename);
   window.showToast(en ? `📥 Downloaded ${filename}` : `📥 ${filename} をダウンロードしました`);
 };
 

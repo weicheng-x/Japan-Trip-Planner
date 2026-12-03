@@ -105,60 +105,6 @@
     return pills;
   }
 
-  function getSeasonWeatherTip(regionStr, dateStr, en) {
-    const s = window.getSeasonInfoFromDate(dateStr);
-    const r = String(regionStr || "").toLowerCase();
-    const isNorth = /hokkaido|北海道|札幌|函館|aomori|青森|iwate|岩手|miyagi|宮城|yamagata|山形/.test(r);
-    const isSouth = /okinawa|沖縄|ishigaki|石垣|kyushu|九州|福岡/.test(r);
-
-    if (s.key === "sakura") {
-      if (isNorth) return en ? "🌸 2°C–10°C • Crisp northern spring" : "🌸 2°C〜10°C • 北日本の早春・防寒着";
-      if (isSouth) return en ? "🌸 17°C–24°C • Mild blossom & spring breeze" : "🌸 17°C〜24°C • 温暖な春の陽気";
-      return en ? "🌸 9°C–17°C • Sakura season; light coat & knit" : "🌸 9°C〜17°C • お花見日和・薄手コート";
-    }
-    if (s.key === "summer") {
-      if (isNorth) return en ? "🎆 17°C–25°C • Pleasant Hokkaido summer" : "🎆 17°C〜25°C • 爽やかな北海道の夏";
-      if (isSouth) return en ? "🎆 27°C–33°C • Tropical sun & ocean breeze" : "🎆 27°C〜33°C • 南国ビーチ気候・UV対策";
-      return en ? "🎆 24°C–32°C • Warm summer & Hanabi nights" : "🎆 24°C〜32°C • 夏祭り・花火シーズン";
-    }
-    if (s.key === "autumn") {
-      if (isNorth) return en ? "🍁 8°C–16°C • Peak alpine Momiji; windproof jacket" : "🍁 8°C〜16°C • 東北紅葉・防風アウター";
-      if (isSouth) return en ? "🍁 22°C–28°C • Warm coastal breeze" : "🍁 22°C〜28°C • 温暖で快適";
-      return en ? "🍁 12°C–20°C • Crisp autumn foliage weather" : "🍁 12°C〜20°C • 紅葉散策に最適";
-    }
-    if (isNorth) return en ? "❄️ -3°C–6°C • Snow & onsen weather; warm down" : "❄️ -3°C〜6°C • 雪景色・防寒必須";
-    if (isSouth) return en ? "❄️ 16°C–22°C • Mild winter; light jacket" : "❄️ 16°C〜22°C • 温暖な冬・ライト羽織";
-    return en ? "❄️ 4°C–12°C • Crisp clear winter skies; wool coat" : "❄️ 4°C〜12°C • 冬の澄んだ空・コート推奨";
-  }
-
-  function addMinutesToHHMM(hhmm, deltaMins) {
-    const m = String(hhmm || "").match(/^(\d{1,2}):(\d{2})$/);
-    if (!m) return "10:30";
-    let total = parseInt(m[1], 10) * 60 + parseInt(m[2], 10) + deltaMins;
-    total = Math.max(0, Math.min(23 * 60 + 30, total));
-    return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
-  }
-
-  function computeNextSlotDefaults(d, en) {
-    const slots = Array.isArray(d && d.timeSlots) ? d.timeSlots : [];
-    if (slots.length > 0) {
-      const last = slots[slots.length - 1];
-      const timeFrom = last.timeTo || "12:00";
-      return {
-        timeFrom,
-        timeTo: addMinutesToHHMM(timeFrom, 90),
-        locFrom: last.locTo || (d.region || (en ? "Tokyo" : "東京")),
-        locTo: ""
-      };
-    }
-    return {
-      timeFrom: "09:00",
-      timeTo: "10:30",
-      locFrom: (d && d.region) || (en ? "Tokyo" : "東京"),
-      locTo: ""
-    };
-  }
-
   window.filterRegionKey = function(key) {
     state.activeRegionKey = key;
     window.renderItineraryCards();
@@ -178,8 +124,19 @@
       if (evt.target && evt.target.closest && evt.target.closest(".day-detail-drawer, .day-drag-handle")) return;
     }
     if (!state.expandedDays || typeof state.expandedDays !== "object") state.expandedDays = {};
-    state.expandedDays[dayNum] = !state.expandedDays[dayNum];
-    window.saveState();
+    const nextOpen = !state.expandedDays[dayNum];
+    state.expandedDays[dayNum] = nextOpen;
+    window.saveState({ skipRevBump: true });
+    const drawer = typeof document !== "undefined" ? document.getElementById(`day-detail-drawer-${dayNum}`) : null;
+    if (drawer && drawer.classList) {
+      drawer.classList.toggle("open", nextOpen);
+      const en = window.isEn();
+      const arrowEl = document.getElementById(`day-detail-arrow-${dayNum}`);
+      if (arrowEl) arrowEl.textContent = nextOpen ? "▼" : "▶";
+      const hintEl = document.getElementById(`day-detail-hint-${dayNum}`);
+      if (hintEl) hintEl.textContent = en ? (nextOpen ? "— Click to collapse" : "— Click to expand") : (nextOpen ? "— 閉じる" : "— 開く");
+      return;
+    }
     window.renderItineraryCards();
   };
 
@@ -204,7 +161,9 @@
     });
     const pills = getDynamicRegionPills(dayPrefMap);
 
-    window.getMatchedJapanLocations();
+    const locMeta = typeof window.resolveMatchedJapanLocations === "function"
+      ? window.resolveMatchedJapanLocations(daysList, state.customMapLocations, state.mapScopeMode, state.lang)
+      : { dayUnrecognizedByDayNum: {} };
 
     const filterGroup = document.getElementById("regionFilters");
     filterGroup.innerHTML = pills.map(rk => `
@@ -273,7 +232,7 @@
     container.innerHTML = filtered.map(d => {
       const idx = d.day - 1;
       const dayTotal = (Number(d.stay) || 0) + (Number(d.travelBase) || 0) + (Number(d.fun) || 0);
-      const weatherTip = getSeasonWeatherTip(d.region, state.startDate || d.date, en);
+      const weatherTip = window.getSeasonWeatherTip(d.region, state.startDate || d.date, en);
       const legsHtml = (d.legs || []).map((l, legIdx) => {
         const isNonJr = /non-pass|post-pass|non-jr|パス対象外|パス期間後|jr以外|✈️/i.test(l);
         return `<span class="leg-chip ${isNonJr ? "non-jr" : ""}">🚆 ${window.escapeHtml(l)}<button type="button" class="leg-del-btn" onclick="removeDayTransitLeg(${idx}, ${legIdx}, event)" title="${en ? "Remove leg" : "区間を削除"}">×</button></span>`;
@@ -286,9 +245,12 @@
         </span>
       `;
 
-      const unrecHtml = d._unrecognizedPlace ? `
+      const unrecInfo = locMeta.dayUnrecognizedByDayNum && locMeta.dayUnrecognizedByDayNum[d.day];
+      const isUnrec = !!(unrecInfo && unrecInfo.unrecognized);
+      const unrecRaw = (unrecInfo && unrecInfo.raw) || "";
+      const unrecHtml = isUnrec ? `
         <span class="unrecognized-badge">
-          ❗ ${en ? `"${window.escapeHtml(d._unrecognizedRaw)}" → Tokyo` : `「${window.escapeHtml(d._unrecognizedRaw)}」→ 東京`}
+          ❗ ${en ? `"${window.escapeHtml(unrecRaw)}" → Tokyo` : `「${window.escapeHtml(unrecRaw)}」→ 東京`}
         </span>
       ` : "";
 
@@ -305,7 +267,7 @@
 
       const cleanUrl = window.safeUrl(d.hotelUrl);
       const slots = Array.isArray(d.timeSlots) ? d.timeSlots : [];
-      const nextSlotDef = computeNextSlotDefaults(d, en);
+      const nextSlotDef = window.computeNextSlotDefaults(d, en);
       const isExpanded = !!(state.expandedDays && state.expandedDays[d.day]);
 
       const catCounts = {};
@@ -359,7 +321,7 @@
           ondragleave="handleDayDragLeave(event)"
           ondrop="handleDayDrop(${idx}, event)"
           ondragend="handleDayDragEnd()"
-          class="day-card ${d.passCovered ? "pass-active" : ""} ${d.needsAttention || d._unrecognizedPlace ? "needs-attention" : ""}">
+          class="day-card ${d.passCovered ? "pass-active" : ""} ${d.needsAttention || isUnrec ? "needs-attention" : ""}">
           <div class="day-header">
             <div class="day-title-group">
               <span class="day-drag-handle" onmousedown="armDayDrag(${idx})" onmouseup="disarmDayDrag(${idx})" title="${en ? "Drag handle to reorder day" : "ここをドラッグして日付を並べ替え"}">⠿</span>
@@ -427,15 +389,15 @@
 
           <div class="day-detail-toggle-bar" onclick="toggleDayDetail(${d.day}, event)">
             <div class="day-detail-toggle-title">
-              <span>${isExpanded ? "▼" : "▶"} 🕒 ${en ? `Day ${d.day} Time Slots (${slots.length})` : `Day ${d.day} 時間別スケジュール（${slots.length}件）`}</span>
-              <span style="font-size:11px;font-weight:600;color:var(--ink-muted);">${en ? (isExpanded ? "— Click to collapse" : "— Click to expand") : (isExpanded ? "— 閉じる" : "— 開く")}</span>
+              <span><span id="day-detail-arrow-${d.day}">${isExpanded ? "▼" : "▶"}</span> 🕒 ${en ? `Day ${d.day} Time Slots (${slots.length})` : `Day ${d.day} 時間別スケジュール（${slots.length}件）`}</span>
+              <span id="day-detail-hint-${d.day}" style="font-size:11px;font-weight:600;color:var(--ink-muted);">${en ? (isExpanded ? "— Click to collapse" : "— Click to expand") : (isExpanded ? "— 閉じる" : "— 開く")}</span>
             </div>
             <div class="day-cat-summary-pills">${catSummaryHtml}</div>
           </div>
 
           <div class="day-detail-drawer ${isExpanded ? "open" : ""}" id="day-detail-drawer-${d.day}">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-              <div style="font-size:13px;font-weight:800;">📋 ${en ? `Day ${d.day} (${d.date}) Hourly Plan` : `Day ${d.day}（${d.date}）時間帯別スケジュール`}</div>
+              <div style="font-size:13px;font-weight:800;">📋 ${en ? `Day ${d.day} (${window.escapeHtml(d.date)}) Hourly Plan` : `Day ${d.day}（${window.escapeHtml(d.date)}）時間帯別スケジュール`}</div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
                 ${slots.length === 0 ? `<button type="button" class="btn" style="padding:4px 10px;font-size:11.5px;" onclick="fillStarterTimeSlots(${idx}, event)">✨ ${en ? "Fill Starter Slots" : "基本枠を生成"}</button>` : ""}
                 <button type="button" class="btn" style="padding:4px 10px;font-size:11.5px;" onclick="sortDayTimeSlots(${idx}, event)">⇅ ${en ? "Sort by Time" : "時間順整列"}</button>
@@ -492,4 +454,8 @@
       `;
     }).join("");
   };
+
+  window.debouncedRenderItineraryCards = typeof window.debounce === "function"
+    ? window.debounce(() => window.renderItineraryCards(), 120)
+    : () => window.renderItineraryCards();
 })();

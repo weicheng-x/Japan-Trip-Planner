@@ -76,6 +76,8 @@ function buildSnapshotFromActiveState(descEn, descJa, existingId) {
     passStartDay: state.passStartDay || 1,
     customPassPrice: state.customPassPrice != null ? state.customPassPrice : null,
     syncedLocalTransit: !!state.syncedLocalTransit,
+    customMapLocations: Array.isArray(state.customMapLocations) ? state.customMapLocations.slice() : [],
+    mapScopeMode: state.mapScopeMode || "schedule",
     prepDone: JSON.parse(JSON.stringify(state.prepDone || {})),
     dataEn: JSON.parse(JSON.stringify(state.dataEn)),
     dataJa: JSON.parse(JSON.stringify(state.dataJa)),
@@ -87,6 +89,7 @@ function buildSnapshotFromActiveState(descEn, descJa, existingId) {
 
 const _savedFingerprintCache = typeof WeakMap === "function" ? new WeakMap() : null;
 let _dirtyCheckCache = null;
+let _activeFpCache = { rev: -1, fp: "" };
 
 function buildRawPresetFingerprint(obj) {
   return JSON.stringify({
@@ -119,6 +122,13 @@ function computePresetFingerprint(obj) {
     if (cached && cached.updatedAt === obj.updatedAt) return cached.fp;
     const fp = buildRawPresetFingerprint(obj);
     _savedFingerprintCache.set(obj, { updatedAt: obj.updatedAt, fp });
+    return fp;
+  }
+  if (obj === window.state) {
+    const rev = Number(obj._rev) || 0;
+    if (_activeFpCache.rev === rev && _activeFpCache.fp) return _activeFpCache.fp;
+    const fp = buildRawPresetFingerprint(obj);
+    _activeFpCache = { rev, fp };
     return fp;
   }
   return buildRawPresetFingerprint(obj);
@@ -238,8 +248,6 @@ window.openSavePresetModal = function() {
   if (modal && modal.classList) modal.classList.add("open");
 };
 
-window.saveCurrentAsCustomPreset = window.openSavePresetModal;
-
 window.confirmOverwritePreset = function() {
   const en = window.isEn();
   const inp = document.getElementById("savePresetNameInput");
@@ -261,8 +269,7 @@ window.confirmOverwritePreset = function() {
   state.customTitleJa = updated.customTitleJa;
   window.closeAllModals();
   window.saveState();
-  window.populatePresetSelectDropdown();
-  window.renderAll();
+  window.refreshActiveViews();
   window.showToast(en ? `💾 Updated preset "${updated.labelEn}" (no duplicate created)` : `💾 プリセット「${updated.labelJa}」を上書き保存しました`);
   return updated;
 };
@@ -292,8 +299,7 @@ window.confirmSaveAsNewPreset = function() {
   state.customTitleJa = created.customTitleJa;
   window.closeAllModals();
   window.saveState();
-  window.populatePresetSelectDropdown();
-  window.renderAll();
+  window.refreshActiveViews();
   window.showToast(en ? `💾 Saved new preset: "${created.labelEn}"!` : `💾 新規プリセット「${created.labelJa}」を保存しました！`);
   return created;
 };
@@ -347,20 +353,7 @@ window.loadTripPreset = function(presetKey, opts) {
   }
 
   state.activePreset = presetKey;
-  state.activeRegionKey = "ALL";
-  state.activeFoodKey = "ALL";
-  state.activeAccessKey = "ALL";
-  state.activeGuideKey = "ALL";
-  state.customMapLocations = [];
-  state.manualMapZoom = null;
-  state.focusedPrefId = null;
-  state.selectedMapStopId = null;
-  state.mapPopupDismissed = false;
-  state.mapScopeMode = "schedule";
-  state.syncedLocalTransit = false;
-  state.customPassPrice = null;
-  state.prepDone = {};
-  state.expandedDays = { 1: true };
+  window.resetTransientViewState(state);
 
   if (presetKey && presetKey.startsWith("userpreset_") && Array.isArray(state.savedCustomPresets)) {
     const found = state.savedCustomPresets.find(p => p.id === presetKey);
@@ -382,6 +375,8 @@ window.loadTripPreset = function(presetKey, opts) {
       state.passStartDay = found.passStartDay || 1;
       state.customPassPrice = found.customPassPrice != null ? found.customPassPrice : null;
       state.syncedLocalTransit = !!found.syncedLocalTransit;
+      if (Array.isArray(found.customMapLocations)) state.customMapLocations = found.customMapLocations.slice();
+      if (found.mapScopeMode === "customOnly" || found.mapScopeMode === "schedule") state.mapScopeMode = found.mapScopeMode;
       state.prepDone = found.prepDone ? JSON.parse(JSON.stringify(found.prepDone)) : {};
       state.dataEn = JSON.parse(JSON.stringify(found.dataEn));
       state.dataJa = JSON.parse(JSON.stringify(found.dataJa));
@@ -391,8 +386,8 @@ window.loadTripPreset = function(presetKey, opts) {
       }
       window.applySeasonThemeFromStartDate();
       window.saveState();
-      if (typeof window.renderAll === "function" && !options.silent) {
-        window.renderAll();
+      if (!options.silent) {
+        window.refreshActiveViews();
         window.showToast(window.isEn() ? `🗾 Loaded saved preset: ${found.labelEn}` : `🗾 プリセット「${found.labelJa}」を読み込みました`);
       }
       return;
@@ -416,8 +411,8 @@ window.loadTripPreset = function(presetKey, opts) {
   }
   window.applySeasonThemeFromStartDate();
   window.saveState();
-  if (typeof window.renderAll === "function" && !options.silent) {
-    window.renderAll();
+  if (!options.silent) {
+    window.refreshActiveViews();
     window.showToast(window.isEn() ? "🗾 Loaded preset & updated Map, Season, Passes & Guides!" : "🗾 プリセットを読み込み、地図・季節背景・パス・ガイドを更新しました！");
   }
 };

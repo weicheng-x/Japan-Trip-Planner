@@ -159,9 +159,13 @@
     }
   };
 
+  const _debouncedRenderSearchPanel = typeof window.debounce === "function"
+    ? window.debounce(() => renderSearchPanel(), 100)
+    : () => renderSearchPanel();
+
   window.wizardOnSearchInput = function(val) {
     _wizardSearchQuery = String(val || "");
-    renderSearchPanel();
+    _debouncedRenderSearchPanel();
   };
 
   window.wizardSearchQuickAdd = function() {
@@ -393,20 +397,7 @@
     });
 
     state.activePreset = "__draft__";
-    state.activeRegionKey = "ALL";
-    state.activeFoodKey = "ALL";
-    state.activeAccessKey = "ALL";
-    state.activeGuideKey = "ALL";
-    state.customMapLocations = [];
-    state.manualMapZoom = null;
-    state.focusedPrefId = null;
-    state.selectedMapStopId = null;
-    state.mapPopupDismissed = false;
-    state.mapScopeMode = "schedule";
-    state.syncedLocalTransit = false;
-    state.customPassPrice = null;
-    state.prepDone = {};
-    state.expandedDays = { 1: true };
+    window.resetTransientViewState(state);
     state.startDate = payload.startDate;
     state.endDate = payload.endDate;
     state.customTitleEn = payload.titleEn;
@@ -424,9 +415,9 @@
     }
     window.closeAllModals();
     window.applySeasonThemeFromStartDate();
-    window.switchTab("itinerary", null);
+    window.switchTab("itinerary", null, { skipSave: true });
     window.saveState();
-    window.renderAll();
+    window.refreshActiveViews();
     window.showToast(en
       ? `➕ Created ${daysCount}-day plan (${cities.join(" → ")}) — edit any card & click Save when ready`
       : `➕ 新規${daysCount}日間プランを作成しました（各カード編集後に保存できます）`);

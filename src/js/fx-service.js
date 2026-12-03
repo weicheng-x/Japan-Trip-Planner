@@ -3,10 +3,11 @@
 (function() {
   const FX_CACHE_KEY = "jpTripPlanner_fx_cache_v1";
   const FX_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
-  const FX_FETCH_TIMEOUT_MS = 8000;
+  const FX_FETCH_TIMEOUT_MS = 4500;
   const FX_SUPPORTED_CODES = ["SGD", "USD", "EUR", "GBP", "AUD", "MYR", "HKD", "TWD", "KRW"];
   const FX_PRIMARY_URL = "https://open.er-api.com/v6/latest/JPY";
   const FX_FALLBACK_URL = "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/jpy.json";
+  let _inflightFetchPromise = null;
 
   function roundFx2(val) {
     if (typeof val !== "number" || !isFinite(val) || val <= 0) return null;
@@ -35,7 +36,9 @@
       if (typeof localStorage === "undefined") return;
       localStorage.setItem(FX_CACHE_KEY, JSON.stringify(entry));
     } catch (e) {
-      // Ignore storage quota or private-mode errors
+      if (typeof console !== "undefined" && console.warn) {
+        console.warn("[JP Trip Planner] FX cache write skipped:", e && e.message);
+      }
     }
   }
 
@@ -118,7 +121,7 @@
         rates: cached.rates
       };
     }
-    if (typeof fetch !== "function") {
+    if (typeof fetch !== "function" || (typeof navigator !== "undefined" && navigator.onLine === false)) {
       if (cached && cached.rates) {
         return {
           ok: true,
@@ -129,42 +132,54 @@
           rates: cached.rates
         };
       }
-      return { ok: false, error: "fetch_unavailable", rates: null };
+      return { ok: false, error: typeof fetch !== "function" ? "fetch_unavailable" : "offline", rates: null };
     }
 
-    let entry = null;
-    try {
-      entry = await fetchFromPrimary();
-    } catch (primaryErr) {
+    if (_inflightFetchPromise) {
+      return _inflightFetchPromise;
+    }
+
+    _inflightFetchPromise = (async () => {
+      let entry = null;
       try {
-        entry = await fetchFromFallback();
-      } catch (fallbackErr) {
-        entry = null;
+        entry = await fetchFromPrimary();
+      } catch (primaryErr) {
+        try {
+          entry = await fetchFromFallback();
+        } catch (fallbackErr) {
+          entry = null;
+        }
       }
-    }
 
-    if (entry) {
-      writeFxCache(entry);
-      return {
-        ok: true,
-        fromCache: false,
-        fetchedAt: entry.fetchedAt,
-        source: entry.source,
-        rates: entry.rates
-      };
-    }
+      if (entry) {
+        writeFxCache(entry);
+        return {
+          ok: true,
+          fromCache: false,
+          fetchedAt: entry.fetchedAt,
+          source: entry.source,
+          rates: entry.rates
+        };
+      }
 
-    if (cached && cached.rates) {
-      return {
-        ok: true,
-        fromCache: true,
-        stale: true,
-        fetchedAt: cached.fetchedAt,
-        source: cached.source || "cache",
-        rates: cached.rates
-      };
+      if (cached && cached.rates) {
+        return {
+          ok: true,
+          fromCache: true,
+          stale: true,
+          fetchedAt: cached.fetchedAt,
+          source: cached.source || "cache",
+          rates: cached.rates
+        };
+      }
+      return { ok: false, error: "network_error", rates: null };
+    })();
+
+    try {
+      return await _inflightFetchPromise;
+    } finally {
+      _inflightFetchPromise = null;
     }
-    return { ok: false, error: "network_error", rates: null };
   };
 
   window.applyFxRateForCurrency = async function(code, opts) {

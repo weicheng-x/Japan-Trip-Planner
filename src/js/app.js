@@ -86,7 +86,7 @@
   }
 
   if (state.activeTab) {
-    window.switchTab(state.activeTab, null);
+    window.switchTab(state.activeTab, null, { skipSave: true });
   }
 
   window.ensureAllDaysHaveTimeSlots();

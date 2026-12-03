@@ -22,7 +22,7 @@ window.deleteFood = function(id) {
   state.dataEn.food = (state.dataEn.food || []).filter(f => String(f.id) !== sid);
   state.dataJa.food = (state.dataJa.food || []).filter(f => String(f.id) !== sid);
   window.saveState();
-  window.refreshActiveViews ? window.refreshActiveViews() : window.renderAll();
+  window.refreshActiveViews();
   window.showToast(window.isEn() ? "🗑️ Removed gourmet spot" : "🗑️ グルメカードを削除しました");
 };
 
@@ -62,7 +62,7 @@ window.addCustomFood = function() {
   state.dataEn.food.unshift(entryEn);
   state.dataJa.food.unshift(entryJa);
   window.saveState();
-  window.refreshActiveViews ? window.refreshActiveViews() : window.renderAll();
+  window.refreshActiveViews();
   window.showToast(en ? "🍜 Added new gourmet spot!" : "🍜 グルメ候補を追加しました！");
 };
 
@@ -169,7 +169,7 @@ window.deleteAccessRow = function(id) {
   state.dataEn.access = (state.dataEn.access || []).filter(a => a.id !== id);
   state.dataJa.access = (state.dataJa.access || []).filter(a => a.id !== id);
   window.saveState();
-  window.refreshActiveViews ? window.refreshActiveViews() : window.renderAll();
+  window.refreshActiveViews();
   window.showToast(window.isEn() ? "🗑️ Removed transit link" : "🗑️ 時刻表リンクを削除しました");
 };
 
@@ -188,7 +188,7 @@ window.addAccessRow = function() {
   state.dataEn.access.unshift(Object.assign({}, obj));
   state.dataJa.access.unshift(Object.assign({}, obj));
   window.saveState();
-  window.refreshActiveViews ? window.refreshActiveViews() : window.renderAll();
+  window.refreshActiveViews();
   window.showToast(en ? "🚌 Added transit / metro PDF link!" : "🚌 路線図・時刻表リンクを追加しました！");
 };
 
@@ -276,7 +276,7 @@ window.deleteGuideRow = function(id) {
   state.dataEn.guides = (state.dataEn.guides || []).filter(g => g.id !== id);
   state.dataJa.guides = (state.dataJa.guides || []).filter(g => g.id !== id);
   window.saveState();
-  window.refreshActiveViews ? window.refreshActiveViews() : window.renderAll();
+  window.refreshActiveViews();
   window.showToast(window.isEn() ? "🗑️ Removed sightseeing guide" : "🗑️ 観光ガイドを削除しました");
 };
 
@@ -295,7 +295,7 @@ window.addGuideRow = function() {
   state.dataEn.guides.unshift(Object.assign({}, obj));
   state.dataJa.guides.unshift(Object.assign({}, obj));
   window.saveState();
-  window.refreshActiveViews ? window.refreshActiveViews() : window.renderAll();
+  window.refreshActiveViews();
   window.showToast(en ? "📖 Added sightseeing guide!" : "📖 観光ガイドを追加しました！");
 };
 
@@ -386,7 +386,7 @@ window.renderGuidesTable = function() {
 window.toggleTaxFreeShopping = function(checked) {
   state.taxFreeEnabled = !!checked;
   window.saveState();
-  window.refreshActiveViews ? window.refreshActiveViews() : window.renderAll();
+  window.refreshActiveViews();
 };
 
 window.addShoppingItem = function() {
@@ -406,7 +406,7 @@ window.addShoppingItem = function() {
   const newShopId = typeof window.makeUid === "function" ? window.makeUid("shop") : ("shop_" + Date.now());
   state.shoppingList.push({ id: newShopId, name, url, store, price, qty, bought: false });
   window.saveState();
-  window.refreshActiveViews ? window.refreshActiveViews() : window.renderAll();
+  window.refreshActiveViews();
   window.showToast(en ? `🛍️ Added "${name}" to Shopping List` : `🛍️ 「${name}」を買い物リストに追加しました`);
 };
 
@@ -418,14 +418,14 @@ window.updateShoppingItem = function(id, field, val) {
   else if (field === "bought") item.bought = !!val;
   else item[field] = val;
   window.saveState();
-  window.refreshActiveViews ? window.refreshActiveViews() : window.renderAll();
+  window.refreshActiveViews();
 };
 
 window.deleteShoppingItem = function(id) {
   window.pushUndoSnapshot("Delete shopping item");
   state.shoppingList = (state.shoppingList || []).filter(x => x.id !== id);
   window.saveState();
-  window.refreshActiveViews ? window.refreshActiveViews() : window.renderAll();
+  window.refreshActiveViews();
   window.showToast(window.isEn() ? "🗑️ Deleted item from Shopping List" : "🗑️ 買い物リストから削除しました");
 };
 
@@ -436,13 +436,6 @@ window.renderShoppingTab = function() {
   const b = window.computeBudgetSummary();
   const totalQty = items.reduce((s, x) => s + Math.max(1, parseInt(x.qty, 10) || 1), 0);
   const cCode = state.currencyCode || "SGD";
-
-  const tabBtn = document.getElementById("tabBtnShopping");
-  if (tabBtn) {
-    tabBtn.innerHTML = en
-      ? `🛍️ 9. Shopping <span class="tab-count" id="shoppingCountBadge">${items.length}</span>`
-      : `🛍️ 9. 買い物 <span class="tab-count" id="shoppingCountBadge">${items.length}</span>`;
-  }
 
   document.getElementById("shoppingTabTitle").textContent = en ? "🛍️ Japan Shopping & Souvenir List" : "🛍️ 買い物＆お土産リスト";
   document.getElementById("lblTaxFreeToggle").textContent = en ? "🇯🇵 Est. 10% Tax-Free (≥¥5,000)" : "🇯🇵 観光客免税 10%適用目安 (¥5,000以上)";

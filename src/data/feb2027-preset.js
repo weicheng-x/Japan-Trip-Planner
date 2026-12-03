@@ -449,8 +449,8 @@ window.buildUserFeb2027Preset = function() {
     budgetMode: "group",
     shareHotelRoom: true,
     taxFreeEnabled: false,
-    dataEn: { days: enDays, hotels: enHotels, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en, weather: {} },
-    dataJa: { days: jaDays, hotels: jaHotels, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja, weather: {} },
+    dataEn: { days: enDays, hotels: enHotels, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en },
+    dataJa: { days: jaDays, hotels: jaHotels, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja },
     shoppingList: []
   };
 };

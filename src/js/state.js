@@ -1,8 +1,6 @@
 // Application State, Persistence, Undo Snapshot & Date Resizer
 
 window.STORAGE_KEY = "jpTripPlanner_v5_state";
-window.DOW_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-window.DOW_JA = ["日", "月", "火", "水", "木", "金", "土"];
 
 window.state = {
   version: 5,
@@ -68,6 +66,9 @@ window.pushUndoSnapshot = function(label) {
       mapScopeMode: state.mapScopeMode || "schedule",
       currencyCode: state.currencyCode || "SGD",
       fxRate: state.fxRate !== undefined ? state.fxRate : 122,
+      fxManualOverride: !!state.fxManualOverride,
+      fxSource: state.fxSource || "default",
+      fxLastUpdated: state.fxLastUpdated || null,
       paxCount: state.paxCount || 1,
       budgetMode: state.budgetMode || "group",
       shareHotelRoom: typeof state.shareHotelRoom === "boolean" ? state.shareHotelRoom : true,
@@ -110,6 +111,9 @@ window.undoLastChange = function() {
     state.mapScopeMode = snap.mapScopeMode || "schedule";
     if (snap.currencyCode) state.currencyCode = snap.currencyCode;
     if (snap.fxRate !== undefined) state.fxRate = snap.fxRate;
+    if (typeof snap.fxManualOverride === "boolean") state.fxManualOverride = snap.fxManualOverride;
+    if (snap.fxSource) state.fxSource = snap.fxSource;
+    if (snap.fxLastUpdated !== undefined) state.fxLastUpdated = snap.fxLastUpdated;
     if (snap.paxCount !== undefined) state.paxCount = snap.paxCount;
     if (snap.budgetMode) state.budgetMode = snap.budgetMode;
     if (typeof snap.shareHotelRoom === "boolean") state.shareHotelRoom = snap.shareHotelRoom;
@@ -125,7 +129,7 @@ window.undoLastChange = function() {
     state.dataEn = snap.dataEn;
     state.dataJa = snap.dataJa;
     window.saveState();
-    window.renderAll();
+    window.refreshActiveViews();
     window.showToast(window.isEn() ? "↩ Undid last change" : "↩ 直前の操作を取り消しました");
   } catch (e) {
     console.warn("[JP Trip Planner] Failed to restore undo snapshot:", e);
@@ -137,31 +141,14 @@ window.shouldMirrorCustomText = function() {
   return p === "__draft__" || p.startsWith("userpreset_");
 };
 
-window.formatDateYMD = function(dt) {
-  const y = dt.getFullYear();
-  const m = String(dt.getMonth() + 1).padStart(2, "0");
-  const d = String(dt.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-};
-
-window.parseDateLocal = function(str) {
-  if (!str) return null;
-  const iso = String(str).match(/(\d{4})-(\d{2})-(\d{2})/);
-  if (iso) {
-    return new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
-  }
-  const d = new Date(str);
-  return isNaN(d.getTime()) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
-};
-
 let _desktopSaveTimer = null;
 window.bumpStateRev = function() {
   state._rev = (Number(state._rev) || 1) + 1;
   return state._rev;
 };
 
-window.saveState = function() {
-  window.bumpStateRev();
+window.saveState = function(opts) {
+  if (!(opts && opts.skipRevBump)) window.bumpStateRev();
   try {
     localStorage.setItem(window.STORAGE_KEY, JSON.stringify(state));
   } catch (e) {
@@ -178,19 +165,12 @@ window.saveState = function() {
     clearTimeout(_desktopSaveTimer);
     _desktopSaveTimer = setTimeout(() => {
       try {
-        window.jpDesktopAPI.saveState(JSON.parse(JSON.stringify(state)));
+        window.jpDesktopAPI.saveState(state);
       } catch (e) {
         console.warn("[JP Trip Planner] Desktop IPC saveState failed:", e);
       }
     }, 250);
   }
-};
-
-window.sanitizeTripDescriptor = function(raw) {
-  let s = String(raw == null ? "" : raw).trim();
-  s = s.replace(/^\s*(?:\[[^\]]+\]\s*)+/, "");
-  s = s.replace(/\s*[\(（]\s*\d+\s*(?:days?|日間|日)\s*[\)）]/gi, "");
-  return s.replace(/\s+/g, " ").trim();
 };
 
 window.formatPresetLabel = function(descriptor, startDate, dayCnt, isJa) {
@@ -212,19 +192,11 @@ window.ensureSeededUserPresets = function() {
 };
 
 window.applyStateFromParsed = function(parsed) {
-  if (!parsed || !parsed.dataEn || !parsed.dataJa) return false;
-  Object.assign(state, parsed);
+  const clean = window.normalizeAppState(parsed, window.CURRENCY_META);
+  if (!clean) return false;
+  Object.assign(state, clean);
   window.bumpStateRev();
-  if (!Array.isArray(state.shoppingList)) state.shoppingList = [];
-  if (!Array.isArray(state.savedCustomPresets)) state.savedCustomPresets = [];
   window.ensureSeededUserPresets();
-  if (state.activePreset === "customBlank") state.activePreset = "__draft__";
-  if (state.customTitleEn) state.customTitleEn = window.sanitizeTripDescriptor(state.customTitleEn);
-  if (state.customTitleJa) state.customTitleJa = window.sanitizeTripDescriptor(state.customTitleJa);
-  if (!state.prepDone || typeof state.prepDone !== "object") state.prepDone = {};
-  if (!state.expandedDays || typeof state.expandedDays !== "object") state.expandedDays = { 1: true };
-  if (!state.budgetMode) state.budgetMode = "group";
-  if (typeof state.shareHotelRoom !== "boolean") state.shareHotelRoom = true;
   document.documentElement.lang = state.lang === "ja" ? "ja" : "en";
   document.body.classList.toggle("dark-mode", !!state.darkMode);
   document.body.classList.toggle("hero-peek", !!state.heroPeek);
@@ -248,6 +220,10 @@ window.loadStateSync = function() {
 
 window.setLanguage = function(lang) {
   state.lang = lang === "ja" ? "ja" : "en";
+  state.activeRegionKey = "ALL";
+  state.activeFoodKey = "ALL";
+  state.activeAccessKey = "ALL";
+  state.activeGuideKey = "ALL";
   document.documentElement.lang = state.lang;
   window.saveState();
   window.renderAll();
@@ -268,7 +244,7 @@ window.toggleHeroPeek = function() {
   window.renderStaticChrome();
 };
 
-window.switchTab = function(tabId, btnEl) {
+window.switchTab = function(tabId, btnEl, opts) {
   state.activeTab = tabId;
   if (typeof window.flushDirtyTab === "function") {
     window.flushDirtyTab(tabId);
@@ -283,7 +259,9 @@ window.switchTab = function(tabId, btnEl) {
     const matchBtn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
     if (matchBtn) matchBtn.classList.add("active");
   }
-  window.saveState();
+  if (!(opts && opts.skipSave)) {
+    window.saveState({ skipRevBump: true });
+  }
 };
 
 window.switchTabById = function(tabId) {
@@ -349,12 +327,18 @@ window.handleFxInput = function(el, isBlurOrChange) {
   }
   if (cleaned === "" || cleaned === ".") {
     if (isBlurOrChange) {
-      el.value = "0";
-      state.fxRate = 0;
-      state.fxManualOverride = true;
-      state.fxSource = "manual";
+      const code = state.currencyCode || "SGD";
+      const meta = (window.CURRENCY_META && window.CURRENCY_META[code]) || { defaultRate: 122 };
+      const fallback = Number(meta.defaultRate) || 122;
+      el.value = String(fallback);
+      state.fxRate = fallback;
+      state.fxManualOverride = false;
+      state.fxSource = "default";
       window.saveState();
       window.refreshActiveViews();
+      window.showToast(window.isEn()
+        ? `💱 Restored default FX rate (1 ${code} = ¥${fallback})`
+        : `💱 基準為替レートに復元しました（1 ${code} = ${fallback}円）`);
     } else {
       el.value = cleaned;
     }
@@ -362,6 +346,21 @@ window.handleFxInput = function(el, isBlurOrChange) {
   }
   let num = parseFloat(cleaned);
   if (isNaN(num) || num < 0) num = 0;
+  if (num === 0 && isBlurOrChange) {
+    const code = state.currencyCode || "SGD";
+    const meta = (window.CURRENCY_META && window.CURRENCY_META[code]) || { defaultRate: 122 };
+    const fallback = Number(meta.defaultRate) || 122;
+    el.value = String(fallback);
+    state.fxRate = fallback;
+    state.fxManualOverride = false;
+    state.fxSource = "default";
+    window.saveState();
+    window.refreshActiveViews();
+    window.showToast(window.isEn()
+      ? `💱 FX rate must be > 0 — restored default (1 ${code} = ¥${fallback})`
+      : `💱 為替レートは0より大きい値が必要です（基準値 ${fallback}円に復元）`);
+    return;
+  }
   if (num > 9999) {
     num = 9999;
     cleaned = "9999";
@@ -441,7 +440,7 @@ window.updateTripDates = function(newStartStr, newEndStr, opts) {
     state.endDate = "";
     window.applySeasonThemeFromStartDate();
     window.saveState();
-    window.renderAll();
+    window.refreshActiveViews();
     return;
   }
 
@@ -456,6 +455,9 @@ window.updateTripDates = function(newStartStr, newEndStr, opts) {
       const diffDays = Math.round((endDt - startDt) / (1000 * 60 * 60 * 24)) + 1;
       if (diffDays >= 1 && diffDays <= 60) {
         targetDayCount = diffDays;
+      } else if (diffDays > 60) {
+        window.showToast(window.isEn() ? "⚠️ Trips are capped at 60 days — adjusted End Date" : "⚠️ 旅程は最大60日間までです（終了日を自動調整しました）");
+        targetDayCount = 60;
       } else if (diffDays < 1) {
         window.showToast(window.isEn() ? "⚠️ End Date cannot be earlier than Start Date" : "⚠️ 終了日は出発日以降に設定してください");
         targetDayCount = 1;
@@ -474,42 +476,38 @@ window.updateTripDates = function(newStartStr, newEndStr, opts) {
     const refJa = [...daysJa].reverse().find(d => !isDepartureDayObj(d)) || daysJa[daysJa.length - 1] || { region: "東京", hotel: "東京ホテル", stay: 0 };
     const isCleanBlank = state.activePreset === "__draft__" && daysEn.every(d => (Number(d.stay) || 0) === 0 && (Number(d.fun) || 0) === 0);
 
-    daysEn.push({
+    daysEn.push(window.createTripDay({
       day: nextNum, dow: "Mon", date: startStr,
       region: refEn.region || "Tokyo",
       routeJp: `Day ${nextNum}: ${refEn.region || "Tokyo"} Exploration & Sightseeing`,
       routeEn: "Custom Japan sightseeing, local dining & transit",
       stay: isCleanBlank ? 0 : (Number(refEn.stay) || 12000),
       travelBase: isCleanBlank ? 0 : 1500,
-      travelActualAdd: 0,
       fun: isCleanBlank ? 0 : 8000,
       hotel: refEn.hotel || "Tokyo Hotel",
       hotelUrl: refEn.hotelUrl || "",
-      passCovered: false, needsAttention: false,
       jrOnly: isCleanBlank ? 0 : 1500,
       totalAllLegs: isCleanBlank ? 0 : 1500,
       legs: isCleanBlank ? [] : ["Local JR / Subway transit (¥1,500)"],
       tip: "Click any field to customize this day's route, hotel, or costs.",
       timeSlots: isCleanBlank ? [] : undefined
-    });
-    daysJa.push({
+    }));
+    daysJa.push(window.createTripDay({
       day: nextNum, dow: "月", date: startStr,
       region: refJa.region || "東京",
       routeJp: `Day ${nextNum}：${refJa.region || "東京"} 観光・散策`,
       routeEn: "自由散策・ご当地グルメ・現地移動",
       stay: isCleanBlank ? 0 : (Number(refJa.stay) || 12000),
       travelBase: isCleanBlank ? 0 : 1500,
-      travelActualAdd: 0,
       fun: isCleanBlank ? 0 : 8000,
       hotel: refJa.hotel || "ホテル拠点",
       hotelUrl: refJa.hotelUrl || "",
-      passCovered: false, needsAttention: false,
       jrOnly: isCleanBlank ? 0 : 1500,
       totalAllLegs: isCleanBlank ? 0 : 1500,
       legs: isCleanBlank ? [] : ["JR・地下鉄・現地移動（¥1,500）"],
       tip: "日程・ホテル・予算を自由にカスタマイズできます。",
       timeSlots: isCleanBlank ? [] : undefined
-    });
+    }));
   }
   if (newEndStr && daysEn.length > targetDayCount) {
     daysEn.length = targetDayCount;
@@ -522,51 +520,27 @@ window.updateTripDates = function(newStartStr, newEndStr, opts) {
     }
   }
 
-  for (let i = 0; i < daysEn.length; i++) {
-    const dDt = new Date(startDt.getFullYear(), startDt.getMonth(), startDt.getDate() + i);
-    const ymd = window.formatDateYMD(dDt);
-    const dowIdx = dDt.getDay();
-    daysEn[i].day = i + 1;
-    daysEn[i].date = ymd;
-    daysEn[i].dow = window.DOW_EN[dowIdx];
-    if (daysJa[i]) {
-      daysJa[i].day = i + 1;
-      daysJa[i].date = ymd;
-      daysJa[i].dow = window.DOW_JA[dowIdx];
-    }
-  }
+  const range = window.reindexDayDates(daysEn, daysJa, window.formatDateYMD(startDt));
 
   if (newStartStr && prevStartDt) {
     const deltaDays = Math.round((startDt - prevStartDt) / (1000 * 60 * 60 * 24));
     if (deltaDays !== 0) {
       [state.dataEn.hotels || [], state.dataJa.hotels || []].forEach(hList => {
         hList.forEach(h => {
-          const shiftField = (raw) => {
-            if (!raw) return raw;
-            const str = String(raw);
-            const m = str.match(/^([^\(（]+)([\s\S]*)$/);
-            const datePart = m ? m[1].trim() : str.trim();
-            const suffix = m && m[2] ? (" " + m[2].trim()) : "";
-            const dParsed = window.parseDateLocal(datePart);
-            if (!dParsed) return raw;
-            const shifted = new Date(dParsed.getFullYear(), dParsed.getMonth(), dParsed.getDate() + deltaDays);
-            return window.formatDateYMD(shifted) + suffix;
-          };
-          h.checkIn = shiftField(h.checkIn);
-          h.checkOut = shiftField(h.checkOut);
+          h.checkIn = window.shiftDateStringPreservingNote(h.checkIn, deltaDays);
+          h.checkOut = window.shiftDateStringPreservingNote(h.checkOut, deltaDays);
         });
       });
     }
   }
 
-  state.startDate = window.formatDateYMD(startDt);
-  const finalEndDt = new Date(startDt.getFullYear(), startDt.getMonth(), startDt.getDate() + daysEn.length - 1);
-  state.endDate = window.formatDateYMD(finalEndDt);
+  state.startDate = range.startDate;
+  state.endDate = range.endDate;
 
   if (typeof window.ensureAllDaysHaveTimeSlots === "function") {
     window.ensureAllDaysHaveTimeSlots();
   }
   window.applySeasonThemeFromStartDate();
   window.saveState();
-  if (!options.skipRender) window.renderAll();
+  if (!options.skipRender) window.refreshActiveViews();
 };

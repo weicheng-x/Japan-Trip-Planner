@@ -7,7 +7,6 @@ body[data-season="sakura"] {
                 radial-gradient(circle at 86% 84%, rgba(244, 114, 182, 0.06) 0%, transparent 48%);
   --surface: #FFFFFF;
   --surface-alt: #FAF0F5;
-  --surface-elevated: rgba(255, 255, 255, 0.94);
   --ink: #24161F;
   --ink-muted: #654B5A;
   --ink-light: #937486;
@@ -36,7 +35,6 @@ body[data-season="summer"] {
                 radial-gradient(circle at 86% 84%, rgba(3, 105, 161, 0.055) 0%, transparent 48%);
   --surface: #FFFFFF;
   --surface-alt: #ECF2F9;
-  --surface-elevated: rgba(255, 255, 255, 0.94);
   --ink: #0F172A;
   --ink-muted: #475569;
   --ink-light: #64748B;
@@ -66,7 +64,6 @@ body[data-season="autumn"] {
                 radial-gradient(circle at 86% 84%, rgba(217, 119, 6, 0.05) 0%, transparent 48%);
   --surface: #FFFFFF;
   --surface-alt: #F4EDE2;
-  --surface-elevated: rgba(255, 255, 255, 0.94);
   --ink: #1A2228;
   --ink-muted: #56636D;
   --ink-light: #82909B;
@@ -95,7 +92,6 @@ body[data-season="winter"] {
                 radial-gradient(circle at 86% 84%, rgba(30, 58, 138, 0.05) 0%, transparent 48%);
   --surface: #FFFFFF;
   --surface-alt: #E7F0F8;
-  --surface-elevated: rgba(255, 255, 255, 0.94);
   --ink: #0F1E2E;
   --ink-muted: #4A607A;
   --ink-light: #748BA7;
@@ -125,7 +121,6 @@ body.dark-mode {
                 radial-gradient(circle at 86% 84%, rgba(56, 189, 248, 0.07) 0%, transparent 48%);
   --surface: #17202A;
   --surface-alt: #202B38;
-  --surface-elevated: rgba(23, 32, 42, 0.97);
   --ink: #F1F5F9;
   --ink-muted: #94A3B8;
   --ink-light: #64748B;

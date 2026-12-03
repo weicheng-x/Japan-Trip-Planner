@@ -47,6 +47,7 @@
     const selSet = new Set(getSelected().map(x => x.key.toLowerCase()));
     const selSig = getSelected().map(x => x.key).join(",");
     return window.renderMunicipalityLodLayer({
+      cacheNamespace: "wizard",
       box,
       en,
       focusedPrefId: _wizardMapPrefId,
@@ -145,7 +146,7 @@
           <span style="font-size:11px;color:var(--ink-muted);">${en ? "Drag to pan • Scroll to zoom • Click any area" : "ドラッグ移動・ホイール拡大縮小・各町村クリック可"}</span>
         </div>
         <button type="button" class="btn btn-primary" style="padding:3px 9px;font-size:11px;" data-place-id="pref_${window.escapeAttr(_wizardMapPrefId)}" onclick="wizardTogglePlaceId(this.dataset.placeId)">
-          ${en ? `+ Add ${pref.nameEn}` : `+ ${pref.nameJa}を追加`}
+          ${en ? `+ Add ${window.escapeHtml(pref.nameEn)}` : `+ ${window.escapeHtml(pref.nameJa)}を追加`}
         </button>
       </div>
     ` : `
@@ -268,19 +269,7 @@
 
   // Free drag-to-pan & cursor-anchored wheel zoom on the Wizard Interactive Map
   if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
-    document.addEventListener("pointerdown", evt => {
-      const svg = evt && evt.target && evt.target.closest ? evt.target.closest("#wizardJapanMapSvg") : null;
-      if (!svg || evt.button !== 0) return;
-      _wizMapDrag = {
-        svg,
-        startX: evt.clientX,
-        startY: evt.clientY,
-        moved: false,
-        startVb: parseWizViewBox(svg)
-      };
-    });
-
-    document.addEventListener("pointermove", evt => {
+    const onWizPointerMove = evt => {
       if (!_wizMapDrag || !_wizMapDrag.svg) return;
       const dxPx = evt.clientX - _wizMapDrag.startX;
       const dyPx = evt.clientY - _wizMapDrag.startY;
@@ -297,16 +286,34 @@
         vw: vb.vw,
         vh: vb.vh
       });
-    });
+    };
 
     const endWizDrag = () => {
+      if (typeof document.removeEventListener === "function") {
+        document.removeEventListener("pointermove", onWizPointerMove);
+        document.removeEventListener("pointerup", endWizDrag);
+        document.removeEventListener("pointercancel", endWizDrag);
+      }
       if (_wizMapDrag && _wizMapDrag.moved) {
         setTimeout(() => { _wizSuppressClick = false; }, 60);
       }
       _wizMapDrag = null;
     };
-    document.addEventListener("pointerup", endWizDrag);
-    document.addEventListener("pointercancel", endWizDrag);
+
+    document.addEventListener("pointerdown", evt => {
+      const svg = evt && evt.target && evt.target.closest ? evt.target.closest("#wizardJapanMapSvg") : null;
+      if (!svg || evt.button !== 0) return;
+      _wizMapDrag = {
+        svg,
+        startX: evt.clientX,
+        startY: evt.clientY,
+        moved: false,
+        startVb: parseWizViewBox(svg)
+      };
+      document.addEventListener("pointermove", onWizPointerMove);
+      document.addEventListener("pointerup", endWizDrag);
+      document.addEventListener("pointercancel", endWizDrag);
+    });
 
     document.addEventListener("click", evt => {
       if (_wizSuppressClick && evt && evt.target && evt.target.closest && evt.target.closest("#wizardJapanMapSvg")) {
@@ -316,7 +323,7 @@
       }
     }, true);
 
-    document.addEventListener("wheel", evt => {
+    const onWizWheel = evt => {
       const svg = evt && evt.target && evt.target.closest ? evt.target.closest("#wizardJapanMapSvg") : null;
       if (!svg) return;
       evt.preventDefault();
@@ -339,6 +346,10 @@
         vw: nextW,
         vh: nextH
       });
-    }, { passive: false });
+    };
+    const wizWheelRoot = (typeof document.getElementById === "function" && document.getElementById("wizardMapPickerWrap")) || document;
+    if (typeof wizWheelRoot.addEventListener === "function") {
+      wizWheelRoot.addEventListener("wheel", onWizWheel, { passive: false });
+    }
   }
 })();

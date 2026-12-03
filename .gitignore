@@ -8,3 +8,7 @@ desktop.ini
 npm-debug.log*
 .vscode/
 .idea/
+
+# Agent skills & local AI artifacts
+.agents/
+.agent/

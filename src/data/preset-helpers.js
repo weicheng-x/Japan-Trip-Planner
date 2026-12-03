@@ -12,16 +12,11 @@ window.PRESET_CATALOG_META = [
 ];
 
 (function() {
-  const DOW_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  const DOW_JA = ["日", "月", "火", "水", "木", "金", "土"];
+  const DOW_EN = window.DOW_EN || ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const DOW_JA = window.DOW_JA || ["日", "月", "火", "水", "木", "金", "土"];
 
   function addDaysYmd(baseYmd, offset) {
-    const p = String(baseYmd).split("-").map(Number);
-    const dt = new Date(p[0], (p[1] || 1) - 1, (p[2] || 1) + offset);
-    const y = dt.getFullYear();
-    const m = String(dt.getMonth() + 1).padStart(2, "0");
-    const d = String(dt.getDate()).padStart(2, "0");
-    return { ymd: `${y}-${m}-${d}`, dowIdx: dt.getDay() };
+    return window.addDaysYmd(baseYmd, offset);
   }
 
   function buildBilingualDays(startDate, specs) {
@@ -308,8 +303,8 @@ window.PRESET_CATALOG_META = [
       subtitleJa: `カスタム${daysCount}日間プラン（${cityTrailJa}）• 自由に編集可能`,
       selectedPassId: "none",
       passStartDay: 1,
-      dataEn: { days: enDays, hotels: enHotels, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en, weather: {} },
-      dataJa: { days: jaDays, hotels: jaHotels, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja, weather: {} }
+      dataEn: { days: enDays, hotels: enHotels, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en },
+      dataJa: { days: jaDays, hotels: jaHotels, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja }
     };
   };
 })();

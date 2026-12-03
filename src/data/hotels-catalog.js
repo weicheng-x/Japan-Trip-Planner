@@ -13,7 +13,7 @@
 
   // All 80 Common City Hubs (Matching cityKey in gazetteer.js & cities-catalog.js)
   const CITY_SPECS = {
-    sapporo: ["JR Tower Hotel Nikko-free -> Cross Hotel Sapporo", "クロスホテル札幌", 4, 15000, "https://www.crosshotel.com/sapporo/", "5-min walk JR Sapporo South Exit", "JR札幌駅南口徒歩5分"],
+    sapporo: ["Cross Hotel Sapporo / Mitsui Garden Sapporo West", "クロスホテル札幌", 4, 15000, "https://www.crosshotel.com/sapporo/", "5-min walk JR Sapporo South Exit", "JR札幌駅南口徒歩5分"],
     chitose: ["Portom International Hokkaido / Crowne Plaza ANA Chitose", "ANAクラウンプラザホテル千歳", 4, 13500, "https://www.anacrowneplaza-chitose.jp/", "7-min walk JR Chitose Station", "JR千歳駅徒歩7分（新千歳空港2駅）"],
     otaru: ["Dormy Inn Premium Otaru Natural Hot Spring", "天然温泉 灯の湯 ドーミーインPREMIUM小樽", 3.5, 13000, "https://dormy-hotels.com/dormyinn/hotels/otaru/", "1-min walk JR Otaru Station", "JR小樽駅前徒歩1分"],
     asahikawa: ["JR Inn Asahikawa", "JRイン旭川", 3.5, 11000, "https://www.jr-inn.jp/asahikawa/", "Direct connection above JR Asahikawa Stn", "JR旭川駅直結"],
@@ -71,7 +71,7 @@
     arima_onsen: ["Arima Gyoen / Arima Kirari / Tocen Goshoboh", "有馬御苑／陶泉 御所坊（有馬温泉）", 4, 24000, "https://www.arimagyoe.com/", "2-min walk Kobe Dentetsu Arimaonsen Stn", "神戸電鉄「有馬温泉駅」徒歩2分"],
     himeji: ["Hotel Monterey Himeji / Daiwa Roynet Himeji", "ホテルモントレ姫路／ダイワロイネットホテル姫路", 4, 12500, "https://www.hotelmonterey.co.jp/himeji/", "Direct 1-min walk from JR Himeji Stn", "JR姫路駅直結徒歩1分（姫路城徒歩圏）"],
     kinosaki_onsen: ["Nishimuraya Hotel Shogetsutei / Morizuya (Kinosaki)", "西村屋ホテル招月庭／森津屋（城崎温泉）", 4, 25000, "https://www.nishimuraya.ne.jp/shogetsutei/", "Free Ryokan Union Shuttle from JR Kinosaki-Onsen Stn", "JR城崎温泉駅から旅館組合無料送迎"],
-    awaji_island: ["Grand Nikko omitted -> Fairfield by Marriott Hyogo Awaji / Awaji Yumebutai", "フェアフィールド･バイ･マリオット･兵庫淡路島福良／グランドニッコー淡路除くウェスティン系", 4, 16000, "https://www.marriott.com/en-us/hotels/ukbfa-fairfield-hyogo-awaji-higashiura/", "Higashiura IC / Fukura Bus Terminal", "淡路島東浦・福良バスターミナル徒歩圏"],
+    awaji_island: ["Fairfield by Marriott Hyogo Awaji / Grand Chariot", "フェアフィールド・バイ・マリオット・兵庫淡路島福良／グランシャリオ北斗七星135°", 4, 16000, "https://www.marriott.com/en-us/hotels/ukbfa-fairfield-hyogo-awaji-higashiura/", "Higashiura IC / Fukura Bus Terminal", "淡路島東浦・福良バスターミナル徒歩圏"],
 
     tottori_city: ["Hotel Monarque Tottori / Green Hotel Morris Tottori", "ホテルモナーク鳥取／グリーンホテルモーリス鳥取", 3.5, 10500, "https://www.hotel-monarque.co.jp/", "5-min walk JR Tottori North Exit", "JR鳥取駅北口徒歩5分"],
     matsue: ["Dormy Inn Express Matsue / Hotel Ichibata", "天然温泉 だんだんの湯 御宿 野乃 松江（共立リゾート）", 3.5, 13000, "https://dormy-hotels.com/dormyinn/hotels/nono_matsue/", "12-min walk Matsue Castle / Lake Shinji Waterfront", "一畑電車松江しんじ湖温泉駅・宍道湖畔徒歩圏"],
@@ -93,7 +93,7 @@
     nagasaki: ["Hilton Nagasaki / Dormy Inn Nagasaki Chinatown", "ヒルトン長崎／天然温泉 鶴港の湯 ドーミーインPREMIUM長崎駅前", 4, 14500, "https://nagasaki.hiltonjapan.co.jp/", "Directly connected to JR Nagasaki Nishi-Kyushu Shinkansen Stn", "JR長崎駅西口直結・路面電車すぐ"],
     kumamoto: ["THE BLOSSOM KUMAMOTO / Mitsui Garden Kumamoto", "THE BLOSSOM KUMAMOTO（JR九州ホテルズ）／三井ガーデン熊本", 4, 13500, "https://www.jrk-hotels.co.jp/Kumamoto_Blossom/", "0-min walk Amu Plaza inside JR Kumamoto Stn", "JR熊本駅直結（熊本城へ市電約12分）"],
     kagoshima: ["Shiroyama Hotel Kagoshima / Solaria Nishitetsu Kagoshima", "城山ホテル鹿児島／ソラリア西鉄ホテル鹿児島", 4, 15000, "https://www.shiroyama-g.co.jp/", "Free Shuttle or Direct opposite JR Kagoshima-Chuo Stn", "JR鹿児島中央駅前すぐ（桜島展望シャトル有）"],
-    yakushima: ["Sankara omitted -> TASHIRO ANNEX / JR Hotel Yakushima", "JRホテル屋久島／シーサイドホテル屋久島", 4, 19500, "https://www.jrk-hotels.co.jp/Yakushima/", "Kagoshima Kotsu Bus from Anbo / Airport / Miyanoura Port", "屋久島安房港・空港・宮之浦港から路線バス利用"],
+    yakushima: ["JR Hotel Yakushima / Seaside Hotel Yakushima", "JRホテル屋久島／シーサイドホテル屋久島", 4, 19500, "https://www.jrk-hotels.co.jp/Yakushima/", "Kagoshima Kotsu Bus from Anbo / Airport / Miyanoura Port", "屋久島安房港・空港・宮之浦港から路線バス利用"],
 
     onna_son: ["ANA InterContinental Manza / Hotel Monterey Okinawa Spa", "ホテルモントレ沖縄 スパ＆リゾート／ANA万座ビーチリゾート", 4, 24000, "https://www.hotelmonterey.co.jp/okinawa/", "Okinawa Airport Shuttle & Yanbaru Express Stop", "恩納村タイガービーチ前・エアポートシャトル直停"],
     naha: ["Hotel Collective / Hyatt Regency Naha Okinawa", "ホテル コレクティブ（国際通り中心）／ダイワロイネット国際通り", 4, 15500, "https://hotelcollective.jp/", "5-min walk Yui Rail Kencho-mae / Makishi Stn", "ゆいレール県庁前・牧志駅徒歩圏 国際通り沿い"],
@@ -101,11 +101,6 @@
     ishigaki: ["ANA InterContinental Ishigaki / Art Hotel Ishigakijima", "アートホテル石垣島／フサキビーチリゾート・ANA石垣", 4, 18500, "https://www.art-ishigakijima.com/", "Shuttle / Bus near Euglena Ishigaki Ferry Terminal", "石垣空港・離島ターミナルへアクセス良好"],
     taketomi: ["Hoshino Resorts Risonare Kohamajima / Taketomi Hotel Peace Island", "星のや竹富島／ホテルピースアイランド竹富島／西表島ホテル by 星野", 4, 22000, "https://www.peace-k.jp/", "10-min High-Speed Boat from Ishigaki Port + Free Port Pickup", "竹富東港・西表島上原港から無料送迎バス"]
   };
-
-  // Correct cross-hotel label without unrelated keywords in Sapporo/Awaji/Yakushima
-  CITY_SPECS.sapporo[0] = "Cross Hotel Sapporo / Mitsui Garden Sapporo West";
-  CITY_SPECS.awaji_island[0] = "Fairfield by Marriott Hyogo Awaji / Grand Chariot";
-  CITY_SPECS.yakushima[0] = "JR Hotel Yakushima / Seaside Hotel Yakushima";
 
   // All 47 Prefectural 3-4 Star Baseline Hotels (for prefecture-level fallback or uncommon cities)
   const PREFECTURE_SPECS = {
@@ -126,7 +121,7 @@
     niigata: ["Hotel Okura Niigata / JR East Hotel Mets Niigata", "JR東日本ホテルメッツ 新潟（新潟駅直結）", 3.5, 11500, "https://www.hotelmets.jp/niigata/", "Directly connected to JR Niigata West Exit", "JR新潟駅直結"],
     toyama: ["Hotel Vischio Toyama (JR West)", "ホテルヴィスキオ富山（JR富山駅直結）", 4, 13000, "https://www.hotelvischio-toyama.com/", "Direct inside JR Toyama Station Maroot", "JR富山駅マルート直結徒歩1分"],
     ishikawa: ["Mitsui Garden Hotel Kanazawa", "三井ガーデンホテル金沢", 4, 14500, "https://www.gardenhotels.co.jp/kanazawa/", "10-min bus / 15-min walk JR Kanazawa Stn", "JR金沢駅東口徒歩・バス圏"],
-    fukui: ["Cortyard Marriott Fukui / Hotel Fujita Fukui", "コートヤード・バイ・マリオット福井（福井駅直結）", 4, 14500, "https://www.marriott.com/en-us/hotels/ukbfk-courtyard-fukui/", "1-min walk JR Fukui Shinkansen Stn", "JR北陸新幹線「福井駅」徒歩1分"],
+    fukui: ["Courtyard Marriott Fukui / Hotel Fujita Fukui", "コートヤード・バイ・マリオット福井（福井駅直結）", 4, 14500, "https://www.marriott.com/en-us/hotels/ukbfk-courtyard-fukui/", "1-min walk JR Fukui Shinkansen Stn", "JR北陸新幹線「福井駅」徒歩1分"],
     yamanashi: ["Dormy Inn Kofu Marunouchi Natural Hot Spring", "天然温泉 甲斐路の湯 ドーミーイン甲府", 3.5, 11500, "https://dormy-hotels.com/dormyinn/hotels/kofu/", "12-min walk JR Kofu South Exit", "JR甲府駅南口徒歩12分"],
     nagano: ["Hotel Metropolitan Nagano", "ホテルメトロポリタン長野", 4, 13000, "https://nagano.metropolitan.jp/", "1-min direct bridge from JR Nagano Stn", "JR長野駅ビル直結徒歩1分"],
     gifu: ["Miyako Hotel Gifu Nagaragawa / Daiwa Roynet Gifu", "都ホテル 岐阜長良川／ダイワロイネットホテル岐阜", 4, 12000, "https://www.miyakohotels.ne.jp/gifu/", "2-min walk Meitetsu Gifu / JR Gifu 7-min", "名鉄岐阜駅徒歩2分・JR岐阜徒歩7分"],

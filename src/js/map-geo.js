@@ -3,7 +3,7 @@
 (function() {
   let _locCache = { sig: "", result: null };
   let _lastDynamicMuniSig = "";
-  let _muniLodCache = { sig: "", res: null };
+  const _muniLodCacheByNs = new Map();
   const _gazMatcherCache = typeof WeakMap !== "undefined" ? new WeakMap() : null;
   const _gazMatchCache = new Map();
 
@@ -106,25 +106,23 @@
     return window.findMatchingGazetteerStops((d && d.routeEn) || "");
   }
 
-  window.getMatchedJapanLocations = function() {
-    const days = (window.curData && window.curData().days) || [];
-    const customLocs = Array.isArray(state.customMapLocations) ? state.customMapLocations : [];
+  window.resolveMatchedJapanLocations = function(daysArg, customLocsArg, scopeModeArg, langArg) {
+    const days = Array.isArray(daysArg) ? daysArg : ((window.curData && window.curData().days) || []);
+    const customLocs = Array.isArray(customLocsArg)
+      ? customLocsArg
+      : (Array.isArray(state.customMapLocations) ? state.customMapLocations : []);
+    const scopeMode = scopeModeArg !== undefined ? scopeModeArg : (state.mapScopeMode || "schedule");
+    const lang = langArg !== undefined ? langArg : (state.lang || "en");
+
     const sig = [
-      state.lang || "en",
-      state.mapScopeMode || "schedule",
+      lang,
+      scopeMode,
       customLocs.join("\x01"),
       days.map(d => `${d.day}\x01${d._regionOverridden ? "1" : "0"}\x01${d.region || ""}\x01${d.routeJp || ""}\x01${d.hotel || ""}\x01${d.routeEn || ""}`).join("\x02")
     ].join("\x03");
 
     if (_locCache.sig === sig && Array.isArray(_locCache.result)) {
-      days.forEach((d, i) => {
-        const meta = _locCache.dayFlags && _locCache.dayFlags[i];
-        if (meta) {
-          d._unrecognizedPlace = meta.unrec;
-          d._unrecognizedRaw = meta.raw;
-        }
-      });
-      return _locCache.result;
+      return { stops: _locCache.result, dayUnrecognizedByDayNum: _locCache.dayUnrecognizedByDayNum || {} };
     }
 
     const matchedMap = new Map();
@@ -160,20 +158,16 @@
       });
     }
 
-    const dayFlags = [];
-    if (!state.mapScopeMode || state.mapScopeMode === "schedule") {
-      days.forEach((d, i) => {
+    const dayUnrecognizedByDayNum = {};
+    if (!scopeMode || scopeMode === "schedule") {
+      days.forEach(d => {
         const dayMatches = getStopsForDayStrict(d);
         if (dayMatches.length > 0) {
-          d._unrecognizedPlace = false;
-          d._unrecognizedRaw = "";
-          dayFlags[i] = { unrec: false, raw: "" };
+          dayUnrecognizedByDayNum[d.day] = { unrecognized: false, raw: "" };
           dayMatches.forEach(g => addStop(g));
         } else {
           const labelRaw = (d.region && d.region.trim()) ? d.region.trim() : (d.routeJp || `Day ${d.day}`);
-          d._unrecognizedPlace = true;
-          d._unrecognizedRaw = labelRaw;
-          dayFlags[i] = { unrec: true, raw: labelRaw };
+          dayUnrecognizedByDayNum[d.day] = { unrecognized: true, raw: labelRaw };
           const unrecDayId = "unrec_day_" + d.day;
           matchedMap.set(unrecDayId, {
             id: unrecDayId, prefId: "tokyo",
@@ -196,8 +190,12 @@
     );
     const list = baseList.filter(s => !isPrefNamedGenericShi(s) || !prefsWithNonGenericStop.has(s.prefId));
 
-    _locCache = { sig, dayFlags, result: list };
-    return list;
+    _locCache = { sig, dayUnrecognizedByDayNum, result: list };
+    return { stops: list, dayUnrecognizedByDayNum };
+  };
+
+  window.getMatchedJapanLocations = function() {
+    return window.resolveMatchedJapanLocations().stops;
   };
 
   function isTokyoOnlySet(stops) {
@@ -401,10 +399,12 @@
     }
     if (visPrefs.length === 0) return { html: "", sig: "empty" };
 
+    const ns = cfg.cacheNamespace || "default";
     const lodTier = box.vw < 45 ? 4 : (box.vw < 85 ? 3 : (box.vw < 145 ? 2 : 1));
     const sigExtra = cfg.sigExtra ? `|${cfg.sigExtra}` : "";
-    const sig = `${visPrefs.sort().join(",")}|${lodTier}|${Math.round(box.vx / 20)},${Math.round(box.vy / 20)}${sigExtra}|${en ? "en" : "ja"}`;
-    if (_muniLodCache.sig === sig && _muniLodCache.res) return _muniLodCache.res;
+    const sig = `${ns}|${visPrefs.sort().join(",")}|${lodTier}|${Math.round(box.vx / 20)},${Math.round(box.vy / 20)}${sigExtra}|${en ? "en" : "ja"}`;
+    const nsCache = _muniLodCacheByNs.get(ns);
+    if (nsCache && nsCache.sig === sig && nsCache.res) return nsCache.res;
 
     const polyStroke = Math.max(0.14, Math.min(cfg.maxStroke || 0.62, box.vw / (cfg.strokeDivisor || 250))).toFixed(2);
     const lblSizeNum = Math.max(0.95, Math.min(4.0, box.vw / 46));
@@ -471,12 +471,13 @@
       html: polys.join("") + labelsHtml.join(""),
       sig
     };
-    _muniLodCache = { sig, res: out };
+    _muniLodCacheByNs.set(ns, { sig, res: out });
     return out;
   };
 
   window.buildDynamicCityLayerContent = function(box, en, focusedPrefId) {
     return window.renderMunicipalityLodLayer({
+      cacheNamespace: "overview",
       box,
       en,
       focusedPrefId,

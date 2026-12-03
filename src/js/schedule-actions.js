@@ -1,11 +1,6 @@
 // Tab 2 Schedule Domain Actions: Day Add/Map-Sync, 3-4 Star Hotel Auto-Default, Drag-and-Drop Reorder & Time Slots
 
 (function() {
-  function refreshActiveOrAll() {
-    if (typeof window.renderActiveViews === "function") window.renderActiveViews();
-    else if (typeof window.renderAll === "function") window.renderAll();
-  }
-
   function shiftExpandedDaysOnInsert(insertDay1Based) {
     const next = {};
     Object.keys(state.expandedDays || {}).forEach(k => {
@@ -35,25 +30,9 @@
   }
 
   window.reindexDatesKeepingStart = function() {
-    const startDt = window.parseDateLocal(state.startDate || "2026-10-21") || new Date(2026, 9, 21);
-    const enDays = state.dataEn.days || [];
-    const jaDays = state.dataJa.days || [];
-    for (let i = 0; i < enDays.length; i++) {
-      const dt = new Date(startDt.getFullYear(), startDt.getMonth(), startDt.getDate() + i);
-      const ymd = window.formatDateYMD(dt);
-      const dowIdx = dt.getDay();
-      enDays[i].day = i + 1;
-      enDays[i].date = ymd;
-      enDays[i].dow = window.DOW_EN[dowIdx];
-      if (jaDays[i]) {
-        jaDays[i].day = i + 1;
-        jaDays[i].date = ymd;
-        jaDays[i].dow = window.DOW_JA[dowIdx];
-      }
-    }
-    const finalDt = new Date(startDt.getFullYear(), startDt.getMonth(), startDt.getDate() + Math.max(0, enDays.length - 1));
-    state.startDate = window.formatDateYMD(startDt);
-    state.endDate = window.formatDateYMD(finalDt);
+    const range = window.reindexDayDates(state.dataEn.days || [], state.dataJa.days || [], state.startDate || "2026-10-21");
+    state.startDate = range.startDate;
+    state.endDate = range.endDate;
   };
 
   window.addItineraryDay = function() {
@@ -97,7 +76,7 @@
     const funAmt = cleanBlank ? 0 : 8000;
     const transitAmt = cleanBlank ? 0 : 1500;
 
-    enDays.push({
+    enDays.push(window.createTripDay({
       day: newNum, dow: "Mon", date: state.endDate || state.startDate,
       region: regionEn,
       _regionOverridden: true,
@@ -105,12 +84,9 @@
       routeEn: defH ? `${defH.stars || 4}★ Hotel: ${hotelEn} (${defH.accessEn})` : "Explore local attractions & dining",
       stay: stayRate,
       travelBase: transitAmt,
-      travelActualAdd: 0,
       fun: funAmt,
       hotel: hotelEn,
       hotelUrl,
-      passCovered: false,
-      needsAttention: false,
       jrOnly: transitAmt,
       totalAllLegs: transitAmt,
       legs: cleanBlank ? [] : [`Local transit in ${regionEn} (¥1,500 est.)`],
@@ -118,9 +94,9 @@
         ? `Defaulted to curated ${defH.stars || 4}★ stay: ${hotelEn}. Drag-and-drop in Tab 2 to reorder this day anytime.`
         : "Edit hotel, transit & daily activities in Tab 2 anytime.",
       timeSlots: cleanBlank ? [] : undefined
-    });
+    }));
 
-    jaDays.push({
+    jaDays.push(window.createTripDay({
       day: newNum, dow: "月", date: state.endDate || state.startDate,
       region: regionJa,
       _regionOverridden: true,
@@ -128,12 +104,9 @@
       routeEn: defH ? `${defH.stars || 4}★ホテル目安：${hotelJa}（${defH.accessJa}）` : "ご当地グルメ＆観光散策",
       stay: stayRate,
       travelBase: transitAmt,
-      travelActualAdd: 0,
       fun: funAmt,
       hotel: hotelJa,
       hotelUrl,
-      passCovered: false,
-      needsAttention: false,
       jrOnly: transitAmt,
       totalAllLegs: transitAmt,
       legs: cleanBlank ? [] : [`${regionJa} 現地移動（約¥1,500）`],
@@ -141,7 +114,7 @@
         ? `標準${defH.stars || 4}★ホテル「${hotelJa}」を自動設定しました。タブ2でドラッグ並べ替えも可能です。`
         : "日程・宿泊・費用はタブ2からいつでも変更できます。",
       timeSlots: cleanBlank ? [] : undefined
-    });
+    }));
 
     window.reindexDatesKeepingStart();
     window.ensureAllDaysHaveTimeSlots();
@@ -177,47 +150,43 @@
     const refJa = state.dataJa.days[idx] || {};
     const isClean = isCleanBlankTrip(state.dataEn.days) || (state.activePreset === "__draft__" && (Number(refEn.stay) || 0) === 0 && (Number(refEn.fun) || 0) === 0);
     const newNum = idx + 2;
-    state.dataEn.days.splice(idx + 1, 0, {
+    state.dataEn.days.splice(idx + 1, 0, window.createTripDay({
       day: newNum, dow: "Mon", date: refEn.date || state.startDate,
       region: refEn.region || "Tokyo",
       routeJp: `${refEn.region || "Tokyo"} Exploration Day`,
       routeEn: "Inserted custom sightseeing & dining day",
       stay: isClean ? 0 : (refEn.stay || 12000),
       travelBase: isClean ? 0 : 1500,
-      travelActualAdd: 0,
       fun: isClean ? 0 : 8000,
       hotel: refEn.hotel || "Hotel Base", hotelUrl: refEn.hotelUrl || "",
-      passCovered: false, needsAttention: false,
       jrOnly: isClean ? 0 : 1500,
       totalAllLegs: isClean ? 0 : 1500,
       legs: isClean ? [] : ["Local Transit (¥1,500)"],
       tip: "Edit this inserted day's route, hotel, or costs anytime.",
       timeSlots: isClean ? [] : undefined
-    });
+    }));
     if (state.dataJa.days) {
-      state.dataJa.days.splice(idx + 1, 0, {
+      state.dataJa.days.splice(idx + 1, 0, window.createTripDay({
         day: newNum, dow: "月", date: refJa.date || state.startDate,
         region: refJa.region || "東京",
         routeJp: `${refJa.region || "東京"} 観光・追加日`,
         routeEn: "自由散策・ご当地グルメ・現地移動",
         stay: isClean ? 0 : (refJa.stay || 12000),
         travelBase: isClean ? 0 : 1500,
-        travelActualAdd: 0,
         fun: isClean ? 0 : 8000,
         hotel: refJa.hotel || "ホテル拠点", hotelUrl: refJa.hotelUrl || "",
-        passCovered: false, needsAttention: false,
         jrOnly: isClean ? 0 : 1500,
         totalAllLegs: isClean ? 0 : 1500,
         legs: isClean ? [] : ["現地移動（¥1,500）"],
         tip: "追加した日程のルート・ホテル・予算を自由に編集できます。",
         timeSlots: isClean ? [] : undefined
-      });
+      }));
     }
     shiftExpandedDaysOnInsert(newNum);
     window.reindexDatesKeepingStart();
     window.ensureAllDaysHaveTimeSlots();
     window.saveState();
-    refreshActiveOrAll();
+    window.refreshActiveViews();
     window.showToast(window.isEn() ? `➕ Inserted new day after Day ${idx + 1}` : `➕ Day ${idx + 1} の後に新しい日程を挿入しました`);
   };
 
@@ -244,7 +213,7 @@
     if (!state.expandedDays || typeof state.expandedDays !== "object") state.expandedDays = {};
     state.expandedDays[idx + 2] = true;
     window.saveState();
-    refreshActiveOrAll();
+    window.refreshActiveViews();
     window.showToast(window.isEn() ? `📋 Duplicated Day ${idx + 1} → Day ${idx + 2}` : `📋 Day ${idx + 1} を複製しました（Day ${idx + 2}）`);
   };
 
@@ -275,7 +244,7 @@
 
     window.reindexDatesKeepingStart();
     window.saveState();
-    refreshActiveOrAll();
+    window.refreshActiveViews();
     window.showToast(window.isEn()
       ? `↕ Moved Day ${fromIdx + 1} → Day ${toIdx + 1}`
       : `↕ Day ${fromIdx + 1} を Day ${toIdx + 1} へ移動しました`);
@@ -305,7 +274,7 @@
         state.passStartDay = Math.max(1, Math.min(state.dataEn.days.length, parseInt(state.passStartDay, 10) || 1));
         window.reindexDatesKeepingStart();
         window.saveState();
-        refreshActiveOrAll();
+        window.refreshActiveViews();
         window.showToast(en ? `🗑️ Deleted Day ${idx + 1}` : `🗑️ Day ${idx + 1} を削除しました`);
       },
       en ? "Delete Day" : "削除"
@@ -334,7 +303,7 @@
     }
     if (inp) inp.value = "";
     window.saveState();
-    refreshActiveOrAll();
+    window.refreshActiveViews();
     window.showToast(en ? `🚆 Added transit leg to Day ${d.day}` : `🚆 Day ${d.day} に移動区間を追加しました`);
   };
 
@@ -354,7 +323,7 @@
       }
     }
     window.saveState();
-    refreshActiveOrAll();
+    window.refreshActiveViews();
     window.showToast(en ? "🗑️ Removed transit leg" : "🗑️ 移動区間を削除しました");
   };
 
@@ -403,7 +372,7 @@
 
     state.manualMapZoom = null;
     window.saveState();
-    refreshActiveOrAll();
+    window.refreshActiveViews();
     if (disCur && disCur.corrected) {
       window.showToast(en
         ? `📍 Auto-set to "${finalCur}" (change prefecture in brackets to switch cities)${hotelMsg}`
@@ -427,7 +396,7 @@
     }
     state.manualMapZoom = null;
     window.saveState();
-    refreshActiveOrAll();
+    window.refreshActiveViews();
     window.showToast(window.isEn() ? `📍 Updated Day ${idx + 1} route & re-centered Map` : `📍 Day ${idx + 1} のルートを更新し日本地図を再調整しました`);
   };
 
@@ -444,6 +413,6 @@
       }
     }
     window.saveState();
-    refreshActiveOrAll();
+    window.refreshActiveViews();
   };
 })();

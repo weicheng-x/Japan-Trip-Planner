@@ -5,6 +5,7 @@
   "main": "electron/main.js",
   "scripts": {
     "start": "electron .",
+    "check": "node scripts/check-syntax.js",
     "test": "node scripts/test-planner.js",
     "smoke": "electron . --smoke-test",
     "build:html": "node scripts/build-standalone.js",
@@ -28,7 +29,9 @@
       "output": "dist"
     },
     "files": [
-      "electron/**/*",
+      "electron/main.js",
+      "electron/preload.js",
+      "electron/icon.ico",
       "src/**/*",
       "package.json"
     ],

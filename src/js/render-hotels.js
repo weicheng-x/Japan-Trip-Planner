@@ -1,10 +1,7 @@
 // Tab 3: Hotel & Accommodation Ledger (Full Inline Editing, Date Auto-Chaining & Clean Day Sync)
 
 function shiftHotelYmd(ymd, deltaDays) {
-  const dt = window.parseDateLocal(String(ymd || "").split("(")[0].trim());
-  if (!dt) return ymd || "";
-  const shifted = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + deltaDays);
-  return window.formatDateYMD(shifted);
+  return window.shiftDateStringPreservingNote(String(ymd || "").split("(")[0].trim(), deltaDays);
 }
 
 window.addCustomHotel = function() {
@@ -54,7 +51,7 @@ window.addCustomHotel = function() {
   if (nameInp) nameInp.value = "";
   if (urlInp) urlInp.value = "";
   window.saveState();
-  window.refreshActiveViews ? window.refreshActiveViews() : window.renderAll();
+  window.refreshActiveViews();
   window.showToast(en ? `🏨 Added "${name}" (${nights}N: ${checkIn} → ${checkOut})` : `🏨 「${name}」（${nights}泊：${checkIn} → ${checkOut}）を追加しました`);
 };
 
@@ -71,7 +68,7 @@ window.moveHotelOrder = function(idx, delta) {
     arr.forEach((h, i) => { h.order = i + 1; });
   });
   window.saveState();
-  window.refreshActiveViews ? window.refreshActiveViews() : window.renderAll();
+  window.refreshActiveViews();
   window.showToast(window.isEn() ? "↕ Reordered hotel stay" : "↕ ホテルの順番を入れ替えました");
 };
 
@@ -82,7 +79,7 @@ window.deleteHotelStay = function(idx) {
   state.dataEn.hotels.forEach((h, i) => { h.order = i + 1; });
   state.dataJa.hotels.forEach((h, i) => { h.order = i + 1; });
   window.saveState();
-  window.refreshActiveViews ? window.refreshActiveViews() : window.renderAll();
+  window.refreshActiveViews();
   window.showToast(window.isEn() ? "🗑️ Removed hotel stay" : "🗑️ ホテルを削除しました");
 };
 
@@ -143,7 +140,7 @@ window.updateHotelField = function(idx, field, val) {
     if (curHotels[idx]) curHotels[idx][field] = val;
   }
   window.saveState();
-  window.refreshActiveViews ? window.refreshActiveViews() : window.renderAll();
+  window.refreshActiveViews();
 };
 
 window.syncHotelsToDailyBudget = function() {
@@ -177,7 +174,7 @@ window.syncHotelsToDailyBudget = function() {
   applySync(enHotels, state.dataEn.days || []);
   applySync(jaHotels, state.dataJa.days || []);
   window.saveState();
-  window.refreshActiveViews ? window.refreshActiveViews() : window.renderAll();
+  window.refreshActiveViews();
   window.showToast(window.isEn()
     ? "🔄 Synced Hotel Names, Official Links, Nights & Rates to Daily Schedule!"
     : "🔄 ホテル名・公式URL・宿泊数・単価を日別スケジュールへ反映しました！");

@@ -565,8 +565,8 @@
       subtitleJa: "2027年3月27日(土)〜4月6日(火) • 11日間（5拠点10泊）• 東京・修善寺・彦根・京都・大阪・神戸",
       selectedPassId: "none",
       passStartDay: 4,
-      dataEn: { days: enDays, hotels: enHotels, food: food.en, access: access.en, guides: guides.en, prep: prep.en, weather: {} },
-      dataJa: { days: jaDays, hotels: jaHotels, food: food.ja, access: access.ja, guides: guides.ja, prep: prep.ja, weather: {} }
+      dataEn: { days: enDays, hotels: enHotels, food: food.en, access: access.en, guides: guides.en, prep: prep.en },
+      dataJa: { days: jaDays, hotels: jaHotels, food: food.ja, access: access.ja, guides: guides.ja, prep: prep.ja }
     };
   };
 })();

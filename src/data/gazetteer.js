@@ -79,8 +79,10 @@
     return Object.assign({}, p, { x: pt.x, y: pt.y });
   });
 
+  const PREF_BY_ID = new Map(window.JAPAN_PREFECTURES.map(p => [p.id, p]));
+
   window.getPrefectureById = function(prefId) {
-    return (window.JAPAN_PREFECTURES || []).find(p => p.id === prefId) || null;
+    return PREF_BY_ID.get(prefId) || null;
   };
 
   // Specific Cities & Islands (each un-lumped with real lat/lng projected onto MLIT boundaries)
@@ -189,7 +191,7 @@
     { id: "dazaifu", prefId: "fukuoka", cityKey: "fukuoka", keys: ["dazaifu", "yanagawa", "itoshima", "太宰府", "柳川", "糸島"], nameEn: "Dazaifu", nameJa: "太宰府", regionKey: "Kyushu", lat: 33.52, lng: 130.53 },
     { id: "beppu", prefId: "oita", cityKey: "beppu", keys: ["beppu", "jigoku", "umi jigoku", "kannawa", "別府", "地獄めぐり", "鉄輪"], nameEn: "Beppu", nameJa: "別府", regionKey: "Kyushu", lat: 33.28, lng: 131.50 },
     { id: "yufuin", prefId: "oita", cityKey: "yufuin", keys: ["yufuin", "yufu", "kinrinko", "yunotsubo", "由布院", "湯布院", "金鱗湖"], nameEn: "Yufuin", nameJa: "由布院", regionKey: "Kyushu", lat: 33.26, lng: 131.35 },
-    { id: "kurokawa", prefId: "kumamoto", cityKey: "kurokawa_onsen", keys: ["kurokawa", "kurokawa onsen", "nyuto tegata", "黒川温泉"], nameEn: "Kurokawa Onsen", nameJa: "黒川温泉", regionKey: "Kyushu", lat: 33.08, lng: 131.14 },
+    { id: "kurokawa", prefId: "kumamoto", cityKey: "kurokawa_onsen", keys: ["kurokawa", "kurokawa onsen", "黒川温泉"], nameEn: "Kurokawa Onsen", nameJa: "黒川温泉", regionKey: "Kyushu", lat: 33.08, lng: 131.14 },
     { id: "nagasaki", prefId: "nagasaki", cityKey: "nagasaki", keys: ["nagasaki", "dejima", "glover", "huis ten bosch", "inariyama", "hashima", "長崎", "出島", "グラバー", "ハウステンボス"], nameEn: "Nagasaki", nameJa: "長崎", regionKey: "Kyushu", lat: 32.75, lng: 129.88 },
     { id: "kumamoto", prefId: "kumamoto", cityKey: "kumamoto", keys: ["kumamoto", "aso", "mount aso", "mt aso", "kusasenri", "suizenji", "daikanbo", "熊本", "阿蘇", "草千里", "水前寺"], nameEn: "Kumamoto / Mt. Aso", nameJa: "熊本・阿蘇", regionKey: "Kyushu", lat: 32.80, lng: 130.71 },
     { id: "kagoshima", prefId: "kagoshima", cityKey: "kagoshima", keys: ["kagoshima", "sakurajima", "ibusuki", "kirishima", "senganen", "鹿児島", "桜島", "指宿", "霧島"], nameEn: "Kagoshima", nameJa: "鹿児島", regionKey: "Kyushu", lat: 31.59, lng: 130.56 },

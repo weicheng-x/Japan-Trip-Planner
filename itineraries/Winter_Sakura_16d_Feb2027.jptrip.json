@@ -1,9 +1,9 @@
 {
   "schema": "jp-trip-planner-preset-v2",
-  "exportedAt": "2026-12-01T16:56:19.295Z",
+  "exportedAt": "2026-12-03T18:23:24.119Z",
   "appVersion": "3.0.0",
   "preset": {
-    "id": "userpreset_1796144179294_1",
+    "id": "userpreset_1796322204118_1",
     "labelEn": "[Winter] Tokyo, Kawazu Sakura, Fujikawa SA, Kyoto, Kanazawa, Takayama & Kusatsu (16 days)",
     "labelJa": "[冬] 東京・河津桜・富士川SA・京都・金沢・飛騨高山＆草津温泉 (16日間)",
     "startDate": "2027-02-21",
@@ -23,6 +23,8 @@
     "passStartDay": 1,
     "customPassPrice": null,
     "syncedLocalTransit": false,
+    "customMapLocations": [],
+    "mapScopeMode": "schedule",
     "prepDone": {},
     "dataEn": {
       "days": [
@@ -76,9 +78,7 @@
               "category": "meal",
               "desc": "Evening view at Tokyo Metropolitan Gov't Bldg South Deck & yakitori dinner"
             }
-          ],
-          "_unrecognizedPlace": false,
-          "_unrecognizedRaw": ""
+          ]
         },
         {
           "day": 2,
@@ -140,9 +140,7 @@
               "category": "travel",
               "desc": "Evening Fuji Excursion return train to Shinjuku APA Hotel"
             }
-          ],
-          "_unrecognizedPlace": false,
-          "_unrecognizedRaw": ""
+          ]
         },
         {
           "day": 3,
@@ -193,9 +191,7 @@
               "category": "sightseeing",
               "desc": "Sunset panorama from Shibuya Sky 46F rooftop over Tokyo & Mt. Fuji twilight"
             }
-          ],
-          "_unrecognizedPlace": false,
-          "_unrecognizedRaw": ""
+          ]
         },
         {
           "day": 4,
@@ -255,9 +251,7 @@
               "category": "stay",
               "desc": "JR Tokaido Line back via Atami to Shizuoka & check in APA Hotel Shizuoka-eki Kita"
             }
-          ],
-          "_unrecognizedPlace": false,
-          "_unrecognizedRaw": ""
+          ]
         },
         {
           "day": 5,
@@ -310,9 +304,7 @@
               "category": "meal",
               "desc": "Shizuoka dark-broth oden skewers & grilled black hanpen at Aoba Oden Alley (★3.56)"
             }
-          ],
-          "_unrecognizedPlace": false,
-          "_unrecognizedRaw": ""
+          ]
         },
         {
           "day": 6,
@@ -364,9 +356,7 @@
               "category": "meal",
               "desc": "Golden-hour Fushimi Inari Taisha climb, then crispy tonkatsu at Katsukura (★3.64)"
             }
-          ],
-          "_unrecognizedPlace": false,
-          "_unrecognizedRaw": ""
+          ]
         },
         {
           "day": 7,
@@ -426,9 +416,7 @@
               "category": "meal",
               "desc": "Lantern-lit Gion Hanamikoji stroll & Pontocho alley dinner (duck ramen ★3.70)"
             }
-          ],
-          "_unrecognizedPlace": false,
-          "_unrecognizedRaw": ""
+          ]
         },
         {
           "day": 8,
@@ -480,9 +468,7 @@
               "category": "sightseeing",
               "desc": "Scenic Randen tram + bus to Kinkaku-ji Golden Pavilion & return to Kyoto Stn for Nakamura Tokichi matcha (★3.75)"
             }
-          ],
-          "_unrecognizedPlace": false,
-          "_unrecognizedRaw": ""
+          ]
         },
         {
           "day": 9,
@@ -534,9 +520,7 @@
               "category": "sightseeing",
               "desc": "Walk Kenrokuen Garden under iconic winter yukitsuri pine ropes + Kanazawa Castle & Higashi Chaya gold-leaf soft serve (★3.55)"
             }
-          ],
-          "_unrecognizedPlace": false,
-          "_unrecognizedRaw": ""
+          ]
         },
         {
           "day": 10,
@@ -597,9 +581,7 @@
               "category": "meal",
               "desc": "Butcher-direct A5 Hida Wagyu grill & Hoba Miso dinner at Hidagyu Maruaki (Tabelog ★3.69)"
             }
-          ],
-          "_unrecognizedPlace": false,
-          "_unrecognizedRaw": ""
+          ]
         },
         {
           "day": 11,
@@ -650,9 +632,7 @@
               "category": "meal",
               "desc": "Return to Takayama for historic merchant streets, Takayama Jinya & Chuka Soba dinner (★3.74)"
             }
-          ],
-          "_unrecognizedPlace": false,
-          "_unrecognizedRaw": ""
+          ]
         },
         {
           "day": 12,
@@ -705,9 +685,7 @@
               "category": "travel",
               "desc": "JR Shinano to Nagano + Hokuriku Shinkansen to Takasaki & check in APA Hotel Takasaki Ekimae (Gunma Torimeshi dinner ★3.54)"
             }
-          ],
-          "_unrecognizedPlace": false,
-          "_unrecognizedRaw": ""
+          ]
         },
         {
           "day": 13,
@@ -759,9 +737,7 @@
               "category": "sightseeing",
               "desc": "Huge open-air Sainokawara snow hot spring soak, Yubatake dusk lights & return to Takasaki APA"
             }
-          ],
-          "_unrecognizedPlace": false,
-          "_unrecognizedRaw": ""
+          ]
         },
         {
           "day": 14,
@@ -813,9 +789,7 @@
               "category": "meal",
               "desc": "Shibuya / Nakameguro evening stroll & Shinjuku Fuunji tsukemen dinner (★3.86)"
             }
-          ],
-          "_unrecognizedPlace": false,
-          "_unrecognizedRaw": ""
+          ]
         },
         {
           "day": 15,
@@ -866,9 +840,7 @@
               "category": "shopping",
               "desc": "Akihabara electronics/pop-culture browsing & farewell Tokyo Station ramen street / Ginza Hachigou (★3.86)"
             }
-          ],
-          "_unrecognizedPlace": false,
-          "_unrecognizedRaw": ""
+          ]
         },
         {
           "day": 16,
@@ -910,9 +882,7 @@
               "category": "travel",
               "desc": "Airport express train transfer & international flight home"
             }
-          ],
-          "_unrecognizedPlace": false,
-          "_unrecognizedRaw": ""
+          ]
         }
       ],
       "hotels": [
@@ -1928,8 +1898,7 @@
           "title": "Save Official City Metro & Bus PDF Maps (Tab 7)",
           "sub": "Keep offline PDF route maps ready on your phone"
         }
-      ],
-      "weather": {}
+      ]
     },
     "dataJa": {
       "days": [
@@ -3803,11 +3772,10 @@
           "title": "主要都市の公式地下鉄・バス路線図PDF（タブ7）を保存",
           "sub": "スマホに公式路線図PDFを保存しておくと現地移動が快適"
         }
-      ],
-      "weather": {}
+      ]
     },
     "shoppingList": [],
-    "updatedAt": "2026-12-01T16:56:19.295Z",
+    "updatedAt": "2026-12-03T18:23:24.119Z",
     "_activeLangHint": "en"
   }
 }

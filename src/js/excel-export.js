@@ -25,10 +25,22 @@
     if (typeof TextEncoder !== "undefined") {
       return new TextEncoder().encode(str);
     }
-    const utf8 = unescape(encodeURIComponent(str));
-    const arr = new Uint8Array(utf8.length);
-    for (let i = 0; i < utf8.length; i++) arr[i] = utf8.charCodeAt(i);
-    return arr;
+    const bytes = [];
+    for (let i = 0; i < str.length; i++) {
+      let cp = str.charCodeAt(i);
+      if (cp >= 0xD800 && cp <= 0xDBFF && i + 1 < str.length) {
+        const lo = str.charCodeAt(i + 1);
+        if (lo >= 0xDC00 && lo <= 0xDFFF) {
+          cp = ((cp - 0xD800) << 10) + (lo - 0xDC00) + 0x10000;
+          i++;
+        }
+      }
+      if (cp < 0x80) bytes.push(cp);
+      else if (cp < 0x800) bytes.push(0xC0 | (cp >> 6), 0x80 | (cp & 0x3F));
+      else if (cp < 0x10000) bytes.push(0xE0 | (cp >> 12), 0x80 | ((cp >> 6) & 0x3F), 0x80 | (cp & 0x3F));
+      else bytes.push(0xF0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3F), 0x80 | ((cp >> 6) & 0x3F), 0x80 | (cp & 0x3F));
+    }
+    return new Uint8Array(bytes);
   }
 
   function buildZipStore(entries) {
@@ -472,8 +484,10 @@
       shopRows.push(["", en ? "(No shopping items listed)" : "（買い物リストは空です）", "", num(0), intCell(0), num(0), fx(0), ""]);
     } else {
       shopList.forEach(it => {
-        const sub = (Number(it.price) || 0) * (parseInt(it.qty, 10) || 1);
-        shopRows.push([it.bought ? "YES" : "NO", it.name || "", it.store || "", num(it.price), intCell(it.qty || 1), num(sub), fx(sub), it.url || ""]);
+        const p = Math.max(0, Number(it.price) || 0);
+        const q = Math.max(1, parseInt(it.qty, 10) || 1);
+        const sub = p * q;
+        shopRows.push([it.bought ? "YES" : "NO", it.name || "", it.store || "", num(p), intCell(q), num(sub), fx(sub), it.url || ""]);
       });
     }
     shopRows.push([{ v: en ? "Net Shopping Total" : "買い物合計（免税反映後）", s: 3 }, "", "", "", "", num(b.shoppingNet, 6), fx(b.shoppingNet, 7), ""]);
@@ -529,7 +543,9 @@
 
     const bytes = buildZipStore(zipEntries);
     const base64 = bytesToBase64(bytes);
-    const safeBase = (desc || "Japan_Trip_Plan").replace(/[\\/:*?"<>|\[\]]+/g, "_").replace(/\s+/g, "_").replace(/^_+|_+$/g, "").slice(0, 52) || "Japan_Trip_Plan";
+    const safeBase = typeof window.sanitizeFilenameBase === "function"
+      ? window.sanitizeFilenameBase(desc, "Japan_Trip_Plan", 52)
+      : ((desc || "Japan_Trip_Plan").replace(/[\\/:*?"<>|\[\]]+/g, "_").replace(/\s+/g, "_").replace(/^_+|_+$/g, "").slice(0, 52) || "Japan_Trip_Plan");
     const filename = `${safeBase}_${daysList.length}d.xlsx`;
     return { bytes, base64, filename };
   };
@@ -547,15 +563,7 @@
       }
       return;
     }
-    const blob = new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    window.triggerBlobDownload(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", filename);
     if (typeof window.closeAllModals === "function") window.closeAllModals();
     window.showToast(en ? `📊 Downloaded Excel workbook: ${filename}` : `📊 Excelブック ${filename} を保存しました`);
   };

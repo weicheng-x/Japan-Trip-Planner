@@ -143,12 +143,17 @@
 
     const cityPaths = window.JAPAN_CITY_PATHS || {};
     const asciiPrefSets = new Map();
-    Object.values(cityPaths).forEach(geo => {
-      if (geo && geo.isMuni && geo.nameEn && geo.prefId) {
+    const cityGeoByPrefNorm = new Map();
+    Object.entries(cityPaths).forEach(([geoId, geo]) => {
+      if (geo && geo.nameEn && geo.prefId) {
         const key = normStr(geo.nameEn);
         if (key) {
-          if (!asciiPrefSets.has(key)) asciiPrefSets.set(key, new Set());
-          asciiPrefSets.get(key).add(geo.prefId);
+          const prefKey = `${geo.prefId}|${key}`;
+          if (!cityGeoByPrefNorm.has(prefKey)) cityGeoByPrefNorm.set(prefKey, geoId);
+          if (geo.isMuni) {
+            if (!asciiPrefSets.has(key)) asciiPrefSets.set(key, new Set());
+            asciiPrefSets.get(key).add(geo.prefId);
+          }
         }
       }
     });
@@ -241,10 +246,7 @@
         const shiCandidate = "shi_" + g.prefId + "_" + gNorm;
         const candidateId = cityPaths[shiCandidate]
           ? shiCandidate
-          : Object.keys(cityPaths).find(k => {
-            const c = cityPaths[k];
-            return c && c.prefId === g.prefId && normStr(c.nameEn) === gNorm;
-          });
+          : cityGeoByPrefNorm.get(`${g.prefId}|${gNorm}`);
         if (candidateId) {
           matchedGeoId = candidateId;
           geo = cityPaths[candidateId];
@@ -452,40 +454,44 @@
     return alts;
   };
 
+  function resolveExplicitPrefQualification(idx, trimmed, allowJaSubstring) {
+    const m = trimmed.match(/^(.+?)\s*[(\（]([^)\）]+)[)\）]\s*$/);
+    if (!m) return null;
+    const prefObj = resolvePrefectureToken(m[2].trim());
+    if (!prefObj) return null;
+    const cityPart = m[1].trim();
+    const strippedEn = cityPart.replace(/\s+(city|shi|ward|ku|town|cho|machi|village|son|mura)$/i, "").trim();
+    const nkCity = normStr(strippedEn);
+    const jaStem = cityPart.replace(/[市区町村]$/, "");
+    const matched =
+      idx.stopsByPrefNorm.get(`${prefObj.id}|${cityPart.toLowerCase()}`) ||
+      idx.stopsByPrefNorm.get(`${prefObj.id}|${strippedEn.toLowerCase()}`) ||
+      idx.stopsByPrefNorm.get(`${prefObj.id}|${nkCity}`) ||
+      (jaStem.length >= 2 ? idx.stopsByPrefNorm.get(`${prefObj.id}|${jaStem}`) : null) ||
+      (idx.citiesByPref[prefObj.id] || []).find(s =>
+        normStr(s.rawNameEn || s.nameEn) === nkCity ||
+        s.rawNameJa === cityPart ||
+        (allowJaSubstring && jaStem.length >= 2 && s.nameJa && s.nameJa.includes(jaStem))
+      ) || null;
+    return matched ? { stop: matched, prefObj } : null;
+  }
+
   window.disambiguateLocationInput = function(rawText, isJa) {
     const idx = ensureIndex();
     const trimmed = String(rawText || "").trim();
     if (!trimmed) return { text: "", corrected: false, stop: null, prefId: null, alternatives: [] };
 
     // Case 1: Explicit parenthetical qualifier: "Fuchu (Tokyo)", "Fuchu (Hiroshima)", "Asahi (Yamagata)", "府中市（広島県）"
-    const m = trimmed.match(/^(.+?)\s*[(\（]([^)\）]+)[)\）]\s*$/);
-    if (m) {
-      const cityPart = m[1].trim();
-      const prefPart = m[2].trim();
-      const prefObj = resolvePrefectureToken(prefPart);
-      if (prefObj) {
-        const strippedEn = cityPart.replace(/\s+(city|shi|ward|ku|town|cho|machi|village|son|mura)$/i, "").trim();
-        const nkCity = normStr(strippedEn);
-        const cleanJaCity = cityPart.replace(/[市区町村]$/, "");
-        const matched =
-          idx.stopsByPrefNorm.get(`${prefObj.id}|${cityPart.toLowerCase()}`) ||
-          idx.stopsByPrefNorm.get(`${prefObj.id}|${strippedEn.toLowerCase()}`) ||
-          idx.stopsByPrefNorm.get(`${prefObj.id}|${nkCity}`) ||
-          (cleanJaCity.length >= 2 ? idx.stopsByPrefNorm.get(`${prefObj.id}|${cleanJaCity}`) : null) ||
-          (idx.citiesByPref[prefObj.id] || []).find(s =>
-            normStr(s.rawNameEn || s.nameEn) === nkCity || s.rawNameJa === cityPart || (cleanJaCity.length >= 2 && s.nameJa && s.nameJa.includes(cleanJaCity))
-          ) || null;
-        if (matched) {
-          const outText = isJa ? matched.nameJa : matched.nameEn;
-          return {
-            text: outText,
-            corrected: false,
-            stop: matched,
-            prefId: prefObj.id,
-            alternatives: window.getAmbiguousAlternativesForStop(matched)
-          };
-        }
-      }
+    const qual = resolveExplicitPrefQualification(idx, trimmed, true);
+    if (qual) {
+      const outText = isJa ? qual.stop.nameJa : qual.stop.nameEn;
+      return {
+        text: outText,
+        corrected: false,
+        stop: qual.stop,
+        prefId: qual.prefObj.id,
+        alternatives: window.getAmbiguousAlternativesForStop(qual.stop)
+      };
     }
 
     // Case 2: Bare ambiguous Shi OR Town/Village input ("Fuchu", "Date", "Asahi", "Ikeda", "府中", "伊達", ...)
@@ -559,24 +565,8 @@
     if (!trimmed) return [];
 
     // 1) Explicit "Name (Prefecture)" syntax resolves strictly to that prefecture's municipality!
-    const m = trimmed.match(/^(.+?)\s*[(\（]([^)\）]+)[)\）]\s*$/);
-    if (m) {
-      const prefObj = resolvePrefectureToken(m[2]);
-      if (prefObj) {
-        const cityPart = m[1].trim();
-        const strippedEn = cityPart.replace(/\s+(city|shi|ward|ku|town|cho|machi|village|son|mura)$/i, "").trim();
-        const nkCity = normStr(strippedEn);
-        const jaStem = cityPart.replace(/[市区町村]$/, "");
-        const hit =
-          idx.stopsByPrefNorm.get(`${prefObj.id}|${cityPart.toLowerCase()}`) ||
-          idx.stopsByPrefNorm.get(`${prefObj.id}|${strippedEn.toLowerCase()}`) ||
-          idx.stopsByPrefNorm.get(`${prefObj.id}|${nkCity}`) ||
-          (jaStem.length >= 2 ? idx.stopsByPrefNorm.get(`${prefObj.id}|${jaStem}`) : null) ||
-          (idx.citiesByPref[prefObj.id] || []).find(s => normStr(s.rawNameEn || s.nameEn) === nkCity || s.rawNameJa === cityPart) ||
-          null;
-        if (hit) return [hit];
-      }
-    }
+    const qual = resolveExplicitPrefQualification(idx, trimmed, false);
+    if (qual) return [qual.stop];
 
     // 2) Exact full-field match against any of 1,747 municipalities + curated stops
     const stripped = trimmed.replace(/\s+(city|shi|ward|ku|town|cho|machi|village|son|mura)$/i, "").trim();

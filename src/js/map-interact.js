@@ -66,19 +66,7 @@
   };
 
   if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
-    document.addEventListener("pointerdown", evt => {
-      const svg = evt && evt.target && evt.target.closest ? evt.target.closest("#dynamicJapanMapSvg") : null;
-      if (!svg || evt.button !== 0) return;
-      _dragState = {
-        svg,
-        startX: evt.clientX,
-        startY: evt.clientY,
-        moved: false,
-        startVb: parseViewBox(svg)
-      };
-    });
-
-    document.addEventListener("pointermove", evt => {
+    const onPointerMove = evt => {
       if (!_dragState || !_dragState.svg) return;
       const dxPx = evt.clientX - _dragState.startX;
       const dyPx = evt.clientY - _dragState.startY;
@@ -96,16 +84,34 @@
         vw: vb.vw,
         vh: vb.vh
       });
-    });
+    };
 
     const endDrag = () => {
+      if (typeof document.removeEventListener === "function") {
+        document.removeEventListener("pointermove", onPointerMove);
+        document.removeEventListener("pointerup", endDrag);
+        document.removeEventListener("pointercancel", endDrag);
+      }
       if (_dragState && _dragState.moved) {
         setTimeout(() => { _suppressNextClick = false; }, 60);
       }
       _dragState = null;
     };
-    document.addEventListener("pointerup", endDrag);
-    document.addEventListener("pointercancel", endDrag);
+
+    document.addEventListener("pointerdown", evt => {
+      const svg = evt && evt.target && evt.target.closest ? evt.target.closest("#dynamicJapanMapSvg") : null;
+      if (!svg || evt.button !== 0) return;
+      _dragState = {
+        svg,
+        startX: evt.clientX,
+        startY: evt.clientY,
+        moved: false,
+        startVb: parseViewBox(svg)
+      };
+      document.addEventListener("pointermove", onPointerMove);
+      document.addEventListener("pointerup", endDrag);
+      document.addEventListener("pointercancel", endDrag);
+    });
 
     document.addEventListener("click", evt => {
       if (_suppressNextClick && evt && evt.target && evt.target.closest && evt.target.closest("#dynamicJapanMapSvg")) {
@@ -139,7 +145,10 @@
         vh: nextH
       });
     };
-    document.addEventListener("wheel", onWheel, { passive: false });
+    const mapWheelRoot = (typeof document.getElementById === "function" && document.getElementById("overviewMapCard")) || document;
+    if (typeof mapWheelRoot.addEventListener === "function") {
+      mapWheelRoot.addEventListener("wheel", onWheel, { passive: false });
+    }
   }
 
   window.addCustomMapLocation = function() {

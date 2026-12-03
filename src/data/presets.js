@@ -160,8 +160,8 @@
         subtitleJa: "沖縄本島4日間（那覇・恩納村・美ら海）＋ 八重山諸島3日間（石垣島・竹富島）",
         selectedPassId: "none",
         passStartDay: 1,
-        dataEn: { days: enDays, hotels: enHotels, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en, weather: {} },
-        dataJa: { days: jaDays, hotels: jaHotels, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja, weather: {} }
+        dataEn: { days: enDays, hotels: enHotels, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en },
+        dataJa: { days: jaDays, hotels: jaHotels, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja }
       };
     }
 
@@ -309,8 +309,8 @@
         subtitleJa: "雪化粧の五箇山相倉・白川郷合掌造り・兼六園雪吊り・冬カニ＆加賀・飛騨温泉",
         selectedPassId: "hokuriku7",
         passStartDay: 2,
-        dataEn: { days: enDays, hotels: enHotels, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en, weather: {} },
-        dataJa: { days: jaDays, hotels: jaHotels, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja, weather: {} }
+        dataEn: { days: enDays, hotels: enHotels, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en },
+        dataJa: { days: jaDays, hotels: jaHotels, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja }
       };
     }
 
@@ -442,8 +442,8 @@
         subtitleJa: "7月の富良野ラベンダー・小樽運河・登別地獄谷温泉＆函館山百万ドルの夜景",
         selectedPassId: "hokkaido7",
         passStartDay: 1,
-        dataEn: { days: enDays, hotels: enHotels, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en, weather: {} },
-        dataJa: { days: jaDays, hotels: jaHotels, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja, weather: {} }
+        dataEn: { days: enDays, hotels: enHotels, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en },
+        dataJa: { days: jaDays, hotels: jaHotels, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja }
       };
     }
 
@@ -589,8 +589,8 @@
         subtitleJa: "大濠公園の桜・ゆふいんの森・別府地獄めぐり・黒川温泉湯めぐり＆阿蘇・熊本城",
         selectedPassId: "none",
         passStartDay: 1,
-        dataEn: { days: enDays, hotels: enHotels, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en, weather: {} },
-        dataJa: { days: jaDays, hotels: jaHotels, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja, weather: {} }
+        dataEn: { days: enDays, hotels: enHotels, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en },
+        dataJa: { days: jaDays, hotels: jaHotels, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja }
       };
     }
 
@@ -737,8 +737,8 @@
         subtitleJa: "東福寺の紅葉・大阪道頓堀・神戸ビーフ＆有馬温泉・姫路城＆厳島神社",
         selectedPassId: "kansaiHiroshima5",
         passStartDay: 4,
-        dataEn: { days: enDays, hotels: enHotels, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en, weather: {} },
-        dataJa: { days: jaDays, hotels: jaHotels, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja, weather: {} }
+        dataEn: { days: enDays, hotels: enHotels, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en },
+        dataJa: { days: jaDays, hotels: jaHotels, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja }
       };
     }
 
@@ -915,8 +915,8 @@
         subtitleJa: "東京・富士山河口湖・箱根温泉・京都・奈良・広島・大阪を巡る王道10日間",
         selectedPassId: "none",
         passStartDay: 5,
-        dataEn: { days: enDays, hotels: enHotels, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en, weather: {} },
-        dataJa: { days: jaDays, hotels: jaHotels, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja, weather: {} }
+        dataEn: { days: enDays, hotels: enHotels, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en },
+        dataJa: { days: jaDays, hotels: jaHotels, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja }
       };
     }
 

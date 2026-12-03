@@ -20,25 +20,41 @@ window.syncLocalTransitToBudget = function() {
   });
   state.syncedLocalTransit = true;
   window.saveState();
-  window.renderAll();
+  window.refreshActiveViews();
   window.showToast(en
     ? `⚡ Merged +${window.fmtJpy(totalAdd)} of local transit into the daily expense ledger!`
     : `⚡ 現地交通費（+${window.fmtJpy(totalAdd)}）を日別予算台帳へ合算しました！`);
 };
 
-window.autoResizeHeroTitle = function(el) {
+let _lastTitleResizeSig = "";
+window.autoResizeHeroTitle = function(el, force) {
   const t = el || document.getElementById("heroTitleInput");
   if (!t || !t.style) return;
+  const sig = `${t.value || ""}|${t.clientWidth || 0}`;
+  if (!force && sig === _lastTitleResizeSig) return;
+  _lastTitleResizeSig = sig;
   t.style.height = "auto";
   const sh = Number(t.scrollHeight) || 40;
   t.style.height = Math.max(36, sh) + "px";
 };
 
 if (typeof window.addEventListener === "function") {
+  let _resizeRafId = null;
   window.addEventListener("resize", function() {
-    window.autoResizeHeroTitle();
+    if (_resizeRafId !== null) return;
+    const run = () => {
+      _resizeRafId = null;
+      window.autoResizeHeroTitle(null, true);
+    };
+    if (typeof window.requestAnimationFrame === "function") {
+      _resizeRafId = window.requestAnimationFrame(run);
+    } else {
+      _resizeRafId = setTimeout(run, 16);
+    }
   });
 }
+
+let _lastModalLang = null;
 
 window.renderStaticChrome = function() {
   const en = window.isEn();
@@ -120,8 +136,11 @@ window.renderStaticChrome = function() {
   const impBtn = document.getElementById("btnHeroImportPreset");
   if (impBtn) impBtn.textContent = en ? "📥 Import" : "📥 読込";
 
-  // Localize Modal labels
-  const spTitle = document.getElementById("savePresetModalTitle");
+  // Localize Modal labels (memoized by language to avoid 50+ redundant DOM writes per render)
+  const modalLangKey = en ? "en" : "ja";
+  if (_lastModalLang !== modalLangKey) {
+    _lastModalLang = modalLangKey;
+    const spTitle = document.getElementById("savePresetModalTitle");
   if (spTitle) spTitle.textContent = en ? "💾 Save Trip Preset" : "💾 旅程プリセットを保存";
   const spDesc = document.getElementById("savePresetModalDesc");
   if (spDesc) spDesc.textContent = en
@@ -199,8 +218,9 @@ window.renderStaticChrome = function() {
   if (sm2B2) sm2B2.textContent = en ? "📄 Export Simple CSV" : "📄 簡易CSV出力";
   const shBk = document.getElementById("btnShareFullBackup");
   if (shBk) shBk.textContent = en ? "💾 Full All-Presets Backup (.json)" : "💾 全設定バックアップ (.json)";
-  const shCl = document.getElementById("btnCloseShareModal");
-  if (shCl) shCl.textContent = en ? "Close" : "閉じる";
+    const shCl = document.getElementById("btnCloseShareModal");
+    if (shCl) shCl.textContent = en ? "Close" : "閉じる";
+  }
 
   const paxInp = document.getElementById("paxCountSelect");
   if (paxInp && document.activeElement !== paxInp) paxInp.value = String(state.paxCount || 1);
@@ -214,18 +234,26 @@ window.renderStaticChrome = function() {
   const fxMeta = typeof window.getFxStatusMeta === "function"
     ? window.getFxStatusMeta(en)
     : { mode: "offline", text: en ? "Offline" : "オフライン" };
-  document.getElementById("fxLabelBox").innerHTML = (en
-    ? `FX (${window.escapeHtml(cCode)} ↔ JPY)`
-    : `為替 (${window.escapeHtml(cCode)} ↔ JPY)`)
-    + `<span id="fxStatusMeta" data-mode="${window.escapeHtml(fxMeta.mode)}">${window.escapeHtml(fxMeta.text)}</span>`;
+  const fxLabelTextEl = document.getElementById("fxLabelText");
+  if (fxLabelTextEl) {
+    fxLabelTextEl.textContent = en ? `FX (${cCode} ↔ JPY)` : `為替 (${cCode} ↔ JPY)`;
+  } else {
+    const fxBox = document.getElementById("fxLabelBox");
+    if (fxBox) {
+      fxBox.innerHTML = (en
+        ? `<span id="fxLabelText">FX (${window.escapeHtml(cCode)} ↔ JPY)</span>`
+        : `<span id="fxLabelText">為替 (${window.escapeHtml(cCode)} ↔ JPY)</span>`)
+        + `<span id="fxStatusMeta" data-mode="${window.escapeHtml(fxMeta.mode)}">${window.escapeHtml(fxMeta.text)}</span>`;
+    }
+  }
   document.getElementById("fxBaseUnitSpan").textContent = `1 ${cCode} =`;
   document.getElementById("fxUnitLabel").textContent = en ? "JPY" : "円";
 
   const fxStatusEl = document.getElementById("fxStatusMeta");
   if (fxStatusEl) {
     fxStatusEl.textContent = fxMeta.text;
+    if (typeof fxStatusEl.setAttribute === "function") fxStatusEl.setAttribute("data-mode", fxMeta.mode);
     if (fxStatusEl.dataset) fxStatusEl.dataset.mode = fxMeta.mode;
-    else if (typeof fxStatusEl.setAttribute === "function") fxStatusEl.setAttribute("data-mode", fxMeta.mode);
   }
   const fxRefreshBtn = document.getElementById("btnRefreshFx");
   if (fxRefreshBtn) {
@@ -256,6 +284,12 @@ window.renderStaticChrome = function() {
   document.getElementById("tabBtnGuides").innerHTML = en
     ? `📖 8. Sightseeing Guides <span class="tab-count" id="guidesCountBadge">${(d.guides || []).length}</span>`
     : `📖 8. 観光ガイド <span class="tab-count" id="guidesCountBadge">${(d.guides || []).length}</span>`;
+  const shopTabBtn = document.getElementById("tabBtnShopping");
+  if (shopTabBtn) {
+    shopTabBtn.innerHTML = en
+      ? `🛍️ 9. Shopping & Prep <span class="tab-count" id="shoppingCountBadge">${(state.shoppingList || []).length}</span>`
+      : `🛍️ 9. 買い物＆事前準備 <span class="tab-count" id="shoppingCountBadge">${(state.shoppingList || []).length}</span>`;
+  }
 
   // Dynamic Merge Local Transit button: hide when zero unbooked transit exists, disable once merged
   const unbookedAdd = (d.days || []).reduce((s, x) => s + (Number(x.travelActualAdd) || 0), 0);

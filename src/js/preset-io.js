@@ -10,7 +10,7 @@ window.buildPresetExportPayload = function() {
     preset: snap
   };
   const cleanName = window.sanitizeTripDescriptor(en ? snap.customTitleEn : snap.customTitleJa) || "Japan_Trip_Preset";
-  const safeBase = cleanName.replace(/[\\/:*?"<>|\[\]]+/g, "_").replace(/\s+/g, "_").replace(/^_+|_+$/g, "").slice(0, 50) || "Japan_Trip_Preset";
+  const safeBase = window.sanitizeFilenameBase(cleanName, "Japan_Trip_Preset", 50);
   const daysLen = (snap.dataEn && snap.dataEn.days ? snap.dataEn.days.length : 1) || 1;
   return {
     envelope,
@@ -33,15 +33,7 @@ window.exportCurrentPresetFile = async function() {
     }
     return;
   }
-  const blob = new Blob([json], { type: "application/json;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  window.triggerBlobDownload(json, "application/json;charset=utf-8;", filename);
   window.closeAllModals();
   window.showToast(en ? `📤 Downloaded shareable preset: ${filename}` : `📤 共有用プリセット ${filename} を保存しました`);
 };
@@ -50,7 +42,7 @@ window.exportTripJson = async function() {
   const en = window.isEn();
   const payload = JSON.stringify(state, null, 2);
   const cleanTitle = window.sanitizeTripDescriptor(en ? state.customTitleEn : state.customTitleJa) || "Japan_Trip_Backup";
-  const safeBase = cleanTitle.replace(/[\\/:*?"<>|\[\]]+/g, "_").replace(/\s+/g, "_").slice(0, 50) || "Japan_Trip_Backup";
+  const safeBase = window.sanitizeFilenameBase(cleanTitle, "Japan_Trip_Backup", 50);
   const filename = `${safeBase}_FullBackup.json`;
 
   if (window.jpDesktopAPI && typeof window.jpDesktopAPI.exportJson === "function") {
@@ -63,15 +55,7 @@ window.exportTripJson = async function() {
     }
     return;
   }
-  const blob = new Blob([payload], { type: "application/json;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  window.triggerBlobDownload(payload, "application/json;charset=utf-8;", filename);
   window.closeAllModals();
   window.showToast(en ? `💾 Exported ${filename}` : `💾 ${filename} を保存しました`);
 };
@@ -92,18 +76,23 @@ window.triggerImportPresetFile = async function() {
     inp.click();
   }
 };
-window.triggerImportTripJson = window.triggerImportPresetFile;
 
 window.handlePresetImportFile = function(evt) {
   const file = evt.target && evt.target.files && evt.target.files[0];
   if (!file) return;
+  if (file.size > 10 * 1024 * 1024) {
+    window.showToast(window.isEn() ? "⚠️ File exceeds 10 MB limit" : "⚠️ ファイルサイズが10MBの上限を超えています");
+    return;
+  }
   const reader = new FileReader();
   reader.onload = function() {
     window.applyImportedPresetText(reader.result);
   };
+  reader.onerror = function() {
+    window.showToast(window.isEn() ? "⚠️ Failed to read file" : "⚠️ ファイルの読み込みに失敗しました");
+  };
   reader.readAsText(file, "utf-8");
 };
-window.handleJsonImportFile = window.handlePresetImportFile;
 
 window.applyImportedPresetText = function(text, opts) {
   const options = opts || {};
@@ -112,9 +101,11 @@ window.applyImportedPresetText = function(text, opts) {
     const parsed = JSON.parse(text);
 
     // Mode 1: Single portable preset (.jptrip.json)
-    if (parsed && parsed.schema === "jp-trip-planner-preset-v2" && parsed.preset && parsed.preset.dataEn) {
-      const p = parsed.preset;
-      if (!p.dataJa) p.dataJa = JSON.parse(JSON.stringify(p.dataEn));
+    const v2Check = typeof window.validatePresetEnvelopeV2 === "function"
+      ? window.validatePresetEnvelopeV2(parsed, window.CURRENCY_META)
+      : { ok: !!(parsed && parsed.schema === "jp-trip-planner-preset-v2" && parsed.preset && parsed.preset.dataEn), preset: parsed && parsed.preset };
+    if (v2Check.ok && v2Check.preset) {
+      const p = v2Check.preset;
       if (!Array.isArray(state.savedCustomPresets)) state.savedCustomPresets = [];
 
       const daysLen = (p.dataEn.days && p.dataEn.days.length) || 1;
@@ -183,13 +174,17 @@ window.applyImportedPresetText = function(text, opts) {
     }
 
     // Mode 2: Legacy Full-State Backup JSON
+    if (!parsed || !parsed.dataEn || !parsed.dataJa) {
+      window.showToast(en ? "⚠️ Invalid preset or trip JSON file" : "⚠️ 無効なプリセットまたはJSONファイルです");
+      return null;
+    }
     window.pushUndoSnapshot("Import JSON");
     if (!window.applyStateFromParsed(parsed)) {
       window.showToast(en ? "⚠️ Invalid preset or trip JSON file" : "⚠️ 無効なプリセットまたはJSONファイルです");
       return null;
     }
     window.saveState();
-    window.renderAll();
+    window.refreshActiveViews();
     window.showToast(en ? "📂 Loaded full planner backup from JSON file!" : "📂 旅程バックアップJSONを読み込みました！");
     return { mode: "fullBackup" };
   } catch (e) {
@@ -198,7 +193,6 @@ window.applyImportedPresetText = function(text, opts) {
     return null;
   }
 };
-window.applyImportedJsonText = window.applyImportedPresetText;
 
 window.printOrPdf = async function() {
   if (window.jpDesktopAPI && typeof window.jpDesktopAPI.printToPdf === "function") {

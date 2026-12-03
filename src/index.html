@@ -150,7 +150,7 @@
 
 <header class="hero">
   <div class="hero-seasonal-scene" id="heroSeasonalScene">
-    <img id="heroSceneImg" class="hero-scene-img" src="assets/hero-autumn.jpg" alt="Seasonal Japan Scenic Backdrop">
+    <img id="heroSceneImg" class="hero-scene-img" src="assets/hero-autumn.webp" alt="Seasonal Japan Scenic Backdrop">
     <canvas id="heroSeasonalCanvas" class="hero-seasonal-canvas"></canvas>
   </div>
 
@@ -228,7 +228,7 @@
 
         <div class="fx-control-card">
           <div class="fx-label" id="fxLabelBox">
-            FX (SGD ↔ JPY)
+            <span id="fxLabelText">FX (SGD ↔ JPY)</span>
             <span id="fxStatusMeta" data-mode="offline">Offline</span>
           </div>
           <div class="fx-input-group">
@@ -358,7 +358,7 @@
   <section id="tab-itinerary" class="tab-pane">
     <div class="filter-bar">
       <div class="pill-group" id="regionFilters"></div>
-      <input type="text" class="search-input" id="itinerarySearch" placeholder="Search places, hotels, slots..." oninput="renderItineraryCards()">
+      <input type="text" class="search-input" id="itinerarySearch" placeholder="Search places, hotels, slots..." oninput="debouncedRenderItineraryCards()">
     </div>
     <div class="day-jump-strip" id="dayJumpStrip"></div>
     <div class="day-list" id="itineraryList"></div>
@@ -529,6 +529,11 @@
 <script src="data/cities-catalog.js"></script>
 <script src="data/hotels-catalog.js"></script>
 <script src="data/catalogs.js"></script>
+<script src="domain/date-utils.js"></script>
+<script src="domain/schema.js"></script>
+<script src="domain/budget-engine.js"></script>
+<script src="domain/rail-engine.js"></script>
+<script src="domain/itinerary-model.js"></script>
 <script src="data/preset-helpers.js"></script>
 <script src="data/preset-tokyo-kobe-spring.js"></script>
 <script src="data/presets.js"></script>
@@ -538,6 +543,7 @@
 <script src="js/excel-export.js"></script>
 <script src="js/themes.js"></script>
 <script src="js/state.js"></script>
+<script src="services/catalog-sync.js"></script>
 <script src="js/preset-manager.js"></script>
 <script src="js/preset-io.js"></script>
 <script src="js/wizard-map.js"></script>

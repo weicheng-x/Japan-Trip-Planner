@@ -128,6 +128,7 @@
       window.showToast(en ? "⚠️ Enter an activity description or From/To details." : "⚠️ 予定内容（または出発地・目的地）を入力してください。");
       return;
     }
+    const isReversedTime = !!(timeFrom && timeTo && timeTo < timeFrom);
 
     window.pushUndoSnapshot(`Add slot to Day ${dayNum}`);
     const newSlot = {
@@ -148,9 +149,15 @@
     window.saveState();
     window.renderItineraryCards();
     const catMeta = window.SLOT_CATEGORIES.find(c => c.key === category) || window.SLOT_CATEGORIES[1];
-    window.showToast(en
-      ? `${catMeta.icon} Added ${catMeta.labelEn} (${timeFrom}–${timeTo}) to Day ${dayNum}`
-      : `${catMeta.icon} Day ${dayNum}に「${catMeta.labelJa}」を追加しました`);
+    if (isReversedTime) {
+      window.showToast(en
+        ? `⚠️ Added slot, but end time (${timeTo}) is earlier than start time (${timeFrom})`
+        : `⚠️ 追加しましたが、終了時刻 (${timeTo}) が開始時刻 (${timeFrom}) より前になっています`);
+    } else {
+      window.showToast(en
+        ? `${catMeta.icon} Added ${catMeta.labelEn} (${timeFrom}–${timeTo}) to Day ${dayNum}`
+        : `${catMeta.icon} Day ${dayNum}に「${catMeta.labelJa}」を追加しました`);
+    }
   };
 
   window.deleteDayTimeSlot = function(dayIdx, slotId, evt) {

@@ -6,7 +6,6 @@
   --shadow-lg: 0 14px 40px rgba(26, 34, 40, 0.10);
   --radius-lg: 18px;
   --radius: 14px;
-  --radius-sm: 9px;
 }
 
 * {
@@ -389,8 +388,7 @@ body.dark-mode .hero-date-theme-bar {
 
 .hero-date-field input[type="date"],
 .hero-date-field select,
-.pax-num-input,
-.preset-save-input {
+.pax-num-input {
   background: var(--surface);
   border: 1px solid var(--border-strong);
   color: var(--ink);

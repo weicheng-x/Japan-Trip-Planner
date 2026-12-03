@@ -3,19 +3,19 @@
 window.setBudgetMode = function(mode) {
   state.budgetMode = mode === "per_person" ? "per_person" : "group";
   window.saveState();
-  window.refreshActiveViews ? window.refreshActiveViews() : window.renderAll();
+  window.refreshActiveViews();
 };
 
 window.toggleShareHotelRoom = function(checked) {
   state.shareHotelRoom = !!checked;
   window.saveState();
-  window.refreshActiveViews ? window.refreshActiveViews() : window.renderAll();
+  window.refreshActiveViews();
 };
 
 window.updateBudgetTarget = function(val) {
   state.budgetTargetJpy = Math.max(0, Number(val) || 0);
   window.saveState();
-  window.refreshActiveViews ? window.refreshActiveViews() : window.renderAll();
+  window.refreshActiveViews();
 };
 
 window.renderBudgetTable = function() {
@@ -88,16 +88,12 @@ window.renderBudgetTable = function() {
     </tr>
   `;
 
-  const regMap = {};
   document.getElementById("budgetTableBody").innerHTML = daysList.map((d, idx) => {
     const stay = Number(d.stay) || 0;
     const travel = Number(d.travelBase) || 0;
     const fun = Number(d.fun) || 0;
     const rowTotal = stay + travel + fun;
-
     const rLabel = window.formatRegionLabel(d.region || (en ? "Japan" : "日本"), en);
-    if (!regMap[rLabel]) regMap[rLabel] = 0;
-    regMap[rLabel] += stay + (d.day > 1 && d.day < daysList.length ? travel : 0) + fun;
 
     return `
       <tr>
@@ -123,15 +119,12 @@ window.renderBudgetTable = function() {
     </tr>
   ` : "";
 
-  const stayPax = Math.round(b.stayGroup / b.pax);
-  const travelPax = Math.round((b.travelGroup + b.unmergedTransitGroup) / b.pax);
-  const funPax = Math.round(b.funGroup / b.pax);
   const paxRowHtml = b.pax > 1 ? `
     <tr id="budgetPerPaxRow" style="background:var(--indigo-soft);color:var(--indigo);font-weight:800;font-size:14px;">
       <td colspan="5">👥 ${en ? `Price / Pax (${b.pax} Travelers)` : `1名あたり金額（${b.pax}名）`}</td>
-      <td class="num-col">${window.fmtJpy(stayPax)}<br><small style="font-weight:600;">${window.fmtSgd(stayPax)}</small></td>
-      <td class="num-col">${window.fmtJpy(travelPax)}<br><small style="font-weight:600;">${window.fmtSgd(travelPax)}</small></td>
-      <td class="num-col">${window.fmtJpy(funPax)}<br><small style="font-weight:600;">${window.fmtSgd(funPax)}</small></td>
+      <td class="num-col">${window.fmtJpy(b.stayPerPax)}<br><small style="font-weight:600;">${window.fmtSgd(b.stayPerPax)}</small></td>
+      <td class="num-col">${window.fmtJpy(b.travelPerPax)}<br><small style="font-weight:600;">${window.fmtSgd(b.travelPerPax)}</small></td>
+      <td class="num-col">${window.fmtJpy(b.funPerPax)}<br><small style="font-weight:600;">${window.fmtSgd(b.funPerPax)}</small></td>
       <td class="num-col" id="budgetFinalPerPaxJpy">${window.fmtJpy(b.perPaxFinal)} / pax</td>
       <td class="num-col" id="budgetFinalPerPaxSgd">${window.fmtSgd(b.perPaxFinal)} / pax</td>
     </tr>
@@ -177,14 +170,16 @@ window.renderBudgetTable = function() {
     `;
   }).join("");
 
-  const regTotal = Object.values(regMap).reduce((a, bVal) => a + bVal, 0) || 1;
-  document.getElementById("regionalBars").innerHTML = Object.entries(regMap).map(([rName, rVal]) => {
-    const pct = Math.round((rVal / regTotal) * 100);
-    return `
+  const regional = window.computeRegionalGroundSpend(daysList, {
+    stayMult: b.stayMult,
+    personMult: b.personMult,
+    formatLabel: (reg) => window.formatRegionLabel(reg, en),
+    defaultLabel: en ? "Japan" : "日本"
+  });
+  document.getElementById("regionalBars").innerHTML = regional.entries.map(entry => `
       <div class="bar-row">
-        <div class="bar-label"><span>${window.escapeHtml(rName)}</span><span>${window.fmtJpy(rVal)} (${window.fmtSgd(rVal)} • ${pct}%)</span></div>
-        <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:var(--indigo);"></div></div>
+        <div class="bar-label"><span>${window.escapeHtml(entry.label)}</span><span>${window.fmtJpy(entry.amount)} (${window.fmtSgd(entry.amount)} • ${entry.pct}%)</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${entry.pct}%;background:var(--indigo);"></div></div>
       </div>
-    `;
-  }).join("");
+    `).join("");
 };

@@ -520,6 +520,26 @@ async function main() {
   }
 
   const outPath = path.resolve(__dirname, "..", "src", "data", "japan-geo.js");
+  const compactTypes = ["city", "ward", "town", "village", "area"];
+  const compactPrefs = [];
+  const compactPrefIdx = new Map();
+  const compactRows = [];
+  for (const [id, c] of Object.entries(cityPaths)) {
+    if (!compactPrefIdx.has(c.prefId)) {
+      compactPrefIdx.set(c.prefId, compactPrefs.length);
+      compactPrefs.push(c.prefId);
+    }
+    const row = [id, c.d, c.bbox, c.cx, c.cy, compactPrefIdx.get(c.prefId), c.nameEn, c.nameJa, compactTypes.indexOf(c.muniType)];
+    const hasExtra = c.code !== undefined || c.kana !== undefined || (c.rawMuniJa !== undefined && c.rawMuniJa !== c.nameJa);
+    if (hasExtra) {
+      row.push(c.code !== undefined ? c.code : null);
+      row.push(c.kana !== undefined ? c.kana : null);
+      if (c.rawMuniJa !== undefined && c.rawMuniJa !== c.nameJa) {
+        row.push(c.rawMuniJa);
+      }
+    }
+    compactRows.push(row);
+  }
   const outContent = `// Auto-generated Conformal Web Mercator MLIT Japan Prefectures (47), All ${muniEmitted} Municipalities (${shiEmitted} 市 + 区/町/村) & Curated Sightseeing Areas (${Object.keys(cityPaths).length} total)
 // Source: MLIT National Land Numerical Information via smartnews-smri/japan-topography & open-data-jp-municipalities
 
@@ -534,7 +554,37 @@ window.projectJapanLatLng = function(lat, lng) {
 
 window.JAPAN_PREF_PATHS = ${JSON.stringify(prefPaths)};
 
-window.JAPAN_CITY_PATHS = ${JSON.stringify(cityPaths)};
+(function() {
+  const _P = ${JSON.stringify(compactPrefs)};
+  const _T = ${JSON.stringify(compactTypes)};
+  const _R = ${JSON.stringify(compactRows)};
+  const out = {};
+  for (let i = 0; i < _R.length; i++) {
+    const r = _R[i];
+    const t = _T[r[8]];
+    const isComposite = t === "area";
+    const obj = {
+      d: r[1],
+      bbox: r[2],
+      cx: r[3],
+      cy: r[4],
+      prefId: _P[r[5]],
+      nameEn: r[6],
+      nameJa: r[7],
+      isShi: t === "city",
+      isMuni: !isComposite,
+      muniType: t
+    };
+    if (isComposite) obj.isComposite = true;
+    else obj.rawMuniJa = r.length > 11 ? r[11] : r[7];
+    if (r.length > 9) {
+      if (r[9] !== null) obj.code = r[9];
+      if (r[10] !== null) obj.kana = r[10];
+    }
+    out[r[0]] = obj;
+  }
+  window.JAPAN_CITY_PATHS = out;
+})();
 `;
 
   fs.writeFileSync(outPath, outContent, "utf8");

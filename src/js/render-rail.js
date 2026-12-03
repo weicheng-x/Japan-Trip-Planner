@@ -1,237 +1,16 @@
-// Tab 5: Dynamic Rail Pass & Ground Transport Optimizer (Shared Metric Engine with KPI Card #3)
+// Tab 5: Dynamic Rail Pass & Ground Transport Optimizer UI (delegates pure math to src/domain/rail-engine.js)
 
 (function() {
-  const REGION_TEXT_MAP = [
-    ["okinawa", "Okinawa"], ["ishigaki", "Okinawa"], ["taketomi", "Okinawa"], ["naha", "Okinawa"], ["沖縄", "Okinawa"], ["石垣", "Okinawa"],
-    ["kyushu", "Kyushu"], ["fukuoka", "Kyushu"], ["hakata", "Kyushu"], ["beppu", "Kyushu"], ["yufuin", "Kyushu"], ["kumamoto", "Kyushu"], ["kurokawa", "Kyushu"], ["九州", "Kyushu"], ["福岡", "Kyushu"], ["博多", "Kyushu"], ["別府", "Kyushu"], ["由布院", "Kyushu"], ["熊本", "Kyushu"],
-    ["hokkaido", "Hokkaido"], ["sapporo", "Hokkaido"], ["otaru", "Hokkaido"], ["hakodate", "Hokkaido"], ["noboribetsu", "Hokkaido"], ["furano", "Hokkaido"], ["北海道", "Hokkaido"], ["札幌", "Hokkaido"], ["小樽", "Hokkaido"], ["函館", "Hokkaido"], ["富良野", "Hokkaido"], ["登別", "Hokkaido"],
-    ["hiroshima", "Chugoku"], ["miyajima", "Chugoku"], ["chugoku", "Chugoku"], ["okayama", "Chugoku"], ["広島", "Chugoku"], ["宮島", "Chugoku"],
-    ["kansai", "Kansai"], ["kyoto", "Kansai"], ["osaka", "Kansai"], ["kobe", "Kansai"], ["nara", "Kansai"], ["himeji", "Kansai"], ["arima", "Kansai"], ["関西", "Kansai"], ["京都", "Kansai"], ["大阪", "Kansai"], ["神戸", "Kansai"], ["姫路", "Kansai"],
-    ["kanazawa", "Chubu"], ["takayama", "Chubu"], ["shirakawa", "Chubu"], ["hokuriku", "Chubu"], ["kaga", "Chubu"], ["chubu", "Chubu"], ["fuji", "Chubu"], ["hakone", "Chubu"], ["nagoya", "Chubu"], ["金沢", "Chubu"], ["高山", "Chubu"], ["白川郷", "Chubu"], ["加賀", "Chubu"], ["富士", "Chubu"], ["箱根", "Chubu"],
-    ["tohoku", "Tohoku"], ["aomori", "Iwate-Aomori"], ["morioka", "Iwate-Aomori"], ["hirosaki", "Iwate-Aomori"], ["sendai", "Miyagi"], ["yamagata", "Yamagata"], ["tendo", "Yamagata"], ["fukushima", "Tohoku"], ["nikko", "Tochigi-Ibaraki"], ["東北", "Tohoku"], ["青森", "Iwate-Aomori"], ["盛岡", "Iwate-Aomori"], ["仙台", "Miyagi"], ["山形", "Yamagata"], ["日光", "Tochigi-Ibaraki"],
-    ["tokyo", "Tokyo"], ["shinjuku", "Tokyo"], ["asakusa", "Tokyo"], ["haneda", "Tokyo"], ["narita", "Tokyo"], ["東京", "Tokyo"], ["新宿", "Tokyo"], ["成田", "Tokyo"], ["羽田", "Tokyo"]
-  ];
-
-  function addStopsRegions(stops, out) {
-    (stops || []).forEach(g => {
-      if (g.regionKey) {
-        out.add(g.regionKey);
-      } else if (g.prefId && typeof window.getPrefectureById === "function") {
-        const p = window.getPrefectureById(g.prefId);
-        if (p && p.regionKey) out.add(p.regionKey);
-      }
-    });
-  }
-
-  function getDayRegions(d) {
-    const out = new Set();
-    if (!d) return out;
-    const regText = String(d.region || "").trim();
-    const regStops = (regText && typeof window.resolveLocationInputStops === "function")
-      ? window.resolveLocationInputStops(regText)
-      : [];
-    addStopsRegions(regStops, out);
-
-    // When the user explicitly overrode the day's region (e.g., Kawaguchiko -> Akiu), do not leak stale routeJp regions
-    if (d._regionOverridden && regStops.length > 0) {
-      const regLower = regText.toLowerCase();
-      REGION_TEXT_MAP.forEach(([kw, reg]) => {
-        if (regLower.includes(kw)) out.add(reg);
-      });
-      return out;
-    }
-
-    const rawBase = `${d.region || ""} ${d.routeJp || ""} ${d.hotel || ""}`;
-    const cleaned = typeof window.stripFalsePositivePlaces === "function"
-      ? window.stripFalsePositivePlaces(rawBase)
-      : rawBase.replace(/\bhotel\s+nikko\b/gi, " ");
-    if (typeof window.findMatchingGazetteerStops === "function") {
-      addStopsRegions(window.findMatchingGazetteerStops(cleaned), out);
-    }
-    const raw = cleaned.toLowerCase();
-    REGION_TEXT_MAP.forEach(([kw, reg]) => {
-      if (raw.includes(kw)) out.add(reg);
-    });
-    return out;
-  }
-
-  function dayMatchesPassScope(d, dayRegs, passObj) {
-    if (!passObj || !passObj.days) return false;
-    if (Array.isArray(passObj.excludeKeywords) && passObj.excludeKeywords.length > 0) {
-      const text = `${d.routeJp || ""} ${d.routeEn || ""} ${(d.legs || []).join(" ")}`.toLowerCase();
-      if (passObj.excludeKeywords.some(kw => text.includes(String(kw).toLowerCase()))) {
-        return false;
-      }
-    }
-    if (Array.isArray(passObj.eligibleRegions) && passObj.eligibleRegions.length > 0) {
-      if (dayRegs.size === 0) return false;
-      const allInEligible = Array.from(dayRegs).every(r => passObj.eligibleRegions.includes(r));
-      if (!allInEligible) return false;
-    }
-    if (passObj.nonJr) {
-      const legText = `${d.routeJp || ""} ${(d.legs || []).join(" ")}`.toLowerCase();
-      const kws = passObj.nonJrKeywords || [];
-      return kws.length === 0 || kws.some(kw => legText.includes(kw));
-    }
-    return true;
-  }
-
-  function evaluateRailDay(d, passObj, startDay, endDay, precomputedRegs) {
-    const passDays = (passObj && passObj.days) || 0;
-    const jr = Math.max(0, Number(d.jrOnly) || 0);
-    const all = Math.max(jr, Number(d.totalAllLegs) || 0);
-    const nonJr = Math.max(0, all - jr);
-    const inWindow = passDays > 0 && d.day >= startDay && d.day <= endDay;
-    const dayRegs = precomputedRegs || getDayRegions(d);
-    const scopeOk = inWindow && dayMatchesPassScope(d, dayRegs, passObj);
-
-    let coveredJr = 0, coveredNonJr = 0, outOfPocketJr = jr, outOfPocketNonJr = nonJr;
-    if (passObj && passObj.nonJr) {
-      if (scopeOk && nonJr > 0) {
-        coveredNonJr = Math.min(nonJr, passObj.maxDailyCovered || nonJr);
-        outOfPocketNonJr = nonJr - coveredNonJr;
-      }
-    } else if (scopeOk) {
-      coveredJr = jr;
-      outOfPocketJr = 0;
-    }
-    const youPay = outOfPocketJr + outOfPocketNonJr;
-    return { jr, nonJr, all, inWindow, scopeOk, coveredJr, coveredNonJr, outOfPocketJr, outOfPocketNonJr, youPay };
-  }
-
-  function buildPrecomputedDays(daysList) {
-    const tripRegs = new Set();
-    let jrSum = 0, nonJrSum = 0, allSum = 0;
-    const dayInfos = daysList.map(d => {
-      const jr = Math.max(0, Number(d.jrOnly) || 0);
-      const all = Math.max(jr, Number(d.totalAllLegs) || 0);
-      const nonJr = Math.max(0, all - jr);
-      const regs = getDayRegions(d);
-      regs.forEach(r => tripRegs.add(r));
-      jrSum += jr;
-      nonJrSum += nonJr;
-      allSum += all;
-      return { d, day: d.day, jr, nonJr, all, regs };
-    });
-    return { dayInfos, tripRegs, jrSum, nonJrSum, allSum };
-  }
-
-  function computePassScopeFlags(dayInfos, passObj) {
-    return dayInfos.map(info => dayMatchesPassScope(info.d, info.regs, passObj));
-  }
-
-  function isPassEligibleForTrip(passObj, pre, scopeFlags) {
-    if (!passObj || passObj.id === "none") return true;
-    if (Array.isArray(passObj.requiresRegions) && passObj.requiresRegions.length > 0) {
-      if (!passObj.requiresRegions.some(r => pre.tripRegs.has(r))) return false;
-    }
-    if (passObj.nonJr) {
-      return pre.dayInfos.some((info, i) => info.nonJr > 0 && scopeFlags[i]);
-    }
-    if (pre.jrSum <= 0) return false;
-    return pre.dayInfos.some((info, i) => info.jr > 0 && scopeFlags[i]);
-  }
-
-  function evaluatePassFromDailyCovered(pre, passObj, passPrice, startDay, dailyCovered) {
-    const passDays = (passObj && passObj.days) || 0;
-    const endDay = passDays > 0 ? (startDay + passDays - 1) : -1;
-    let coveredTotal = 0;
-    if (passDays > 0) {
-      for (let i = 0; i < pre.dayInfos.length; i++) {
-        const dayNum = pre.dayInfos[i].day;
-        if (dayNum >= startDay && dayNum <= endDay) coveredTotal += dailyCovered[i];
-      }
-    }
-    const isNonJr = !!(passObj && passObj.nonJr);
-    const outOfPocketJrSum = isNonJr ? pre.jrSum : (pre.jrSum - coveredTotal);
-    const outOfPocketNonJrSum = isNonJr ? (pre.nonJrSum - coveredTotal) : pre.nonJrSum;
-    const totalWithPass = passPrice + outOfPocketJrSum + outOfPocketNonJrSum;
-    const netSavings = coveredTotal - passPrice;
-    return {
-      jrSum: pre.jrSum,
-      nonJrSum: pre.nonJrSum,
-      allSum: pre.allSum,
-      coveredJrSum: coveredTotal,
-      outOfPocketJrSum,
-      outOfPocketNonJrSum,
-      totalWithPass,
-      netSavings,
-      startDay,
-      endDay
-    };
-  }
-
-  function findBestStartDayForPass(pre, passObj, passPrice, scopeFlags) {
-    const dailyCovered = pre.dayInfos.map((info, i) => {
-      if (!scopeFlags[i]) return 0;
-      if (passObj && passObj.nonJr) {
-        return info.nonJr > 0 ? Math.min(info.nonJr, passObj.maxDailyCovered || info.nonJr) : 0;
-      }
-      return info.jr;
-    });
-    if (!passObj || !passObj.days || pre.dayInfos.length === 0) {
-      return evaluatePassFromDailyCovered(pre, passObj || { days: 0, price: 0 }, 0, 1, dailyCovered);
-    }
-    let best = null;
-    for (let s = 1; s <= pre.dayInfos.length; s++) {
-      const ev = evaluatePassFromDailyCovered(pre, passObj, passPrice, s, dailyCovered);
-      if (!best || ev.netSavings > best.netSavings) best = ev;
-    }
-    return best;
-  }
-
-  let _railMetricsCache = null;
-
   window.computeRailPassMetrics = function() {
-    const daysList = (window.curData().days) || [];
-    const catalog = window.JR_PASS_CATALOG || [];
-    const daysSig = daysList.map(d => `${d.day}|${d._regionOverridden ? 1 : 0}|${d.region || ""}|${d.routeJp || ""}|${Number(d.jrOnly) || 0}|${Number(d.totalAllLegs) || 0}`).join(";");
-    const cacheKey = `${(state && state._rev) || 0}|${(state && state.lang) || "en"}|${(state && state.selectedPassId) || "none"}|${(state && state.passStartDay) || 1}|${state && state.customPassPrice !== null && state.customPassPrice !== undefined ? state.customPassPrice : ""}|${daysSig}`;
-    if (_railMetricsCache && _railMetricsCache.key === cacheKey) {
-      return _railMetricsCache.val;
-    }
-
-    const pre = buildPrecomputedDays(daysList);
-    const passObj = catalog.find(p => p.id === (state.selectedPassId || "none")) || catalog[0];
-    const passPrice = (state.customPassPrice !== null && state.customPassPrice !== undefined && state.customPassPrice !== "")
-      ? Math.max(0, Number(state.customPassPrice) || 0)
-      : passObj.price;
-
-    const maxDay = Math.max(1, daysList.length);
-    const startDay = Math.max(1, Math.min(maxDay, parseInt(state.passStartDay, 10) || 1));
-
-    const curFlags = computePassScopeFlags(pre.dayInfos, passObj);
-    const curDailyCovered = pre.dayInfos.map((info, i) => {
-      if (!curFlags[i]) return 0;
-      if (passObj && passObj.nonJr) {
-        return info.nonJr > 0 ? Math.min(info.nonJr, passObj.maxDailyCovered || info.nonJr) : 0;
-      }
-      return info.jr;
+    return window.computeRailPassMetricsPure({
+      days: (window.curData().days) || [],
+      catalog: window.JR_PASS_CATALOG || [],
+      lang: (state && state.lang) || "en",
+      selectedPassId: (state && state.selectedPassId) || "none",
+      passStartDay: (state && state.passStartDay) || 1,
+      customPassPrice: state ? state.customPassPrice : null
     });
-    const currentEval = evaluatePassFromDailyCovered(pre, passObj, passPrice, startDay, curDailyCovered);
-    const noPassEval = evaluatePassFromDailyCovered(pre, catalog[0], 0, 1, pre.dayInfos.map(() => 0));
-
-    // Find best eligible alternative pass scoped to this trip's regions & transport modes
-    let bestAlt = null;
-    catalog.forEach(cand => {
-      if (cand.id === "none" || cand.id === passObj.id) return;
-      const flags = computePassScopeFlags(pre.dayInfos, cand);
-      if (!isPassEligibleForTrip(cand, pre, flags)) return;
-      const ev = findBestStartDayForPass(pre, cand, cand.price, flags);
-      if (!bestAlt || ev.netSavings > bestAlt.eval.netSavings) {
-        bestAlt = { pass: cand, eval: ev };
-      }
-    });
-
-    const val = { passObj, passPrice, currentEval, noPassEval, bestAlt };
-    _railMetricsCache = { key: cacheKey, val };
-    return val;
   };
-
-  function refreshView() {
-    if (typeof window.refreshActiveViews === "function") window.refreshActiveViews();
-    else if (typeof window.renderAll === "function") window.renderAll();
-  }
 
   window.selectJapanPass = function(passId) {
     state.selectedPassId = passId;
@@ -239,13 +18,13 @@
     const daysLen = ((window.curData().days) || []).length || 1;
     if ((parseInt(state.passStartDay, 10) || 1) > daysLen) state.passStartDay = 1;
     window.saveState();
-    refreshView();
+    window.refreshActiveViews();
   };
 
   window.updatePassStartDay = function(val) {
     state.passStartDay = Math.max(1, parseInt(val, 10) || 1);
     window.saveState();
-    refreshView();
+    window.refreshActiveViews();
   };
 
   window.updateCustomPassPrice = function(val) {
@@ -255,7 +34,7 @@
       state.customPassPrice = Math.max(0, Number(val) || 0);
     }
     window.saveState();
-    refreshView();
+    window.refreshActiveViews();
   };
 
   window.updateRailDayFare = function(idx, kind, val) {
@@ -274,7 +53,7 @@
       }
     });
     window.saveState();
-    refreshView();
+    window.refreshActiveViews();
   };
 
   window.applyPassWindowToSchedule = function() {
@@ -284,12 +63,14 @@
     const e = m.currentEval.endDay;
     const hasPass = m.passObj.days > 0;
     [state.dataEn.days, state.dataJa.days].forEach(arr => {
-      arr.forEach(d => {
-        d.passCovered = hasPass && d.day >= s && d.day <= e;
+      if (!Array.isArray(arr)) return;
+      arr.forEach((d, idx) => {
+        const ev = window.evaluateRailDay(d, m.passObj, s, e, m.dayRegions && m.dayRegions[idx]);
+        d.passCovered = hasPass ? (ev.inWindow && ev.scopeOk) : false;
       });
     });
     window.saveState();
-    refreshView();
+    window.refreshActiveViews();
     window.showToast(hasPass
       ? (en ? `🚄 Synced ${m.passObj.nameEn.split("(")[0].trim()} (Days ${s}–${e}) to Daily Schedule` : `🚄 パス適用期間（Day ${s}〜${e}）を日別スケジュールへ反映しました`)
       : (en ? "🎫 Cleared active Rail Pass flags on Daily Schedule" : "🎫 パス適用フラグを解除しました"));
@@ -298,27 +79,25 @@
   window.syncRailFaresToBudget = function() {
     const en = window.isEn();
     const m = window.computeRailPassMetrics();
-    const { passObj, passPrice, currentEval } = m;
+    const { passObj, passPrice, currentEval, dayRegions } = m;
     const startDay = currentEval.startDay;
     const endDay = currentEval.endDay;
-    const hasPass = passObj && passObj.days > 0;
 
     window.pushUndoSnapshot("Sync rail fares to budget");
     [state.dataEn.days, state.dataJa.days].forEach(arr => {
       if (!Array.isArray(arr)) return;
-      arr.forEach(d => {
-        const ev = evaluateRailDay(d, passObj, startDay, endDay);
-        const curTravel = Math.max(0, Number(d.travelBase) || 0);
-        const hasFlightNote = /flight|airfare|航空券|✈️/i.test(`${d.routeJp || ""} ${d.routeEn || ""} ${(d.legs || []).join(" ")}`);
-        const existingFlightBuffer = (hasFlightNote && curTravel > ev.all) ? (curTravel - ev.all) : 0;
-        const passAdd = (hasPass && d.day === startDay) ? passPrice : 0;
-        d.travelBase = ev.youPay + existingFlightBuffer + passAdd;
-        d.passCovered = hasPass ? (ev.inWindow && ev.scopeOk) : false;
+      arr.forEach((d, idx) => {
+        const ev = window.evaluateRailDay(d, passObj, startDay, endDay, dayRegions && dayRegions[idx]);
+        const synced = window.computeSyncedDayTravel(d, ev, passObj, passPrice, startDay);
+        d.travelBase = synced.travelBase;
+        d.passCovered = synced.passCovered;
+        d._syncedPassCost = synced._syncedPassCost;
+        d._syncedRailYouPay = synced._syncedRailYouPay;
       });
     });
 
     window.saveState();
-    refreshView();
+    window.refreshActiveViews();
     window.showToast(en
       ? "🔄 Synced Rail Pass out-of-pocket fares into Tab 4 Budget!"
       : "🔄 パス試算後の実質交通費をタブ4予算台帳へ反映しました！");
@@ -486,7 +265,7 @@
     `;
 
     document.getElementById("railTableBody").innerHTML = daysList.map((d, idx) => {
-      const ev = evaluateRailDay(d, passObj, currentEval.startDay, currentEval.endDay);
+      const ev = window.evaluateRailDay(d, passObj, currentEval.startDay, currentEval.endDay, m.dayRegions && m.dayRegions[idx]);
       let statusBadgeHtml;
       if (ev.inWindow && ev.scopeOk && (ev.coveredJr > 0 || ev.coveredNonJr > 0)) {
         statusBadgeHtml = `<span class="pass-badge">✓ ${en ? `Covered (${d.day - currentEval.startDay + 1}/${passObj.days})` : `適用 (${d.day - currentEval.startDay + 1}/${passObj.days})`}</span>`;

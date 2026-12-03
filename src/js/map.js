@@ -164,7 +164,7 @@
           <div class="gmaps-place-actions">
             ${hasPlanned
               ? `<button type="button" class="btn btn-primary" style="font-size:11px;padding:4px 9px;" onclick="jumpToRegionSchedule('PREF:${window.escapeAttr(activePrefId)}')">📅 ${en ? "Filter Prefecture in Schedule" : "日程表で絞込"} →</button>`
-              : `<button type="button" class="btn btn-primary" style="font-size:11px;padding:4px 9px;" data-place="${window.escapeAttr(en ? pref.nameEn : pref.nameJa)}" onclick="quickAddPlaceFromMap(this.dataset.place)">${en ? `+ Add ${pref.nameEn} Day` : `+ ${pref.nameJa}を追加`}</button>`}
+              : `<button type="button" class="btn btn-primary" style="font-size:11px;padding:4px 9px;" data-place="${window.escapeAttr(en ? pref.nameEn : pref.nameJa)}" onclick="quickAddPlaceFromMap(this.dataset.place)">${en ? `+ Add ${window.escapeHtml(pref.nameEn)} Day` : `+ ${window.escapeHtml(pref.nameJa)}を追加`}</button>`}
           </div>
         </div>
       `;

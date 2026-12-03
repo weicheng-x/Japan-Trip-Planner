@@ -44,11 +44,118 @@
   const SNOW_BRANCH_FRACS = [0.45, 0.72];
 
   window.SEASON_ASSETS = {
-    sakura: "assets/hero-spring.jpg",
-    summer: "assets/hero-summer.jpg",
-    autumn: "assets/hero-autumn.jpg",
-    winter: "assets/hero-winter.jpg"
+    sakura: "assets/hero-spring.webp",
+    summer: "assets/hero-summer.webp",
+    autumn: "assets/hero-autumn.webp",
+    winter: "assets/hero-winter.webp"
   };
+
+  // Cached canvas refs, visibility & pre-rendered offscreen particle sprites (PERF-2)
+  let _heroCanvas = null;
+  let _bodyCanvas = null;
+  let _hCtx = null;
+  let _bCtx = null;
+  let _heroVisible = true;
+  let _heroObserverBound = false;
+  let _metricsDirty = true;
+  let _sprites = null;
+
+  function makeOffscreenCanvas(w, h) {
+    if (typeof document === "undefined" || typeof document.createElement !== "function") return null;
+    try {
+      const c = document.createElement("canvas");
+      if (!c || typeof c.getContext !== "function") return null;
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext("2d");
+      return ctx ? { canvas: c, ctx } : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function ensureSprites() {
+    if (_sprites !== null) return _sprites;
+    const probe = makeOffscreenCanvas(4, 4);
+    if (!probe) {
+      _sprites = false;
+      return false;
+    }
+    const sakura = SAKURA_PALETTES.map(pal => {
+      const box = makeOffscreenCanvas(36, 36);
+      if (!box) return null;
+      drawRealisticSakuraPetal(box.ctx, { x: 18, y: 18, size: 13, angle: 0, flip: 0, pal, alpha: 1 });
+      return box.canvas;
+    });
+    const autumn = AUTUMN_PALETTES.map(pal => {
+      const box = makeOffscreenCanvas(40, 40);
+      if (!box) return null;
+      drawRealisticAutumnLeaf(box.ctx, { x: 20, y: 20, size: 16, angle: 0, flip: 0, pal, alpha: 1 });
+      return box.canvas;
+    });
+    const buildSnow = (isDark, isCrystal) => {
+      const box = makeOffscreenCanvas(32, 32);
+      if (!box) return null;
+      drawRealisticSnowflake(box.ctx, { x: 16, y: 16, size: isCrystal ? 11 : 6, angle: 0, isCrystal, alpha: 1 }, isDark);
+      return box.canvas;
+    };
+    _sprites = {
+      sakura,
+      autumn,
+      snowLightCrystal: buildSnow(false, true),
+      snowLightFlurry: buildSnow(false, false),
+      snowDarkCrystal: buildSnow(true, true),
+      snowDarkFlurry: buildSnow(true, false)
+    };
+    return _sprites;
+  }
+
+  function syncCanvasMetrics() {
+    _metricsDirty = false;
+    if (typeof document === "undefined") return;
+    if (!_heroCanvas) _heroCanvas = document.getElementById("heroSeasonalCanvas");
+    if (!_bodyCanvas) _bodyCanvas = document.getElementById("bodySeasonalCanvas");
+    if (!_heroCanvas || !_bodyCanvas) return;
+    if (!_hCtx && typeof _heroCanvas.getContext === "function") _hCtx = _heroCanvas.getContext("2d");
+    if (!_bCtx && typeof _bodyCanvas.getContext === "function") _bCtx = _bodyCanvas.getContext("2d");
+
+    if (_heroCanvas.parentElement && typeof _heroCanvas.parentElement.getBoundingClientRect === "function") {
+      if (!_heroObserverBound && typeof window.IntersectionObserver === "function") {
+        _heroObserverBound = true;
+        try {
+          const io = new window.IntersectionObserver(entries => {
+            if (entries && entries[0]) _heroVisible = entries[0].isIntersecting;
+          }, { threshold: 0 });
+          io.observe(_heroCanvas.parentElement);
+        } catch (e) {
+          _heroVisible = true;
+        }
+      }
+      const hRect = _heroCanvas.parentElement.getBoundingClientRect();
+      _heroVisible = hRect.bottom > 0 && hRect.width > 0 && hRect.height > 0;
+      if (_heroVisible) {
+        const targetW = Math.max(320, Math.floor(hRect.width));
+        const targetH = Math.max(240, Math.floor(hRect.height));
+        if (_heroCanvas.width !== targetW || _heroCanvas.height !== targetH) {
+          _heroCanvas.width = targetW;
+          _heroCanvas.height = targetH;
+        }
+      }
+    }
+    const iw = window.innerWidth || 1280;
+    const ih = window.innerHeight || 800;
+    if (_bodyCanvas.width !== iw || _bodyCanvas.height !== ih) {
+      _bodyCanvas.width = iw;
+      _bodyCanvas.height = ih;
+    }
+  }
+
+  if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+    window.addEventListener("resize", () => { _metricsDirty = true; }, { passive: true });
+    window.addEventListener("scroll", () => {
+      if (!_heroObserverBound) _metricsDirty = true;
+    }, { passive: true });
+  }
 
   window.getSeasonInfoFromDate = function(dateStr) {
     const clean = String(dateStr || "").trim();
@@ -95,6 +202,7 @@
 
   function createSeasonalParticle(seasonKey, w, h, randomY) {
     if (seasonKey === "sakura") {
+      const palIdx = Math.floor(Math.random() * SAKURA_PALETTES.length);
       return {
         x: Math.random() * w,
         y: randomY ? Math.random() * h : -22,
@@ -107,10 +215,12 @@
         flipSpeed: 0.022 + Math.random() * 0.030,
         swayPhase: Math.random() * Math.PI * 2,
         swayAmp: 0.45 + Math.random() * 0.60,
-        pal: SAKURA_PALETTES[Math.floor(Math.random() * SAKURA_PALETTES.length)],
+        palIdx,
+        pal: SAKURA_PALETTES[palIdx],
         alpha: 0.84 + Math.random() * 0.14
       };
     } else if (seasonKey === "autumn") {
+      const palIdx = Math.floor(Math.random() * AUTUMN_PALETTES.length);
       return {
         x: Math.random() * w,
         y: randomY ? Math.random() * h : -28,
@@ -123,7 +233,8 @@
         flipSpeed: 0.018 + Math.random() * 0.025,
         swayPhase: Math.random() * Math.PI * 2,
         swayAmp: 0.55 + Math.random() * 0.70,
-        pal: AUTUMN_PALETTES[Math.floor(Math.random() * AUTUMN_PALETTES.length)],
+        palIdx,
+        pal: AUTUMN_PALETTES[palIdx],
         alpha: 0.88 + Math.random() * 0.12
       };
     } else if (seasonKey === "summer") {
@@ -414,29 +525,20 @@
     }
     _lastAnimTs = typeof ts === "number" ? ts : Date.now();
 
-    const heroCanvas = document.getElementById("heroSeasonalCanvas");
-    const bodyCanvas = document.getElementById("bodySeasonalCanvas");
-    if (!heroCanvas || !heroCanvas.parentElement || !bodyCanvas) return;
+    if (_metricsDirty || !_heroCanvas || !_bodyCanvas) {
+      syncCanvasMetrics();
+    }
+    const heroCanvas = _heroCanvas;
+    const bodyCanvas = _bodyCanvas;
+    if (!heroCanvas || !bodyCanvas) return;
 
-    const hRect = heroCanvas.parentElement.getBoundingClientRect();
     const isDark = document.body.classList.contains("dark-mode");
-    const heroVisible = hRect.bottom > 0 && hRect.width > 0 && hRect.height > 0;
-    if (heroVisible) {
-      const targetW = Math.max(320, Math.floor(hRect.width));
-      const targetH = Math.max(240, Math.floor(hRect.height));
-      if (heroCanvas.width !== targetW || heroCanvas.height !== targetH) {
-        heroCanvas.width = targetW;
-        heroCanvas.height = targetH;
-      }
-    }
-    if (bodyCanvas.width !== window.innerWidth || bodyCanvas.height !== window.innerHeight) {
-      bodyCanvas.width = window.innerWidth;
-      bodyCanvas.height = window.innerHeight;
-    }
-
-    const hCtx = heroVisible ? heroCanvas.getContext("2d") : null;
-    const bCtx = bodyCanvas.getContext("2d");
+    const heroVisible = _heroVisible;
+    const hCtx = heroVisible ? _hCtx : null;
+    const bCtx = _bCtx;
+    if (!bCtx) return;
     const sKey = _activeAnimSeason || "sakura";
+    const sprites = ensureSprites();
 
     if (sKey === "summer") {
       if (heroVisible && hCtx) {
@@ -498,7 +600,8 @@
           sp.vy = sp.vy * 0.968 + (sp.gravity || 0.04);
           sp.alpha -= sp.decay;
           if (sp.alpha <= 0) {
-            _fireworkSparks.splice(j, 1);
+            const last = _fireworkSparks.pop();
+            if (j < _fireworkSparks.length) _fireworkSparks[j] = last;
             continue;
           }
           const flicker = sp.twinkle && sp.alpha < 0.55 ? (Math.random() > 0.30 ? 1 : 0.25) : 1;
@@ -558,9 +661,51 @@
           if (p.x > w + 24) p.x = -18;
           if (p.x < -24) p.x = w + 18;
 
-          if (sKey === "sakura") drawRealisticSakuraPetal(ctx, p);
-          else if (sKey === "autumn") drawRealisticAutumnLeaf(ctx, p);
-          else drawRealisticSnowflake(ctx, p, isDark);
+          if (sKey === "sakura") {
+            const sp = sprites && sprites.sakura && sprites.sakura[p.palIdx || 0];
+            if (sp) {
+              ctx.save();
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.angle);
+              const sc = p.size / 13;
+              ctx.scale(sc, sc * (0.36 + 0.64 * Math.abs(Math.cos(p.flip))));
+              ctx.globalAlpha = p.alpha;
+              ctx.drawImage(sp, -18, -18);
+              ctx.restore();
+            } else {
+              drawRealisticSakuraPetal(ctx, p);
+            }
+          } else if (sKey === "autumn") {
+            const sp = sprites && sprites.autumn && sprites.autumn[p.palIdx || 0];
+            if (sp) {
+              ctx.save();
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.angle);
+              const sc = (p.size || 14) / 16;
+              ctx.scale(sc * (0.64 + 0.36 * Math.cos(p.flip)), sc * (0.78 + 0.22 * Math.sin(p.flip * 0.7)));
+              ctx.globalAlpha = p.alpha || 0.92;
+              ctx.drawImage(sp, -20, -20);
+              ctx.restore();
+            } else {
+              drawRealisticAutumnLeaf(ctx, p);
+            }
+          } else {
+            const sp = sprites && (isDark
+              ? (p.isCrystal ? sprites.snowDarkCrystal : sprites.snowDarkFlurry)
+              : (p.isCrystal ? sprites.snowLightCrystal : sprites.snowLightFlurry));
+            if (sp) {
+              ctx.save();
+              ctx.translate(p.x, p.y);
+              if (p.isCrystal) ctx.rotate(p.angle);
+              const sc = p.size / (p.isCrystal ? 11 : 6);
+              ctx.scale(sc, sc);
+              ctx.globalAlpha = p.alpha;
+              ctx.drawImage(sp, -16, -16);
+              ctx.restore();
+            } else {
+              drawRealisticSnowflake(ctx, p, isDark);
+            }
+          }
         });
       };
 

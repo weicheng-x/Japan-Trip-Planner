@@ -27,22 +27,22 @@ if (cssTags.length > 0) {
   html = html.slice(0, cssStart) + `<style>\n${bundledCss}\n</style>` + html.slice(cssEnd);
 }
 
-// Build base64 data URI map for the 4 seasonal hero backdrops
+// Build base64 data URI map for the 4 seasonal hero backdrops (single embed — no duplicate autumn URI)
 const assetMap = {
-  sakura: "hero-spring.jpg",
-  summer: "hero-summer.jpg",
-  autumn: "hero-autumn.jpg",
-  winter: "hero-winter.jpg"
+  sakura: "hero-spring.webp",
+  summer: "hero-summer.webp",
+  autumn: "hero-autumn.webp",
+  winter: "hero-winter.webp"
 };
 const embedded = {};
 for (const [k, fname] of Object.entries(assetMap)) {
   const buf = fs.readFileSync(path.join(srcDir, "assets", fname));
-  embedded[k] = "data:image/jpeg;base64," + buf.toString("base64");
+  embedded[k] = "data:image/webp;base64," + buf.toString("base64");
 }
-const assetScript = `window.EMBEDDED_HERO_ASSETS = ${JSON.stringify(embedded)};\n`;
+const assetScript = `window.EMBEDDED_HERO_ASSETS = ${JSON.stringify(embedded)};\n(function(){var i=document.getElementById("heroSceneImg");if(i&&window.EMBEDDED_HERO_ASSETS&&window.EMBEDDED_HERO_ASSETS.autumn)i.src=window.EMBEDDED_HERO_ASSETS.autumn;})();\n`;
 
-// Set initial <img> src to autumn data URI so zero broken image flash occurs offline
-html = html.replace('src="assets/hero-autumn.jpg"', `src="${embedded.autumn}"`);
+// Avoid broken relative image request offline before inline script runs
+html = html.replace('src="assets/hero-autumn.webp"', 'src=""');
 
 // Collect & inline all local <script src="..."> blocks in order
 const scriptTags = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)];
