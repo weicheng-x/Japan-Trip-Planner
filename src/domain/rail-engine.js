@@ -279,7 +279,8 @@
 
   /**
    * Computes idempotent synced daily travelBase, passCovered, and tracking fields for a day.
-   * Preserves flight airfare buffers across repeated syncs without double-counting passPrice.
+   * Preserves flight airfare buffers across repeated syncs and strips legacy per-day passCost
+   * (rail pass cost is now tracked as a dedicated trip-level line item in Tab 4 Budget).
    * @param {Object} d
    * @param {Object} ev
    * @param {Object} passObj
@@ -297,12 +298,37 @@
       const baseRef = d._syncedRailYouPay !== undefined ? Math.max(0, Math.round(Number(d._syncedRailYouPay) || 0)) : ev.all;
       existingFlightBuffer = curTravelExPass > baseRef ? (curTravelExPass - baseRef) : 0;
     }
-    const passAdd = (hasPass && d.day === startDay) ? Math.round(Number(passPrice) || 0) : 0;
     return {
-      travelBase: Math.round(ev.youPay + existingFlightBuffer + passAdd),
+      travelBase: Math.round(ev.youPay + existingFlightBuffer),
       passCovered: hasPass ? (ev.inWindow && ev.scopeOk) : false,
-      _syncedPassCost: passAdd,
+      _syncedPassCost: 0,
       _syncedRailYouPay: Math.round(ev.youPay)
     };
+  };
+
+  /**
+   * Parses a transit leg string for an integer JPY fare and JR vs Non-JR classification.
+   * @param {string} legText
+   * @param {string} [explicitKind] - "auto" | "jr" | "nonJr"
+   * @returns {{ fare: number, kind: "jr"|"nonJr" }}
+   */
+  window.parseTransitLegMeta = function(legText, explicitKind) {
+    const raw = String(legText || "");
+    let fare = 0;
+    const yenMatch = raw.match(/(?:¥|￥)\s*([0-9][0-9,]*)/) || raw.match(/([0-9][0-9,]*)\s*(?:円|jpy\b)/i);
+    if (yenMatch && yenMatch[1]) {
+      const parsed = parseInt(yenMatch[1].replace(/,/g, ""), 10);
+      if (Number.isFinite(parsed) && parsed > 0) fare = parsed;
+    }
+    if (explicitKind === "jr" || explicitKind === "nonJr") {
+      return { fare, kind: explicitKind };
+    }
+    if (/\[non-jr\]|\[非jr\]/i.test(raw)) return { fare, kind: "nonJr" };
+    if (/\[jr\]/i.test(raw)) return { fare, kind: "jr" };
+    const nonJrRe = /non-jr|non-pass|post-pass|metro|subway|bus|ropeway|odakyu|keikyu|nankai|tobu|ferry|tram|monorail|cable|ship|taxi|私鉄|地下鉄|バス|ロープウェー|小田急|京急|南海|東武|フェリー|jr以外|パス対象外|✈️/i;
+    const jrRe = /\bjr\b|shinkansen|haruka|narita express|n'ex|yamanote|thunderbird|nozomi|hikari|kodama|hayabusa|komachi|kagayaki|新幹線|特急|jr線/i;
+    if (nonJrRe.test(raw)) return { fare, kind: "nonJr" };
+    if (jrRe.test(raw)) return { fare, kind: "jr" };
+    return { fare, kind: "nonJr" };
   };
 })();

@@ -226,9 +226,9 @@ window.renderAccessTable = function() {
   `;
 
   document.getElementById("accessTableHead").innerHTML = en ? `
-    <tr><th>Area</th><th>Target Days</th><th>Route / PDF Name</th><th>Open Official Link</th><th>Notes</th><th>Type</th><th style="width:85px;">Action</th></tr>
+    <tr><th>Area</th><th>Scope / Days</th><th>Route / PDF Name</th><th>Open Official Link</th><th>Notes</th><th>Type</th><th style="width:85px;">Action</th></tr>
   ` : `
-    <tr><th>エリア</th><th>対象日</th><th>路線図PDF・区間名</th><th>公式ページを開く</th><th>メモ</th><th>区分</th><th style="width:85px;">操作</th></tr>
+    <tr><th>エリア</th><th>区分・対象日</th><th>路線図PDF・区間名</th><th>公式ページを開く</th><th>メモ</th><th>区分</th><th style="width:85px;">操作</th></tr>
   `;
 
   const list = accessList.filter(a => state.activeAccessKey === "ALL" || a.area === state.activeAccessKey);
@@ -360,9 +360,9 @@ window.renderGuidesTable = function() {
   `;
 
   document.getElementById("guidesTableHead").innerHTML = en ? `
-    <tr><th>Region</th><th>Day / Area</th><th>Destination & Guide</th><th>Open Guide</th><th>Highlights & Walking Notes</th><th style="width:85px;">Action</th></tr>
+    <tr><th>Region</th><th>Source / Days</th><th>Destination & Guide</th><th>Open Guide</th><th>Highlights & Walking Notes</th><th style="width:85px;">Action</th></tr>
   ` : `
-    <tr><th>エリア</th><th>区分</th><th>観光地・ガイド名</th><th>ガイドを開く</th><th>見どころ・散策メモ</th><th style="width:85px;">操作</th></tr>
+    <tr><th>エリア</th><th>出典・対象日</th><th>観光地・ガイド名</th><th>ガイドを開く</th><th>見どころ・散策メモ</th><th style="width:85px;">操作</th></tr>
   `;
 
   const list = guidesList.filter(g => state.activeGuideKey === "ALL" || g.area === state.activeGuideKey);

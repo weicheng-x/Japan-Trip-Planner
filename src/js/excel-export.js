@@ -281,6 +281,7 @@
       [{ v: en ? "Home Currency & FX Rate" : "基準通貨・為替", s: 3 }, `1 ${cCode} = ${rate} JPY`],
       [{ v: en ? "Stay Total (JPY)" : "宿泊費合計 (円)", s: 3 }, num(b.stayGroup, 4)],
       [{ v: en ? "Transport Baseline (JPY)" : "交通費基本計 (円)", s: 3 }, num(b.travelGroup, 4)],
+      ...(b.railPassGroup > 0 ? [[{ v: en ? "Synced Rail Pass (JPY)" : "適用済み鉄道パス (円)", s: 3 }, num(b.railPassGroup, 4)]] : []),
       [{ v: en ? "Dining & Fun Total (JPY)" : "食事・観光計 (円)", s: 3 }, num(b.funGroup, 4)],
       [{ v: en ? "Itinerary Baseline (JPY)" : "旅程基本予算 (円)", s: 3 }, num(b.itineraryBaselineGroup, 6)],
       [{ v: en ? "Unmerged Local Transit (JPY)" : "未合算現地交通 (円)", s: 3 }, num(b.unmergedTransitGroup, 4)],

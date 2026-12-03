@@ -51,6 +51,8 @@ window.computeBudgetSummaryPure = function(params) {
 
   const stayGroup = rawStay * stayMult;
   const travelGroup = rawTravel * personMult;
+  const rawRailPass = Math.max(0, Math.round(Number(p.syncedRailPassCost) || 0));
+  const railPassGroup = rawRailPass * personMult;
   const funGroup = rawFun * personMult;
   const unmergedTransitGroup = p.syncedLocalTransit ? 0 : (rawUnbookedAdd * personMult);
 
@@ -65,11 +67,11 @@ window.computeBudgetSummaryPure = function(params) {
   const taxFreeDiscount = (p.taxFreeEnabled && shoppingGross >= 5000) ? Math.floor(shoppingGross / 11) : 0;
   const shoppingNet = Math.max(0, shoppingGross - taxFreeDiscount);
 
-  const itineraryBaselineGroup = stayGroup + travelGroup + funGroup;
+  const itineraryBaselineGroup = stayGroup + travelGroup + railPassGroup + funGroup;
   const finalGrandTotalGroup = itineraryBaselineGroup + unmergedTransitGroup + shoppingNet;
   const perPaxFinal = Math.round(finalGrandTotalGroup / pax);
   const stayPerPax = Math.round(stayGroup / pax);
-  const travelPerPax = Math.round((travelGroup + unmergedTransitGroup) / pax);
+  const travelPerPax = Math.round((travelGroup + railPassGroup + unmergedTransitGroup) / pax);
   const funPerPax = Math.round(funGroup / pax);
 
   return {
@@ -79,6 +81,7 @@ window.computeBudgetSummaryPure = function(params) {
     personMult,
     stayGroup,
     travelGroup,
+    railPassGroup,
     funGroup,
     unmergedTransitGroup,
     shoppingGross,
@@ -96,7 +99,7 @@ window.computeBudgetSummaryPure = function(params) {
 /**
  * Computes regional ground spend breakdown scaled consistently with budget mode multipliers.
  * @param {Array<Object>} days
- * @param {{ stayMult?: number, personMult?: number, formatLabel?: function(string): string, defaultLabel?: string }} [params]
+ * @param {{ stayMult?: number, personMult?: number, railPassGroup?: number, intercityLabel?: string, formatLabel?: function(string): string, defaultLabel?: string }} [params]
  * @returns {{ entries: Array<{ label: string, amount: number, pct: number }>, total: number }}
  */
 window.computeRegionalGroundSpend = function(days, params) {
@@ -106,19 +109,27 @@ window.computeRegionalGroundSpend = function(days, params) {
   const personMult = Number(opts.personMult) > 0 ? Number(opts.personMult) : 1;
   const fmt = typeof opts.formatLabel === "function" ? opts.formatLabel : (s => s);
   const defLabel = opts.defaultLabel || "Japan";
+  const intercityLabel = opts.intercityLabel || "Intercity, Airport & Rail Pass";
 
   const regMap = new Map();
   let total = 0;
+  let intercityTotal = Math.max(0, Math.round(Number(opts.railPassGroup) || 0));
   for (let i = 0; i < list.length; i++) {
     const d = list[i] || {};
     const stay = Math.round(Number(d.stay) || 0) * stayMult;
     const isMidTrip = d.day > 1 && d.day < list.length;
-    const travel = (isMidTrip ? Math.round(Number(d.travelBase) || 0) : 0) * personMult;
+    const rawTravel = Math.round(Number(d.travelBase) || 0) * personMult;
+    const travel = isMidTrip ? rawTravel : 0;
+    if (!isMidTrip && rawTravel > 0) intercityTotal += rawTravel;
     const fun = Math.round(Number(d.fun) || 0) * personMult;
     const label = fmt(d.region || defLabel);
     const val = stay + travel + fun;
     regMap.set(label, (regMap.get(label) || 0) + val);
     total += val;
+  }
+  if (intercityTotal > 0) {
+    regMap.set(intercityLabel, (regMap.get(intercityLabel) || 0) + intercityTotal);
+    total += intercityTotal;
   }
 
   const denom = total > 0 ? total : 1;

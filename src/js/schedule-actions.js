@@ -288,23 +288,59 @@
     const d = activeDays[dayIdx];
     if (!d) return;
     const inp = document.getElementById(`newLegInput_${d.day}`);
-    const text = inp ? inp.value.trim() : "";
+    const kindSel = document.getElementById(`newLegKind_${d.day}`);
+    const fareInp = document.getElementById(`newLegFare_${d.day}`);
+    let text = inp ? inp.value.trim() : "";
     if (!text) return;
 
+    const explicitKind = kindSel ? kindSel.value : "auto";
+    const typedFare = fareInp ? Math.max(0, Math.round(Number(fareInp.value) || 0)) : 0;
+    const parsed0 = typeof window.parseTransitLegMeta === "function"
+      ? window.parseTransitLegMeta(text, explicitKind)
+      : { fare: 0, kind: "nonJr" };
+    const fare = parsed0.fare > 0 ? parsed0.fare : typedFare;
+    const kind = parsed0.kind;
+
+    if (typedFare > 0 && parsed0.fare === 0) {
+      text = `${text} (¥${typedFare.toLocaleString()})`;
+    }
+    if (explicitKind === "jr" && !/\[jr\]/i.test(text) && typeof window.parseTransitLegMeta === "function" && window.parseTransitLegMeta(text, "auto").kind !== "jr") {
+      text = `[JR] ${text}`;
+    } else if (explicitKind === "nonJr" && !/\[non-jr\]/i.test(text) && typeof window.parseTransitLegMeta === "function" && window.parseTransitLegMeta(text, "auto").kind !== "nonJr") {
+      text = `[Non-JR] ${text}`;
+    }
+
     window.pushUndoSnapshot("Add transit leg");
-    if (!Array.isArray(d.legs)) d.legs = [];
-    d.legs.push(text);
+    const applyLegAdd = (target) => {
+      if (!target) return;
+      if (!Array.isArray(target.legs)) target.legs = [];
+      target.legs.push(text);
+      if (fare > 0) {
+        if (kind === "jr") target.jrOnly = Math.max(0, Math.round(Number(target.jrOnly) || 0)) + fare;
+        target.totalAllLegs = Math.max(target.jrOnly || 0, Math.round(Number(target.totalAllLegs) || 0) + fare);
+        target.travelBase = Math.max(0, Math.round(Number(target.travelBase) || 0)) + fare;
+      }
+    };
+    applyLegAdd(d);
     if (typeof window.shouldMirrorCustomText === "function" && window.shouldMirrorCustomText()) {
       const otherDays = en ? state.dataJa.days : state.dataEn.days;
-      if (otherDays && otherDays[dayIdx]) {
-        if (!Array.isArray(otherDays[dayIdx].legs)) otherDays[dayIdx].legs = [];
-        otherDays[dayIdx].legs.push(text);
+      if (otherDays && otherDays[dayIdx]) applyLegAdd(otherDays[dayIdx]);
+    } else if (fare > 0) {
+      const otherDays = en ? state.dataJa.days : state.dataEn.days;
+      const ot = otherDays && otherDays[dayIdx];
+      if (ot) {
+        if (kind === "jr") ot.jrOnly = Math.max(0, Math.round(Number(ot.jrOnly) || 0)) + fare;
+        ot.totalAllLegs = Math.max(ot.jrOnly || 0, Math.round(Number(ot.totalAllLegs) || 0) + fare);
+        ot.travelBase = Math.max(0, Math.round(Number(ot.travelBase) || 0)) + fare;
       }
     }
     if (inp) inp.value = "";
+    if (fareInp) fareInp.value = "";
     window.saveState();
     window.refreshActiveViews();
-    window.showToast(en ? `🚆 Added transit leg to Day ${d.day}` : `🚆 Day ${d.day} に移動区間を追加しました`);
+    window.showToast(en
+      ? (fare > 0 ? `🚆 Added ${kind === "jr" ? "JR" : "Non-JR"} leg (+${window.fmtJpy(fare)}) to Day ${d.day}` : `🚆 Added transit leg to Day ${d.day}`)
+      : (fare > 0 ? `🚆 Day ${d.day} に移動区間（+${window.fmtJpy(fare)}）を追加しました` : `🚆 Day ${d.day} に移動区間を追加しました`));
   };
 
   window.removeDayTransitLeg = function(dayIdx, legIdx, evt) {
@@ -314,13 +350,28 @@
     const d = activeDays[dayIdx];
     if (!d || !Array.isArray(d.legs)) return;
 
+    const removedText = d.legs[legIdx];
+    const meta = typeof window.parseTransitLegMeta === "function"
+      ? window.parseTransitLegMeta(removedText)
+      : { fare: 0, kind: "nonJr" };
+
     window.pushUndoSnapshot("Remove transit leg");
-    d.legs.splice(legIdx, 1);
-    if (typeof window.shouldMirrorCustomText === "function" && window.shouldMirrorCustomText()) {
-      const otherDays = en ? state.dataJa.days : state.dataEn.days;
-      if (otherDays && otherDays[dayIdx] && Array.isArray(otherDays[dayIdx].legs) && legIdx < otherDays[dayIdx].legs.length) {
-        otherDays[dayIdx].legs.splice(legIdx, 1);
+    const applyLegRemove = (target, doSplice) => {
+      if (!target) return;
+      if (doSplice && Array.isArray(target.legs) && legIdx < target.legs.length) {
+        target.legs.splice(legIdx, 1);
       }
+      if (meta.fare > 0) {
+        if (meta.kind === "jr") target.jrOnly = Math.max(0, Math.round(Number(target.jrOnly) || 0) - meta.fare);
+        target.totalAllLegs = Math.max(target.jrOnly || 0, Math.round(Number(target.totalAllLegs) || 0) - meta.fare);
+        target.travelBase = Math.max(0, Math.round(Number(target.travelBase) || 0) - meta.fare);
+      }
+    };
+    applyLegRemove(d, true);
+    const otherDays = en ? state.dataJa.days : state.dataEn.days;
+    const mirror = typeof window.shouldMirrorCustomText === "function" && window.shouldMirrorCustomText();
+    if (otherDays && otherDays[dayIdx]) {
+      applyLegRemove(otherDays[dayIdx], mirror);
     }
     window.saveState();
     window.refreshActiveViews();
@@ -350,6 +401,16 @@
 
     if (enDay) enDay._regionOverridden = true;
     if (jaDay) jaDay._regionOverridden = true;
+
+    const autoRouteRe = /Transit & Sightseeing|Exploration & Sightseeing|Exploration Day|観光・散策|観光・追加日/i;
+    if (enDay && autoRouteRe.test(String(enDay.routeJp || ""))) {
+      const enLoc = (disEn && disEn.text) ? disEn.text : finalCur;
+      enDay.routeJp = `${enLoc} Exploration & Sightseeing`;
+    }
+    if (jaDay && autoRouteRe.test(String(jaDay.routeJp || ""))) {
+      const jaLoc = (disJa && disJa.text) ? disJa.text : finalCur;
+      jaDay.routeJp = `${jaLoc} 観光・散策`;
+    }
 
     // Default 3-4 star city (or prefectural) hotel automatically when user enters a recognised location
     let hotelMsg = "";
@@ -401,18 +462,65 @@
   };
 
   window.updateDayField = function(idx, field, val) {
+    const enDay = state.dataEn && state.dataEn.days && state.dataEn.days[idx];
+    const jaDay = state.dataJa && state.dataJa.days && state.dataJa.days[idx];
     if (field === "stay" || field === "travelBase" || field === "fun") {
       const numVal = Math.round(Math.max(0, Number(val) || 0));
-      if (state.dataEn.days[idx]) state.dataEn.days[idx][field] = numVal;
-      if (state.dataJa.days[idx]) state.dataJa.days[idx][field] = numVal;
+      [enDay, jaDay].forEach(d => {
+        if (!d) return;
+        d[field] = numVal;
+        if (field === "travelBase" && numVal > 0 && (Number(d.jrOnly) || 0) === 0 && (Number(d.totalAllLegs) || 0) === 0) {
+          const hint = typeof window.parseTransitLegMeta === "function"
+            ? window.parseTransitLegMeta(`${d.routeJp || ""} ${d.routeEn || ""}`)
+            : { kind: "nonJr" };
+          d.jrOnly = hint.kind === "jr" ? numVal : 0;
+          d.totalAllLegs = numVal;
+        }
+      });
+      if (field === "stay" && typeof window.reconcileDayStayIntoHotels === "function") {
+        window.reconcileDayStayIntoHotels(state.dataEn.hotels, state.dataEn.days, idx);
+        window.reconcileDayStayIntoHotels(state.dataJa.hotels, state.dataJa.days, idx);
+      }
     } else {
       if (window.curData().days[idx]) window.curData().days[idx][field] = val;
       if (typeof window.shouldMirrorCustomText === "function" && window.shouldMirrorCustomText()) {
         const otherDays = window.isEn() ? state.dataJa.days : state.dataEn.days;
         if (otherDays && otherDays[idx]) otherDays[idx][field] = val;
       }
+      if (field === "hotel") {
+        [enDay, jaDay].forEach(d => { if (d) d.hotelUrl = ""; });
+        if (typeof window.reconcileDayStayIntoHotels === "function") {
+          window.reconcileDayStayIntoHotels(state.dataEn.hotels, state.dataEn.days, idx);
+          window.reconcileDayStayIntoHotels(state.dataJa.hotels, state.dataJa.days, idx);
+        }
+      }
     }
     window.saveState();
+
+    // Preserve keyboard focus on Tab 2 Schedule by patching summary DOM in-place instead of rebuilding cards
+    const curDay = window.curData().days && window.curData().days[idx];
+    const inPlaceFields = ["stay", "travelBase", "fun", "hotel", "routeEn", "tip"];
+    if (state.activeTab === "itinerary" && curDay && inPlaceFields.includes(field) && typeof document !== "undefined" && document.getElementById(`day-cost-pill-${curDay.day}`)) {
+      const dayTotal = (Number(curDay.stay) || 0) + (Number(curDay.travelBase) || 0) + (Number(curDay.fun) || 0);
+      const pillEl = document.getElementById(`day-cost-pill-${curDay.day}`);
+      if (pillEl) pillEl.innerHTML = `${window.fmtJpy(dayTotal)} <small>(${window.fmtSgd(dayTotal)})</small>`;
+      const stayFx = document.getElementById(`day-stay-fx-${curDay.day}`);
+      if (stayFx) stayFx.textContent = `(${window.fmtSgd(curDay.stay)})`;
+      const travelFx = document.getElementById(`day-travel-fx-${curDay.day}`);
+      if (travelFx) travelFx.textContent = `(${window.fmtSgd(curDay.travelBase)})`;
+      const funFx = document.getElementById(`day-fun-fx-${curDay.day}`);
+      if (funFx) funFx.textContent = `(${window.fmtSgd(curDay.fun)})`;
+      if (field === "hotel") {
+        const linkEl = document.getElementById(`day-hotel-link-${curDay.day}`);
+        if (linkEl) linkEl.style.display = "none";
+      }
+      if (typeof window.renderStaticChrome === "function") window.renderStaticChrome();
+      if (typeof window.renderKpis === "function") window.renderKpis();
+      if (window._dirtyTabs) {
+        ["overview", "hotels", "budget", "rail", "gourmet", "access", "guides", "shopping"].forEach(t => window._dirtyTabs.add(t));
+      }
+      return;
+    }
     window.refreshActiveViews();
   };
 })();

@@ -198,6 +198,7 @@
 
     if (titleEl) titleEl.value = "";
     if (detailsEl) detailsEl.value = "";
+    _prepFormOpen = false;
     window.saveState();
     window.renderPrepChecklist();
     window.showToast(en ? "✅ Added item to pre-trip checklist!" : "✅ チェックリストに項目を追加しました！");
@@ -236,7 +237,7 @@
     document.getElementById("lblPrepInputDetails").textContent = en ? "Additional details" : "詳細メモ";
     document.getElementById("prepInputDetails").placeholder = en ? "Enter additional details (optional)..." : "詳細メモ・補足を入力（任意）...";
     document.getElementById("btnCancelPrepItem").textContent = en ? "Cancel" : "キャンセル";
-    document.getElementById("btnUpdatePrepItem").textContent = en ? "Update" : "更新";
+    document.getElementById("btnUpdatePrepItem").textContent = en ? "Add" : "追加";
 
     window.renderPrepErrorBanner();
 

@@ -137,6 +137,9 @@
       mapPopupDismissed: false,
       mapScopeMode: "schedule",
       syncedLocalTransit: false,
+      syncedRailPassCost: 0,
+      syncedRailPassNameEn: null,
+      syncedRailPassNameJa: null,
       customPassPrice: null,
       prepDone: {},
       expandedDays: { 1: true }
@@ -270,6 +273,9 @@
       ? Math.max(0, Math.round(Number(clean.customPassPrice) || 0))
       : null;
     clean.syncedLocalTransit = !!clean.syncedLocalTransit;
+    clean.syncedRailPassCost = Math.max(0, Math.round(Number(clean.syncedRailPassCost) || 0));
+    clean.syncedRailPassNameEn = typeof clean.syncedRailPassNameEn === "string" && clean.syncedRailPassNameEn ? clean.syncedRailPassNameEn : null;
+    clean.syncedRailPassNameJa = typeof clean.syncedRailPassNameJa === "string" && clean.syncedRailPassNameJa ? clean.syncedRailPassNameJa : null;
     clean.prepDone = sanitizeBoolMap(clean.prepDone);
     clean.customMapLocations = Array.isArray(clean.customMapLocations) ? clean.customMapLocations.map(x => String(x || "")).filter(Boolean) : [];
     clean.mapScopeMode = clean.mapScopeMode === "customOnly" ? "customOnly" : "schedule";
@@ -337,6 +343,9 @@
         ? Math.max(0, Math.round(Number(parsed.customPassPrice) || 0))
         : null,
       syncedLocalTransit: !!parsed.syncedLocalTransit,
+      syncedRailPassCost: Math.max(0, Math.round(Number(parsed.syncedRailPassCost) || 0)),
+      syncedRailPassNameEn: typeof parsed.syncedRailPassNameEn === "string" && parsed.syncedRailPassNameEn ? parsed.syncedRailPassNameEn : null,
+      syncedRailPassNameJa: typeof parsed.syncedRailPassNameJa === "string" && parsed.syncedRailPassNameJa ? parsed.syncedRailPassNameJa : null,
       prepDone: sanitizeBoolMap(parsed.prepDone),
       expandedDays: sanitizeBoolMap(parsed.expandedDays, { 1: true }),
       shoppingList: sanitizeShoppingList(parsed.shoppingList),

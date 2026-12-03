@@ -106,3 +106,97 @@ window.computeNextSlotDefaults = function(d, en) {
     locTo: ""
   };
 };
+
+/**
+ * Analyzes hourly time slots for reversed ranges, overlaps, and out-of-order sequences.
+ * @param {Array<Object>} slots
+ * @returns {{ reversedIds: Set<string>, overlapIds: Set<string>, outOfOrder: boolean }}
+ */
+window.analyzeTimeSlotIssues = function(slots) {
+  const reversedIds = new Set();
+  const overlapIds = new Set();
+  let outOfOrder = false;
+  const list = Array.isArray(slots) ? slots : [];
+  const toMin = (hhmm) => {
+    const m = String(hhmm || "").match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) return null;
+    return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+  };
+
+  const parsed = list.map((s, i) => {
+    const id = (s && s.id) != null ? String(s.id) : `idx_${i}`;
+    const from = toMin(s && s.timeFrom);
+    const to = toMin(s && s.timeTo);
+    if (from !== null && to !== null && to < from) reversedIds.add(id);
+    return { id, from, to };
+  });
+
+  let prevFrom = null;
+  for (let i = 0; i < parsed.length; i++) {
+    const a = parsed[i];
+    if (a.from !== null) {
+      if (prevFrom !== null && a.from < prevFrom) outOfOrder = true;
+      prevFrom = a.from;
+    }
+    if (a.from === null || a.to === null || a.to <= a.from) continue;
+    for (let j = i + 1; j < parsed.length; j++) {
+      const b = parsed[j];
+      if (b.from === null || b.to === null || b.to <= b.from) continue;
+      if (a.from < b.to && b.from < a.to) {
+        overlapIds.add(a.id);
+        overlapIds.add(b.id);
+      }
+    }
+  }
+  return { reversedIds, overlapIds, outOfOrder };
+};
+
+/**
+ * Reconciles a Tab 2 Schedule day stay/hotel edit back into the matching Tab 3 hotel block.
+ * @param {Array<Object>} hotels
+ * @param {Array<Object>} days
+ * @param {number} changedDayIdx
+ * @returns {boolean}
+ */
+window.reconcileDayStayIntoHotels = function(hotels, days, changedDayIdx) {
+  if (!Array.isArray(hotels) || hotels.length === 0 || !Array.isArray(days) || !days[changedDayIdx]) return false;
+  let offset = 0;
+  let targetHotel = null;
+  let blockStart = 0;
+  let blockEnd = 0;
+  for (let i = 0; i < hotels.length; i++) {
+    const n = Math.max(1, parseInt(hotels[i].nights, 10) || 1);
+    if (changedDayIdx >= offset && changedDayIdx < offset + n) {
+      targetHotel = hotels[i];
+      blockStart = offset;
+      blockEnd = Math.min(days.length, offset + n);
+      break;
+    }
+    offset += n;
+  }
+  if (!targetHotel) return false;
+
+  const blockDays = days.slice(blockStart, blockEnd);
+  const sumStay = blockDays.reduce((s, d) => s + Math.max(0, Math.round(Number(d.stay) || 0)), 0);
+  const nNights = Math.max(1, parseInt(targetHotel.nights, 10) || blockDays.length || 1);
+  const avgRate = Math.round(sumStay / nNights);
+  let changed = false;
+
+  if (Number(targetHotel.totalJpy) !== sumStay) {
+    targetHotel.totalJpy = sumStay;
+    changed = true;
+  }
+  if (Number(targetHotel.perNightJpy) !== avgRate) {
+    targetHotel.perNightJpy = avgRate;
+    targetHotel.luxury = avgRate >= 30000;
+    changed = true;
+  }
+  const editedName = String(days[changedDayIdx].hotel || "").trim();
+  if (editedName && blockDays.every(d => String(d.hotel || "").trim() === editedName || blockDays.length === 1)) {
+    if (targetHotel.name !== editedName) {
+      targetHotel.name = editedName;
+      changed = true;
+    }
+  }
+  return changed;
+};

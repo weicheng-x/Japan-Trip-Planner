@@ -76,12 +76,30 @@
       : (en ? "🎫 Cleared active Rail Pass flags on Daily Schedule" : "🎫 パス適用フラグを解除しました"));
   };
 
-  window.syncRailFaresToBudget = function() {
+  window.syncRailFaresToBudget = function(opts) {
+    const options = opts || {};
     const en = window.isEn();
     const m = window.computeRailPassMetrics();
     const { passObj, passPrice, currentEval, dayRegions } = m;
+    const hasPass = !!(passObj && passObj.days > 0);
     const startDay = currentEval.startDay;
     const endDay = currentEval.endDay;
+
+    if (hasPass && currentEval.netSavings < 0 && !options.force && typeof window.showConfirmModal === "function") {
+      const diffStr = window.fmtJpy(Math.abs(currentEval.netSavings));
+      const pName = en ? passObj.nameEn : passObj.nameJa;
+      window.showConfirmModal(
+        en ? "Sync Higher-Cost Rail Pass?" : "割高なパスを予算へ反映しますか？",
+        en
+          ? `${pName} costs ${diffStr} more than buying point-to-point tickets. Sync it to Tab 4 Budget anyway?`
+          : `「${pName}」は個別購入より ${diffStr} 割高です。このままタブ4予算台帳へ反映しますか？`,
+        function() {
+          window.syncRailFaresToBudget({ force: true });
+        },
+        en ? "Sync Anyway" : "このまま反映"
+      );
+      return;
+    }
 
     window.pushUndoSnapshot("Sync rail fares to budget");
     [state.dataEn.days, state.dataJa.days].forEach(arr => {
@@ -96,11 +114,59 @@
       });
     });
 
+    state.syncedRailPassCost = hasPass ? Math.max(0, Math.round(Number(passPrice) || 0)) : 0;
+    state.syncedRailPassNameEn = hasPass ? (passObj.nameEn || null) : null;
+    state.syncedRailPassNameJa = hasPass ? (passObj.nameJa || null) : null;
+
     window.saveState();
     window.refreshActiveViews();
     window.showToast(en
-      ? "🔄 Synced Rail Pass out-of-pocket fares into Tab 4 Budget!"
-      : "🔄 パス試算後の実質交通費をタブ4予算台帳へ反映しました！");
+      ? (hasPass ? "🔄 Synced Rail Pass & out-of-pocket fares into Tab 4 Budget!" : "🔄 Synced point-to-point fares into Tab 4 Budget!")
+      : (hasPass ? "🔄 鉄道パスと実質交通費をタブ4予算台帳へ反映しました！" : "🔄 個別きっぷ交通費をタブ4予算台帳へ反映しました！"));
+  };
+
+  window.clearSyncedRailPass = function() {
+    state.selectedPassId = "none";
+    state.customPassPrice = null;
+    window.syncRailFaresToBudget({ force: true });
+  };
+
+  window.pullScheduleTravelToRail = function() {
+    const en = window.isEn();
+    window.pushUndoSnapshot("Pull schedule travel to rail");
+    let updated = 0;
+    [state.dataEn.days, state.dataJa.days].forEach(arr => {
+      if (!Array.isArray(arr)) return;
+      arr.forEach(d => {
+        const tb = Math.max(0, Math.round(Number(d.travelBase) || 0));
+        if ((Number(d.jrOnly) || 0) === 0 && (Number(d.totalAllLegs) || 0) === 0 && tb > 0) {
+          let jrSum = 0;
+          let nonJrSum = 0;
+          const legs = Array.isArray(d.legs) ? d.legs : [];
+          legs.forEach(l => {
+            const meta = typeof window.parseTransitLegMeta === "function" ? window.parseTransitLegMeta(l) : { fare: 0, kind: "nonJr" };
+            if (meta.fare > 0) {
+              if (meta.kind === "jr") jrSum += meta.fare;
+              else nonJrSum += meta.fare;
+            }
+          });
+          if (jrSum + nonJrSum > 0) {
+            d.jrOnly = jrSum;
+            d.totalAllLegs = jrSum + nonJrSum;
+          } else {
+            const hint = typeof window.parseTransitLegMeta === "function" ? window.parseTransitLegMeta(`${d.routeJp || ""} ${d.routeEn || ""}`) : { kind: "nonJr" };
+            d.jrOnly = hint.kind === "jr" ? tb : 0;
+            d.totalAllLegs = tb;
+          }
+          updated++;
+        }
+      });
+    });
+    window.saveState();
+    window.refreshActiveViews();
+    window.showToast(en
+      ? (updated > 0 ? "⚡ Imported Schedule travel fares into Rail Pass Optimizer!" : "✓ Rail Pass fares are already populated")
+      : (updated > 0 ? "⚡ 日別スケジュールの交通費をシミュレーターへ取り込みました！" : "✓ 運賃データはすでに入力済みです"));
   };
 
   window.renderRailTable = function() {
@@ -244,13 +310,20 @@
     const syncBudgetBtn = document.getElementById("btnSyncRailToBudget");
     if (syncBudgetBtn) syncBudgetBtn.textContent = en ? "🔄 Sync Rail Fares → Tab 4 Budget" : "🔄 実質交通費を予算表へ反映";
 
-    document.getElementById("passSimSummary").innerHTML = hasPass
+    const coveredLblEn = passObj.nonJr ? "Covered Transit Fares" : "Covered JR Fares";
+    const coveredLblJa = passObj.nonJr ? "対象交通費" : "対象JR運賃";
+    const schedTravelSum = daysList.reduce((s, d) => s + Math.max(0, Math.round(Number(d.travelBase) || 0)), 0);
+    const pullBtnHtml = (noPassEval.allSum === 0 && schedTravelSum > 0)
+      ? ` <button type="button" class="btn btn-primary" style="padding:3px 9px;font-size:11.5px;margin-left:6px;" onclick="pullScheduleTravelToRail()">⚡ ${en ? `Pull ${window.fmtJpy(schedTravelSum)} from Tab 2 Schedule` : `タブ2交通費 (${window.fmtJpy(schedTravelSum)}) を取込`}</button>`
+      : "";
+
+    document.getElementById("passSimSummary").innerHTML = (hasPass
       ? (en
-        ? `Simulating <strong>${window.escapeHtml(activeName)}</strong> on <strong>Day ${currentEval.startDay}–${Math.min(daysList.length, currentEval.endDay)}</strong>: Covered JR Fares = <strong>${window.fmtJpy(currentEval.coveredJrSum)}</strong> vs Pass Price = <strong>${window.fmtJpy(passPrice)}</strong> (${currentEval.netSavings >= 0 ? `<strong style="color:var(--forest);">Save ${window.fmtJpy(currentEval.netSavings)} (${window.fmtSgd(currentEval.netSavings)})</strong>` : `<strong style="color:var(--accent);">Point-to-point is cheaper by ${window.fmtJpy(Math.abs(currentEval.netSavings))}</strong>`}). All-In Ground Transit = <strong>${window.fmtJpy(currentEval.totalWithPass)} (${window.fmtSgd(currentEval.totalWithPass)})</strong>.`
-        : `<strong>${window.escapeHtml(activeName)}</strong> を <strong>Day ${currentEval.startDay}〜Day ${Math.min(daysList.length, currentEval.endDay)}</strong> で試算：対象運賃計 <strong>${window.fmtJpy(currentEval.coveredJrSum)}</strong> vs パス代 <strong>${window.fmtJpy(passPrice)}</strong>（${currentEval.netSavings >= 0 ? `<strong style="color:var(--forest);">${window.fmtJpy(currentEval.netSavings)} (${window.fmtSgd(currentEval.netSavings)}) お得</strong>` : `<strong style="color:var(--accent);">通常購入の方が ${window.fmtJpy(Math.abs(currentEval.netSavings))} お得</strong>`}）。交通費合計 ＝ <strong>${window.fmtJpy(currentEval.totalWithPass)} (${window.fmtSgd(currentEval.totalWithPass)})</strong>`)
+        ? `Simulating <strong>${window.escapeHtml(activeName)}</strong> on <strong>Day ${currentEval.startDay}–${Math.min(daysList.length, currentEval.endDay)}</strong>: ${coveredLblEn} = <strong>${window.fmtJpy(currentEval.coveredJrSum)}</strong> vs Pass Price = <strong>${window.fmtJpy(passPrice)}</strong> (${currentEval.netSavings >= 0 ? `<strong style="color:var(--forest);">Save ${window.fmtJpy(currentEval.netSavings)} (${window.fmtSgd(currentEval.netSavings)})</strong>` : `<strong style="color:var(--accent);">Point-to-point is cheaper by ${window.fmtJpy(Math.abs(currentEval.netSavings))}</strong>`}). All-In Ground Transit = <strong>${window.fmtJpy(currentEval.totalWithPass)} (${window.fmtSgd(currentEval.totalWithPass)})</strong>.`
+        : `<strong>${window.escapeHtml(activeName)}</strong> を <strong>Day ${currentEval.startDay}〜Day ${Math.min(daysList.length, currentEval.endDay)}</strong> で試算：${coveredLblJa} <strong>${window.fmtJpy(currentEval.coveredJrSum)}</strong> vs パス代 <strong>${window.fmtJpy(passPrice)}</strong>（${currentEval.netSavings >= 0 ? `<strong style="color:var(--forest);">${window.fmtJpy(currentEval.netSavings)} (${window.fmtSgd(currentEval.netSavings)}) お得</strong>` : `<strong style="color:var(--accent);">通常購入の方が ${window.fmtJpy(Math.abs(currentEval.netSavings))} お得</strong>`}）。交通費合計 ＝ <strong>${window.fmtJpy(currentEval.totalWithPass)} (${window.fmtSgd(currentEval.totalWithPass)})</strong>`)
       : (en
         ? `No Rail Pass active. Total point-to-point ground transit across all ${daysList.length} days = <strong>${window.fmtJpy(noPassEval.allSum)} (${window.fmtSgd(noPassEval.allSum)})</strong>.`
-        : `鉄道パスなし。全${daysList.length}日間の現地交通費合計 ＝ <strong>${window.fmtJpy(noPassEval.allSum)} (${window.fmtSgd(noPassEval.allSum)})</strong>`);
+        : `鉄道パスなし。全${daysList.length}日間の現地交通費合計 ＝ <strong>${window.fmtJpy(noPassEval.allSum)} (${window.fmtSgd(noPassEval.allSum)})</strong>`)) + pullBtnHtml;
 
     document.getElementById("railTableHead").innerHTML = en ? `
       <tr>
@@ -267,10 +340,14 @@
     document.getElementById("railTableBody").innerHTML = daysList.map((d, idx) => {
       const ev = window.evaluateRailDay(d, passObj, currentEval.startDay, currentEval.endDay, m.dayRegions && m.dayRegions[idx]);
       let statusBadgeHtml;
+      const winDayNum = d.day - currentEval.startDay + 1;
       if (ev.inWindow && ev.scopeOk && (ev.coveredJr > 0 || ev.coveredNonJr > 0)) {
-        statusBadgeHtml = `<span class="pass-badge">✓ ${en ? `Covered (${d.day - currentEval.startDay + 1}/${passObj.days})` : `適用 (${d.day - currentEval.startDay + 1}/${passObj.days})`}</span>`;
+        statusBadgeHtml = `<span class="pass-badge">✓ ${en ? `Covered (${winDayNum}/${passObj.days})` : `適用 (${winDayNum}/${passObj.days})`}</span>`;
+      } else if (ev.inWindow && ev.scopeOk) {
+        statusBadgeHtml = `<span class="pass-window-muted">${en ? `Day ${winDayNum}/${passObj.days} (${passObj.nonJr ? "No Eligible Fare" : "Non-JR Only"})` : `${winDayNum}/${passObj.days}日目 (${passObj.nonJr ? "対象外運賃" : "JR区間なし"})`}</span>`;
       } else if (ev.inWindow && !ev.scopeOk && (ev.jr > 0 || (passObj.nonJr && ev.nonJr > 0))) {
-        statusBadgeHtml = `<span class="leg-chip non-jr" style="font-size:11px;padding:2px 7px;">${en ? "Out of Area" : "対象外エリア"}</span>`;
+        const outLbl = passObj.nonJr ? (en ? "Non-Subway / Excluded" : "対象外路線") : (en ? "Out of Area" : "対象外エリア");
+        statusBadgeHtml = `<span class="leg-chip non-jr" style="font-size:11px;padding:2px 7px;">${outLbl}</span>`;
       } else {
         statusBadgeHtml = `<span style="font-size:11.5px;color:var(--ink-muted);font-weight:600;">${en ? "IC / Ticket" : "通常・IC"}</span>`;
       }

@@ -41,6 +41,9 @@ window.state = {
   passStartDay: 3,
   customPassPrice: null,
   syncedLocalTransit: false,
+  syncedRailPassCost: 0,
+  syncedRailPassNameEn: null,
+  syncedRailPassNameJa: null,
   prepDone: {},
   expandedDays: { 1: true },
   shoppingList: [],
@@ -78,6 +81,9 @@ window.pushUndoSnapshot = function(label) {
       passStartDay: state.passStartDay,
       customPassPrice: state.customPassPrice,
       syncedLocalTransit: state.syncedLocalTransit,
+      syncedRailPassCost: Number(state.syncedRailPassCost) || 0,
+      syncedRailPassNameEn: state.syncedRailPassNameEn || null,
+      syncedRailPassNameJa: state.syncedRailPassNameJa || null,
       prepDone: state.prepDone || {},
       expandedDays: state.expandedDays || { 1: true },
       shoppingList: state.shoppingList,
@@ -123,6 +129,9 @@ window.undoLastChange = function() {
     state.passStartDay = snap.passStartDay;
     state.customPassPrice = snap.customPassPrice;
     state.syncedLocalTransit = snap.syncedLocalTransit;
+    state.syncedRailPassCost = Number(snap.syncedRailPassCost) || 0;
+    state.syncedRailPassNameEn = snap.syncedRailPassNameEn || null;
+    state.syncedRailPassNameJa = snap.syncedRailPassNameJa || null;
     state.prepDone = snap.prepDone && typeof snap.prepDone === "object" ? snap.prepDone : {};
     state.expandedDays = snap.expandedDays && typeof snap.expandedDays === "object" ? snap.expandedDays : { 1: true };
     state.shoppingList = snap.shoppingList || [];
@@ -246,6 +255,9 @@ window.toggleHeroPeek = function() {
 
 window.switchTab = function(tabId, btnEl, opts) {
   state.activeTab = tabId;
+  if (typeof window.closeNavMoreMenu === "function") {
+    window.closeNavMoreMenu();
+  }
   if (typeof window.flushDirtyTab === "function") {
     window.flushDirtyTab(tabId);
   }
@@ -258,6 +270,9 @@ window.switchTab = function(tabId, btnEl, opts) {
   } else {
     const matchBtn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
     if (matchBtn) matchBtn.classList.add("active");
+  }
+  if (!(opts && opts.skipScroll) && typeof window.scrollTo === "function" && (window.scrollY || 0) > 220) {
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
   if (!(opts && opts.skipSave)) {
     window.saveState({ skipRevBump: true });
@@ -381,7 +396,15 @@ window.handlePaxKeydown = function(e) {
 
 window.handlePaxInput = function(el, isBlurOrChange) {
   if (!el) return;
-  const digitsOnly = String(el.value || "").replace(/[^0-9]/g, "");
+  const rawStr = String(el.value || "").trim();
+  if (rawStr.startsWith("-")) {
+    el.value = "1";
+    state.paxCount = 1;
+    window.saveState();
+    window.refreshActiveViews();
+    return;
+  }
+  const digitsOnly = rawStr.replace(/[^0-9]/g, "");
   if (digitsOnly === "") {
     if (isBlurOrChange) {
       el.value = "1";
@@ -426,6 +449,7 @@ window.debouncedUpdateCustomSubtitle = window.debounce(function(val) {
   if (window.isEn()) state.customSubtitleEn = val;
   else state.customSubtitleJa = val;
   window.saveState();
+  if (typeof window.renderStaticChrome === "function") window.renderStaticChrome();
 }, 180);
 
 window.updateTripDates = function(newStartStr, newEndStr, opts) {
@@ -459,9 +483,37 @@ window.updateTripDates = function(newStartStr, newEndStr, opts) {
         window.showToast(window.isEn() ? "⚠️ Trips are capped at 60 days — adjusted End Date" : "⚠️ 旅程は最大60日間までです（終了日を自動調整しました）");
         targetDayCount = 60;
       } else if (diffDays < 1) {
-        window.showToast(window.isEn() ? "⚠️ End Date cannot be earlier than Start Date" : "⚠️ 終了日は出発日以降に設定してください");
-        targetDayCount = 1;
+        window.showToast(window.isEn()
+          ? "⚠️ End Date cannot be earlier than Start Date — keeping current dates"
+          : "⚠️ 終了日は出発日以降に設定してください（現在の日程を保持しました）");
+        const endInp = document.getElementById("tripEndDate");
+        if (endInp) endInp.value = state.endDate || "";
+        return;
       }
+    }
+  }
+
+  if (newEndStr && targetDayCount < daysEn.length && !options.forceShrink && !options.skipConfirm) {
+    const removed = daysEn.slice(targetDayCount);
+    const hasUserData = removed.some(d =>
+      (Number(d.stay) || 0) > 0 || (Number(d.travelBase) || 0) > 0 || (Number(d.fun) || 0) > 0 ||
+      (Array.isArray(d.legs) && d.legs.length > 0) || (Array.isArray(d.timeSlots) && d.timeSlots.length > 0)
+    );
+    if (hasUserData && typeof window.showConfirmModal === "function") {
+      const en = window.isEn();
+      const endInp = document.getElementById("tripEndDate");
+      if (endInp) endInp.value = state.endDate || "";
+      window.showConfirmModal(
+        en ? `Shorten trip from ${daysEn.length} to ${targetDayCount} days?` : `旅程を ${daysEn.length}日間 → ${targetDayCount}日間に短縮しますか？`,
+        en
+          ? `This will remove ${removed.length} day${removed.length > 1 ? "s" : ""} containing planned activities or budget entries (you can Undo afterward).`
+          : `予定や予算が入力された ${removed.length}日分 が削除されます（後から「元に戻す」で復元可能です）。`,
+        function() {
+          window.updateTripDates(newStartStr, newEndStr, Object.assign({}, options, { forceShrink: true }));
+        },
+        en ? "Shorten Trip" : "短縮する"
+      );
+      return;
     }
   }
 

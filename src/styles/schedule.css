@@ -351,4 +351,63 @@ body.dark-mode .slot-cat-other { background: rgba(148, 163, 184, 0.22); color: #
   margin-bottom: 3px;
   text-transform: uppercase;
 }
+.slot-warn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+.slot-warn-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: #92400E;
+  border: 1px solid var(--gold);
+}
+body.dark-mode .slot-warn-badge {
+  color: #FDE68A;
+}
+.btn-warn-highlight {
+  background: var(--gold-soft) !important;
+  border-color: var(--gold) !important;
+  color: #92400E !important;
+}
+body.dark-mode .btn-warn-highlight {
+  color: #FDE68A !important;
+}
+.pass-window-muted {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  color: var(--ink-muted);
+  border: 1px solid var(--border-strong);
+}
+.leg-kind-select {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 5px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+}
+.leg-fare-input {
+  width: 68px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 5px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+}
+
 

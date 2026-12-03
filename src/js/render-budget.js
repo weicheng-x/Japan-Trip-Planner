@@ -130,11 +130,27 @@ window.renderBudgetTable = function() {
     </tr>
   ` : "";
 
+  const railPassName = en
+    ? (state.syncedRailPassNameEn || "Synced Rail Pass")
+    : (state.syncedRailPassNameJa || "適用済み鉄道パス");
+  const railPassRowHtml = b.railPassGroup > 0 ? `
+    <tr id="budgetRailPassRow" style="background:var(--forest-soft);font-weight:700;font-size:13px;">
+      <td colspan="8">
+        🎫 ${window.escapeHtml(railPassName)}${b.isPerPersonMode && b.pax > 1 ? ` (× ${b.pax} ${en ? "Pax" : "名"})` : ""}
+        <button type="button" class="btn" style="padding:2px 7px;font-size:11px;margin-left:8px;" onclick="switchTabById('rail')">${en ? "Edit in Tab 5 →" : "タブ5で変更 →"}</button>
+        <button type="button" class="btn btn-danger" style="padding:2px 7px;font-size:11px;margin-left:4px;" onclick="clearSyncedRailPass()" title="${en ? "Remove synced rail pass" : "パス適用を解除"}">×</button>
+      </td>
+      <td class="num-col" id="budgetRailPassJpy">${window.fmtJpy(b.railPassGroup)}</td>
+      <td class="num-col" id="budgetRailPassSgd">${window.fmtSgd(b.railPassGroup)}</td>
+    </tr>
+  ` : "";
+
   document.getElementById("budgetTableFoot").innerHTML = `
+    ${railPassRowHtml}
     <tr style="background:var(--surface-alt);font-weight:800;font-size:13.5px;">
       <td colspan="5">${en ? `Itinerary Grand Total (${daysList.length} Days${b.isPerPersonMode ? ` × ${b.pax} Pax` : ""})` : `旅程合計 (${daysList.length}日間${b.isPerPersonMode ? ` × ${b.pax}名` : ""})`}</td>
       <td class="num-col">${window.fmtJpy(b.stayGroup)}<br><small style="font-weight:600;color:var(--ink-muted);">${window.fmtSgd(b.stayGroup)}</small></td>
-      <td class="num-col">${window.fmtJpy(b.travelGroup)}<br><small style="font-weight:600;color:var(--ink-muted);">${window.fmtSgd(b.travelGroup)}</small></td>
+      <td class="num-col">${window.fmtJpy(b.travelGroup + b.railPassGroup)}<br><small style="font-weight:600;color:var(--ink-muted);">${window.fmtSgd(b.travelGroup + b.railPassGroup)}</small></td>
       <td class="num-col">${window.fmtJpy(b.funGroup)}<br><small style="font-weight:600;color:var(--ink-muted);">${window.fmtSgd(b.funGroup)}</small></td>
       <td class="num-col" id="budgetItineraryGrandTotalJpy">${window.fmtJpy(b.itineraryBaselineGroup)}</td>
       <td class="num-col" id="budgetItineraryGrandTotalSgd">${window.fmtSgd(b.itineraryBaselineGroup)}</td>
@@ -157,7 +173,7 @@ window.renderBudgetTable = function() {
   const cats = [
     { label: en ? "🏨 Accommodations (Stay)" : "🏨 宿泊費 (Stay)", val: b.stayGroup, color: "#1E3A5F" },
     { label: en ? "🍱 Dining & Activities (Fun / Food)" : "🍱 食費・レジャー (Fun)", val: b.funGroup, color: "#D97706" },
-    { label: en ? "🚄 Flights, Passes & Transit (Travel)" : "🚄 航空券・鉄道・交通 (Travel)", val: b.travelGroup + b.unmergedTransitGroup, color: "#246347" },
+    { label: en ? "🚄 Flights, Passes & Transit (Travel)" : "🚄 航空券・鉄道・交通 (Travel)", val: b.travelGroup + b.railPassGroup + b.unmergedTransitGroup, color: "#246347" },
     { label: en ? "🛍️ Shopping List (Net)" : "🛍️ 買い物リスト", val: b.shoppingNet, color: "#C83E2B" }
   ];
   document.getElementById("categoryBars").innerHTML = cats.map(c => {
@@ -173,6 +189,8 @@ window.renderBudgetTable = function() {
   const regional = window.computeRegionalGroundSpend(daysList, {
     stayMult: b.stayMult,
     personMult: b.personMult,
+    railPassGroup: b.railPassGroup,
+    intercityLabel: en ? "✈️ Intercity, Airport & Rail Pass" : "✈️ 空港・都市間移動・鉄道パス",
     formatLabel: (reg) => window.formatRegionLabel(reg, en),
     defaultLabel: en ? "Japan" : "日本"
   });

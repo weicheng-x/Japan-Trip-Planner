@@ -65,7 +65,7 @@
         </div>
         <div>
           <label for="newTripDaysInput" id="lblNewTripDays" style="display:block;font-size:12px;font-weight:800;margin-bottom:4px;">Days (1–60)</label>
-          <input type="number" id="newTripDaysInput" class="search-input" style="width:100%;min-width:0;" min="1" max="60" value="7">
+          <input type="number" id="newTripDaysInput" class="search-input" style="width:100%;min-width:0;" min="1" max="60" value="7" oninput="wizardOnDaysInput(this)" onblur="wizardClampDaysInput(this)">
         </div>
       </div>
       <div>
@@ -205,10 +205,10 @@
       </div>
 
       <div class="hero-date-theme-bar">
-        <label class="hero-date-field" style="flex:1 1 260px;">
+        <label class="hero-date-field preset-select-row" style="flex:1 1 260px;">
           <span id="lblPresetSelect">🗾 Preset:</span>
           <select id="tripPresetSelect" onchange="loadTripPreset(this.value)"></select>
-          <button type="button" class="btn btn-danger" id="btnDeleteCustomPreset" onclick="confirmDeleteCustomPreset()" style="display:none;padding:4px 8px;font-size:11px;" title="Delete selected custom preset">🗑️</button>
+          <button type="button" class="btn btn-danger" id="btnDeleteCustomPreset" onclick="confirmDeleteCustomPreset()" style="display:none;padding:4px 8px;font-size:11px;flex-shrink:0;" title="Delete selected custom preset">🗑️</button>
         </label>
         <div class="hero-date-field" style="gap:5px;">
           <button type="button" class="btn" id="btnNewBlankTrip" style="padding:5px 10px;font-size:11.5px;" onclick="openNewTripModal()">➕ New</button>
@@ -300,12 +300,15 @@
       <button type="button" class="tab-btn" data-tab="shopping" onclick="switchTab('shopping', this)" id="tabBtnShopping">🛍️ 9. Shopping List</button>
     </div>
     <div class="action-bar">
-      <button type="button" class="btn" id="btnMergeTransit" onclick="syncLocalTransitToBudget()">⚡ Merge Transit</button>
+      <button type="button" class="btn" id="btnMergeTransit" onclick="syncLocalTransitToBudget()" style="display:none;">⚡ Merge Transit</button>
       <button type="button" class="btn" id="btnUndo" onclick="undoLastChange()" style="display:none;">↩ Undo</button>
-      <button type="button" class="btn" id="btnExportJson" onclick="openShareExportModal()">📤 Export / Share</button>
-      <button type="button" class="btn" id="btnImportJson" onclick="triggerImportPresetFile()">📥 Import</button>
-      <button type="button" class="btn" id="btnPrint" onclick="printOrPdf()">🖨️ Print</button>
-      <button type="button" class="btn btn-danger" id="btnResetData" onclick="confirmResetDefaultData()">↺ Reset</button>
+      <button type="button" class="btn nav-more-btn" id="btnNavMoreActions" onclick="toggleNavMoreMenu(event)" aria-haspopup="true" aria-expanded="false" title="More actions">⋯</button>
+      <div class="action-bar-secondary" id="navMoreMenu">
+        <button type="button" class="btn" id="btnExportJson" onclick="closeNavMoreMenu();openShareExportModal()">📤 Export / Share</button>
+        <button type="button" class="btn" id="btnImportJson" onclick="closeNavMoreMenu();triggerImportPresetFile()">📥 Import</button>
+        <button type="button" class="btn" id="btnPrint" onclick="closeNavMoreMenu();printOrPdf()">🖨️ Print</button>
+        <button type="button" class="btn btn-danger" id="btnResetData" onclick="closeNavMoreMenu();confirmResetDefaultData()">↺ Reset</button>
+      </div>
     </div>
   </nav>
 </div>

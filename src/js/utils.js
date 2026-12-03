@@ -143,6 +143,21 @@ window.triggerBlobDownload = function(data, mimeType, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
+window.flashExportButtonDone = function(btnId) {
+  if (typeof document === "undefined" || !btnId) return;
+  const btn = document.getElementById(btnId);
+  if (!btn) return;
+  if (!btn.dataset._origText) btn.dataset._origText = btn.textContent;
+  btn.textContent = window.isEn() ? "✓ Downloaded!" : "✓ 保存完了！";
+  clearTimeout(btn._doneTimer);
+  btn._doneTimer = setTimeout(() => {
+    if (btn.dataset._origText) {
+      btn.textContent = btn.dataset._origText;
+      delete btn.dataset._origText;
+    }
+  }, 2200);
+};
+
 window.computeBudgetSummary = function() {
   return window.computeBudgetSummaryPure({
     days: (window.curData().days) || [],
@@ -150,6 +165,7 @@ window.computeBudgetSummary = function() {
     budgetMode: state.budgetMode,
     shareHotelRoom: state.shareHotelRoom,
     syncedLocalTransit: state.syncedLocalTransit,
+    syncedRailPassCost: state.syncedRailPassCost || 0,
     shoppingList: state.shoppingList,
     taxFreeEnabled: state.taxFreeEnabled
   });

@@ -238,8 +238,16 @@
         return `<span class="leg-chip ${isNonJr ? "non-jr" : ""}">🚆 ${window.escapeHtml(l)}<button type="button" class="leg-del-btn" onclick="removeDayTransitLeg(${idx}, ${legIdx}, event)" title="${en ? "Remove leg" : "区間を削除"}">×</button></span>`;
       }).join("") + `
         <span class="leg-add-inline">
+          <select id="newLegKind_${d.day}" class="leg-kind-select" title="${en ? "JR vs Non-JR classification (syncs to Tab 5)" : "JR / JR以外の区分（タブ5連動）"}">
+            <option value="auto">${en ? "Auto" : "自動"}</option>
+            <option value="jr">JR</option>
+            <option value="nonJr">${en ? "Non-JR" : "私鉄/バス"}</option>
+          </select>
           <input type="text" id="newLegInput_${d.day}" class="leg-add-input"
             placeholder="${window.escapeAttr(en ? "Add transit leg (e.g. Tokyo → Kyoto ¥14,170)..." : "移動区間を追加 (例: 東京→京都 新幹線)...")}"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();addDayTransitLeg(${idx}, event);}">
+          <input type="number" id="newLegFare_${d.day}" class="leg-fare-input" min="0" step="100"
+            placeholder="¥" title="${en ? "Optional fare (¥) — auto-sums into Travel & Tab 5" : "運賃（任意・交通費＆タブ5に自動反映）"}"
             onkeydown="if(event.key==='Enter'){event.preventDefault();addDayTransitLeg(${idx}, event);}">
           <button type="button" class="btn" style="padding:2px 8px;font-size:11.5px;" onclick="addDayTransitLeg(${idx}, event)" title="${en ? "Add transit leg" : "移動区間を追加"}">+</button>
         </span>
@@ -276,13 +284,21 @@
         <span class="slot-cat-badge slot-cat-${c.key}">${c.icon} ${en ? c.labelEn : c.labelJa}: ${catCounts[c.key]}</span>
       `).join("");
 
+      const slotIssues = typeof window.analyzeTimeSlotIssues === "function"
+        ? window.analyzeTimeSlotIssues(slots)
+        : { reversedIds: new Set(), overlapIds: new Set(), outOfOrder: false };
+
       const slotRowsHtml = slots.length === 0 ? `
         <tr><td colspan="5" style="text-align:center;padding:12px;color:var(--ink-muted);font-weight:700;">
           ${en ? "No time slots yet. Add your first slot below or click Fill Starter Slots above!" : "時間割はまだありません。下から予定を追加するか上の「基本枠を生成」をクリックできます。"}
         </td></tr>
-      ` : slots.map(s => {
+      ` : slots.map((s, sIdx) => {
         const cKey = s.category || "sightseeing";
+        const sIdStr = s.id != null ? String(s.id) : `idx_${sIdx}`;
         const sIdAttr = window.escapeAttr(s.id);
+        const isRev = slotIssues.reversedIds.has(sIdStr);
+        const isOv = slotIssues.overlapIds.has(sIdStr);
+        const warnBadges = `${isRev ? `<span class="slot-warn-badge">⚠️ ${en ? "Reversed" : "時刻逆転"}</span>` : ""}${isOv ? `<span class="slot-warn-badge">⚠️ ${en ? "Overlap" : "重複"}</span>` : ""}`;
         return `
           <tr>
             <td style="width:210px;">
@@ -291,6 +307,7 @@
                 <span style="color:var(--ink-muted);font-weight:800;">→</span>
                 <input type="time" class="slot-time-input" value="${window.escapeAttr(s.timeTo || "10:30")}" data-slot-id="${sIdAttr}" onchange="updateDayTimeSlotField(${idx}, this.dataset.slotId, 'timeTo', this.value)">
               </div>
+              ${warnBadges ? `<div class="slot-warn-row">${warnBadges}</div>` : ""}
             </td>
             <td style="width:150px;">
               <select class="slot-cat-select slot-cat-${cKey}" data-slot-id="${sIdAttr}" onchange="updateDayTimeSlotField(${idx}, this.dataset.slotId, 'category', this.value)">
@@ -343,7 +360,7 @@
                 <button type="button" class="btn" style="padding:3px 7px;font-size:11px;" onclick="moveDayOrder(${idx}, 1, event)" ${idx === daysList.length - 1 ? "disabled" : ""} title="${en ? "Move day later" : "下へ移動"}">↓</button>
                 <button type="button" class="btn btn-danger" style="padding:3px 7px;font-size:11px;" onclick="deleteSpecificDay(${idx}, event)" title="${en ? "Delete this day" : "この日を削除"}">🗑️</button>
               </div>
-              <div class="day-cost-pill">${window.fmtJpy(dayTotal)} <small>(${window.fmtSgd(dayTotal)})</small></div>
+              <div class="day-cost-pill" id="day-cost-pill-${d.day}">${window.fmtJpy(dayTotal)} <small>(${window.fmtSgd(dayTotal)})</small></div>
             </div>
           </div>
 
@@ -355,28 +372,28 @@
               <strong>🏨 ${en ? "Hotel Base" : "宿泊先"}</strong>
               <div style="display:flex;align-items:center;gap:5px;">
                 <input type="text" class="day-meta-hotel-input" value="${window.escapeAttr(d.hotel || "")}" onchange="updateDayField(${idx}, 'hotel', this.value)">
-                ${cleanUrl ? `<a href="${window.escapeAttr(cleanUrl)}" target="_blank" rel="noopener" title="${en ? "Open hotel site" : "公式サイトを開く"}" style="font-size:12px;font-weight:800;white-space:nowrap;">↗</a>` : ""}
+                ${cleanUrl ? `<a id="day-hotel-link-${d.day}" href="${window.escapeAttr(cleanUrl)}" target="_blank" rel="noopener" title="${en ? "Open hotel site" : "公式サイトを開く"}" style="font-size:12px;font-weight:800;white-space:nowrap;">↗</a>` : ""}
               </div>
             </div>
             <div class="meta-item">
               <strong>🛏️ ${en ? "Stay (¥)" : "宿泊費 (¥)"}</strong>
               <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
                 <input type="number" class="editable-num day-meta-num" min="0" step="100" value="${Number(d.stay) || 0}" onchange="updateDayField(${idx}, 'stay', this.value)">
-                <small style="color:var(--ink-muted);">(${window.fmtSgd(d.stay)})</small>
+                <small id="day-stay-fx-${d.day}" style="color:var(--ink-muted);">(${window.fmtSgd(d.stay)})</small>
               </div>
             </div>
             <div class="meta-item">
               <strong>🚆 ${en ? "Travel (¥)" : "交通費 (¥)"}</strong>
               <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
                 <input type="number" class="editable-num day-meta-num" min="0" step="100" value="${Number(d.travelBase) || 0}" onchange="updateDayField(${idx}, 'travelBase', this.value)">
-                <small style="color:var(--ink-muted);">(${window.fmtSgd(d.travelBase)})</small>
+                <small id="day-travel-fx-${d.day}" style="color:var(--ink-muted);">(${window.fmtSgd(d.travelBase)})</small>
               </div>
             </div>
             <div class="meta-item">
               <strong>🍱 ${en ? "Dining & Fun (¥)" : "食・遊 (¥)"}</strong>
               <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
                 <input type="number" class="editable-num day-meta-num" min="0" step="100" value="${Number(d.fun) || 0}" onchange="updateDayField(${idx}, 'fun', this.value)">
-                <small style="color:var(--ink-muted);">(${window.fmtSgd(d.fun)})</small>
+                <small id="day-fun-fx-${d.day}" style="color:var(--ink-muted);">(${window.fmtSgd(d.fun)})</small>
               </div>
             </div>
           </div>
@@ -400,7 +417,7 @@
               <div style="font-size:13px;font-weight:800;">📋 ${en ? `Day ${d.day} (${window.escapeHtml(d.date)}) Hourly Plan` : `Day ${d.day}（${window.escapeHtml(d.date)}）時間帯別スケジュール`}</div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
                 ${slots.length === 0 ? `<button type="button" class="btn" style="padding:4px 10px;font-size:11.5px;" onclick="fillStarterTimeSlots(${idx}, event)">✨ ${en ? "Fill Starter Slots" : "基本枠を生成"}</button>` : ""}
-                <button type="button" class="btn" style="padding:4px 10px;font-size:11.5px;" onclick="sortDayTimeSlots(${idx}, event)">⇅ ${en ? "Sort by Time" : "時間順整列"}</button>
+                <button type="button" class="btn ${slotIssues.outOfOrder ? "btn-warn-highlight" : ""}" style="padding:4px 10px;font-size:11.5px;" onclick="sortDayTimeSlots(${idx}, event)">⇅ ${en ? "Sort by Time" : "時間順整列"}</button>
               </div>
             </div>
             <div class="data-table-wrap" style="margin-bottom:10px;">

@@ -324,6 +324,33 @@ window.renderStaticChrome = function() {
   document.getElementById("btnPrint").textContent = en ? "🖨️ Print / PDF" : "🖨️ 印刷・PDF";
 };
 
+window.toggleNavMoreMenu = function(evt) {
+  if (evt && evt.stopPropagation) evt.stopPropagation();
+  const menu = document.getElementById("navMoreMenu");
+  const btn = document.getElementById("btnNavMoreActions");
+  if (!menu) return;
+  const isOpen = menu.classList.toggle("open");
+  if (btn && typeof btn.setAttribute === "function") {
+    btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+  }
+};
+
+window.closeNavMoreMenu = function() {
+  const menu = document.getElementById("navMoreMenu");
+  const btn = document.getElementById("btnNavMoreActions");
+  if (menu && menu.classList) menu.classList.remove("open");
+  if (btn && typeof btn.setAttribute === "function") btn.setAttribute("aria-expanded", "false");
+};
+
+if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+  document.addEventListener("click", function(e) {
+    const menu = document.getElementById("navMoreMenu");
+    if (!menu || !menu.classList || !menu.classList.contains("open")) return;
+    if (e.target && e.target.closest && e.target.closest("#navMoreMenu, #btnNavMoreActions")) return;
+    window.closeNavMoreMenu();
+  });
+}
+
 window.renderKpis = function() {
   const en = window.isEn();
   const d = window.curData();
@@ -338,8 +365,8 @@ window.renderKpis = function() {
   document.getElementById("kpiLink1").textContent = en ? "💴 View Budget →" : "💴 費用分析へ →";
   document.getElementById("kpiBaselineJpy").textContent = window.fmtJpy(b.itineraryBaselineGroup);
   document.getElementById("kpiBaselineSgd").textContent = en
-    ? `${window.fmtSgd(b.itineraryBaselineGroup)} • Stay ${window.fmtJpy(b.stayGroup)} + Travel ${window.fmtJpy(b.travelGroup)} + Fun ${window.fmtJpy(b.funGroup)}`
-    : `${window.fmtSgd(b.itineraryBaselineGroup)} • 宿泊 ${window.fmtJpy(b.stayGroup)} + 交通 ${window.fmtJpy(b.travelGroup)} + 食遊 ${window.fmtJpy(b.funGroup)}`;
+    ? `${window.fmtSgd(b.itineraryBaselineGroup)} • Stay ${window.fmtJpy(b.stayGroup)} + Travel ${window.fmtJpy(b.travelGroup + b.railPassGroup)} + Fun ${window.fmtJpy(b.funGroup)}`
+    : `${window.fmtSgd(b.itineraryBaselineGroup)} • 宿泊 ${window.fmtJpy(b.stayGroup)} + 交通 ${window.fmtJpy(b.travelGroup + b.railPassGroup)} + 食遊 ${window.fmtJpy(b.funGroup)}`;
 
   // KPI 2: All-In Final Budget (Exact match with Tab 4 Final Grand Total!)
   const avgPerDay = Math.round(b.finalGrandTotalGroup / daysLen);

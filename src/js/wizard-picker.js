@@ -159,6 +159,18 @@
     }
   };
 
+  window.wizardOnDaysInput = function() {
+    renderSelectedBar();
+  };
+
+  window.wizardClampDaysInput = function(el) {
+    if (!el) return;
+    const parsed = parseInt(el.value, 10);
+    const clamped = isNaN(parsed) ? 7 : Math.max(1, Math.min(60, parsed));
+    el.value = String(clamped);
+    renderSelectedBar();
+  };
+
   const _debouncedRenderSearchPanel = typeof window.debounce === "function"
     ? window.debounce(() => renderSearchPanel(), 100)
     : () => renderSearchPanel();

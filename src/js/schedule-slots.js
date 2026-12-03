@@ -90,7 +90,7 @@
       }
     }
     window.saveState();
-    if (field === "category") window.renderItineraryCards();
+    if (field === "category" || field === "timeFrom" || field === "timeTo") window.renderItineraryCards();
   };
 
   window.fillStarterTimeSlots = function(dayIdx, evt) {

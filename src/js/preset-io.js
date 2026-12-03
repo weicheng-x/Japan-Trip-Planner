@@ -26,7 +26,7 @@ window.exportCurrentPresetFile = async function() {
   if (window.jpDesktopAPI && typeof window.jpDesktopAPI.exportPreset === "function") {
     const res = await window.jpDesktopAPI.exportPreset(filename, json);
     if (res && res.ok) {
-      window.closeAllModals();
+      if (typeof window.flashExportButtonDone === "function") window.flashExportButtonDone("btnShareAppPreset");
       window.showToast(en ? `📤 Shared preset saved: ${res.filePath}` : `📤 共有用プリセットを保存しました: ${res.filePath}`);
     } else if (res && res.error) {
       window.showToast(en ? `⚠️ Preset export failed: ${res.error}` : `⚠️ プリセット書き出し失敗: ${res.error}`);
@@ -34,7 +34,7 @@ window.exportCurrentPresetFile = async function() {
     return;
   }
   window.triggerBlobDownload(json, "application/json;charset=utf-8;", filename);
-  window.closeAllModals();
+  if (typeof window.flashExportButtonDone === "function") window.flashExportButtonDone("btnShareAppPreset");
   window.showToast(en ? `📤 Downloaded shareable preset: ${filename}` : `📤 共有用プリセット ${filename} を保存しました`);
 };
 
@@ -48,7 +48,7 @@ window.exportTripJson = async function() {
   if (window.jpDesktopAPI && typeof window.jpDesktopAPI.exportJson === "function") {
     const res = await window.jpDesktopAPI.exportJson(filename, payload);
     if (res && res.ok) {
-      window.closeAllModals();
+      if (typeof window.flashExportButtonDone === "function") window.flashExportButtonDone("btnShareFullBackup");
       window.showToast(en ? `💾 Saved full backup: ${res.filePath}` : `💾 全データバックアップを保存しました: ${res.filePath}`);
     } else if (res && res.error) {
       window.showToast(en ? `⚠️ Backup export failed: ${res.error}` : `⚠️ バックアップ保存失敗: ${res.error}`);
@@ -56,7 +56,7 @@ window.exportTripJson = async function() {
     return;
   }
   window.triggerBlobDownload(payload, "application/json;charset=utf-8;", filename);
-  window.closeAllModals();
+  if (typeof window.flashExportButtonDone === "function") window.flashExportButtonDone("btnShareFullBackup");
   window.showToast(en ? `💾 Exported ${filename}` : `💾 ${filename} を保存しました`);
 };
 

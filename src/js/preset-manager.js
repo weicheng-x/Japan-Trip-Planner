@@ -76,6 +76,9 @@ function buildSnapshotFromActiveState(descEn, descJa, existingId) {
     passStartDay: state.passStartDay || 1,
     customPassPrice: state.customPassPrice != null ? state.customPassPrice : null,
     syncedLocalTransit: !!state.syncedLocalTransit,
+    syncedRailPassCost: Number(state.syncedRailPassCost) || 0,
+    syncedRailPassNameEn: state.syncedRailPassNameEn || null,
+    syncedRailPassNameJa: state.syncedRailPassNameJa || null,
     customMapLocations: Array.isArray(state.customMapLocations) ? state.customMapLocations.slice() : [],
     mapScopeMode: state.mapScopeMode || "schedule",
     prepDone: JSON.parse(JSON.stringify(state.prepDone || {})),
@@ -106,6 +109,7 @@ function buildRawPresetFingerprint(obj) {
     passStartDay: parseInt(obj.passStartDay, 10) || 1,
     customPassPrice: obj.customPassPrice != null ? Number(obj.customPassPrice) : null,
     syncedLocalTransit: !!obj.syncedLocalTransit,
+    syncedRailPassCost: Number(obj.syncedRailPassCost) || 0,
     customSubtitleEn: obj.customSubtitleEn || "",
     customSubtitleJa: obj.customSubtitleJa || "",
     dataEn: obj.dataEn,
@@ -199,6 +203,17 @@ window.updateSavePresetModalPreview = function(noticeErrorText) {
 
   const ctx = window.resolveSavePresetContext(inp ? inp.value : undefined);
   if (prevEl) prevEl.textContent = ctx.formattedPreview;
+
+  const spDesc = document.getElementById("savePresetModalDesc");
+  if (spDesc) {
+    spDesc.textContent = ctx.overwriteTarget
+      ? (en
+        ? "Choose whether to overwrite your existing saved preset or create a separate new preset (Season & Day count tags are added automatically)."
+        : "既存の保存済みプリセットを上書き更新するか、別名の新規プリセットとして保存するかを選択できます（季節と日数は自動付与されます）。")
+      : (en
+        ? "Save this itinerary as a reusable custom preset (Season & Day count tags are added automatically)."
+        : "現在の旅程をカスタムプリセットとして保存します（季節と日数は自動付与されます）。");
+  }
 
   if (btnOver && btnNew) {
     if (ctx.overwriteTarget) {
@@ -375,6 +390,9 @@ window.loadTripPreset = function(presetKey, opts) {
       state.passStartDay = found.passStartDay || 1;
       state.customPassPrice = found.customPassPrice != null ? found.customPassPrice : null;
       state.syncedLocalTransit = !!found.syncedLocalTransit;
+      state.syncedRailPassCost = Math.max(0, Math.round(Number(found.syncedRailPassCost) || 0));
+      state.syncedRailPassNameEn = found.syncedRailPassNameEn || null;
+      state.syncedRailPassNameJa = found.syncedRailPassNameJa || null;
       if (Array.isArray(found.customMapLocations)) state.customMapLocations = found.customMapLocations.slice();
       if (found.mapScopeMode === "customOnly" || found.mapScopeMode === "schedule") state.mapScopeMode = found.mapScopeMode;
       state.prepDone = found.prepDone ? JSON.parse(JSON.stringify(found.prepDone)) : {};

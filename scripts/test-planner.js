@@ -199,7 +199,8 @@ function run() {
   ctx.updatePassStartDay(6);
   ctx.syncRailFaresToBudget();
   assert.strictEqual(ctx.state.dataEn.days[7].travelBase, 0, "Day 8 Hiroshima covered by Kansai-Hiroshima Pass -> ¥0 out-of-pocket after sync");
-  assert.strictEqual(ctx.state.dataEn.days[5].travelBase, 17600, "Pass start Day 6 includes pass price (¥17,000) + non-JR Kyoto local (¥600)");
+  assert.strictEqual(ctx.state.dataEn.days[5].travelBase, 600, "Pass start Day 6 keeps only non-JR Kyoto local (¥600) while pass price (¥17,000) is tracked at trip level");
+  assert.strictEqual(ctx.state.syncedRailPassCost, 17000, "Synced Kansai-Hiroshima pass price (¥17,000) stored on trip-level state.syncedRailPassCost");
 
   // 12. Share / Export (.jptrip.json + .xlsx OOXML ZIP verification)
   ctx.loadTripPreset("userpreset_feb2027_16d", { skipUndo: true, force: true });
@@ -895,20 +896,28 @@ function run() {
     assert(!/\b(?:window\.state|saveState|showToast|renderAll|refreshActiveViews|document\.)\b/.test(catalogsSrc),
       "src/data/catalogs.js must contain zero state/UI/DOM references");
 
-    // 38c. Budget ARCH-1 fix: computeRegionalGroundSpend scales consistently in per_person mode
+    // 38c. Budget ARCH-1 + UX Audit fix: computeRegionalGroundSpend scales consistently & reconciles intercity/pass bucket
     const regDays = [
       { day: 1, region: "Tokyo", stay: 10000, travelBase: 50000, fun: 3000 },
       { day: 2, region: "Tokyo", stay: 10000, travelBase: 2000, fun: 4000 },
       { day: 3, region: "Tokyo", stay: 0, travelBase: 50000, fun: 2000 }
     ];
-    const regShared = pureWin.computeRegionalGroundSpend(regDays, { stayMult: 1, personMult: 3 });
-    assert.strictEqual(regShared.total, (10000 * 2 * 1) + ((2000 + 3000 + 4000 + 2000) * 3),
-      "computeRegionalGroundSpend must scale stay by stayMult and mid-trip travel+fun by personMult");
+    const regShared = pureWin.computeRegionalGroundSpend(regDays, { stayMult: 1, personMult: 3, railPassGroup: 36000 });
+    assert.strictEqual(
+      regShared.total,
+      (10000 * 2 * 1) + ((50000 + 2000 + 50000 + 3000 + 4000 + 2000) * 3) + 36000,
+      "computeRegionalGroundSpend must reconcile 100% with stay + all travel + railPass + fun"
+    );
+    const regTokyo = regShared.entries.find(e => e.label === "Tokyo");
+    assert.strictEqual(regTokyo.amount, (10000 * 2 * 1) + ((2000 + 3000 + 4000 + 2000) * 3), "Tokyo city spend must exclude airport/pass bucket");
     const regUnshared = pureWin.computeRegionalGroundSpend(regDays, { stayMult: 3, personMult: 3 });
-    assert.strictEqual(regUnshared.total, (10000 * 2 * 3) + ((2000 + 3000 + 4000 + 2000) * 3),
-      "computeRegionalGroundSpend must scale stay by pax when shareHotelRoom=false");
+    assert.strictEqual(
+      regUnshared.total,
+      (10000 * 2 * 3) + ((50000 + 2000 + 50000 + 3000 + 4000 + 2000) * 3),
+      "computeRegionalGroundSpend must scale stay by pax when shareHotelRoom=false"
+    );
 
-    // 38d. Rail Pass ARCH-1 fixes: idempotent flight-day sync & applyPassWindowToSchedule scopeOk parity
+    // 38d. Rail Pass ARCH-1 + UX Audit fixes: trip-level syncedRailPassCost, idempotent flight-day sync & losing-pass guard
     ctx.loadTripPreset("tohoku22", { skipUndo: true, force: true });
     ctx.state.dataEn.days = [
       ctx.createTripDay({ day: 1, date: "2026-10-21", dow: "Wed", region: "Sendai", routeJp: "Flight to Sendai ✈️", travelBase: 80000, jrOnly: 3000, totalAllLegs: 3000 }),
@@ -918,14 +927,22 @@ function run() {
     ctx.selectJapanPass("jreast5");
     ctx.updatePassStartDay(1);
     const jreast5Price = ctx.computeRailPassMetrics().passPrice;
+    // Losing pass (covered 18k < 30k pass) must prompt confirmation unless force:true
     ctx.syncRailFaresToBudget();
+    assert(getEl("confirmModalBackdrop").classList.contains("open"), "Syncing a losing pass must open confirmation modal");
+    ctx.closeConfirmModal();
+    ctx.syncRailFaresToBudget({ force: true });
     const afterFirstSync = ctx.state.dataEn.days[0].travelBase;
-    assert.strictEqual(afterFirstSync, 77000 + jreast5Price, "First sync on flight day must preserve ¥77,000 flight buffer + passPrice");
-    ctx.syncRailFaresToBudget();
+    assert.strictEqual(afterFirstSync, 77000, "First sync on flight day must preserve ¥77,000 flight buffer without dumping passPrice onto Day 1");
+    assert.strictEqual(ctx.state.syncedRailPassCost, jreast5Price, "Pass price must be stored on trip-level state.syncedRailPassCost");
+    const bAfterSync = ctx.computeBudgetSummary();
+    assert.strictEqual(bAfterSync.railPassGroup, jreast5Price * bAfterSync.personMult, "BudgetSummary must include railPassGroup scaled by personMult");
+    ctx.syncRailFaresToBudget({ force: true });
     assert.strictEqual(ctx.state.dataEn.days[0].travelBase, afterFirstSync, "Repeated syncRailFaresToBudget must be idempotent on flight days");
     ctx.selectJapanPass("none");
-    ctx.syncRailFaresToBudget();
+    ctx.syncRailFaresToBudget({ force: true });
     assert.strictEqual(ctx.state.dataEn.days[0].travelBase, 80000, "Switching to No Pass and syncing must restore original ¥80,000 (flight + JR fare)");
+    assert.strictEqual(ctx.state.syncedRailPassCost, 0, "Switching to No Pass must clear syncedRailPassCost");
 
     // applyPassWindowToSchedule scopeOk parity
     ctx.loadTripPreset("goldenRoute", { skipUndo: true, force: true });
@@ -980,6 +997,92 @@ function run() {
     ctx.undoLastChange();
     assert.strictEqual(ctx.state.fxManualOverride, true, "undoLastChange must restore fxManualOverride");
     assert.strictEqual(ctx.state.fxSource, "manual", "undoLastChange must restore fxSource");
+  }
+
+  // 39. UX Audit Remediation Regression Checks
+  {
+    // 39a. End Date < Start Date must NOT truncate itinerary
+    ctx.loadTripPreset("tokyoKobe11", { skipUndo: true, force: true });
+    assert.strictEqual(ctx.state.dataEn.days.length, 11);
+    ctx.updateTripDates("2027-04-10", "2027-04-05");
+    assert.strictEqual(ctx.state.dataEn.days.length, 11, "End < Start must preserve existing 11 days");
+
+    // 39b. Shrinking populated days opens confirmation modal unless forceShrink:true
+    ctx.updateTripDates(null, ctx.addDaysYmd(ctx.state.startDate, 4).ymd);
+    assert(getEl("confirmModalBackdrop").classList.contains("open"), "Shrinking populated trip must open confirm modal");
+    assert.strictEqual(ctx.state.dataEn.days.length, 11, "Shrinking must wait for confirmation");
+    ctx.closeConfirmModal();
+
+    // 39c. parseTransitLegMeta & addDayTransitLeg / removeDayTransitLeg bidirectional sync
+    const jrMeta = ctx.parseTransitLegMeta("Odawara → Kyoto (JR Shinkansen) ¥11,500");
+    assert.strictEqual(jrMeta.fare, 11500);
+    assert.strictEqual(jrMeta.kind, "jr");
+    const nonJrMeta = ctx.parseTransitLegMeta("Shinjuku → Hakone Odakyu Romancecar ¥6,500");
+    assert.strictEqual(nonJrMeta.fare, 6500);
+    assert.strictEqual(nonJrMeta.kind, "nonJr");
+
+    ctx.state.dataEn.days[0].legs = [];
+    ctx.state.dataEn.days[0].jrOnly = 0;
+    ctx.state.dataEn.days[0].totalAllLegs = 0;
+    ctx.state.dataEn.days[0].travelBase = 0;
+    getEl("newLegInput_1").value = "Tokyo → Kyoto Shinkansen ¥14,170";
+    getEl("newLegKind_1").value = "auto";
+    getEl("newLegFare_1").value = "";
+    ctx.addDayTransitLeg(0);
+    assert.strictEqual(ctx.state.dataEn.days[0].jrOnly, 14170, "Adding JR leg with ¥ must sync jrOnly");
+    assert.strictEqual(ctx.state.dataEn.days[0].totalAllLegs, 14170, "Adding JR leg with ¥ must sync totalAllLegs");
+    assert.strictEqual(ctx.state.dataEn.days[0].travelBase, 14170, "Adding JR leg with ¥ must sync travelBase");
+    ctx.removeDayTransitLeg(0, 0);
+    assert.strictEqual(ctx.state.dataEn.days[0].jrOnly, 0, "Removing JR leg must subtract jrOnly");
+    assert.strictEqual(ctx.state.dataEn.days[0].travelBase, 0, "Removing JR leg must subtract travelBase");
+
+    // 39d. Tab 2 stay/hotel edits reconcile into Tab 3 hotels & clear stale hotelUrl
+    ctx.state.dataEn.days[0].hotelUrl = "https://stale.example.com";
+    ctx.updateDayField(0, "hotel", "Custom Shinjuku Inn");
+    assert.strictEqual(ctx.state.dataEn.days[0].hotelUrl, "", "Editing hotel name must clear stale hotelUrl");
+    ctx.updateDayField(0, "stay", 25000);
+    assert(ctx.state.dataEn.hotels[0].totalJpy > 0, "Editing Day 1 stay must sync into Tab 3 hotel totalJpy");
+
+    // 39e. analyzeTimeSlotIssues detects reversed, overlapping, and out-of-order slots
+    const issues = ctx.analyzeTimeSlotIssues([
+      { id: "s1", timeFrom: "10:00", timeTo: "12:00" },
+      { id: "s2", timeFrom: "11:00", timeTo: "13:00" },
+      { id: "s3", timeFrom: "15:00", timeTo: "13:00" },
+      { id: "s4", timeFrom: "08:00", timeTo: "09:00" }
+    ]);
+    assert(issues.overlapIds.has("s1") && issues.overlapIds.has("s2"), "Must detect overlapping slots s1 & s2");
+    assert(issues.reversedIds.has("s3"), "Must detect reversed slot s3");
+    assert.strictEqual(issues.outOfOrder, true, "Must detect out-of-order slot s4");
+
+    // 39f. handlePaxInput clamps negative values to 1
+    const paxEl = getEl("paxCountSelect");
+    paxEl.value = "-5";
+    ctx.handlePaxInput(paxEl, true);
+    assert.strictEqual(ctx.state.paxCount, 1, "Negative pax input '-5' must clamp to 1");
+
+    // 39g. Checklist button text is 'Add' and form closes on submit
+    ctx.togglePrepAddForm(true);
+    assert.strictEqual(getEl("btnUpdatePrepItem").textContent, "Add", "Checklist submit button must say 'Add'");
+    getEl("prepInputTitle").value = "Reserve Shinkansen";
+    getEl("prepInputDetails").value = "SmartEX";
+    ctx.submitNewPrepItem();
+    assert(!getEl("prepAddFormWrap").classList.contains("open"), "Checklist form must auto-close after submit");
+
+    // 39h. Wizard days input clamping
+    const wizDaysEl = getEl("newTripDaysInput");
+    wizDaysEl.value = "61";
+    ctx.wizardClampDaysInput(wizDaysEl);
+    assert.strictEqual(wizDaysEl.value, "60", "Wizard days > 60 must clamp to 60 on blur");
+    wizDaysEl.value = "0";
+    ctx.wizardClampDaysInput(wizDaysEl);
+    assert.strictEqual(wizDaysEl.value, "1", "Wizard days < 1 must clamp to 1 on blur");
+
+    // 39i. + Add Day followed by single Undo restores exact day count
+    const beforeAdd = ctx.state.dataEn.days.length;
+    ctx.addItineraryDay();
+    assert.strictEqual(ctx.state.dataEn.days.length, beforeAdd + 1, "addItineraryDay must add 1 day");
+    ctx.undoLastChange();
+    assert.strictEqual(ctx.state.dataEn.days.length, beforeAdd, "Single undoLastChange must revert addItineraryDay");
   }
 
   console.log("ALL_UNIT_AND_AUDIT_TESTS_PASSED");
