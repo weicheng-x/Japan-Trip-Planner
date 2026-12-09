@@ -1,0 +1,314 @@
+// Item Detail & Link Modal (Picture 3), Inline Plan Editor & Two-Way Cross-Tab Navigator
+
+(function() {
+  let _modalState = { dayIdx: null, slotId: null, editOpen: false };
+
+  function flashHighlightEl(el) {
+    if (!el || !el.classList) return;
+    el.classList.remove("cross-tab-highlight");
+    if (typeof el.scrollIntoView === "function") {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    el.classList.add("cross-tab-highlight");
+    setTimeout(() => {
+      if (el && el.classList) el.classList.remove("cross-tab-highlight");
+    }, 1800);
+  }
+
+  window.jumpToLinkedEntity = function(tabId, opts) {
+    const o = opts || {};
+    if (typeof window.closeAllModals === "function") window.closeAllModals();
+
+    if (tabId === "itinerary" && o.dayNum) {
+      if (typeof window.openScheduleDayDetail === "function") {
+        window.openScheduleDayDetail(o.dayNum);
+        return;
+      }
+    }
+
+    if (tabId === "gourmet" && state.activeFoodKey !== "ALL") state.activeFoodKey = "ALL";
+    if (tabId === "guides" && state.activeGuideKey !== "ALL") state.activeGuideKey = "ALL";
+    if (tabId === "access" && state.activeAccessKey !== "ALL") state.activeAccessKey = "ALL";
+
+    window.switchTab(tabId, null, { skipScroll: true });
+    if (typeof window.renderTabById === "function") window.renderTabById(tabId);
+
+    if (typeof document === "undefined") return;
+    let targetEl = null;
+    if (tabId === "hotels" && o.entityId !== undefined && o.entityId !== "") {
+      targetEl = document.getElementById(`hotel-card-${o.entityId}`);
+    } else if (tabId === "gourmet" && o.entityId !== undefined && o.entityId !== "") {
+      targetEl = document.getElementById(`food-card-${o.entityId}`);
+    } else if (tabId === "guides" && o.entityId !== undefined && o.entityId !== "") {
+      targetEl = document.getElementById(`guide-row-${o.entityId}`);
+    } else if (tabId === "access" && o.entityId !== undefined && o.entityId !== "") {
+      targetEl = document.getElementById(`access-row-${o.entityId}`);
+    } else if (tabId === "budget" && o.dayNum) {
+      targetEl = document.getElementById(`budget-day-row-${o.dayNum}`);
+    }
+    if (targetEl) flashHighlightEl(targetEl);
+    else if (typeof window.scrollTo === "function") window.scrollTo({ top: 180, behavior: "smooth" });
+  };
+
+  window.focusDayOnOverviewMap = function(dayIdx) {
+    if (typeof window.closeAllModals === "function") window.closeAllModals();
+    const days = (window.curData && window.curData().days) || [];
+    const day = days[dayIdx];
+    if (!day) return;
+
+    const stops = (window._mapGeo && typeof window._mapGeo.getStopsForDayStrict === "function")
+      ? window._mapGeo.getStopsForDayStrict(day)
+      : [];
+    const pref = typeof window.getPrimaryPrefectureForDay === "function"
+      ? window.getPrimaryPrefectureForDay(day)
+      : null;
+
+    window._preserveLiveViewBox = false;
+    window._liveMapViewBox = null;
+    state.mapPopupDismissed = false;
+    state.manualMapZoom = null;
+    if (stops.length > 0 && stops[0] && !stops[0].isPrefFallback) {
+      state.selectedMapStopId = stops[0].id;
+      state.focusedPrefId = null;
+    } else if (pref && pref.id) {
+      state.focusedPrefId = pref.id;
+      state.selectedMapStopId = null;
+    }
+    window.saveState({ skipRevBump: true });
+    window.switchTab("overview", null, { skipScroll: true });
+    if (typeof window.renderOverviewTab === "function") window.renderOverviewTab();
+    const mapCard = typeof document !== "undefined" ? document.getElementById("overviewMapCard") : null;
+    if (mapCard) flashHighlightEl(mapCard);
+  };
+
+  function buildLinkPickerOptionsHtml(dataset, curLinkType, curLinkId, en) {
+    const ds = dataset || {};
+    const curVal = curLinkType && curLinkId !== "" ? `${curLinkType}:${curLinkId}` : (curLinkType || "");
+    let html = `<option value="">${en ? "Auto-match by name / region" : "名前・エリアから自動リンク"}</option>`;
+
+    if (Array.isArray(ds.hotels) && ds.hotels.length > 0) {
+      html += `<optgroup label="${en ? "🏨 Hotels (Tab 3)" : "🏨 ホテル（タブ3）"}">` +
+        ds.hotels.map((h, i) => {
+          const v = `hotel:${i}`;
+          return `<option value="${window.escapeAttr(v)}" ${curVal === v ? "selected" : ""}>${window.escapeHtml(h.name)}</option>`;
+        }).join("") + `</optgroup>`;
+    }
+    if (Array.isArray(ds.food) && ds.food.length > 0) {
+      html += `<optgroup label="${en ? "🍜 Gourmet (Tab 6)" : "🍜 グルメ（タブ6）"}">` +
+        ds.food.map(f => {
+          const v = `food:${f.id}`;
+          return `<option value="${window.escapeAttr(v)}" ${curVal === v ? "selected" : ""}>${window.escapeHtml(`${f.place} — ${f.dish}`)}</option>`;
+        }).join("") + `</optgroup>`;
+    }
+    if (Array.isArray(ds.guides) && ds.guides.length > 0) {
+      html += `<optgroup label="${en ? "📖 Sightseeing Guides (Tab 8)" : "📖 観光ガイド（タブ8）"}">` +
+        ds.guides.map(g => {
+          const v = `guide:${g.id}`;
+          return `<option value="${window.escapeAttr(v)}" ${curVal === v ? "selected" : ""}>${window.escapeHtml(g.location)}</option>`;
+        }).join("") + `</optgroup>`;
+    }
+    if (Array.isArray(ds.access) && ds.access.length > 0) {
+      html += `<optgroup label="${en ? "🚌 Metro PDFs & Bus (Tab 7)" : "🚌 路線図・バス（タブ7）"}">` +
+        ds.access.map(a => {
+          const v = `access:${a.id}`;
+          return `<option value="${window.escapeAttr(v)}" ${curVal === v ? "selected" : ""}>${window.escapeHtml(a.place)}</option>`;
+        }).join("") + `</optgroup>`;
+    }
+    return html;
+  }
+
+  function renderPlanModalBody() {
+    const contentEl = typeof document !== "undefined" ? document.getElementById("planDetailModalContent") : null;
+    if (!contentEl) return;
+    const en = window.isEn();
+    const ds = window.curData() || {};
+    const day = (ds.days || [])[_modalState.dayIdx];
+    const slot = day && Array.isArray(day.timeSlots) ? day.timeSlots.find(s => String(s.id) === String(_modalState.slotId)) : null;
+    if (!day || !slot) return;
+
+    const catMeta = (window.SLOT_CATEGORIES || []).find(c => c.key === (slot.category || "sightseeing")) || { key: "other", icon: "📌", labelEn: "Other", labelJa: "その他" };
+    const durMins = typeof window.computeSlotDurationMinutes === "function" ? window.computeSlotDurationMinutes(slot) : null;
+    const durStr = durMins && typeof window.formatDurationLabel === "function" ? window.formatDurationLabel(durMins, en) : "";
+    const timeLine = `${slot.timeFrom || ""}${slot.timeTo ? ` – ${slot.timeTo}` : ""}${durStr ? ` · ${durStr}` : ""}`;
+    const links = typeof window.resolveSlotLinks === "function" ? window.resolveSlotLinks(slot, day, ds, en) : {};
+
+    const titleText = slot.desc || (slot.locTo ? `${slot.locFrom || ""} → ${slot.locTo}` : (en ? "Planned Activity" : "予定"));
+    const venueLine = links.venueName || slot.placeName || slot.locTo || day.region || "";
+
+    const ctas = [];
+    if (links.googleMapsUrl) {
+      ctas.push(`<a class="plan-cta-primary" href="${window.escapeAttr(links.googleMapsUrl)}" target="_blank" rel="noopener">📍 ${en ? "Open in Google Maps" : "Googleマップで開く"}</a>`);
+    }
+    if (links.tabelogUrl) {
+      ctas.push(`<a class="plan-cta-secondary" href="${window.escapeAttr(links.tabelogUrl)}" target="_blank" rel="noopener">🍽️ ${en ? "Open on Tabelog" : "食べログで見る"} ↗</a>`);
+    }
+    if (links.officialUrl) {
+      const lbl = links.linkedEntityType === "hotel"
+        ? (en ? "Open Official Hotel Site" : "ホテル公式サイトを開く")
+        : (en ? "Open Official Website" : "公式サイトを開く");
+      ctas.push(`<a class="plan-cta-secondary" href="${window.escapeAttr(links.officialUrl)}" target="_blank" rel="noopener">🌐 ${lbl} ↗</a>`);
+    }
+    if (links.refUrl && links.refUrl !== links.officialUrl && links.refUrl !== links.tabelogUrl) {
+      ctas.push(`<a class="plan-cta-secondary" href="${window.escapeAttr(links.refUrl)}" target="_blank" rel="noopener">📖 ${en ? "Open Reference / Guide" : "参考ガイド・時刻表を開く"} ↗</a>`);
+    }
+
+    const crossBtns = [];
+    if (links.targetTab === "hotels") {
+      crossBtns.push(`<button type="button" class="btn" style="font-size:11.5px;padding:5px 10px;" data-tab="hotels" data-eid="${window.escapeAttr(links.linkedEntityId || "")}" onclick="jumpToLinkedEntity(this.dataset.tab, { entityId: this.dataset.eid })">🏨 ${en ? "View in Hotels" : "ホテル台帳を見る"}</button>`);
+    } else if (links.targetTab === "gourmet") {
+      crossBtns.push(`<button type="button" class="btn" style="font-size:11.5px;padding:5px 10px;" data-tab="gourmet" data-eid="${window.escapeAttr(links.linkedEntityId || "")}" onclick="jumpToLinkedEntity(this.dataset.tab, { entityId: this.dataset.eid })">🍜 ${en ? "View in Gourmet" : "グルメガイドを見る"}</button>`);
+    } else if (links.targetTab === "guides") {
+      crossBtns.push(`<button type="button" class="btn" style="font-size:11.5px;padding:5px 10px;" data-tab="guides" data-eid="${window.escapeAttr(links.linkedEntityId || "")}" onclick="jumpToLinkedEntity(this.dataset.tab, { entityId: this.dataset.eid })">📖 ${en ? "View in Guides" : "観光ガイドを見る"}</button>`);
+    } else if (links.targetTab === "access") {
+      crossBtns.push(`<button type="button" class="btn" style="font-size:11.5px;padding:5px 10px;" data-tab="access" data-eid="${window.escapeAttr(links.linkedEntityId || "")}" onclick="jumpToLinkedEntity(this.dataset.tab, { entityId: this.dataset.eid })">🚌 ${en ? "Metro & Bus" : "路線図・バス"}</button>`);
+    } else if (links.targetTab === "rail") {
+      crossBtns.push(`<button type="button" class="btn" style="font-size:11.5px;padding:5px 10px;" onclick="jumpToLinkedEntity('rail', {})">🚄 ${en ? "Rail Pass" : "鉄道パス"}</button>`);
+    } else if (links.targetTab === "shopping") {
+      crossBtns.push(`<button type="button" class="btn" style="font-size:11.5px;padding:5px 10px;" onclick="jumpToLinkedEntity('shopping', {})">🛍️ ${en ? "Shopping List" : "買い物リスト"}</button>`);
+    }
+    crossBtns.push(`<button type="button" class="btn" style="font-size:11.5px;padding:5px 10px;" onclick="jumpToLinkedEntity('budget', { dayNum: ${Number(day.day) || 1} })">💴 ${en ? `Day ${day.day} Budget (${window.fmtJpy(links.budgetHint ? links.budgetHint.dayTotal : 0)})` : `Day ${day.day} 予算 (${window.fmtJpy(links.budgetHint ? links.budgetHint.dayTotal : 0)})`}</button>`);
+    crossBtns.push(`<button type="button" class="btn" style="font-size:11.5px;padding:5px 10px;" onclick="focusDayOnOverviewMap(${_modalState.dayIdx})">🗺️ ${en ? "Show on Map" : "地図で表示"}</button>`);
+
+    const editFormHtml = _modalState.editOpen ? `
+      <div class="plan-edit-form" id="planModalEditForm">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+          <div>
+            <label class="slot-field-lbl">${en ? "Start" : "開始"}</label>
+            <input type="time" id="pmTimeFrom" class="slot-time-input" style="width:100%;" value="${window.escapeAttr(slot.timeFrom || "09:00")}">
+          </div>
+          <div>
+            <label class="slot-field-lbl">${en ? "End" : "終了"}</label>
+            <input type="time" id="pmTimeTo" class="slot-time-input" style="width:100%;" value="${window.escapeAttr(slot.timeTo || "10:30")}">
+          </div>
+          <div>
+            <label class="slot-field-lbl">${en ? "Category" : "カテゴリ"}</label>
+            <select id="pmCategory" class="search-input" style="width:100%;min-width:0;padding:5px;">
+              ${(window.SLOT_CATEGORIES || []).map(c => `<option value="${c.key}" ${c.key === catMeta.key ? "selected" : ""}>${c.icon} ${en ? c.labelEn : c.labelJa}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="slot-field-lbl">${en ? "Title / Activity" : "予定タイトル"}</label>
+          <input type="text" id="pmDesc" class="search-input" style="width:100%;" value="${window.escapeAttr(slot.desc || "")}">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <label class="slot-field-lbl">${en ? "Place / Venue Name" : "施設・店舗名"}</label>
+            <input type="text" id="pmPlaceName" class="search-input" style="width:100%;min-width:0;" value="${window.escapeAttr(slot.placeName || links.venueName || "")}">
+          </div>
+          <div>
+            <label class="slot-field-lbl">${en ? "Link to App Item" : "アプリ内データと連動"}</label>
+            <select id="pmLinkEntity" class="search-input" style="width:100%;min-width:0;padding:5px;">
+              ${buildLinkPickerOptionsHtml(ds, slot.linkType || "", slot.linkId || "", en)}
+            </select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <label class="slot-field-lbl">${en ? "Custom Google Maps URL" : "GoogleマップURL（任意）"}</label>
+            <input type="url" id="pmMapUrl" class="search-input" style="width:100%;min-width:0;" placeholder="https://maps.google.com/..." value="${window.escapeAttr(slot.mapUrl || "")}">
+          </div>
+          <div>
+            <label class="slot-field-lbl">${en ? "Tabelog / Reference URL" : "食べログ / 参考URL（任意）"}</label>
+            <input type="url" id="pmRefUrl" class="search-input" style="width:100%;min-width:0;" placeholder="https://..." value="${window.escapeAttr(slot.tabelogUrl || slot.refUrl || "")}">
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;">
+          <button type="button" class="btn btn-danger" style="font-size:12px;" data-slot-id="${window.escapeAttr(slot.id)}" onclick="deletePlanFromModal(${_modalState.dayIdx}, this.dataset.slotId)">🗑️ ${en ? "Delete" : "削除"}</button>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn" style="font-size:12px;" onclick="togglePlanModalEdit(false)">${en ? "Cancel" : "キャンセル"}</button>
+            <button type="button" class="btn btn-primary" style="font-size:12px;" data-slot-id="${window.escapeAttr(slot.id)}" onclick="savePlanModalEdit(${_modalState.dayIdx}, this.dataset.slotId)">💾 ${en ? "Save Changes" : "保存"}</button>
+          </div>
+        </div>
+      </div>
+    ` : "";
+
+    contentEl.innerHTML = `
+      <div class="plan-modal-header">
+        <span class="plan-modal-cat">
+          <span class="plan-modal-cat-circle">${catMeta.icon}</span>
+          <span>${window.escapeHtml(en ? catMeta.labelEn : catMeta.labelJa)}</span>
+        </span>
+        <button type="button" class="plan-modal-close" onclick="closeAllModals()" aria-label="Close">×</button>
+      </div>
+      <h2 class="plan-modal-title" id="planDetailModalTitle">${window.escapeHtml(titleText)}</h2>
+      <div class="plan-modal-time">${window.escapeHtml(timeLine)}</div>
+      ${venueLine ? `<div class="plan-modal-venue"><span>📍</span><span>${window.escapeHtml(venueLine)}</span></div>` : ""}
+      ${slot.locFrom && slot.locTo && slot.locFrom !== slot.locTo ? `<div style="font-size:12.5px;color:var(--ink-muted);margin-bottom:12px;">${window.escapeHtml(slot.locFrom)} → ${window.escapeHtml(slot.locTo)}</div>` : ""}
+      <div class="plan-modal-ctas">${ctas.join("")}</div>
+      <div class="plan-cross-tab-row">${crossBtns.join("")}</div>
+      <div style="display:flex;justify-content:flex-end;">
+        <button type="button" class="btn" style="font-size:11.5px;padding:4px 10px;" onclick="togglePlanModalEdit()">${_modalState.editOpen ? (en ? "▲ Hide Editor" : "▲ 編集を閉じる") : (en ? "✏️ Edit Plan & Links" : "✏️ 予定・リンクを編集")}</button>
+      </div>
+      ${editFormHtml}
+    `;
+  }
+
+  window.openPlanDetailModal = function(dayIdx, slotId) {
+    _modalState = { dayIdx: Number(dayIdx), slotId: String(slotId), editOpen: false };
+    renderPlanModalBody();
+    const backdrop = typeof document !== "undefined" ? document.getElementById("planDetailModalBackdrop") : null;
+    if (backdrop && backdrop.classList) backdrop.classList.add("open");
+  };
+
+  window.togglePlanModalEdit = function(forceOpen) {
+    _modalState.editOpen = typeof forceOpen === "boolean" ? forceOpen : !_modalState.editOpen;
+    renderPlanModalBody();
+  };
+
+  window.savePlanModalEdit = function(dayIdx, slotId) {
+    window.ensureAllDaysHaveTimeSlots();
+    const activeDays = window.curData().days || [];
+    const otherDays = (window.isEn() ? state.dataJa.days : state.dataEn.days) || [];
+    const day = activeDays[dayIdx];
+    if (!day || !Array.isArray(day.timeSlots)) return;
+    const slot = day.timeSlots.find(s => String(s.id) === String(slotId));
+    if (!slot) return;
+
+    const timeFrom = (document.getElementById("pmTimeFrom")?.value || slot.timeFrom || "09:00").trim();
+    const timeTo = (document.getElementById("pmTimeTo")?.value || slot.timeTo || "10:30").trim();
+    const category = (document.getElementById("pmCategory")?.value || slot.category || "sightseeing").trim();
+    const desc = (document.getElementById("pmDesc")?.value || "").trim();
+    const placeName = (document.getElementById("pmPlaceName")?.value || "").trim();
+    const mapUrl = (document.getElementById("pmMapUrl")?.value || "").trim();
+    const rawRef = (document.getElementById("pmRefUrl")?.value || "").trim();
+    const linkVal = (document.getElementById("pmLinkEntity")?.value || "").trim();
+
+    let linkType = "";
+    let linkId = "";
+    if (linkVal && linkVal.includes(":")) {
+      const idxColon = linkVal.indexOf(":");
+      linkType = linkVal.slice(0, idxColon);
+      linkId = linkVal.slice(idxColon + 1);
+    }
+
+    const isTabelog = /^https?:\/\/(?:[a-z0-9-]+\.)?tabelog\.com\//i.test(rawRef);
+    const tabelogUrl = isTabelog ? rawRef : "";
+    const refUrl = isTabelog ? "" : rawRef;
+
+    window.pushUndoSnapshot("Edit plan details");
+    Object.assign(slot, { timeFrom, timeTo, category, desc: desc || slot.desc, placeName, mapUrl, tabelogUrl, refUrl, linkType, linkId });
+
+    const otherSlot = otherDays[dayIdx] && Array.isArray(otherDays[dayIdx].timeSlots)
+      ? otherDays[dayIdx].timeSlots.find(s => String(s.id) === String(slotId))
+      : null;
+    if (otherSlot) {
+      const mirror = typeof window.shouldMirrorCustomText === "function" && window.shouldMirrorCustomText();
+      Object.assign(otherSlot, { timeFrom, timeTo, category, mapUrl, tabelogUrl, refUrl, linkType, linkId });
+      if (mirror) {
+        otherSlot.desc = slot.desc;
+        otherSlot.placeName = placeName;
+      }
+    }
+
+    window.saveState();
+    window.closeAllModals();
+    window.renderItineraryCards();
+    window.showToast(window.isEn() ? "✅ Updated plan & links" : "✅ 予定とリンクを更新しました");
+  };
+
+  window.deletePlanFromModal = function(dayIdx, slotId) {
+    if (typeof window.closeAllModals === "function") window.closeAllModals();
+    if (typeof window.deleteDayTimeSlot === "function") window.deleteDayTimeSlot(dayIdx, slotId);
+  };
+})();

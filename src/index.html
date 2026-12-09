@@ -9,6 +9,8 @@
 <link rel="stylesheet" href="styles/layout.css">
 <link rel="stylesheet" href="styles/map.css">
 <link rel="stylesheet" href="styles/schedule.css">
+<link rel="stylesheet" href="styles/timeline.css">
+<link rel="stylesheet" href="styles/budget.css">
 <link rel="stylesheet" href="styles/components.css">
 </head>
 <body data-season="autumn">
@@ -142,6 +144,11 @@
       <button type="button" class="btn" id="btnCloseShareModal" onclick="closeAllModals()">Close</button>
     </div>
   </div>
+</div>
+
+<!-- Plan Detail & Dynamic Link Modal -->
+<div id="planDetailModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="planDetailModalTitle" onclick="if(event.target===this)closeAllModals()">
+  <div class="modal-card plan-modal-card" id="planDetailModalContent"></div>
 </div>
 
 <input type="file" id="jsonImportFileInput" accept=".jptrip.json,.json,application/json" style="display:none;" onchange="handlePresetImportFile(event)">
@@ -390,6 +397,8 @@
         <span style="font-size:12.5px;font-weight:600;color:var(--ink-muted);" id="budgetAnalyticsSub"></span>
       </h2>
       <div id="budgetModeControlsBar" style="margin-bottom:12px;"></div>
+      <div id="budgetHeroDashboard"></div>
+      <div id="budgetChartsGrid"></div>
       <p class="lead" id="budgetAnalyticsLead"></p>
       <div class="overview-grid">
         <div>
@@ -537,6 +546,7 @@
 <script src="domain/budget-engine.js"></script>
 <script src="domain/rail-engine.js"></script>
 <script src="domain/itinerary-model.js"></script>
+<script src="domain/link-resolver.js"></script>
 <script src="data/preset-helpers.js"></script>
 <script src="data/preset-tokyo-kobe-spring.js"></script>
 <script src="data/presets.js"></script>
@@ -559,6 +569,8 @@
 <script src="js/render-overview.js"></script>
 <script src="js/schedule-slots.js"></script>
 <script src="js/schedule-actions.js"></script>
+<script src="js/plan-modal.js"></script>
+<script src="js/render-timeline.js"></script>
 <script src="js/render-schedule.js"></script>
 <script src="js/render-hotels.js"></script>
 <script src="js/render-budget.js"></script>

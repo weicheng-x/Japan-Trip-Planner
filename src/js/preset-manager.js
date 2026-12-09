@@ -1,7 +1,7 @@
 // Preset Management, New Trip Wizard Submit, Overwrite/New Guards, Share/Export (.jptrip.json) & PDF Print
 
 window.closeAllModals = function() {
-  ["confirmModalBackdrop", "savePresetModalBackdrop", "newTripModalBackdrop", "shareExportModalBackdrop"].forEach(id => {
+  ["confirmModalBackdrop", "savePresetModalBackdrop", "newTripModalBackdrop", "shareExportModalBackdrop", "planDetailModalBackdrop"].forEach(id => {
     const el = document.getElementById(id);
     if (el && el.classList) el.classList.remove("open");
   });

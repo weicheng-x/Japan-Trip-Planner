@@ -10,7 +10,35 @@
     { key: "other", icon: "📌", labelEn: "Other", labelJa: "その他" }
   ];
 
-  window.buildDefaultTimeSlotsForDay = function(d, isJa, idx, totalDays) {
+  function pickCatalogItemForDay(list, fieldName, day, usedSet) {
+    if (!Array.isArray(list) || list.length === 0) return null;
+    const reg = String((day && day.region) || "").toLowerCase();
+    const route = String((day && day.routeJp) || "").toLowerCase();
+    const hay = `${reg} ${route}`;
+    const matches = list.filter(it => {
+      const key = String((it && it[fieldName]) || "").toLowerCase();
+      if (!key) return false;
+      if (reg && (reg.includes(key) || key.includes(reg))) return true;
+      const tokens = key.split(/[\s\-・,&/()（）]+/).filter(t => t.length >= 2);
+      return tokens.some(t => hay.includes(t));
+    });
+    if (matches.length === 0) return null;
+    const fresh = usedSet ? matches.find(m => !usedSet.has(String(m.id || m.name || m.place))) : null;
+    const chosen = fresh || matches[0];
+    if (usedSet && chosen) usedSet.add(String(chosen.id || chosen.name || chosen.place));
+    return chosen;
+  }
+
+  function findHotelIdxForDay(hotels, day) {
+    if (!Array.isArray(hotels) || !day || !day.hotel) return -1;
+    const target = String(day.hotel).toLowerCase();
+    return hotels.findIndex(h => {
+      const hn = String((h && h.name) || "").toLowerCase();
+      return hn && (hn === target || hn.includes(target) || target.includes(hn));
+    });
+  }
+
+  window.buildDefaultTimeSlotsForDay = function(d, isJa, idx, totalDays, dataset, usedTracker) {
     const routeParts = String(d.routeJp || "").split(/→|↔/).map(s => s.trim()).filter(Boolean);
     const origin = routeParts[0] || (d.region || (isJa ? "出発地" : "Origin"));
     const dest = routeParts[1] || routeParts[0] || (d.region || (isJa ? "目的地" : "Destination"));
@@ -20,51 +48,100 @@
     const isDepartureDay = idx === totalDays - 1 && (Number(d.stay) === 0 || /departure|airport|帰国|出発/i.test(`${d.hotel} ${d.routeJp}`));
     const isArrivalDay = idx === 0 && /arrive|arrival|airport|到着/i.test(`${d.routeJp} ${d.routeEn}`);
 
+    const ds = dataset && typeof dataset === "object" ? dataset : null;
+    const hIdx = ds ? findHotelIdxForDay(ds.hotels, d) : -1;
+    const foodItem = ds ? pickCatalogItemForDay(ds.food, "region", d, usedTracker && usedTracker.food) : null;
+    const guideItem = ds ? pickCatalogItemForDay(ds.guides, "area", d, usedTracker && usedTracker.guides) : null;
+    const accessItem = ds ? pickCatalogItemForDay(ds.access, "area", d, usedTracker && usedTracker.access) : null;
+
+    const stayMeta = hIdx >= 0 ? { placeName: hotelName, linkType: "hotel", linkId: String(hIdx), refUrl: d.hotelUrl || "" } : { placeName: hotelName };
+    const foodMeta = foodItem ? {
+      placeName: foodItem.place || "",
+      linkType: "food",
+      linkId: String(foodItem.id),
+      tabelogUrl: typeof window.resolveTabelogUrlForItem === "function" ? window.resolveTabelogUrlForItem(foodItem, isJa) : (foodItem.tabelogUrl || "")
+    } : {};
+    const guideMeta = guideItem ? {
+      placeName: guideItem.location || secondDest,
+      linkType: "guide",
+      linkId: String(guideItem.id),
+      refUrl: guideItem.url || ""
+    } : { placeName: secondDest };
+    const travelMeta = accessItem ? {
+      placeName: dest,
+      linkType: "access",
+      linkId: String(accessItem.id),
+      refUrl: accessItem.url || ""
+    } : { placeName: dest, linkType: "rail" };
+
     if (isDepartureDay) {
       return isJa ? [
-        { id: `slot_${d.day}_1`, timeFrom: "09:00", timeTo: "10:30", locFrom: origin, locTo: origin, category: "stay", desc: "ホテルチェックアウト・荷物整理" },
-        { id: `slot_${d.day}_2`, timeFrom: "10:30", timeTo: "13:00", locFrom: origin, locTo: dest, category: "shopping", desc: "最後のお土産ショッピング・ランチ" },
-        { id: `slot_${d.day}_3`, timeFrom: "13:30", timeTo: "15:30", locFrom: origin, locTo: secondDest, category: "travel", desc: `空港アクセス移動：${firstLeg}` }
+        Object.assign({ id: `slot_${d.day}_1`, timeFrom: "09:00", timeTo: "10:30", locFrom: origin, locTo: origin, category: "stay", desc: "ホテルチェックアウト・荷物整理" }, stayMeta),
+        Object.assign({ id: `slot_${d.day}_2`, timeFrom: "10:30", timeTo: "13:00", locFrom: origin, locTo: dest, category: "shopping", desc: "最後のお土産ショッピング・ランチ", linkType: "shopping" }),
+        Object.assign({ id: `slot_${d.day}_3`, timeFrom: "13:30", timeTo: "15:30", locFrom: origin, locTo: secondDest, category: "travel", desc: `空港アクセス移動：${firstLeg}` }, travelMeta)
       ] : [
-        { id: `slot_${d.day}_1`, timeFrom: "09:00", timeTo: "10:30", locFrom: origin, locTo: origin, category: "stay", desc: "Hotel check-out & pack souvenirs" },
-        { id: `slot_${d.day}_2`, timeFrom: "10:30", timeTo: "13:00", locFrom: origin, locTo: dest, category: "shopping", desc: "Last-minute souvenir shopping & farewell lunch" },
-        { id: `slot_${d.day}_3`, timeFrom: "13:30", timeTo: "15:30", locFrom: origin, locTo: secondDest, category: "travel", desc: `Airport transfer & departure: ${firstLeg}` }
+        Object.assign({ id: `slot_${d.day}_1`, timeFrom: "09:00", timeTo: "10:30", locFrom: origin, locTo: origin, category: "stay", desc: "Hotel check-out & pack souvenirs" }, stayMeta),
+        Object.assign({ id: `slot_${d.day}_2`, timeFrom: "10:30", timeTo: "13:00", locFrom: origin, locTo: dest, category: "shopping", desc: "Last-minute souvenir shopping & farewell lunch", linkType: "shopping" }),
+        Object.assign({ id: `slot_${d.day}_3`, timeFrom: "13:30", timeTo: "15:30", locFrom: origin, locTo: secondDest, category: "travel", desc: `Airport transfer & departure: ${firstLeg}` }, travelMeta)
       ];
     }
 
     if (isArrivalDay) {
+      const mealDescJa = foodItem ? `${foodItem.dish}（${foodItem.place}）で初日ディナー` : `${d.region || secondDest}周辺散策＆初日ディナー`;
+      const mealDescEn = foodItem ? `Welcome dinner: ${foodItem.dish} at ${foodItem.place}` : `Evening neighborhood stroll & welcome dinner in ${d.region || secondDest}`;
       return isJa ? [
-        { id: `slot_${d.day}_1`, timeFrom: "10:00", timeTo: "12:30", locFrom: origin, locTo: dest, category: "travel", desc: `到着・空港アクセス：${firstLeg}` },
-        { id: `slot_${d.day}_2`, timeFrom: "14:00", timeTo: "15:30", locFrom: dest, locTo: hotelName, category: "stay", desc: `「${hotelName}」チェックイン・パス/IC準備` },
-        { id: `slot_${d.day}_3`, timeFrom: "16:00", timeTo: "19:30", locFrom: hotelName, locTo: secondDest, category: "meal", desc: `${d.region || secondDest}周辺散策＆初日ディナー` }
+        Object.assign({ id: `slot_${d.day}_1`, timeFrom: "10:00", timeTo: "12:30", locFrom: origin, locTo: dest, category: "travel", desc: `到着・空港アクセス：${firstLeg}` }, travelMeta),
+        Object.assign({ id: `slot_${d.day}_2`, timeFrom: "14:00", timeTo: "15:30", locFrom: dest, locTo: hotelName, category: "stay", desc: `「${hotelName}」チェックイン・パス/IC準備` }, stayMeta),
+        Object.assign({ id: `slot_${d.day}_3`, timeFrom: "17:30", timeTo: "19:30", locFrom: hotelName, locTo: foodItem ? foodItem.place : secondDest, category: "meal", desc: mealDescJa }, foodMeta)
       ] : [
-        { id: `slot_${d.day}_1`, timeFrom: "10:00", timeTo: "12:30", locFrom: origin, locTo: dest, category: "travel", desc: `Arrival & airport transit: ${firstLeg}` },
-        { id: `slot_${d.day}_2`, timeFrom: "14:00", timeTo: "15:30", locFrom: dest, locTo: hotelName, category: "stay", desc: `Check in at ${hotelName} & pick up IC card / passes` },
-        { id: `slot_${d.day}_3`, timeFrom: "16:00", timeTo: "19:30", locFrom: hotelName, locTo: secondDest, category: "meal", desc: `Evening neighborhood stroll & welcome dinner in ${d.region || secondDest}` }
+        Object.assign({ id: `slot_${d.day}_1`, timeFrom: "10:00", timeTo: "12:30", locFrom: origin, locTo: dest, category: "travel", desc: `Arrival & airport transit: ${firstLeg}` }, travelMeta),
+        Object.assign({ id: `slot_${d.day}_2`, timeFrom: "14:00", timeTo: "15:30", locFrom: dest, locTo: hotelName, category: "stay", desc: `Check in at ${hotelName} & pick up IC card / passes` }, stayMeta),
+        Object.assign({ id: `slot_${d.day}_3`, timeFrom: "17:30", timeTo: "19:30", locFrom: hotelName, locTo: foodItem ? foodItem.place : secondDest, category: "meal", desc: mealDescEn }, foodMeta)
       ];
     }
 
+    const sightDescJa = guideItem ? `${guideItem.location} 観光・散策` : `${secondDest}エリアの主要スポット観光・散策`;
+    const sightDescEn = guideItem ? `Explore ${guideItem.location}` : `Explore ${secondDest} highlights & scenic sights`;
+    const lunchDescJa = foodItem ? `${foodItem.dish}（${foodItem.place}）ランチ` : `${d.region || dest}のご当地グルメランチ・休憩`;
+    const lunchDescEn = foodItem ? `${foodItem.dish} at ${foodItem.place}` : `Local specialty lunch & café break in ${d.region || dest}`;
+
     return isJa ? [
-      { id: `slot_${d.day}_1`, timeFrom: "08:30", timeTo: "10:30", locFrom: origin, locTo: dest, category: "travel", desc: `移動：${firstLeg}` },
-      { id: `slot_${d.day}_2`, timeFrom: "10:45", timeTo: "12:30", locFrom: dest, locTo: secondDest, category: "sightseeing", desc: `${secondDest}エリアの主要スポット観光・散策` },
-      { id: `slot_${d.day}_3`, timeFrom: "12:30", timeTo: "14:00", locFrom: secondDest, locTo: secondDest, category: "meal", desc: `${d.region || dest}のご当地グルメランチ・休憩` },
-      { id: `slot_${d.day}_4`, timeFrom: "14:15", timeTo: "17:30", locFrom: secondDest, locTo: hotelName, category: "stay", desc: `お土産散策＆「${hotelName}」へ帰着・休憩` }
+      Object.assign({ id: `slot_${d.day}_1`, timeFrom: "08:30", timeTo: "10:30", locFrom: origin, locTo: dest, category: "travel", desc: `移動：${firstLeg}` }, travelMeta),
+      Object.assign({ id: `slot_${d.day}_2`, timeFrom: "10:45", timeTo: "12:30", locFrom: dest, locTo: guideItem ? guideItem.location : secondDest, category: "sightseeing", desc: sightDescJa }, guideMeta),
+      Object.assign({ id: `slot_${d.day}_3`, timeFrom: "12:30", timeTo: "14:00", locFrom: secondDest, locTo: foodItem ? foodItem.place : secondDest, category: "meal", desc: lunchDescJa }, foodMeta),
+      Object.assign({ id: `slot_${d.day}_4`, timeFrom: "15:00", timeTo: "17:30", locFrom: secondDest, locTo: hotelName, category: "stay", desc: `お土産散策＆「${hotelName}」へ帰着・休憩` }, stayMeta)
     ] : [
-      { id: `slot_${d.day}_1`, timeFrom: "08:30", timeTo: "10:30", locFrom: origin, locTo: dest, category: "travel", desc: `Transit: ${firstLeg}` },
-      { id: `slot_${d.day}_2`, timeFrom: "10:45", timeTo: "12:30", locFrom: dest, locTo: secondDest, category: "sightseeing", desc: `Explore ${secondDest} highlights & scenic sights` },
-      { id: `slot_${d.day}_3`, timeFrom: "12:30", timeTo: "14:00", locFrom: secondDest, locTo: secondDest, category: "meal", desc: `Local specialty lunch & café break in ${d.region || dest}` },
-      { id: `slot_${d.day}_4`, timeFrom: "14:15", timeTo: "17:30", locFrom: secondDest, locTo: hotelName, category: "stay", desc: `Afternoon shopping & return to ${hotelName}` }
+      Object.assign({ id: `slot_${d.day}_1`, timeFrom: "08:30", timeTo: "10:30", locFrom: origin, locTo: dest, category: "travel", desc: `Transit: ${firstLeg}` }, travelMeta),
+      Object.assign({ id: `slot_${d.day}_2`, timeFrom: "10:45", timeTo: "12:30", locFrom: dest, locTo: guideItem ? guideItem.location : secondDest, category: "sightseeing", desc: sightDescEn }, guideMeta),
+      Object.assign({ id: `slot_${d.day}_3`, timeFrom: "12:30", timeTo: "14:00", locFrom: secondDest, locTo: foodItem ? foodItem.place : secondDest, category: "meal", desc: lunchDescEn }, foodMeta),
+      Object.assign({ id: `slot_${d.day}_4`, timeFrom: "15:00", timeTo: "17:30", locFrom: secondDest, locTo: hotelName, category: "stay", desc: `Afternoon shopping & return to ${hotelName}` }, stayMeta)
     ];
+  };
+
+  window.hydrateDatasetSlotLinks = function(dataset, isJa) {
+    if (!dataset || !Array.isArray(dataset.days)) return;
+    const days = dataset.days;
+    const usedTracker = { food: new Set(), guides: new Set(), access: new Set() };
+    days.forEach((d, idx) => {
+      if (!Array.isArray(d.timeSlots)) {
+        d.timeSlots = window.buildDefaultTimeSlotsForDay(d, isJa, idx, days.length, dataset, usedTracker);
+        return;
+      }
+      if (d.timeSlots.length === 0 || typeof window.resolveSlotLinks !== "function") return;
+      d.timeSlots.forEach(s => {
+        if (!s || typeof s !== "object") return;
+        const resolved = window.resolveSlotLinks(s, d, dataset, !isJa);
+        if (!s.linkType && resolved.linkedEntityType) s.linkType = resolved.linkedEntityType;
+        if ((s.linkId == null || s.linkId === "") && resolved.linkedEntityId !== "") s.linkId = resolved.linkedEntityId;
+        if (!s.placeName && resolved.venueName) s.placeName = resolved.venueName;
+      });
+    });
   };
 
   window.ensureAllDaysHaveTimeSlots = function() {
     if (!state.expandedDays || typeof state.expandedDays !== "object") state.expandedDays = { 1: true };
-    const enDays = (state.dataEn && state.dataEn.days) || [];
-    const jaDays = (state.dataJa && state.dataJa.days) || [];
-    enDays.forEach((d, idx) => {
-      if (!Array.isArray(d.timeSlots)) d.timeSlots = window.buildDefaultTimeSlotsForDay(d, false, idx, enDays.length);
-      if (jaDays[idx] && !Array.isArray(jaDays[idx].timeSlots)) jaDays[idx].timeSlots = window.buildDefaultTimeSlotsForDay(jaDays[idx], true, idx, jaDays.length);
-    });
+    if (state.dataEn) window.hydrateDatasetSlotLinks(state.dataEn, false);
+    if (state.dataJa) window.hydrateDatasetSlotLinks(state.dataJa, true);
   };
 
   window.updateDayTimeSlotField = function(dayIdx, slotId, field, val) {
@@ -99,9 +176,9 @@
     const jaDays = state.dataJa.days || [];
     if (!enDays[dayIdx]) return;
     window.pushUndoSnapshot("Fill starter time slots");
-    enDays[dayIdx].timeSlots = window.buildDefaultTimeSlotsForDay(enDays[dayIdx], false, dayIdx, enDays.length);
+    enDays[dayIdx].timeSlots = window.buildDefaultTimeSlotsForDay(enDays[dayIdx], false, dayIdx, enDays.length, state.dataEn);
     if (jaDays[dayIdx]) {
-      jaDays[dayIdx].timeSlots = window.buildDefaultTimeSlotsForDay(jaDays[dayIdx], true, dayIdx, jaDays.length);
+      jaDays[dayIdx].timeSlots = window.buildDefaultTimeSlotsForDay(jaDays[dayIdx], true, dayIdx, jaDays.length, state.dataJa);
     }
     state.expandedDays[enDays[dayIdx].day] = true;
     window.saveState();

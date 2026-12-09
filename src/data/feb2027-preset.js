@@ -429,6 +429,13 @@ window.buildUserFeb2027Preset = function() {
     ]
   });
 
+  const dataEn = { days: enDays, hotels: enHotels, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en };
+  const dataJa = { days: jaDays, hotels: jaHotels, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja };
+  if (typeof window.hydrateDatasetSlotLinks === "function") {
+    window.hydrateDatasetSlotLinks(dataEn, false);
+    window.hydrateDatasetSlotLinks(dataJa, true);
+  }
+
   const endStr = H.addDaysYmd(start, daySpecs.length - 1).ymd;
   return {
     id: "userpreset_feb2027_16d",
@@ -449,8 +456,8 @@ window.buildUserFeb2027Preset = function() {
     budgetMode: "group",
     shareHotelRoom: true,
     taxFreeEnabled: false,
-    dataEn: { days: enDays, hotels: enHotels, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en },
-    dataJa: { days: jaDays, hotels: jaHotels, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja },
+    dataEn,
+    dataJa,
     shoppingList: []
   };
 };

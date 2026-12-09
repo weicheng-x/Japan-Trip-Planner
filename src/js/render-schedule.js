@@ -111,6 +111,10 @@
   };
 
   window.jumpToDayCard = function(dayNum) {
+    if (state.scheduleViewMode === "day" && typeof window.openScheduleDayDetail === "function") {
+      window.openScheduleDayDetail(dayNum);
+      return;
+    }
     state.activeRegionKey = "ALL";
     window.renderItineraryCards();
     const el = document.getElementById("day-card-" + dayNum);
@@ -165,6 +169,12 @@
       ? window.resolveMatchedJapanLocations(daysList, state.customMapLocations, state.mapScopeMode, state.lang)
       : { dayUnrecognizedByDayNum: {} };
 
+    const viewMode = state.scheduleViewMode || "timeline";
+    const isCompact = viewMode === "compact";
+    const collapseBtnHtml = isCompact
+      ? `<button type="button" class="btn btn-primary" id="btnToggleScheduleMode" style="padding:5px 10px;font-size:11.5px;" onclick="setScheduleViewMode('timeline')">⊞ ${en ? "Expand Timeline" : "タイムライン表示"}</button>`
+      : `<button type="button" class="btn" id="btnToggleScheduleMode" style="padding:5px 10px;font-size:11.5px;" onclick="setScheduleViewMode('compact')">⊟ ${en ? "Collapse to Edit List" : "編集リストへ縮小"}</button>`;
+
     const filterGroup = document.getElementById("regionFilters");
     filterGroup.innerHTML = pills.map(rk => `
       <button type="button" class="pill ${state.activeRegionKey === rk.key ? "active" : ""}" data-key="${window.escapeAttr(rk.key)}" onclick="filterRegionKey(this.dataset.key)">
@@ -172,8 +182,9 @@
       </button>
     `).join("") + `
       <button type="button" class="btn btn-primary" style="padding:5px 10px;font-size:11.5px;margin-left:4px;" onclick="addItineraryDay()">${en ? "+ Add Day" : "+ 日程追加"}</button>
-      <button type="button" class="btn" style="padding:5px 10px;font-size:11.5px;" onclick="setAllDaysExpanded(true)">📂 ${en ? "Expand All" : "全展開"}</button>
-      <button type="button" class="btn" style="padding:5px 10px;font-size:11.5px;" onclick="setAllDaysExpanded(false)">📁 ${en ? "Collapse All" : "全折畳"}</button>
+      ${collapseBtnHtml}
+      ${isCompact ? `<button type="button" class="btn" style="padding:5px 10px;font-size:11.5px;" onclick="setAllDaysExpanded(true)">📂 ${en ? "Expand All" : "全展開"}</button>
+      <button type="button" class="btn" style="padding:5px 10px;font-size:11.5px;" onclick="setAllDaysExpanded(false)">📁 ${en ? "Collapse All" : "全折畳"}</button>` : ""}
     `;
 
     const searchBox = document.getElementById("itinerarySearch");
@@ -183,6 +194,7 @@
 
     const jumpStrip = document.getElementById("dayJumpStrip");
     if (jumpStrip) {
+      jumpStrip.style.display = viewMode === "day" ? "none" : "";
       jumpStrip.innerHTML = `<span style="font-size:11px;font-weight:800;color:var(--ink-muted);align-self:center;margin-right:4px;" title="${window.escapeAttr(en ? "Click to jump or drag pills (e.g. D15 → D2) to reorder instantly" : "クリックで移動、ドラッグ（例：D15→D2）で瞬時に並べ替え")}">${en ? "⚡ Jump / Drag:" : "⚡ ジャンプ・並替:"}</span>` +
         daysList.map((d, idx) => `
           <button type="button" draggable="true" class="day-jump-btn ${d.passCovered ? "pass-day" : ""}"
@@ -225,6 +237,15 @@
     const container = document.getElementById("itineraryList");
     if (filtered.length === 0) {
       container.innerHTML = `<div class="section-card"><p>${en ? 'No days match your filter. Click "All Days" to reset.' : '条件に一致する日程がありません。「全日程」をクリックしてリセットしてください。'}</p></div>`;
+      return;
+    }
+
+    if (viewMode === "day" && typeof window.renderScheduleDayDetailView === "function") {
+      window.renderScheduleDayDetailView(daysList, state.selectedScheduleDay || filtered[0].day, locMeta, dayPrefMap, en);
+      return;
+    }
+    if (viewMode === "timeline" && typeof window.renderScheduleTimelineView === "function") {
+      window.renderScheduleTimelineView(daysList, filtered, locMeta, dayPrefMap, en);
       return;
     }
 

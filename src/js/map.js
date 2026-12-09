@@ -165,6 +165,7 @@
             ${hasPlanned
               ? `<button type="button" class="btn btn-primary" style="font-size:11px;padding:4px 9px;" onclick="jumpToRegionSchedule('PREF:${window.escapeAttr(activePrefId)}')">📅 ${en ? "Filter Prefecture in Schedule" : "日程表で絞込"} →</button>`
               : `<button type="button" class="btn btn-primary" style="font-size:11px;padding:4px 9px;" data-place="${window.escapeAttr(en ? pref.nameEn : pref.nameJa)}" onclick="quickAddPlaceFromMap(this.dataset.place)">${en ? `+ Add ${window.escapeHtml(pref.nameEn)} Day` : `+ ${window.escapeHtml(pref.nameJa)}を追加`}</button>`}
+            ${typeof window.buildGoogleMapsSearchUrl === "function" ? `<a href="${window.escapeAttr(window.buildGoogleMapsSearchUrl(pref.nameEn + " Prefecture", ""))}" target="_blank" rel="noopener" class="btn" style="font-size:11px;padding:4px 8px;border-bottom:none;">📍 ${en ? "Google Maps" : "Googleマップ"}</a>` : ""}
           </div>
         </div>
       `;
@@ -224,8 +225,9 @@
         ${altHtml}
         <div class="gmaps-place-actions">
           ${hasDays
-            ? `<button type="button" class="btn btn-primary" style="font-size:11px;padding:4px 9px;" data-loc-id="${window.escapeAttr(selectedStop.id)}" data-region="${window.escapeAttr(selectedStop.prefId ? `PREF:${selectedStop.prefId}` : "ALL")}" onclick="jumpToLocationFilter(this.dataset.locId, this.dataset.region)">📅 ${en ? "View in Schedule" : "日程カードへ移動"} →</button>`
+            ? `<button type="button" class="btn btn-primary" style="font-size:11px;padding:4px 9px;" onclick="openScheduleDayDetail(${matchedDays[0].day})">🕒 ${en ? `Day ${matchedDays[0].day} Timeline` : `Day ${matchedDays[0].day} タイムライン`} →</button>`
             : `<button type="button" class="btn btn-primary" style="font-size:11px;padding:4px 9px;" data-place="${window.escapeAttr(en ? selectedStop.nameEn : selectedStop.nameJa)}" onclick="quickAddPlaceFromMap(this.dataset.place)">${en ? `+ Add as Day ${(window.curData().days || []).length + 1}` : `+ 日程に追加`}</button>`}
+          ${!selectedStop.unrecognized && typeof window.buildGoogleMapsSearchUrl === "function" ? `<a href="${window.escapeAttr(window.buildGoogleMapsSearchUrl(selectedStop.nameEn, pref ? pref.nameEn : ""))}" target="_blank" rel="noopener" class="btn" style="font-size:11px;padding:4px 8px;border-bottom:none;">📍 ${en ? "Google Maps" : "Googleマップ"}</a>` : ""}
         </div>
       </div>
     `;

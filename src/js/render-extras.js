@@ -110,6 +110,7 @@ window.renderGourmet = function() {
     return f.region === state.activeFoodKey;
   });
 
+  const revIdx = typeof window.buildReverseLinkIndex === "function" ? window.buildReverseLinkIndex(window.curData()) : { foodDays: {} };
   document.getElementById("gourmetGrid").innerHTML = list.map(f => {
     const tClass = f.transitLevel === "easy" ? "transit-easy" : (f.transitLevel === "bus" ? "transit-bus" : "transit-far");
     const m = String(f.tabelogScore || "").match(/(\d+\.\d+)/);
@@ -119,9 +120,15 @@ window.renderGourmet = function() {
     const pUrl = (rawHome && !/^https?:\/\/(?:[a-z0-9-]+\.)?tabelog\.com\//i.test(rawHome)) ? rawHome : "";
     const resolvedTb = typeof window.resolveTabelogUrlForItem === "function" ? window.resolveTabelogUrlForItem(f, !en) : (f.tabelogUrl || "");
     const tUrl = window.safeUrl(resolvedTb);
+    const mapsUrl = typeof window.buildGoogleMapsSearchUrl === "function" ? window.buildGoogleMapsSearchUrl(f.place, f.region) : "";
+    const safeFid = window.escapeAttr(String(f.id));
+    const linkedDays = (revIdx.foodDays && revIdx.foodDays[String(f.id)]) || [];
+    const dayChipsHtml = linkedDays.length > 0
+      ? `<div class="rev-day-chips" style="margin-top:6px;">${linkedDays.slice(0, 5).map(dn => `<button type="button" class="rev-day-chip" onclick="openScheduleDayDetail(${dn})">🗓️ D${dn}</button>`).join("")}</div>`
+      : "";
 
     return `
-      <div class="food-card ${f.tried ? "tried" : ""}">
+      <div class="food-card ${f.tried ? "tried" : ""}" id="food-card-${safeFid}">
         <div>
           <div class="food-header">
             <span class="region-tag">${window.escapeHtml(f.region)}</span>
@@ -135,12 +142,16 @@ window.renderGourmet = function() {
           </div>
           <div class="transit-badge ${tClass}">${window.escapeHtml(f.transitText)}</div>
           <p style="font-size:12.5px;color:var(--ink-muted);margin-top:8px;">${window.escapeHtml(f.note)}</p>
+          ${dayChipsHtml}
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:9px;border-top:1px solid var(--border);">
-          <button type="button" class="btn" style="padding:4px 10px;font-size:12px;" data-id="${window.escapeAttr(String(f.id))}" onclick="toggleFoodTried(this.dataset.id)">
-            ${f.tried ? (en ? "✅ Visited" : "✅ 訪問済") : (en ? "☐ Wishlist / Visited" : "☐ 行きたい / 訪問済")}
-          </button>
-          <button type="button" class="btn btn-danger" style="padding:4px 8px;font-size:11.5px;" data-id="${window.escapeAttr(String(f.id))}" onclick="deleteFood(this.dataset.id)">🗑️</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:9px;border-top:1px solid var(--border);gap:6px;flex-wrap:wrap;">
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button type="button" class="btn" style="padding:4px 10px;font-size:12px;" data-id="${safeFid}" onclick="toggleFoodTried(this.dataset.id)">
+              ${f.tried ? (en ? "✅ Visited" : "✅ 訪問済") : (en ? "☐ Wishlist / Visited" : "☐ 行きたい / 訪問済")}
+            </button>
+            ${mapsUrl ? `<a href="${window.escapeAttr(mapsUrl)}" target="_blank" rel="noopener" class="btn" style="padding:4px 9px;font-size:11.5px;border-bottom:none;">📍 ${en ? "Maps" : "地図"}</a>` : ""}
+          </div>
+          <button type="button" class="btn btn-danger" style="padding:4px 8px;font-size:11.5px;" data-id="${safeFid}" onclick="deleteFood(this.dataset.id)">🗑️</button>
         </div>
       </div>
     `;
@@ -231,15 +242,20 @@ window.renderAccessTable = function() {
     <tr><th>エリア</th><th>区分・対象日</th><th>路線図PDF・区間名</th><th>公式ページを開く</th><th>メモ</th><th>区分</th><th style="width:85px;">操作</th></tr>
   `;
 
+  const revIdx = typeof window.buildReverseLinkIndex === "function" ? window.buildReverseLinkIndex(window.curData()) : { accessDays: {} };
   const list = accessList.filter(a => state.activeAccessKey === "ALL" || a.area === state.activeAccessKey);
   document.getElementById("accessTableBody").innerHTML = list.map(a => {
     const cleanUrl = window.safeUrl(a.url);
     const isPdf = String(a.url || "").toLowerCase().includes(".pdf") || String(a.place || "").toLowerCase().includes("pdf");
     const safeId = window.escapeAttr(a.id);
+    const linkedDays = (revIdx.accessDays && revIdx.accessDays[String(a.id)]) || [];
+    const dayChips = linkedDays.length > 0
+      ? `<div class="rev-day-chips" style="margin-top:3px;">${linkedDays.slice(0, 4).map(dn => `<button type="button" class="rev-day-chip" onclick="openScheduleDayDetail(${dn})">D${dn}</button>`).join("")}</div>`
+      : "";
     return `
-      <tr>
+      <tr id="access-row-${safeId}">
         <td><strong>${window.escapeHtml(a.area)}</strong></td>
-        <td style="white-space:nowrap;font-size:12px;color:var(--ink-muted);">${window.escapeHtml(a.day)}</td>
+        <td style="white-space:nowrap;font-size:12px;color:var(--ink-muted);">${window.escapeHtml(a.day)}${dayChips}</td>
         <td><input type="text" class="editable-text" style="font-weight:700;" value="${window.escapeAttr(a.place || "")}" data-id="${safeId}" onchange="updateAccessField(this.dataset.id, 'place', this.value)"></td>
         <td style="white-space:nowrap;">
           ${cleanUrl
@@ -365,14 +381,19 @@ window.renderGuidesTable = function() {
     <tr><th>エリア</th><th>出典・対象日</th><th>観光地・ガイド名</th><th>ガイドを開く</th><th>見どころ・散策メモ</th><th style="width:85px;">操作</th></tr>
   `;
 
+  const revIdx = typeof window.buildReverseLinkIndex === "function" ? window.buildReverseLinkIndex(window.curData()) : { guideDays: {} };
   const list = guidesList.filter(g => state.activeGuideKey === "ALL" || g.area === state.activeGuideKey);
   document.getElementById("guidesTableBody").innerHTML = list.map(g => {
     const cleanUrl = window.safeUrl(g.url);
     const safeId = window.escapeAttr(g.id);
+    const linkedDays = (revIdx.guideDays && revIdx.guideDays[String(g.id)]) || [];
+    const dayChips = linkedDays.length > 0
+      ? `<div class="rev-day-chips" style="margin-top:3px;">${linkedDays.slice(0, 4).map(dn => `<button type="button" class="rev-day-chip" onclick="openScheduleDayDetail(${dn})">D${dn}</button>`).join("")}</div>`
+      : "";
     return `
-      <tr>
+      <tr id="guide-row-${safeId}">
         <td><strong>${window.escapeHtml(g.area)}</strong></td>
-        <td style="white-space:nowrap;font-size:12px;color:var(--ink-muted);">${window.escapeHtml(g.day)}</td>
+        <td style="white-space:nowrap;font-size:12px;color:var(--ink-muted);">${window.escapeHtml(g.day)}${dayChips}</td>
         <td><input type="text" class="editable-text" style="font-weight:700;" value="${window.escapeAttr(g.location || "")}" data-id="${safeId}" onchange="updateGuideField(this.dataset.id, 'location', this.value)"></td>
         <td style="white-space:nowrap;">${cleanUrl ? `<a href="${window.escapeAttr(cleanUrl)}" target="_blank" rel="noopener" class="btn" style="border-bottom:none;font-size:12px;">📖 ${en ? "Open Guide ↗" : "ガイドを開く ↗"}</a>` : `<span class="no-site-badge">No URL</span>`}</td>
         <td><input type="text" class="editable-text" style="font-size:12px;color:var(--ink-muted);" value="${window.escapeAttr(g.note || "")}" data-id="${safeId}" onchange="updateGuideField(this.dataset.id, 'note', this.value)"></td>

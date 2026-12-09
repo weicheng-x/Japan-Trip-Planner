@@ -9,6 +9,12 @@
  * @property {string} locTo
  * @property {string} category
  * @property {string} desc
+ * @property {string} [placeName]
+ * @property {string} [mapUrl]
+ * @property {string} [refUrl]
+ * @property {string} [tabelogUrl]
+ * @property {string} [linkType]
+ * @property {string} [linkId]
  */
 
 /**
@@ -142,7 +148,9 @@
       syncedRailPassNameJa: null,
       customPassPrice: null,
       prepDone: {},
-      expandedDays: { 1: true }
+      expandedDays: { 1: true },
+      scheduleViewMode: "timeline",
+      selectedScheduleDay: null
     };
   };
 
@@ -348,6 +356,8 @@
       syncedRailPassNameJa: typeof parsed.syncedRailPassNameJa === "string" && parsed.syncedRailPassNameJa ? parsed.syncedRailPassNameJa : null,
       prepDone: sanitizeBoolMap(parsed.prepDone),
       expandedDays: sanitizeBoolMap(parsed.expandedDays, { 1: true }),
+      scheduleViewMode: (parsed.scheduleViewMode === "day" || parsed.scheduleViewMode === "compact") ? parsed.scheduleViewMode : "timeline",
+      selectedScheduleDay: (Number.isInteger(Number(parsed.selectedScheduleDay)) && Number(parsed.selectedScheduleDay) >= 1) ? Number(parsed.selectedScheduleDay) : null,
       shoppingList: sanitizeShoppingList(parsed.shoppingList),
       savedCustomPresets: Array.isArray(parsed.savedCustomPresets)
         ? parsed.savedCustomPresets.map(p => sanitizePresetSnapshot(p, currencyMeta)).filter(Boolean)

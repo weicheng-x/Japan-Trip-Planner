@@ -4,7 +4,7 @@
 (function() {
   const { addDaysYmd, buildBilingualDays, buildBilingualHotels, buildPrep } = window.PRESET_HELPERS;
 
-  window.getPresetPayload = function(presetKey) {
+  function buildRawPresetPayload(presetKey) {
     if (presetKey === "tokyoKobe11" && typeof window.buildTokyoKobeSpringPreset === "function") {
       return window.buildTokyoKobeSpringPreset();
     }
@@ -922,5 +922,14 @@
 
     // Internal fallback when buildBlankTripPayload is requested via legacy id
     return window.buildBlankTripPayload({});
+  }
+
+  window.getPresetPayload = function(presetKey) {
+    const payload = buildRawPresetPayload(presetKey);
+    if (payload && typeof window.hydrateDatasetSlotLinks === "function") {
+      if (payload.dataEn) window.hydrateDatasetSlotLinks(payload.dataEn, false);
+      if (payload.dataJa) window.hydrateDatasetSlotLinks(payload.dataJa, true);
+    }
+    return payload;
   };
 })();

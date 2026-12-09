@@ -1,0 +1,162 @@
+/* Tab 4: TravelSpend + Wanderlog Budget Analytics Dashboard (Pure Zero-Dependency SVG & CSS) */
+
+.budget-hero-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.budget-hero-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+}
+.budget-hero-card.clickable { cursor: pointer; }
+.budget-hero-card.clickable:hover { border-color: var(--accent); }
+.budget-hero-lbl {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--ink-muted);
+}
+.budget-hero-val {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.budget-hero-sub {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+/* Budget Cap Burn-Rate Gauge */
+.budget-cap-track {
+  height: 9px;
+  background: var(--surface-alt);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 6px 0 4px;
+}
+.budget-cap-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+.budget-cap-fill.ok { background: linear-gradient(90deg, var(--forest), #34D399); }
+.budget-cap-fill.warn { background: linear-gradient(90deg, #D97706, #FBBF24); }
+.budget-cap-fill.over { background: linear-gradient(90deg, #DC2626, #F87171); }
+
+/* Charts Grid (Donut + Daily Velocity) */
+.budget-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.budget-chart-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 15px 17px;
+}
+.budget-chart-card h3 {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+  margin: 0 0 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Interactive SVG Donut Chart */
+.budget-donut-layout {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.budget-donut-svg {
+  width: 156px;
+  height: 156px;
+  flex-shrink: 0;
+}
+.budget-donut-legend {
+  flex: 1;
+  min-width: 170px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.budget-legend-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  transition: border-color 0.14s ease;
+}
+.budget-legend-item:hover { border-color: var(--accent); }
+.budget-legend-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.budget-legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+/* Daily Spend Velocity Stacked Bar Chart */
+.budget-velocity-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+.budget-velocity-svg {
+  width: 100%;
+  min-width: 300px;
+  height: 185px;
+  display: block;
+}
+.budget-bar-col { cursor: pointer; }
+.budget-bar-col:hover rect { opacity: 0.85; }
+.budget-velocity-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+.budget-day-link-btn {
+  background: var(--indigo-soft);
+  color: var(--indigo);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.budget-day-link-btn:hover { border-color: var(--indigo); }

@@ -9,6 +9,11 @@ Interactive **Japan Master Trip & Budget Planner** available as a live **Web App
 
 ## Key Features
 
+- **Timeline UI Overhaul, Clickable Detail Modal & Budget Dashboard (`v3.1.0`):**
+  - **Tab 2 Master–Detail Timeline + Collapse-to-Edit List:** Editorial Day-by-Day vertical timeline with upcoming countdown marker, category legend, duration-weighted proportional category bars, and inter-day transit connectors; click any day to open the **Hourly Day Detail** view with a floating Day-Picker strip, Day Hero stats, inline Day Editor, and `+ Add Plan` — or click **Collapse to Edit List** for compact multi-day inline editing.
+  - **Clickable Item Detail Modal & Two-Way Cross-Tab Linking:** Click any hourly plan to open a centered modal with free **`📍 Open in Google Maps`** deep-links, separated **`🍽️ Tabelog`** vs **`🌐 Official Website`** links, cross-tab jump pills (Hotels, Gourmet, Rail/Bus, Guides, Shopping, Day Budget, Map), and inline Plan/Link editing. Hotels, Gourmet, Guides, and Access cards show clickable **`🗓️ Day X`** reverse-link chips.
+  - **TravelSpend + Wanderlog Budget Dashboard (Tab 4):** Pure zero-dependency SVG **Category Donut Chart**, **Daily Spend Velocity Stacked Bar Chart** with daily-average line, **Budget Cap Burn-Rate Gauge**, and clickable Day/Hotel ledger links.
+  - **All 9 Presets Dynamically Linked:** All 8 built-in presets + the 16-day `Feb 2027` itinerary ship with catalog-linked hotel, gourmet, guide, and transit slots plus runtime auto-linking for custom trips.
 - **Bilingual Interface (`EN ⇄ JP`):** Toggle seamlessly between English and Japanese across schedules, maps, hotels, budgets, gourmet picks, transit notes, and UI controls.
 - **4 Seasonal Themes + Light / Dark Modes:** Spring Sakura, Summer Fireworks, Autumn Foliage, and Winter Snow scenes with matching typography, palettes, and light/dark appearance toggles.
 - **8 Built-In Japan Regional Presets + Pre-Seeded Feb 2027 Itinerary:** Start from curated regional itineraries (including the new **11-Day Spring Tokyo → Kobe** preset) or explore the included **16-Day Winter + Early Sakura Itinerary (Feb 21 – Mar 8, 2027)** (`itineraries/Winter_Sakura_16d_Feb2027.jptrip.json` and `.xlsx`).

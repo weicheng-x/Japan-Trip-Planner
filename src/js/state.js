@@ -46,6 +46,8 @@ window.state = {
   syncedRailPassNameJa: null,
   prepDone: {},
   expandedDays: { 1: true },
+  scheduleViewMode: "timeline",
+  selectedScheduleDay: null,
   shoppingList: [],
   savedCustomPresets: [],
   dataEn: null,

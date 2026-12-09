@@ -1,6 +1,6 @@
 // Shared Utilities: Versioning, IDs, XSS Escaping, Safe URLs, Currency Formatting, Modals, CSV Export
 
-window.APP_VERSION = "3.0.0";
+window.APP_VERSION = "3.1.0";
 
 let _uidSeq = 0;
 window.makeUid = function(prefix) {

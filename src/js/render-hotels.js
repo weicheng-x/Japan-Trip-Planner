@@ -240,11 +240,17 @@ window.renderHotelsTab = function() {
     </div>
   `;
 
+  const revIdx = typeof window.buildReverseLinkIndex === "function" ? window.buildReverseLinkIndex(window.curData()) : { hotelDays: {} };
   const grid = document.getElementById("hotelGrid");
   grid.innerHTML = `<div style="grid-column: 1 / -1;">${addBarHtml}</div>` + hotelsList.map((h, idx) => {
     const cleanUrl = window.safeUrl(h.url);
+    const mapsUrl = typeof window.buildGoogleMapsSearchUrl === "function" ? window.buildGoogleMapsSearchUrl(h.name, h.region) : "";
+    const linkedDays = (revIdx.hotelDays && revIdx.hotelDays[String(idx)]) || [];
+    const dayChipsHtml = linkedDays.length > 0
+      ? `<div class="rev-day-chips" style="margin-bottom:8px;">${linkedDays.slice(0, 6).map(dn => `<button type="button" class="rev-day-chip" onclick="openScheduleDayDetail(${dn})">🗓️ D${dn}</button>`).join("")}${linkedDays.length > 6 ? `<span style="font-size:10.5px;color:var(--ink-muted);">+${linkedDays.length - 6}</span>` : ""}</div>`
+      : "";
     return `
-      <div class="hotel-card ${h.luxury ? "luxury" : ""}">
+      <div class="hotel-card ${h.luxury ? "luxury" : ""}" id="hotel-card-${idx}">
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
             <input type="text" class="editable-text" style="width:auto;min-width:110px;max-width:180px;font-size:11px;font-weight:800;background:var(--indigo-soft);color:var(--indigo);border-radius:999px;padding:3px 10px;"
@@ -259,6 +265,7 @@ window.renderHotelsTab = function() {
           </div>
 
           <input type="text" class="editable-text" style="font-size:16px;font-weight:800;margin-bottom:5px;" value="${window.escapeAttr(h.name || "")}" onchange="updateHotelField(${idx}, 'name', this.value)" title="${en ? "Edit hotel name" : "ホテル名編集"}">
+          ${dayChipsHtml}
 
           <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-muted);margin-bottom:9px;flex-wrap:wrap;">
             <span>📅</span>
@@ -294,9 +301,12 @@ window.renderHotelsTab = function() {
             </span>
             <strong style="font-size:15.5px;color:var(--ink);">${en ? "Subtotal" : "小計"} ${window.fmtJpy(h.totalJpy)} <small style="color:var(--ink-muted);">(${window.fmtSgd(h.totalJpy)})</small></strong>
           </div>
-          ${cleanUrl
-            ? `<a href="${window.escapeAttr(cleanUrl)}" target="_blank" rel="noopener" class="btn btn-primary" style="border-bottom:none;color:#FFF;">🔗 ${en ? "Official Hotel Site" : "ホテル公式サイト"}</a>`
-            : `<span class="no-site-badge">${en ? "No official hotel site" : "公式サイトなし"}</span>`}
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            ${mapsUrl ? `<a href="${window.escapeAttr(mapsUrl)}" target="_blank" rel="noopener" class="btn" style="border-bottom:none;font-size:12px;">📍 ${en ? "Maps" : "地図"}</a>` : ""}
+            ${cleanUrl
+              ? `<a href="${window.escapeAttr(cleanUrl)}" target="_blank" rel="noopener" class="btn btn-primary" style="border-bottom:none;color:#FFF;">🔗 ${en ? "Official Hotel Site" : "ホテル公式サイト"}</a>`
+              : `<span class="no-site-badge">${en ? "No official hotel site" : "公式サイトなし"}</span>`}
+          </div>
         </div>
       </div>
     `;
