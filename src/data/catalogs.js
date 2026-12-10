@@ -90,9 +90,57 @@ window.JR_PASS_CATALOG = [
     nameEn: "JR Kyushu Rail Pass (All Kyushu • 7 Days)",
     nameJa: "JR九州レールパス（全九州・7日間）",
     days: 7,
-    price: 25000,
+    price: 26000,
     eligibleRegions: ["Kyushu"],
     requiresRegions: ["Kyushu"]
+  },
+  {
+    id: "kyushu5",
+    nameEn: "JR Kyushu Rail Pass (All Kyushu • 5 Days)",
+    nameJa: "JR九州レールパス（全九州・5日間）",
+    days: 5,
+    price: 24000,
+    eligibleRegions: ["Kyushu"],
+    requiresRegions: ["Kyushu"]
+  },
+  {
+    id: "kyushu3",
+    nameEn: "JR Kyushu Rail Pass (All Kyushu • 3 Days)",
+    nameJa: "JR九州レールパス（全九州・3日間）",
+    days: 3,
+    price: 22000,
+    eligibleRegions: ["Kyushu"],
+    requiresRegions: ["Kyushu"]
+  },
+  {
+    id: "kyushuNorth5",
+    nameEn: "JR Kyushu Rail Pass (Northern Kyushu • 5 Days)",
+    nameJa: "JR九州レールパス（北部九州・5日間）",
+    days: 5,
+    price: 15000,
+    eligibleRegions: ["Kyushu"],
+    requiresRegions: ["Kyushu"],
+    excludeKeywords: ["kagoshima", "ibusuki", "miyazaki", "kirishima", "鹿児島", "指宿", "宮崎", "霧島"]
+  },
+  {
+    id: "kyushuNorth3",
+    nameEn: "JR Kyushu Rail Pass (Northern Kyushu • 3 Days)",
+    nameJa: "JR九州レールパス（北部九州・3日間）",
+    days: 3,
+    price: 12000,
+    eligibleRegions: ["Kyushu"],
+    requiresRegions: ["Kyushu"],
+    excludeKeywords: ["kagoshima", "ibusuki", "miyazaki", "kirishima", "鹿児島", "指宿", "宮崎", "霧島"]
+  },
+  {
+    id: "kyushuSouth3",
+    nameEn: "JR Kyushu Rail Pass (Southern Kyushu • 3 Days)",
+    nameJa: "JR九州レールパス（南部九州・3日間）",
+    days: 3,
+    price: 10000,
+    eligibleRegions: ["Kyushu"],
+    requiresRegions: ["Kyushu"],
+    excludeKeywords: ["hakata", "fukuoka", "sasebo", "nagasaki", "fukutsu", "博多", "福岡", "佐世保", "長崎", "福津"]
   },
   {
     id: "hokkaido7",
@@ -135,7 +183,7 @@ window.JR_PASS_CATALOG = [
 
 window.AREA_TO_TABELOG_SLUG = {
   // Region / city keyword fallbacks -> Tabelog prefecture URL slug
-  tokyo: "tokyo", shinjuku: "tokyo", shibuya: "tokyo", ginza: "tokyo", asakusa: "tokyo", toyosu: "tokyo",
+  tokyo: "tokyo", shinjuku: "tokyo", shibuya: "tokyo", ginza: "tokyo", asakusa: "tokyo", toyosu: "tokyo", suidobashi: "tokyo",
   kyoto: "kyoto", uji: "kyoto", arashiyama: "kyoto", gion: "kyoto",
   osaka: "osaka", namba: "osaka", dotonbori: "osaka", umeda: "osaka",
   kobe: "hyogo", arima: "hyogo", himeji: "hyogo", kinosaki: "hyogo", awaji: "hyogo", hyogo: "hyogo",
@@ -151,7 +199,7 @@ window.AREA_TO_TABELOG_SLUG = {
   kusatsu: "gunma", takasaki: "gunma", gunma: "gunma",
   yokohama: "kanagawa", kamakura: "kanagawa", hakone: "kanagawa", enoshima: "kanagawa", kanagawa: "kanagawa",
   kawaguchiko: "yamanashi", fujikawaguchiko: "yamanashi", yamanashi: "yamanashi",
-  shizuoka: "shizuoka", atami: "shizuoka", izu: "shizuoka", hamamatsu: "shizuoka", shimoda: "shizuoka",
+  shizuoka: "shizuoka", atami: "shizuoka", izu: "shizuoka", hamamatsu: "shizuoka", shimoda: "shizuoka", fujikawa: "shizuoka",
   nagano: "nagano", matsumoto: "nagano", hakuba: "nagano", azumino: "nagano", karuizawa: "nagano",
   niigata: "niigata", sado: "niigata",
   kanazawa: "ishikawa", kaga: "ishikawa", ishikawa: "ishikawa",
@@ -166,11 +214,12 @@ window.AREA_TO_TABELOG_SLUG = {
   shimonoseki: "yamaguchi", yamaguchi: "yamaguchi",
   takamatsu: "kagawa", naoshima: "kagawa", kagawa: "kagawa",
   matsuyama: "ehime", dogo: "ehime", ehime: "ehime",
-  fukuoka: "fukuoka", hakata: "fukuoka", dazaifu: "fukuoka",
+  fukuoka: "fukuoka", hakata: "fukuoka", dazaifu: "fukuoka", fukutsu: "fukuoka",
   beppu: "oita", yufuin: "oita", oita: "oita",
-  nagasaki: "nagasaki",
+  nagasaki: "nagasaki", sasebo: "nagasaki",
   kumamoto: "kumamoto", aso: "kumamoto", kurokawa: "kumamoto",
-  kagoshima: "kagoshima", yakushima: "kagoshima",
+  miyazaki: "miyazaki", takachiho: "miyazaki", aoshima: "miyazaki", nichinan: "miyazaki",
+  kagoshima: "kagoshima", ibusuki: "kagoshima", kirishima: "kagoshima", yakushima: "kagoshima",
   okinawa: "okinawa", naha: "okinawa", ishigaki: "okinawa", miyako: "okinawa", taketomi: "okinawa", onna: "okinawa"
 };
 

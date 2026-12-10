@@ -208,7 +208,7 @@ function run() {
   const presetExport = ctx.buildPresetExportPayload();
   assert.strictEqual(presetExport.envelope.schema, "jp-trip-planner-preset-v2");
   assert.strictEqual(presetExport.envelope.appVersion, ctx.APP_VERSION);
-  assert.strictEqual(ctx.APP_VERSION, "3.1.0");
+  assert.strictEqual(ctx.APP_VERSION, "3.2.0");
   const xlsx = ctx.buildExcelWorkbookPayload();
   assert(xlsx.bytes.length > 20000);
   assert.strictEqual(xlsx.bytes[0], 0x50);
@@ -755,7 +755,7 @@ function run() {
   assert.strictEqual(typeof ctx.fetchLiveFxRates, "function", "fetchLiveFxRates must be exposed");
   assert.strictEqual(typeof ctx.getCachedFxEntry, "function", "getCachedFxEntry must be exposed");
   assert.strictEqual(typeof ctx.refreshFxRate, "function", "refreshFxRate must be exposed");
-  assert.strictEqual(ctx.APP_VERSION, "3.1.0", "APP_VERSION must be 3.1.0");
+  assert.strictEqual(ctx.APP_VERSION, "3.2.0", "APP_VERSION must be 3.2.0");
   // Manual override marks mode as manual
   const fxInp = getEl("fxRateInput");
   fxInp.value = "118.50";
@@ -1088,7 +1088,7 @@ function run() {
 
   // 40. v3.1.0 UI Overhaul: Link Resolver, Master-Detail Timeline, Plan Modal, Budget Charts & Linked Presets
   {
-    assert.strictEqual(ctx.APP_VERSION, "3.1.0", "APP_VERSION must be 3.1.0");
+    assert.strictEqual(ctx.APP_VERSION, "3.2.0", "APP_VERSION must be 3.2.0");
     assert(ctx.buildGoogleMapsSearchUrl("Hoto Fudo", "Kawaguchiko").includes("google.com/maps/search/?api=1&query="), "Google Maps URL builder must produce valid search URL");
     assert.strictEqual(ctx.buildGoogleMapsSearchUrl("", ""), "", "Empty Google Maps query must return empty string");
     assert.strictEqual(ctx.computeSlotDurationMinutes({ timeFrom: "11:46", timeTo: "13:30" }), 104, "11:46-13:30 must be 104m");
@@ -1161,6 +1161,64 @@ function run() {
     const febRev = ctx.buildReverseLinkIndex(ctx.state.dataEn);
     assert(Object.keys(febRev.hotelDays).length >= 5, "Feb 2027 preset must have reverse-linked hotels");
     assert(Object.keys(febRev.foodDays).length >= 3, "Feb 2027 preset must have reverse-linked gourmet spots");
+  }
+
+  // 50. Schema Hotel/ShoppingList Alignment, JR Kyushu Pass Tiers & Kyushu Unique 16d Import
+  {
+    const fs = require("fs");
+    const envCheck = ctx.validatePresetEnvelopeV2({
+      schema: "jp-trip-planner-preset-v2",
+      preset: {
+        dataEn: {
+          days: [{ day: 1, stay: 12000 }],
+          hotels: [{ name: "Test APA", nights: 2, perNightJpy: 12000, totalJpy: 24000 }]
+        },
+        shoppingList: [{ id: "legacy_1", name: "Tea", store: "Station", url: "https://example.com/", price: 1500, qty: 2, done: true }]
+      }
+    }, ctx.CURRENCY_META);
+    assert.strictEqual(envCheck.ok, true, "validatePresetEnvelopeV2 must accept hotel perNightJpy/totalJpy and shoppingList");
+    assert.strictEqual(envCheck.preset.dataEn.hotels[0].perNightJpy, 12000);
+    assert.strictEqual(envCheck.preset.dataEn.hotels[0].totalJpy, 24000);
+    assert.strictEqual(envCheck.preset.shoppingList[0].bought, true, "Legacy shoppingList done must migrate to bought");
+    assert.strictEqual(envCheck.preset.shoppingList[0].store, "Station");
+    assert.strictEqual(envCheck.preset.shoppingList[0].done, undefined, "Stale done key must be removed");
+
+    ["kyushu3", "kyushu5", "kyushu7"].forEach(pid => {
+      assert(ctx.JR_PASS_CATALOG.some(p => p.id === pid), `JR_PASS_CATALOG must include ${pid}`);
+    });
+
+    const kyushuPath = path.join(rootDir, "itineraries", "Kyushu_Unique_16d_Feb2027.jptrip.json");
+    const rawText = fs.readFileSync(kyushuPath, "utf8");
+    assert(!rawText.includes("TODO_ANTIGRAVITY"), "Kyushu preset must contain zero TODO_ANTIGRAVITY placeholders");
+    const imp = ctx.applyImportedPresetText(rawText, { conflictMode: "overwrite" });
+    assert(imp && imp.mode === "preset", "Kyushu preset must import cleanly");
+    assert.strictEqual(ctx.state.dataEn.days.length, 16);
+    assert.strictEqual(ctx.state.dataJa.days.length, 16);
+    assert.strictEqual(ctx.state.fxRate, 124.66);
+    assert.strictEqual(ctx.state.selectedPassId, "kyushu5");
+    assert.strictEqual(ctx.state.passStartDay, 3);
+
+    const totalHotelNights = ctx.state.dataEn.hotels.reduce((s, h) => s + h.nights, 0);
+    const totalHotelJpy = ctx.state.dataEn.hotels.reduce((s, h) => s + h.totalJpy, 0);
+    const totalDayStay = ctx.state.dataEn.days.reduce((s, d) => s + d.stay, 0);
+    assert.strictEqual(totalHotelNights, 15, "Kyushu preset must cover 15 hotel nights");
+    assert.strictEqual(totalHotelJpy, 237500);
+    assert.strictEqual(totalDayStay, totalHotelJpy, "Daily stay sum must match hotel ledger totalJpy");
+
+    const bSum = ctx.computeBudgetSummary();
+    assert.strictEqual(bSum.shoppingGross, 11900, "Approved 6-item shoppingList must total ¥11,900");
+    assert.strictEqual(bSum.finalGrandTotalGroup, 516040, "Grand total must equal ¥516,040");
+
+    const railM = ctx.computeRailPassMetrics();
+    assert.strictEqual(railM.passObj.id, "kyushu5");
+    assert.strictEqual(railM.currentEval.coveredJrSum, 25520, "All Kyushu 5-Day Pass must cover ¥25,520 on Days 3–7");
+    assert.strictEqual(railM.currentEval.netSavings, 1520, "All Kyushu 5-Day Pass must save ¥1,520 vs point-to-point");
+
+    ctx.setLanguage("en");
+    ctx.renderAll();
+    ctx.setLanguage("ja");
+    ctx.renderAll();
+    ctx.setLanguage("en");
   }
 
   console.log("ALL_UNIT_AND_AUDIT_TESTS_PASSED");

@@ -187,14 +187,17 @@
     { id: "matsuyama", prefId: "ehime", cityKey: "matsuyama", keys: ["matsuyama", "dogo onsen", "dogo", "matsuyama castle", "shimonada", "松山", "道後温泉", "松山城", "下灘"], nameEn: "Matsuyama", nameJa: "松山", regionKey: "Shikoku", lat: 33.84, lng: 132.77 },
 
     // KYUSHU
-    { id: "fukuoka", prefId: "fukuoka", cityKey: "fukuoka", keys: ["fukuoka", "hakata", "tenjin", "nakasu", "ohori", "kushida", "mojiko", "kokura", "福岡", "博多", "天神", "中洲", "小倉", "門司港"], nameEn: "Fukuoka (Hakata)", nameJa: "福岡（博多）", regionKey: "Kyushu", lat: 33.59, lng: 130.40, isAir: true },
+    { id: "fukuoka", prefId: "fukuoka", cityKey: "fukuoka", keys: ["fukuoka", "hakata", "tenjin", "nakasu", "ohori", "kushida", "mojiko", "kokura", "fukutsu", "miyajidake", "福岡", "博多", "天神", "中洲", "小倉", "門司港", "福津", "宮地嶽"], nameEn: "Fukuoka (Hakata)", nameJa: "福岡（博多）", regionKey: "Kyushu", lat: 33.59, lng: 130.40, isAir: true },
     { id: "dazaifu", prefId: "fukuoka", cityKey: "fukuoka", keys: ["dazaifu", "yanagawa", "itoshima", "太宰府", "柳川", "糸島"], nameEn: "Dazaifu", nameJa: "太宰府", regionKey: "Kyushu", lat: 33.52, lng: 130.53 },
     { id: "beppu", prefId: "oita", cityKey: "beppu", keys: ["beppu", "jigoku", "umi jigoku", "kannawa", "別府", "地獄めぐり", "鉄輪"], nameEn: "Beppu", nameJa: "別府", regionKey: "Kyushu", lat: 33.28, lng: 131.50 },
     { id: "yufuin", prefId: "oita", cityKey: "yufuin", keys: ["yufuin", "yufu", "kinrinko", "yunotsubo", "由布院", "湯布院", "金鱗湖"], nameEn: "Yufuin", nameJa: "由布院", regionKey: "Kyushu", lat: 33.26, lng: 131.35 },
     { id: "kurokawa", prefId: "kumamoto", cityKey: "kurokawa_onsen", keys: ["kurokawa", "kurokawa onsen", "黒川温泉"], nameEn: "Kurokawa Onsen", nameJa: "黒川温泉", regionKey: "Kyushu", lat: 33.08, lng: 131.14 },
     { id: "nagasaki", prefId: "nagasaki", cityKey: "nagasaki", keys: ["nagasaki", "dejima", "glover", "huis ten bosch", "inariyama", "hashima", "長崎", "出島", "グラバー", "ハウステンボス"], nameEn: "Nagasaki", nameJa: "長崎", regionKey: "Kyushu", lat: 32.75, lng: 129.88 },
+    { id: "sasebo", prefId: "nagasaki", cityKey: null, keys: ["sasebo", "kozakibana", "kujukushima", "佐世保", "神崎鼻", "九十九島"], nameEn: "Sasebo / Kozakibana", nameJa: "佐世保・神崎鼻", regionKey: "Kyushu", lat: 33.18, lng: 129.72 },
     { id: "kumamoto", prefId: "kumamoto", cityKey: "kumamoto", keys: ["kumamoto", "aso", "mount aso", "mt aso", "kusasenri", "suizenji", "daikanbo", "熊本", "阿蘇", "草千里", "水前寺"], nameEn: "Kumamoto / Mt. Aso", nameJa: "熊本・阿蘇", regionKey: "Kyushu", lat: 32.80, lng: 130.71 },
-    { id: "kagoshima", prefId: "kagoshima", cityKey: "kagoshima", keys: ["kagoshima", "sakurajima", "ibusuki", "kirishima", "senganen", "鹿児島", "桜島", "指宿", "霧島"], nameEn: "Kagoshima", nameJa: "鹿児島", regionKey: "Kyushu", lat: 31.59, lng: 130.56 },
+    { id: "takachiho", prefId: "miyazaki", cityKey: null, keys: ["takachiho", "manai", "高千穂", "高千穂峡"], nameEn: "Takachiho Gorge", nameJa: "高千穂峡", regionKey: "Kyushu", lat: 32.71, lng: 131.31 },
+    { id: "miyazaki", prefId: "miyazaki", cityKey: null, keys: ["miyazaki", "aoshima", "udo", "nichinan", "宮崎", "青島", "鵜戸", "日南"], nameEn: "Miyazaki / Nichinan", nameJa: "宮崎・日南", regionKey: "Kyushu", lat: 31.91, lng: 131.42, isAir: true },
+    { id: "kagoshima", prefId: "kagoshima", cityKey: "kagoshima", keys: ["kagoshima", "sakurajima", "ibusuki", "kirishima", "senganen", "cape sata", "sata", "yamakawa", "nejime", "鹿児島", "桜島", "指宿", "霧島", "佐多岬", "山川", "根占"], nameEn: "Kagoshima", nameJa: "鹿児島", regionKey: "Kyushu", lat: 31.59, lng: 130.56 },
     { id: "yakushima", prefId: "kagoshima", cityKey: "yakushima", keys: ["yakushima", "jomon sugi", "shiratani", "屋久島", "縄文杉"], nameEn: "Yakushima", nameJa: "屋久島", regionKey: "Kyushu", lat: 30.35, lng: 130.53, isAir: true },
 
     // OKINAWA & YAEYAMA

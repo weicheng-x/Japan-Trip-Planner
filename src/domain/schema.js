@@ -50,20 +50,24 @@
  * @property {string} [checkIn]
  * @property {string} [checkOut]
  * @property {number} nights
- * @property {number} perNight
- * @property {number} total
+ * @property {number} perNightJpy
+ * @property {number} totalJpy
  * @property {string} [access]
  * @property {string} [url]
+ * @property {string} [highlights]
+ * @property {string} [bookingNote]
+ * @property {boolean} [luxury]
  */
 
 /**
  * @typedef {Object} ShoppingItem
  * @property {string} id
  * @property {string} name
- * @property {string} [cat]
+ * @property {string} [store]
+ * @property {string} [url]
  * @property {number} price
  * @property {number} qty
- * @property {boolean} done
+ * @property {boolean} bought
  */
 
 /**
@@ -202,9 +206,13 @@
     return raw.filter(it => it && typeof it === "object").map((it, idx) => {
       const clean = window.stripUnsafeKeys(it);
       clean.id = clean.id != null ? String(clean.id) : `shop_${idx + 1}`;
+      clean.name = clean.name != null ? String(clean.name) : "";
+      clean.store = clean.store != null ? String(clean.store) : "";
+      clean.url = clean.url != null ? String(clean.url) : "";
       clean.price = Math.max(0, Math.round(Number(clean.price) || 0));
       clean.qty = Math.max(1, parseInt(clean.qty, 10) || 1);
-      clean.done = !!clean.done;
+      clean.bought = !!(clean.bought !== undefined ? clean.bought : clean.done);
+      delete clean.done;
       return clean;
     });
   }
@@ -236,9 +244,13 @@
 
     const hotels = Array.isArray(src.hotels) ? src.hotels.filter(h => h && typeof h === "object").map(h => {
       const clean = window.stripUnsafeKeys(h);
+      const rawRate = clean.perNightJpy != null ? clean.perNightJpy : clean.perNight;
       clean.nights = Math.max(1, parseInt(clean.nights, 10) || 1);
-      clean.perNight = Math.max(0, Math.round(Number(clean.perNight) || 0));
-      clean.total = Math.max(0, Math.round(Number(clean.total != null ? clean.total : (clean.nights * clean.perNight)) || 0));
+      clean.perNightJpy = Math.max(0, Math.round(Number(rawRate) || 0));
+      const rawTot = clean.totalJpy != null
+        ? clean.totalJpy
+        : (clean.total != null ? clean.total : (clean.nights * clean.perNightJpy));
+      clean.totalJpy = Math.max(0, Math.round(Number(rawTot) || 0));
       return clean;
     }) : [];
 

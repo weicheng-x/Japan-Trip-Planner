@@ -9,6 +9,10 @@ Interactive **Japan Master Trip & Budget Planner** available as a live **Web App
 
 ## Key Features
 
+- **Schema Alignment, Full JR Kyushu Pass Catalog & Kyushu Unique 16d Itinerary (`v3.2.0`):**
+  - Aligned `jp-trip-planner-preset-v2` import normalization for `hotels` (`perNightJpy`/`totalJpy`) and `shoppingList` (`bought`/`store`/`url` with legacy `done` migration).
+  - Expanded `JR_PASS_CATALOG` with **All Kyushu 3d/5d/7d**, **Northern Kyushu 3d/5d**, and **Southern Kyushu 3d** passes at current OTA/station rates, added Kyushu rail-scope & Tabelog slugs, and added dedicated **Sasebo**, **Miyazaki**, and **Takachiho** map pins.
+  - Added the complete bilingual **16-Day Kyushu Unique Experiences Itinerary (`Feb 20 – Mar 7, 2027`)** (`itineraries/Kyushu_Unique_16d_Feb2027.jptrip.json`).
 - **Timeline UI Overhaul, Clickable Detail Modal & Budget Dashboard (`v3.1.0`):**
   - **Tab 2 Master–Detail Timeline + Collapse-to-Edit List:** Editorial Day-by-Day vertical timeline with upcoming countdown marker, category legend, duration-weighted proportional category bars, and inter-day transit connectors; click any day to open the **Hourly Day Detail** view with a floating Day-Picker strip, Day Hero stats, inline Day Editor, and `+ Add Plan` — or click **Collapse to Edit List** for compact multi-day inline editing.
   - **Clickable Item Detail Modal & Two-Way Cross-Tab Linking:** Click any hourly plan to open a centered modal with free **`📍 Open in Google Maps`** deep-links, separated **`🍽️ Tabelog`** vs **`🌐 Official Website`** links, cross-tab jump pills (Hotels, Gourmet, Rail/Bus, Guides, Shopping, Day Budget, Map), and inline Plan/Link editing. Hotels, Gourmet, Guides, and Access cards show clickable **`🗓️ Day X`** reverse-link chips.
