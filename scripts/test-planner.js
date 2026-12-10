@@ -209,7 +209,7 @@ function run() {
   const presetExport = ctx.buildPresetExportPayload();
   assert.strictEqual(presetExport.envelope.schema, "jp-trip-planner-preset-v2");
   assert.strictEqual(presetExport.envelope.appVersion, ctx.APP_VERSION);
-  assert.strictEqual(ctx.APP_VERSION, "3.2.0");
+  assert.strictEqual(ctx.APP_VERSION, "3.2.1");
   const xlsx = ctx.buildExcelWorkbookPayload();
   assert(xlsx.bytes.length > 20000);
   assert.strictEqual(xlsx.bytes[0], 0x50);
@@ -756,7 +756,7 @@ function run() {
   assert.strictEqual(typeof ctx.fetchLiveFxRates, "function", "fetchLiveFxRates must be exposed");
   assert.strictEqual(typeof ctx.getCachedFxEntry, "function", "getCachedFxEntry must be exposed");
   assert.strictEqual(typeof ctx.refreshFxRate, "function", "refreshFxRate must be exposed");
-  assert.strictEqual(ctx.APP_VERSION, "3.2.0", "APP_VERSION must be 3.2.0");
+  assert.strictEqual(ctx.APP_VERSION, "3.2.1", "APP_VERSION must be 3.2.1");
   // Manual override marks mode as manual
   const fxInp = getEl("fxRateInput");
   fxInp.value = "118.50";
@@ -1089,7 +1089,7 @@ function run() {
 
   // 40. v3.1.0 UI Overhaul: Link Resolver, Master-Detail Timeline, Plan Modal, Budget Charts & Linked Presets
   {
-    assert.strictEqual(ctx.APP_VERSION, "3.2.0", "APP_VERSION must be 3.2.0");
+    assert.strictEqual(ctx.APP_VERSION, "3.2.1", "APP_VERSION must be 3.2.1");
     assert(ctx.buildGoogleMapsSearchUrl("Hoto Fudo", "Kawaguchiko").includes("google.com/maps/search/?api=1&query="), "Google Maps URL builder must produce valid search URL");
     assert.strictEqual(ctx.buildGoogleMapsSearchUrl("", ""), "", "Empty Google Maps query must return empty string");
     assert.strictEqual(ctx.computeSlotDurationMinutes({ timeFrom: "11:46", timeTo: "13:30" }), 104, "11:46-13:30 must be 104m");
@@ -1191,32 +1191,35 @@ function run() {
     const kyushuPath = path.join(rootDir, "itineraries", "Kyushu_Unique_16d_Feb2027.jptrip.json");
     const rawText = fs.readFileSync(kyushuPath, "utf8");
     assert(!rawText.includes("TODO_ANTIGRAVITY"), "Kyushu preset must contain zero TODO_ANTIGRAVITY placeholders");
+    ["Kozakibana", "Cape Sata", "Nankyu Ferry", "JAL Japan Explorer Pass", "Kumamoto Castle"].forEach(dropped => {
+      assert(!rawText.includes(dropped), `Dropped destination/item must not appear in Kyushu preset: ${dropped}`);
+    });
     const imp = ctx.applyImportedPresetText(rawText, { conflictMode: "overwrite" });
     assert(imp && imp.mode === "preset", "Kyushu preset must import cleanly");
     assert.strictEqual(ctx.state.dataEn.days.length, 16);
     assert.strictEqual(ctx.state.dataJa.days.length, 16);
     assert.strictEqual(ctx.state.fxRate, 124.66);
-    assert.strictEqual(ctx.state.selectedPassId, "kyushu5");
-    assert.strictEqual(ctx.state.passStartDay, 3);
+    assert.strictEqual(ctx.state.selectedPassId, "none");
+    assert.strictEqual(ctx.state._seededKyushuRev, 2, "Auto-refresh migration must stamp _seededKyushuRev = 2");
 
     const totalHotelNights = ctx.state.dataEn.hotels.reduce((s, h) => s + h.nights, 0);
     const totalHotelJpy = ctx.state.dataEn.hotels.reduce((s, h) => s + h.totalJpy, 0);
     const totalDayStay = ctx.state.dataEn.days.reduce((s, d) => s + d.stay, 0);
     assert.strictEqual(totalHotelNights, 15, "Kyushu preset must cover 15 hotel nights");
-    assert.strictEqual(totalHotelJpy, 237500);
+    assert.strictEqual(totalHotelJpy, 259150);
     assert.strictEqual(totalDayStay, totalHotelJpy, "Daily stay sum must match hotel ledger totalJpy");
 
     const bSum = ctx.computeBudgetSummary();
-    assert.strictEqual(bSum.shoppingGross, 11900, "Approved 6-item shoppingList must total ¥11,900");
-    assert.strictEqual(bSum.finalGrandTotalGroup, 516040, "Grand total must equal ¥516,040");
+    assert.strictEqual(bSum.shoppingGross, 12400, "Approved 7-item shoppingList must total ¥12,400");
+    assert.strictEqual(bSum.finalGrandTotalGroup, 508120, "Grand total must equal ¥508,120");
 
     const railM = ctx.computeRailPassMetrics();
-    assert.strictEqual(railM.passObj.id, "kyushu5");
-    assert.strictEqual(railM.currentEval.coveredJrSum, 25520, "All Kyushu 5-Day Pass must cover ¥25,520 on Days 3–7");
-    assert.strictEqual(railM.currentEval.netSavings, 1520, "All Kyushu 5-Day Pass must save ¥1,520 vs point-to-point");
+    assert.strictEqual(railM.passObj.id, "none", "Point-to-point beats JR Kyushu passes on Option 2 Improved");
 
     ctx.setLanguage("en");
     ctx.renderAll();
+    const prepHtml = getEl("prepChecklistGrid").innerHTML;
+    assert(prepHtml.includes("Open Booking / Portal"), "Prep checklist must render clickable prep[].url links");
     ctx.setLanguage("ja");
     ctx.renderAll();
     ctx.setLanguage("en");

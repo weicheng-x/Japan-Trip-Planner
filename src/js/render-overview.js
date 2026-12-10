@@ -262,6 +262,7 @@
       if (done) doneCount++;
       const hasSub = t.sub && String(t.sub).trim().length > 0;
       const safeId = window.escapeAttr(t.id);
+      const cleanUrl = t.url ? window.safeUrl(t.url) : "";
       return `
         <div data-task-id="${safeId}" onclick="togglePrepTask(this.dataset.taskId)" style="cursor:pointer;padding:10px 12px;border-radius:10px;border:1px solid ${done ? "var(--forest)" : "var(--border)"};background:${done ? "var(--forest-soft)" : "var(--bg)"};display:flex;align-items:flex-start;justify-content:space-between;gap:9px;">
           <div style="display:flex;align-items:flex-start;gap:9px;flex:1;">
@@ -269,6 +270,7 @@
             <div style="flex:1;">
               <div style="font-size:12.5px;font-weight:800;color:var(--ink);${done ? "text-decoration:line-through;opacity:0.75;" : ""}">${window.escapeHtml(t.title)}</div>
               ${hasSub ? `<div style="font-size:11px;color:var(--ink-muted);margin-top:2px;">${window.escapeHtml(t.sub)}</div>` : ""}
+              ${cleanUrl ? `<div style="margin-top:5px;"><a href="${window.escapeAttr(cleanUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="btn" style="padding:2px 8px;font-size:11px;border-bottom:none;">🔗 ${en ? "Open Booking / Portal ↗" : "予約・公式ページを開く ↗"}</a></div>` : ""}
             </div>
           </div>
           <button type="button" class="btn btn-danger" style="padding:3px 7px;font-size:11px;flex-shrink:0;" data-task-id="${safeId}" onclick="deletePrepTask(this.dataset.taskId, event)" title="${en ? "Delete item" : "削除"}">🗑️</button>

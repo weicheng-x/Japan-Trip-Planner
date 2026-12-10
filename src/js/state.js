@@ -200,11 +200,17 @@ window.ensureSeededUserPresets = function() {
     }
     state._seededFeb2027 = true;
   }
-  if (!state._seededKyushuFeb2027 && typeof window.buildUserKyushuFeb2027Preset === "function") {
-    if (!state.savedCustomPresets.some(p => p.id === "userpreset_kyushu_unique_feb2027_v2")) {
-      state.savedCustomPresets.unshift(window.buildUserKyushuFeb2027Preset());
+  const KYUSHU_SEED_REV = 2;
+  if ((!state._seededKyushuFeb2027 || (Number(state._seededKyushuRev) || 0) < KYUSHU_SEED_REV) && typeof window.buildUserKyushuFeb2027Preset === "function") {
+    const freshKyushu = window.buildUserKyushuFeb2027Preset();
+    const existingIdx = state.savedCustomPresets.findIndex(p => p.id === "userpreset_kyushu_unique_feb2027_v2");
+    if (existingIdx >= 0) {
+      state.savedCustomPresets[existingIdx] = freshKyushu;
+    } else {
+      state.savedCustomPresets.unshift(freshKyushu);
     }
     state._seededKyushuFeb2027 = true;
+    state._seededKyushuRev = KYUSHU_SEED_REV;
   }
 };
 

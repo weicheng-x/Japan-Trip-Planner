@@ -352,6 +352,7 @@
       _rev: Math.max(1, parseInt(parsed._rev, 10) || 1),
       _seededFeb2027: !!parsed._seededFeb2027,
       _seededKyushuFeb2027: !!parsed._seededKyushuFeb2027,
+      _seededKyushuRev: Math.max(0, parseInt(parsed._seededKyushuRev, 10) || 0),
       startDate: typeof parsed.startDate === "string" ? parsed.startDate : "",
       endDate: typeof parsed.endDate === "string" ? parsed.endDate : "",
       customTitleEn: parsed.customTitleEn ? window.sanitizeTripDescriptor(parsed.customTitleEn) : null,

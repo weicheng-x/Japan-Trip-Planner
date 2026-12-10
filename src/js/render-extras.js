@@ -132,12 +132,12 @@ window.renderGourmet = function() {
         <div>
           <div class="food-header">
             <span class="region-tag">${window.escapeHtml(f.region)}</span>
-            <span class="tabelog-badge">🍽️ ${en ? "Tabelog" : "食べログ"} ${tUrl ? `<a href="${window.escapeAttr(tUrl)}" target="_blank" rel="noopener" title="${window.escapeAttr(en ? "View ratings & reviews on Tabelog" : "食べログで評価・口コミを見る")}">${window.escapeHtml(f.tabelogScore)} ↗</a>` : window.escapeHtml(f.tabelogScore)}</span>
+            <span class="tabelog-badge">🍽️ ${en ? "Tabelog" : "食べログ"} ${tUrl ? `<a href="${window.escapeAttr(tUrl)}" target="_blank" rel="noopener noreferrer" title="${window.escapeAttr(en ? "View ratings & reviews on Tabelog" : "食べログで評価・口コミを見る")}">${window.escapeHtml(f.tabelogScore)} ↗</a>` : window.escapeHtml(f.tabelogScore)}</span>
           </div>
           <div class="score-bar-track"><div class="score-bar-fill" style="width:${barPct}%;"></div></div>
           <div class="food-title" style="margin-top:9px;">${window.escapeHtml(f.dish)}</div>
           <div style="font-size:13px;font-weight:800;margin:4px 0;">
-            📍 ${pUrl ? `<a href="${window.escapeAttr(pUrl)}" target="_blank" rel="noopener" title="${window.escapeAttr(en ? "Open restaurant homepage" : "店舗公式サイトを開く")}">${window.escapeHtml(f.place)} ↗</a>` : window.escapeHtml(f.place)}
+            📍 ${pUrl ? `<a href="${window.escapeAttr(pUrl)}" target="_blank" rel="noopener noreferrer" title="${window.escapeAttr(en ? "Open restaurant homepage" : "店舗公式サイトを開く")}">${window.escapeHtml(f.place)} ↗</a>` : window.escapeHtml(f.place)}
             <span class="food-origin-tag" style="margin-left:5px;">${window.escapeHtml(f.sourceTag)}</span>
           </div>
           <div class="transit-badge ${tClass}">${window.escapeHtml(f.transitText)}</div>
@@ -149,7 +149,7 @@ window.renderGourmet = function() {
             <button type="button" class="btn" style="padding:4px 10px;font-size:12px;" data-id="${safeFid}" onclick="toggleFoodTried(this.dataset.id)">
               ${f.tried ? (en ? "✅ Visited" : "✅ 訪問済") : (en ? "☐ Wishlist / Visited" : "☐ 行きたい / 訪問済")}
             </button>
-            ${mapsUrl ? `<a href="${window.escapeAttr(mapsUrl)}" target="_blank" rel="noopener" class="btn" style="padding:4px 9px;font-size:11.5px;border-bottom:none;">📍 ${en ? "Maps" : "地図"}</a>` : ""}
+            ${mapsUrl ? `<a href="${window.escapeAttr(mapsUrl)}" target="_blank" rel="noopener noreferrer" class="btn" style="padding:4px 9px;font-size:11.5px;border-bottom:none;">📍 ${en ? "Maps" : "地図"}</a>` : ""}
           </div>
           <button type="button" class="btn btn-danger" style="padding:4px 8px;font-size:11.5px;" data-id="${safeFid}" onclick="deleteFood(this.dataset.id)">🗑️</button>
         </div>
@@ -259,7 +259,7 @@ window.renderAccessTable = function() {
         <td><input type="text" class="editable-text" style="font-weight:700;" value="${window.escapeAttr(a.place || "")}" data-id="${safeId}" onchange="updateAccessField(this.dataset.id, 'place', this.value)"></td>
         <td style="white-space:nowrap;">
           ${cleanUrl
-            ? `<a href="${window.escapeAttr(cleanUrl)}" target="_blank" rel="noopener" class="btn ${isPdf ? "btn-primary" : ""}" style="border-bottom:none;font-size:12px;${isPdf ? "color:#FFF;" : ""}">${isPdf ? (en ? "📄 Open PDF ↗" : "📄 PDFを開く ↗") : (en ? "🚌 Timetable ↗" : "🚌 時刻表を開く ↗")}</a>`
+            ? `<a href="${window.escapeAttr(cleanUrl)}" target="_blank" rel="noopener noreferrer" class="btn ${isPdf ? "btn-primary" : ""}" style="border-bottom:none;font-size:12px;${isPdf ? "color:#FFF;" : ""}">${isPdf ? (en ? "📄 Open PDF ↗" : "📄 PDFを開く ↗") : (en ? "🚌 Timetable ↗" : "🚌 時刻表を開く ↗")}</a>`
             : `<span class="no-site-badge">${en ? "No URL" : "URLなし"}</span>`}
         </td>
         <td><input type="text" class="editable-text" style="font-size:12px;color:var(--ink-muted);" value="${window.escapeAttr(a.note || "")}" data-id="${safeId}" onchange="updateAccessField(this.dataset.id, 'note', this.value)"></td>
@@ -395,7 +395,7 @@ window.renderGuidesTable = function() {
         <td><strong>${window.escapeHtml(g.area)}</strong></td>
         <td style="white-space:nowrap;font-size:12px;color:var(--ink-muted);">${window.escapeHtml(g.day)}${dayChips}</td>
         <td><input type="text" class="editable-text" style="font-weight:700;" value="${window.escapeAttr(g.location || "")}" data-id="${safeId}" onchange="updateGuideField(this.dataset.id, 'location', this.value)"></td>
-        <td style="white-space:nowrap;">${cleanUrl ? `<a href="${window.escapeAttr(cleanUrl)}" target="_blank" rel="noopener" class="btn" style="border-bottom:none;font-size:12px;">📖 ${en ? "Open Guide ↗" : "ガイドを開く ↗"}</a>` : `<span class="no-site-badge">No URL</span>`}</td>
+        <td style="white-space:nowrap;">${cleanUrl ? `<a href="${window.escapeAttr(cleanUrl)}" target="_blank" rel="noopener noreferrer" class="btn" style="border-bottom:none;font-size:12px;">📖 ${en ? "Open Guide ↗" : "ガイドを開く ↗"}</a>` : `<span class="no-site-badge">No URL</span>`}</td>
         <td><input type="text" class="editable-text" style="font-size:12px;color:var(--ink-muted);" value="${window.escapeAttr(g.note || "")}" data-id="${safeId}" onchange="updateGuideField(this.dataset.id, 'note', this.value)"></td>
         <td><button type="button" class="btn btn-danger" style="padding:4px 8px;font-size:11.5px;" data-id="${safeId}" onclick="deleteGuideRow(this.dataset.id)">🗑️</button></td>
       </tr>
@@ -509,7 +509,7 @@ window.renderShoppingTab = function() {
           <td style="text-align:center;"><input type="checkbox" ${it.bought ? "checked" : ""} data-id="${safeId}" onchange="updateShoppingItem(this.dataset.id, 'bought', this.checked)"></td>
           <td><input type="text" class="editable-text" style="font-weight:700;${it.bought ? "text-decoration:line-through;" : ""}" value="${window.escapeAttr(it.name || "")}" data-id="${safeId}" onchange="updateShoppingItem(this.dataset.id, 'name', this.value)"></td>
           <td><input type="text" class="editable-text" style="font-size:12px;" value="${window.escapeAttr(it.store || "")}" placeholder="${en ? "Store..." : "店舗..."}" data-id="${safeId}" onchange="updateShoppingItem(this.dataset.id, 'store', this.value)"></td>
-          <td>${cleanUrl ? `<a href="${window.escapeAttr(cleanUrl)}" target="_blank" rel="noopener" class="btn" style="font-size:11.5px;border-bottom:none;">🔗 ${en ? "Open ↗" : "開く ↗"}</a>` : `<span class="no-site-badge">—</span>`}</td>
+          <td>${cleanUrl ? `<a href="${window.escapeAttr(cleanUrl)}" target="_blank" rel="noopener noreferrer" class="btn" style="font-size:11.5px;border-bottom:none;">🔗 ${en ? "Open ↗" : "開く ↗"}</a>` : `<span class="no-site-badge">—</span>`}</td>
           <td class="num-col"><input type="number" class="editable-num" value="${p}" min="0" step="100" data-id="${safeId}" onchange="updateShoppingItem(this.dataset.id, 'price', this.value)"></td>
           <td class="num-col"><input type="number" class="editable-num" style="width:62px;" value="${q}" min="1" max="999" data-id="${safeId}" onchange="updateShoppingItem(this.dataset.id, 'qty', this.value)"></td>
           <td class="num-col"><strong>${window.fmtJpy(sub)}</strong></td>

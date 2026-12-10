@@ -137,19 +137,19 @@
 
     const ctas = [];
     if (links.googleMapsUrl) {
-      ctas.push(`<a class="plan-cta-primary" href="${window.escapeAttr(links.googleMapsUrl)}" target="_blank" rel="noopener">📍 ${en ? "Open in Google Maps" : "Googleマップで開く"}</a>`);
+      ctas.push(`<a class="plan-cta-primary" href="${window.escapeAttr(links.googleMapsUrl)}" target="_blank" rel="noopener noreferrer">📍 ${en ? "Open in Google Maps" : "Googleマップで開く"}</a>`);
     }
     if (links.tabelogUrl) {
-      ctas.push(`<a class="plan-cta-secondary" href="${window.escapeAttr(links.tabelogUrl)}" target="_blank" rel="noopener">🍽️ ${en ? "Open on Tabelog" : "食べログで見る"} ↗</a>`);
+      ctas.push(`<a class="plan-cta-secondary" href="${window.escapeAttr(links.tabelogUrl)}" target="_blank" rel="noopener noreferrer">🍽️ ${en ? "Open on Tabelog" : "食べログで見る"} ↗</a>`);
     }
     if (links.officialUrl) {
       const lbl = links.linkedEntityType === "hotel"
         ? (en ? "Open Official Hotel Site" : "ホテル公式サイトを開く")
         : (en ? "Open Official Website" : "公式サイトを開く");
-      ctas.push(`<a class="plan-cta-secondary" href="${window.escapeAttr(links.officialUrl)}" target="_blank" rel="noopener">🌐 ${lbl} ↗</a>`);
+      ctas.push(`<a class="plan-cta-secondary" href="${window.escapeAttr(links.officialUrl)}" target="_blank" rel="noopener noreferrer">🌐 ${lbl} ↗</a>`);
     }
     if (links.refUrl && links.refUrl !== links.officialUrl && links.refUrl !== links.tabelogUrl) {
-      ctas.push(`<a class="plan-cta-secondary" href="${window.escapeAttr(links.refUrl)}" target="_blank" rel="noopener">📖 ${en ? "Open Reference / Guide" : "参考ガイド・時刻表を開く"} ↗</a>`);
+      ctas.push(`<a class="plan-cta-secondary" href="${window.escapeAttr(links.refUrl)}" target="_blank" rel="noopener noreferrer">📖 ${en ? "Open Reference / Guide" : "参考ガイド・時刻表を開く"} ↗</a>`);
     }
 
     const crossBtns = [];
