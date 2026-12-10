@@ -13,6 +13,7 @@ function run() {
   assert.strictEqual(ctx.PRESET_CATALOG_META.length, 8, "Expected 8 built-in presets");
   assert(!ctx.PRESET_CATALOG_META.some(p => p.id === "customBlank"), "customBlank must not be in dropdown");
   assert(ctx.state.savedCustomPresets.some(p => p.id === "userpreset_feb2027_16d"), "Feb 2027 preset must be pre-seeded");
+  assert(ctx.state.savedCustomPresets.some(p => p.id === "userpreset_kyushu_unique_feb2027_v2"), "Kyushu Feb 2027 preset must be pre-seeded");
 
   // Verify every built-in preset renders cleanly without exceptions
   ctx.PRESET_CATALOG_META.forEach(meta => {

@@ -200,6 +200,12 @@ window.ensureSeededUserPresets = function() {
     }
     state._seededFeb2027 = true;
   }
+  if (!state._seededKyushuFeb2027 && typeof window.buildUserKyushuFeb2027Preset === "function") {
+    if (!state.savedCustomPresets.some(p => p.id === "userpreset_kyushu_unique_feb2027_v2")) {
+      state.savedCustomPresets.unshift(window.buildUserKyushuFeb2027Preset());
+    }
+    state._seededKyushuFeb2027 = true;
+  }
 };
 
 window.applyStateFromParsed = function(parsed) {
