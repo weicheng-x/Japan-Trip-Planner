@@ -209,7 +209,7 @@ function run() {
   const presetExport = ctx.buildPresetExportPayload();
   assert.strictEqual(presetExport.envelope.schema, "jp-trip-planner-preset-v2");
   assert.strictEqual(presetExport.envelope.appVersion, ctx.APP_VERSION);
-  assert.strictEqual(ctx.APP_VERSION, "3.2.1");
+  assert.strictEqual(ctx.APP_VERSION, "3.2.2");
   const xlsx = ctx.buildExcelWorkbookPayload();
   assert(xlsx.bytes.length > 20000);
   assert.strictEqual(xlsx.bytes[0], 0x50);
@@ -756,7 +756,7 @@ function run() {
   assert.strictEqual(typeof ctx.fetchLiveFxRates, "function", "fetchLiveFxRates must be exposed");
   assert.strictEqual(typeof ctx.getCachedFxEntry, "function", "getCachedFxEntry must be exposed");
   assert.strictEqual(typeof ctx.refreshFxRate, "function", "refreshFxRate must be exposed");
-  assert.strictEqual(ctx.APP_VERSION, "3.2.1", "APP_VERSION must be 3.2.1");
+  assert.strictEqual(ctx.APP_VERSION, "3.2.2", "APP_VERSION must be 3.2.2");
   // Manual override marks mode as manual
   const fxInp = getEl("fxRateInput");
   fxInp.value = "118.50";
@@ -1089,7 +1089,7 @@ function run() {
 
   // 40. v3.1.0 UI Overhaul: Link Resolver, Master-Detail Timeline, Plan Modal, Budget Charts & Linked Presets
   {
-    assert.strictEqual(ctx.APP_VERSION, "3.2.1", "APP_VERSION must be 3.2.1");
+    assert.strictEqual(ctx.APP_VERSION, "3.2.2", "APP_VERSION must be 3.2.2");
     assert(ctx.buildGoogleMapsSearchUrl("Hoto Fudo", "Kawaguchiko").includes("google.com/maps/search/?api=1&query="), "Google Maps URL builder must produce valid search URL");
     assert.strictEqual(ctx.buildGoogleMapsSearchUrl("", ""), "", "Empty Google Maps query must return empty string");
     assert.strictEqual(ctx.computeSlotDurationMinutes({ timeFrom: "11:46", timeTo: "13:30" }), 104, "11:46-13:30 must be 104m");
@@ -1203,7 +1203,7 @@ function run() {
     assert.strictEqual(ctx.state.dataJa.days.length, 16);
     assert.strictEqual(ctx.state.fxRate, 124.66);
     assert.strictEqual(ctx.state.selectedPassId, "none");
-    assert.strictEqual(ctx.state._seededKyushuRev, 3, "Auto-refresh migration must stamp _seededKyushuRev = 3");
+    assert.strictEqual(ctx.state._seededKyushuRev, 4, "Auto-refresh migration must stamp _seededKyushuRev = 4");
 
     const totalHotelNights = ctx.state.dataEn.hotels.reduce((s, h) => s + h.nights, 0);
     const totalHotelJpy = ctx.state.dataEn.hotels.reduce((s, h) => s + h.totalJpy, 0);
@@ -1252,6 +1252,33 @@ function run() {
     ctx.closeNavMoreMenu();
     assert(!getEl("navMoreMenu").classList.contains("open"), "closeNavMoreMenu must close navMoreMenu");
     delete tabList.querySelectorAll;
+  }
+
+  // Legacy Extreme Points Kyushu active state migration (KYUSHU_SEED_REV = 4)
+  {
+    const legacyState = {
+      version: 5,
+      activePreset: "userpreset_legacy_extreme_1",
+      _seededKyushuFeb2027: true,
+      _seededKyushuRev: 3,
+      customTitleEn: "Kyushu Experiences (Path of Light, Extreme Points, Takachiho, Kurokawa & Mt. Aso) + Flexible Tokyo",
+      savedCustomPresets: [
+        {
+          id: "userpreset_legacy_extreme_1",
+          labelEn: "[Winter] Kyushu Experiences (Path of Light, Extreme Points, Takachiho, Kurokawa & Mt. Aso) + Flexible Tokyo (16 days)",
+          dataEn: { days: [{ day: 1, region: "Sasebo", routeJp: "Kozakibana Westernmost Point & Cape Sata" }] },
+          dataJa: { days: [{ day: 1, region: "佐世保", routeJp: "神崎鼻・佐多岬" }] }
+        }
+      ],
+      dataEn: { days: [{ day: 1, region: "Sasebo", routeJp: "Kozakibana Westernmost Point & Cape Sata" }] },
+      dataJa: { days: [{ day: 1, region: "佐世保", routeJp: "神崎鼻・佐多岬" }] }
+    };
+    const ok = ctx.applyStateFromParsed(legacyState);
+    assert.strictEqual(ok, true);
+    assert.strictEqual(ctx.state.activePreset, "userpreset_kyushu_unique_feb2027_v2", "Legacy Extreme Points Kyushu active preset must migrate to Kyushu Nature, Shrines & 36+3");
+    assert(!/extreme points/i.test(ctx.state.customTitleEn || ""), "Migrated active title must not mention Extreme Points");
+    assert(!ctx.state.savedCustomPresets.some(p => p.id === "userpreset_legacy_extreme_1"), "Legacy Extreme Points duplicate must be removed from savedCustomPresets");
+    assert(!JSON.stringify(ctx.state.dataEn.days).match(/kozakibana|cape sata/i), "Migrated active days must not contain Kozakibana or Cape Sata");
   }
 
   console.log("ALL_UNIT_AND_AUDIT_TESTS_PASSED");

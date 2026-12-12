@@ -1,6 +1,6 @@
 # AGENTS.md — JP Trip Planner Codebase & UI Architecture Guide
 
-Persistent engineering and design reference for coding agents working on **JP Trip Planner** (`weicheng-x/Japan-Trip-Planner`, currently `v3.2.1`).
+Persistent engineering and design reference for coding agents working on **JP Trip Planner** (`weicheng-x/Japan-Trip-Planner`, currently `v3.2.2`).
 
 ---
 
