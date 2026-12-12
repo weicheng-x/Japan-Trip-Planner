@@ -109,8 +109,8 @@ window.applyImportedPresetText = function(text, opts) {
       if (!Array.isArray(state.savedCustomPresets)) state.savedCustomPresets = [];
 
       const daysLen = (p.dataEn.days && p.dataEn.days.length) || 1;
-      const cleanEn = window.sanitizeTripDescriptor(p.customTitleEn || p.labelEn || "Imported Japan Trip");
-      const cleanJa = window.sanitizeTripDescriptor(p.customTitleJa || p.labelJa || cleanEn);
+      const cleanEn = String(p.customTitleEn || "").trim() || window.sanitizeTripDescriptor(p.labelEn || "Imported Japan Trip");
+      const cleanJa = String(p.customTitleJa || "").trim() || window.sanitizeTripDescriptor(p.labelJa || cleanEn);
       const labelEn = window.formatPresetLabel(cleanEn, p.startDate || "", daysLen, false);
       const labelJa = window.formatPresetLabel(cleanJa, p.startDate || "", daysLen, true);
 

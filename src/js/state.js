@@ -185,11 +185,12 @@ window.saveState = function(opts) {
 };
 
 window.formatPresetLabel = function(descriptor, startDate, dayCnt, isJa) {
-  const clean = window.sanitizeTripDescriptor(descriptor) || (isJa ? "カスタム日本旅行" : "Custom Japan Route");
+  const rawName = String(descriptor == null ? "" : descriptor).trim() || (isJa ? "カスタム日本旅行" : "Custom Japan Route");
+  const actualDays = Math.max(1, parseInt(dayCnt, 10) || 1);
   const sInfo = window.getSeasonInfoFromDate(startDate || "");
   const seasonTag = isJa ? `[${sInfo.titlePrefixJa}]` : `[${sInfo.titlePrefixEn}]`;
-  const daysTag = isJa ? `(${dayCnt}日間)` : `(${dayCnt} days)`;
-  return `${seasonTag} ${clean} ${daysTag}`;
+  const daysTag = isJa ? `(${actualDays}日間)` : `(${actualDays} days)`;
+  return `${seasonTag} ${rawName} ${daysTag}`;
 };
 
 function isLegacyExtremePointsKyushu(obj) {
@@ -210,7 +211,7 @@ window.ensureSeededUserPresets = function() {
     state._seededFeb2027 = true;
     migrated = true;
   }
-  const KYUSHU_SEED_REV = 4;
+  const KYUSHU_SEED_REV = 5;
   if ((!state._seededKyushuFeb2027 || (Number(state._seededKyushuRev) || 0) < KYUSHU_SEED_REV) && typeof window.buildUserKyushuFeb2027Preset === "function") {
     const freshKyushu = window.buildUserKyushuFeb2027Preset();
     const existingIdx = state.savedCustomPresets.findIndex(p => p.id === "userpreset_kyushu_unique_feb2027_v2");
@@ -512,7 +513,7 @@ window.handlePaxInput = function(el, isBlurOrChange) {
 };
 
 window.debouncedUpdateCustomTitle = window.debounce(function(val) {
-  const clean = window.sanitizeTripDescriptor(val);
+  const clean = String(val == null ? "" : val).trim();
   if (window.isEn()) state.customTitleEn = clean;
   else state.customTitleJa = clean;
   const daysLen = ((window.curData() && window.curData().days) || []).length;
@@ -522,7 +523,7 @@ window.debouncedUpdateCustomTitle = window.debounce(function(val) {
 
 window.normalizeHeroTitleOnBlur = function(el) {
   if (!el) return;
-  const clean = window.sanitizeTripDescriptor(el.value);
+  const clean = String(el.value == null ? "" : el.value).trim();
   if (el.value !== clean) el.value = clean;
   if (window.isEn()) state.customTitleEn = clean;
   else state.customTitleJa = clean;

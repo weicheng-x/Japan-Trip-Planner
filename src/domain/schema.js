@@ -217,6 +217,25 @@
     });
   }
 
+  const VALID_SLOT_CATS = new Set(["travel", "sightseeing", "meal", "shopping", "stay", "other"]);
+  const SLOT_CAT_ALIASES = { transit: "travel", transport: "travel", hotel: "stay", lodging: "stay", food: "meal", dining: "meal", restaurant: "meal", shop: "shopping" };
+
+  function normalizeTimeSlot(rawSlot, dayRegion) {
+    const clean = window.stripUnsafeKeys(rawSlot);
+    const rawCat = String(clean.category || clean.cat || "sightseeing").toLowerCase().trim();
+    clean.category = VALID_SLOT_CATS.has(rawCat) ? rawCat : (SLOT_CAT_ALIASES[rawCat] || "sightseeing");
+    clean.timeFrom = String(clean.timeFrom || clean.time || "").trim();
+    clean.timeTo = String(clean.timeTo || clean.endTime || "").trim();
+    clean.desc = String(clean.desc || clean.title || "").trim();
+    if (!clean.locFrom) clean.locFrom = String(clean.placeName || dayRegion || "").trim();
+    if (!clean.locTo) clean.locTo = String(clean.placeName || dayRegion || "").trim();
+    delete clean.time;
+    delete clean.endTime;
+    delete clean.cat;
+    delete clean.title;
+    return clean;
+  }
+
   /**
    * Normalizes a TripDataset (dataEn or dataJa), clamping numeric costs and stripping unsafe keys.
    * @param {Object} raw
@@ -237,7 +256,7 @@
       clean.needsAttention = !!clean.needsAttention;
       if (!Array.isArray(clean.legs)) clean.legs = [];
       if (Array.isArray(clean.timeSlots)) {
-        clean.timeSlots = clean.timeSlots.filter(s => s && typeof s === "object").map(window.stripUnsafeKeys);
+        clean.timeSlots = clean.timeSlots.filter(s => s && typeof s === "object").map(s => normalizeTimeSlot(s, clean.region));
       }
       return clean;
     }) : [];
@@ -355,8 +374,8 @@
       _seededKyushuRev: Math.max(0, parseInt(parsed._seededKyushuRev, 10) || 0),
       startDate: typeof parsed.startDate === "string" ? parsed.startDate : "",
       endDate: typeof parsed.endDate === "string" ? parsed.endDate : "",
-      customTitleEn: parsed.customTitleEn ? window.sanitizeTripDescriptor(parsed.customTitleEn) : null,
-      customTitleJa: parsed.customTitleJa ? window.sanitizeTripDescriptor(parsed.customTitleJa) : null,
+      customTitleEn: parsed.customTitleEn ? String(parsed.customTitleEn).trim() : null,
+      customTitleJa: parsed.customTitleJa ? String(parsed.customTitleJa).trim() : null,
       customSubtitleEn: typeof parsed.customSubtitleEn === "string" ? parsed.customSubtitleEn : null,
       customSubtitleJa: typeof parsed.customSubtitleJa === "string" ? parsed.customSubtitleJa : null,
       selectedPassId: typeof parsed.selectedPassId === "string" ? parsed.selectedPassId : "none",

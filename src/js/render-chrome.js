@@ -91,7 +91,7 @@ window.renderStaticChrome = function() {
   const defaultTitleEn = "Japan Autumn Foliage 2026: Tohoku, Nikko & Tokyo";
   const defaultTitleJa = "日本紅葉紀行 2026：東北・日光・東京";
   const rawTitle = en ? (state.customTitleEn || defaultTitleEn) : (state.customTitleJa || defaultTitleJa);
-  const curTitleDesc = typeof window.sanitizeTripDescriptor === "function" ? window.sanitizeTripDescriptor(rawTitle) : rawTitle;
+  const curTitleDesc = String(rawTitle || "").trim();
   const seasonTagText = en ? `[${sInfo.titlePrefixEn}]` : `[${sInfo.titlePrefixJa}]`;
   const daysTagText = en ? `(${daysLen} days)` : `(${daysLen}日間)`;
 

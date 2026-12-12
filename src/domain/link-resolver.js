@@ -216,7 +216,7 @@
     }
     const hay = normLower(`${slot.placeName || ""} ${slot.locTo || ""} ${slot.desc || ""}`);
     const byLoc = guides.find(g => {
-      const loc = normLower(g.location);
+      const loc = normLower(g.location || g.loc);
       return loc.length >= 3 && (hay.includes(loc) || loc.split(/[\s・,&/()（）]+/).some(tok => tok.length >= 4 && hay.includes(tok)));
     });
     if (byLoc) return byLoc;
@@ -287,7 +287,7 @@
           tabelogUrl = cleanSafeUrl(resolvedTb);
         }
         linkedEntityType = "food";
-        linkedEntityId = String(fm.id);
+        linkedEntityId = fm.id != null ? String(fm.id) : "";
         linkedEntityName = normStr(fm.place);
         targetTab = "gourmet";
       }
@@ -295,10 +295,10 @@
       const gm = findGuideMatch(s, d, ds.guides);
       if (gm) {
         if (!refUrl) refUrl = cleanSafeUrl(gm.url);
-        refLabel = normStr(gm.location);
+        refLabel = normStr(gm.location || gm.loc);
         linkedEntityType = "guide";
-        linkedEntityId = String(gm.id);
-        linkedEntityName = normStr(gm.location);
+        linkedEntityId = gm.id != null ? String(gm.id) : "";
+        linkedEntityName = normStr(gm.location || gm.loc);
         targetTab = "guides";
       }
     } else if (linkType === "access" || linkType === "rail" || (!linkType && cat === "travel")) {
@@ -307,7 +307,7 @@
         if (!refUrl) refUrl = cleanSafeUrl(am.url);
         refLabel = normStr(am.place);
         linkedEntityType = "access";
-        linkedEntityId = String(am.id);
+        linkedEntityId = am.id != null ? String(am.id) : "";
         linkedEntityName = normStr(am.place);
         targetTab = "access";
       } else {

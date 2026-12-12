@@ -30,9 +30,16 @@ window.populatePresetSelectDropdown = function() {
 
   if (Array.isArray(state.savedCustomPresets) && state.savedCustomPresets.length > 0) {
     html += `<optgroup label="${window.escapeAttr(en ? "★ Saved User Presets" : "★ 保存済みカスタムプリセット")}">` +
-      state.savedCustomPresets.map(cp =>
-        `<option value="${window.escapeAttr(cp.id)}">${window.escapeHtml(en ? cp.labelEn : cp.labelJa)}</option>`
-      ).join("") +
+      state.savedCustomPresets.map(cp => {
+        const actualDays = (cp.dataEn && Array.isArray(cp.dataEn.days) && cp.dataEn.days.length) || 1;
+        const rawName = en
+          ? (String(cp.customTitleEn || "").trim() || window.sanitizeTripDescriptor(cp.labelEn || ""))
+          : (String(cp.customTitleJa || "").trim() || window.sanitizeTripDescriptor(cp.labelJa || ""));
+        const dispLabel = typeof window.formatPresetLabel === "function"
+          ? window.formatPresetLabel(rawName, cp.startDate || "", actualDays, !en)
+          : (en ? cp.labelEn : cp.labelJa);
+        return `<option value="${window.escapeAttr(cp.id)}">${window.escapeHtml(dispLabel)}</option>`;
+      }).join("") +
       `</optgroup>`;
   }
   const delBtn = document.getElementById("btnDeleteCustomPreset");
@@ -51,8 +58,8 @@ window.populatePresetSelectDropdown = function() {
 function buildSnapshotFromActiveState(descEn, descJa, existingId) {
   const en = window.isEn();
   const daysLen = (state.dataEn && state.dataEn.days ? state.dataEn.days.length : 1) || 1;
-  const cleanEn = window.sanitizeTripDescriptor(descEn || state.customTitleEn || "Custom Japan Route");
-  const cleanJa = window.sanitizeTripDescriptor(descJa || state.customTitleJa || cleanEn || "マイカスタム旅程");
+  const cleanEn = String(descEn || state.customTitleEn || "Custom Japan Route").trim() || "Custom Japan Route";
+  const cleanJa = String(descJa || state.customTitleJa || cleanEn || "マイカスタム旅程").trim() || "マイカスタム旅程";
   const labelEn = window.formatPresetLabel(cleanEn, state.startDate || "", daysLen, false);
   const labelJa = window.formatPresetLabel(cleanJa, state.startDate || "", daysLen, true);
   return {
@@ -156,10 +163,10 @@ window.isActiveTripDirty = function() {
   if (computePresetFingerprint(saved) !== computePresetFingerprint(state)) {
     dirty = true;
   } else {
-    const curEn = window.sanitizeTripDescriptor(state.customTitleEn || "");
-    const curJa = window.sanitizeTripDescriptor(state.customTitleJa || "");
-    const savEn = window.sanitizeTripDescriptor(saved.customTitleEn || saved.labelEn || "");
-    const savJa = window.sanitizeTripDescriptor(saved.customTitleJa || saved.labelJa || "");
+    const curEn = String(state.customTitleEn || "").trim();
+    const curJa = String(state.customTitleJa || "").trim();
+    const savEn = String(saved.customTitleEn || window.sanitizeTripDescriptor(saved.labelEn || "")).trim();
+    const savJa = String(saved.customTitleJa || window.sanitizeTripDescriptor(saved.labelJa || "")).trim();
     dirty = (curEn !== savEn) || (curJa !== savJa);
   }
   _dirtyCheckCache = { key: cacheKey, dirty };
@@ -169,9 +176,9 @@ window.isActiveTripDirty = function() {
 window.resolveSavePresetContext = function(rawInput) {
   const en = window.isEn();
   const list = Array.isArray(state.savedCustomPresets) ? state.savedCustomPresets : [];
-  const typedClean = window.sanitizeTripDescriptor(
-    rawInput !== undefined ? rawInput : (en ? state.customTitleEn : state.customTitleJa)
-  );
+  const typedClean = String(
+    rawInput !== undefined ? rawInput : (en ? state.customTitleEn : state.customTitleJa) || ""
+  ).trim();
   const daysLen = (state.dataEn && state.dataEn.days ? state.dataEn.days.length : 1) || 1;
   const effectiveClean = typedClean || (en ? "Custom Japan Route" : "マイカスタム旅程");
   const formattedPreview = window.formatPresetLabel(effectiveClean, state.startDate || "", daysLen, !en);
@@ -181,8 +188,8 @@ window.resolveSavePresetContext = function(rawInput) {
     : null;
 
   const matchingByName = list.find(p => {
-    const descEn = window.sanitizeTripDescriptor(p.customTitleEn || p.labelEn);
-    const descJa = window.sanitizeTripDescriptor(p.customTitleJa || p.labelJa);
+    const descEn = String(p.customTitleEn || window.sanitizeTripDescriptor(p.labelEn || "")).trim();
+    const descJa = String(p.customTitleJa || window.sanitizeTripDescriptor(p.labelJa || "")).trim();
     return (descEn && descEn.toLowerCase() === effectiveClean.toLowerCase()) ||
            (descJa && descJa.toLowerCase() === effectiveClean.toLowerCase());
   }) || null;
@@ -256,7 +263,7 @@ window.updateSavePresetModalPreview = function(noticeErrorText) {
 window.openSavePresetModal = function() {
   const en = window.isEn();
   const inp = document.getElementById("savePresetNameInput");
-  const curDesc = window.sanitizeTripDescriptor(en ? state.customTitleEn : state.customTitleJa);
+  const curDesc = String((en ? state.customTitleEn : state.customTitleJa) || "").trim();
   if (inp) inp.value = curDesc;
   window.updateSavePresetModalPreview();
   const modal = document.getElementById("savePresetModalBackdrop");
@@ -272,8 +279,8 @@ window.confirmOverwritePreset = function() {
     return window.confirmSaveAsNewPreset();
   }
 
-  const nextEn = en ? ctx.effectiveClean : (window.sanitizeTripDescriptor(target.customTitleEn) || ctx.effectiveClean);
-  const nextJa = !en ? ctx.effectiveClean : (window.sanitizeTripDescriptor(target.customTitleJa) || ctx.effectiveClean);
+  const nextEn = en ? ctx.effectiveClean : (String(target.customTitleEn || "").trim() || ctx.effectiveClean);
+  const nextJa = !en ? ctx.effectiveClean : (String(target.customTitleJa || "").trim() || ctx.effectiveClean);
   const updated = buildSnapshotFromActiveState(nextEn, nextJa, target.id);
   const idx = state.savedCustomPresets.findIndex(p => p.id === target.id);
   if (idx >= 0) state.savedCustomPresets[idx] = updated;
@@ -305,7 +312,7 @@ window.confirmSaveAsNewPreset = function() {
 
   if (!Array.isArray(state.savedCustomPresets)) state.savedCustomPresets = [];
   const nextEn = ctx.effectiveClean;
-  const nextJa = !en ? ctx.effectiveClean : (ctx.effectiveClean === window.sanitizeTripDescriptor(state.customTitleEn) ? (window.sanitizeTripDescriptor(state.customTitleJa) || ctx.effectiveClean) : ctx.effectiveClean);
+  const nextJa = !en ? ctx.effectiveClean : (ctx.effectiveClean === String(state.customTitleEn || "").trim() ? (String(state.customTitleJa || "").trim() || ctx.effectiveClean) : ctx.effectiveClean);
   const created = buildSnapshotFromActiveState(nextEn, nextJa, null);
   state.savedCustomPresets.push(created);
 

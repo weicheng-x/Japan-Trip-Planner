@@ -1,16 +1,16 @@
 {
   "schema": "jp-trip-planner-preset-v2",
   "exportedAt": "2026-12-11T02:15:00.000Z",
-  "appVersion": "3.2.1",
+  "appVersion": "3.2.3",
   "preset": {
     "id": "userpreset_kyushu_unique_feb2027_v2",
-    "labelEn": "Kyushu Nature, Shrines & 36+3 (16D · Feb 2027)",
-    "labelJa": "九州の自然・神社＆36ぷらす3 16日間（2027年2月）",
+    "labelEn": "[Winter] Kyushu Nature, Shrines & 36+3 (16 days)",
+    "labelJa": "[冬] 九州の自然・神社＆36ぷらす3 (16日間)",
     "createdAt": "2026-12-11T02:15:00.000Z",
     "startDate": "2027-02-20",
     "endDate": "2027-03-07",
-    "customTitleEn": "Kyushu Nature, Shrines & 36+3 · 16 Days (Feb 20 – Mar 7, 2027)",
-    "customTitleJa": "九州の自然・神社＆36ぷらす3 16日間（2027/2/20〜3/7）",
+    "customTitleEn": "Kyushu Nature, Shrines & 36+3",
+    "customTitleJa": "九州の自然・神社＆36ぷらす3",
     "customSubtitleEn": "Solo Car-Free · Miyajidake Path of Light · Dazaifu & Kamado · Sakurajima & Kirishima-Jingu · 36+3 Black Route · Takachiho · Yamamizuki · Mt. Aso · Kamishikimi Shrine",
     "customSubtitleJa": "一人旅・車なし｜宮地嶽光の道・太宰府＆竈門・桜島＆霧島神宮・36ぷらす3黒の路・高千穂峡・山みず木・阿蘇・上色見熊野座神社",
     "currencyCode": "SGD",
@@ -122,33 +122,50 @@
           "timeSlots": [
             {
               "id": "d1_s1",
-              "time": "17:05",
-              "endTime": "18:15",
-              "cat": "transit",
-              "title": "Land NRT (SQ12 First Class 1A) & Immigration",
+              "timeFrom": "17:05",
+              "timeTo": "18:15",
+              "locFrom": "Changi (SIN)",
+              "locTo": "Narita Airport T1",
+              "category": "travel",
+              "desc": "Land NRT (SQ12 First Class 1A), immigration & IC card prep",
               "placeName": "Narita International Airport",
               "linkType": "access",
               "linkId": "acc_keisei"
             },
             {
               "id": "d1_s2",
-              "time": "18:30",
-              "endTime": "19:50",
-              "cat": "transit",
-              "title": "Keisei Access Express → Suidobashi",
+              "timeFrom": "18:30",
+              "timeTo": "19:50",
+              "locFrom": "Narita Airport T1",
+              "locTo": "Suidobashi Stn",
+              "category": "travel",
+              "desc": "Keisei Access Express → Higashi-Nihombashi → Toei Mita Line to Suidobashi",
               "placeName": "Suidobashi Station",
               "linkType": "access",
               "linkId": "acc_keisei"
             },
             {
               "id": "d1_s3",
-              "time": "20:00",
-              "endTime": "21:30",
-              "cat": "hotel",
-              "title": "Check-in APA Suidobashi & Light Dinner",
+              "timeFrom": "20:00",
+              "timeTo": "20:30",
+              "locFrom": "Suidobashi Stn",
+              "locTo": "APA Hotel Suidobashi",
+              "category": "stay",
+              "desc": "Check in at APA Hotel Suidobashi Ekimae & unpack",
               "placeName": "APA Hotel Suidobashi Ekimae",
               "linkType": "hotel",
               "linkId": "0"
+            },
+            {
+              "id": "d1_s4",
+              "timeFrom": "20:35",
+              "timeTo": "21:45",
+              "locFrom": "Suidobashi",
+              "locTo": "Suidobashi",
+              "category": "meal",
+              "desc": "Light arrival dinner (ramen / teishoku) & convenience store prep for Day 2",
+              "placeName": "Suidobashi Dining",
+              "linkType": "food"
             }
           ]
         },
@@ -178,43 +195,71 @@
           "timeSlots": [
             {
               "id": "d2_s1",
-              "time": "09:30",
-              "endTime": "12:30",
-              "cat": "sightseeing",
-              "title": "Sakura Jingū (Kawazu-zakura) & Setagaya Walk",
+              "timeFrom": "09:30",
+              "timeTo": "11:45",
+              "locFrom": "Suidobashi",
+              "locTo": "Sakura Jingu",
+              "category": "sightseeing",
+              "desc": "Sakura Jingū early Kawazu-zakura blossoms, seasonal goshuin & Setagaya stroll",
               "placeName": "Sakura Jingū Shrine",
               "linkType": "guide",
               "linkId": "guide_sakura_jingu"
             },
             {
               "id": "d2_s2",
-              "time": "13:00",
-              "endTime": "16:30",
-              "cat": "food",
-              "title": "Tokyo Lunch & Meiji Jingu Forest Stroll",
-              "placeName": "Meiji Jingu",
-              "linkType": "guide",
-              "linkId": "guide_tokyo"
+              "timeFrom": "12:00",
+              "timeTo": "13:15",
+              "locFrom": "Sakura-Shinmachi",
+              "locTo": "Harajuku / Omotesando",
+              "category": "meal",
+              "desc": "Tokyo lunch near Harajuku / Omotesando",
+              "placeName": "Harajuku Dining",
+              "linkType": "food"
             },
             {
               "id": "d2_s3",
-              "time": "17:15",
-              "endTime": "20:55",
-              "cat": "transit",
-              "title": "Keikyu to HND → Skymark HND→FUK (18:55–20:55)",
-              "placeName": "Fukuoka Airport",
-              "linkType": "access",
-              "linkId": "acc_skymark"
+              "timeFrom": "13:30",
+              "timeTo": "16:00",
+              "locFrom": "Harajuku",
+              "locTo": "Meiji Jingu",
+              "category": "sightseeing",
+              "desc": "Meiji Jingu forested approach, main sanctuary & inner garden walk",
+              "placeName": "Meiji Jingu Shrine",
+              "linkType": "guide"
             },
             {
               "id": "d2_s4",
-              "time": "21:15",
-              "endTime": "22:30",
-              "cat": "food",
-              "title": "Check-in Hakata APA & Late-Night Hakata Issou Ramen",
-              "placeName": "Hakata Issou",
-              "linkType": "food",
-              "linkId": "food_hakata_issou"
+              "timeFrom": "16:45",
+              "timeTo": "20:55",
+              "locFrom": "Shinagawa / HND",
+              "locTo": "Fukuoka Airport (FUK)",
+              "category": "travel",
+              "desc": "Keikyu Line to Haneda T1 → Skymark HND 18:55 → FUK 20:55 (20kg bag incl.) + Subway to Hakata",
+              "placeName": "Haneda / Fukuoka Airport",
+              "linkType": "access"
+            },
+            {
+              "id": "d2_s5",
+              "timeFrom": "21:10",
+              "timeTo": "21:35",
+              "locFrom": "Hakata Stn",
+              "locTo": "APA Hakata Ekihigashi",
+              "category": "stay",
+              "desc": "Check in at APA Hotel & Resort Hakata Ekihigashi (2N)",
+              "placeName": "APA Hotel & Resort Hakata Ekihigashi",
+              "linkType": "hotel",
+              "linkId": "1"
+            },
+            {
+              "id": "d2_s6",
+              "timeFrom": "21:45",
+              "timeTo": "22:45",
+              "locFrom": "Hakata",
+              "locTo": "Hakata Issou",
+              "category": "meal",
+              "desc": "Late-night creamy Hakata Issou tonkotsu ramen",
+              "placeName": "Hakata Issou Hakata Station East",
+              "linkType": "food"
             }
           ]
         },
@@ -242,43 +287,69 @@
           "timeSlots": [
             {
               "id": "d3_s1",
-              "time": "08:30",
-              "endTime": "09:30",
-              "cat": "transit",
-              "title": "JR Hakata → Fukuma + Nishitetsu Bus to Miyajidake",
-              "placeName": "Fukuma Station",
-              "linkType": "access",
-              "linkId": "acc_nishitetsu"
+              "timeFrom": "08:30",
+              "timeTo": "09:30",
+              "locFrom": "JR Hakata",
+              "locTo": "Miyajidake Shrine",
+              "category": "travel",
+              "desc": "JR Kagoshima Line Hakata → Fukuma + Nishitetsu Bus to Miyajidake",
+              "placeName": "Miyajidake Shrine",
+              "linkType": "access"
             },
             {
               "id": "d3_s2",
-              "time": "09:30",
-              "endTime": "12:00",
-              "cat": "sightseeing",
-              "title": "Miyajidake Paid-Seat Check-In, Oku-no-Miya 8 Shrines & Goshuin",
+              "timeFrom": "09:30",
+              "timeTo": "12:15",
+              "locFrom": "Miyajidake",
+              "locTo": "Miyajidake Oku-no-Miya",
+              "category": "sightseeing",
+              "desc": "Miyajidake Paid-Seat check-in, giant shimenawa, Oku-no-Miya 8 Shrines & gold-ink Goshuin",
               "placeName": "Miyajidake Shrine",
-              "linkType": "guide",
-              "linkId": "guide_miyajidake"
+              "linkType": "guide"
             },
             {
               "id": "d3_s3",
-              "time": "16:30",
-              "endTime": "18:30",
-              "cat": "sightseeing",
-              "title": "Hikari no Michi (Path of Light) 258.3° Sunset (18:09)",
-              "placeName": "Miyajidake Shrine",
-              "linkType": "guide",
-              "linkId": "guide_miyajidake"
+              "timeFrom": "12:30",
+              "timeTo": "14:00",
+              "locFrom": "Miyajidake Approach",
+              "locTo": "Fukutsu Coast",
+              "category": "meal",
+              "desc": "Matsugae-mochi & Fukutsu coastal seafood lunch with sea view",
+              "placeName": "Fukutsu Coastal Dining",
+              "linkType": "food"
             },
             {
               "id": "d3_s4",
-              "time": "19:30",
-              "endTime": "21:00",
-              "cat": "food",
-              "title": "Return to Hakata & Celebratory Dinner",
-              "placeName": "Hakata Station",
-              "linkType": "food",
-              "linkId": "food_hakata_issou"
+              "timeFrom": "15:30",
+              "timeTo": "18:30",
+              "locFrom": "Miyajidake Approach",
+              "locTo": "Miyajidake Main Steps",
+              "category": "sightseeing",
+              "desc": "Hikari no Michi (Path of Light) 258.3° Sunset Alignment (18:09)",
+              "placeName": "Miyajidake Shrine Path of Light",
+              "linkType": "guide"
+            },
+            {
+              "id": "d3_s5",
+              "timeFrom": "18:45",
+              "timeTo": "19:45",
+              "locFrom": "Miyajidake",
+              "locTo": "JR Hakata",
+              "category": "travel",
+              "desc": "Return Nishitetsu Bus + JR Fukuma → Hakata Station",
+              "placeName": "JR Hakata Station",
+              "linkType": "access"
+            },
+            {
+              "id": "d3_s6",
+              "timeFrom": "20:00",
+              "timeTo": "21:30",
+              "locFrom": "Hakata",
+              "locTo": "Hakata",
+              "category": "meal",
+              "desc": "Celebratory Hakata motsunabe or yakitori dinner",
+              "placeName": "Hakata Motsunabe",
+              "linkType": "food"
             }
           ]
         },
@@ -306,43 +377,81 @@
           "timeSlots": [
             {
               "id": "d4_s1",
-              "time": "08:30",
-              "endTime": "11:00",
-              "cat": "sightseeing",
-              "title": "Dazaifu Tenmangu Plum Blossoms & Umegae-mochi",
-              "placeName": "Dazaifu Tenmangu",
-              "linkType": "guide",
-              "linkId": "guide_dazaifu"
+              "timeFrom": "08:15",
+              "timeTo": "09:00",
+              "locFrom": "Hakata",
+              "locTo": "Dazaifu Stn",
+              "category": "travel",
+              "desc": "Check out Hakata APA, store luggage at Hakata locker & Nishitetsu train to Dazaifu",
+              "placeName": "Dazaifu Station",
+              "linkType": "access"
             },
             {
               "id": "d4_s2",
-              "time": "11:15",
-              "endTime": "13:00",
-              "cat": "sightseeing",
-              "title": "Homangu Kamado Shrine (Mt. Homan Forest)",
-              "placeName": "Kamado Shrine",
-              "linkType": "guide",
-              "linkId": "guide_kamado"
+              "timeFrom": "09:00",
+              "timeTo": "11:00",
+              "locFrom": "Dazaifu Stn",
+              "locTo": "Dazaifu Tenmangu",
+              "category": "sightseeing",
+              "desc": "Dazaifu Tenmangu plum blossoms (Tobiume) & freshly grilled Umegae-mochi",
+              "placeName": "Dazaifu Tenmangu Shrine",
+              "linkType": "guide"
             },
             {
               "id": "d4_s3",
-              "time": "14:45",
-              "endTime": "16:25",
-              "cat": "transit",
-              "title": "Kyushu Shinkansen Sakura: Hakata → Kagoshima-Chuo",
-              "placeName": "Kagoshima-Chuo Station",
-              "linkType": "access",
-              "linkId": "acc_jr_pass"
+              "timeFrom": "11:15",
+              "timeTo": "12:50",
+              "locFrom": "Dazaifu",
+              "locTo": "Kamado Shrine",
+              "category": "sightseeing",
+              "desc": "Mahoroba bus up Mt. Homan to Homangu Kamado Shrine & forest overlook",
+              "placeName": "Homangu Kamado Shrine",
+              "linkType": "guide"
             },
             {
               "id": "d4_s4",
-              "time": "17:00",
-              "endTime": "20:00",
-              "cat": "food",
-              "title": "Check-in Kagoshima APA (3N) & Kurobuta Tonkatsu",
-              "placeName": "Kurokatsu-tei",
-              "linkType": "food",
-              "linkId": "food_kagoshima_kurobuta"
+              "timeFrom": "13:15",
+              "timeTo": "14:20",
+              "locFrom": "Dazaifu / Hakata",
+              "locTo": "Hakata Station",
+              "category": "meal",
+              "desc": "Quick lunch & pick up station ekiben / luggage at Hakata",
+              "placeName": "Hakata Station",
+              "linkType": "food"
+            },
+            {
+              "id": "d4_s5",
+              "timeFrom": "14:45",
+              "timeTo": "16:25",
+              "locFrom": "JR Hakata",
+              "locTo": "Kagoshima-Chuo",
+              "category": "travel",
+              "desc": "Kyushu Shinkansen Sakura: Hakata → Kagoshima-Chuo",
+              "placeName": "Kagoshima-Chuo Station",
+              "linkType": "access"
+            },
+            {
+              "id": "d4_s6",
+              "timeFrom": "16:45",
+              "timeTo": "17:30",
+              "locFrom": "Kagoshima-Chuo",
+              "locTo": "APA Kagoshima Chuo",
+              "category": "stay",
+              "desc": "Check in at APA Hotel Kagoshima Chuo Ekimae (3N)",
+              "placeName": "APA Hotel Kagoshima Chuo Ekimae",
+              "linkType": "hotel",
+              "linkId": "2"
+            },
+            {
+              "id": "d4_s7",
+              "timeFrom": "18:00",
+              "timeTo": "19:45",
+              "locFrom": "Kagoshima",
+              "locTo": "Kagoshima",
+              "category": "meal",
+              "desc": "Kagoshima Kurobuta (black pork) tonkatsu dinner",
+              "placeName": "Kurobuta Tonkatsu Kagoshima",
+              "linkType": "food"
             }
           ]
         },
@@ -370,33 +479,69 @@
           "timeSlots": [
             {
               "id": "d5_s1",
-              "time": "09:00",
-              "endTime": "13:00",
-              "cat": "sightseeing",
-              "title": "Sakurajima Ferry, Lava Trail & Yunohira Observatory",
-              "placeName": "Sakurajima",
-              "linkType": "access",
-              "linkId": "acc_kagoshima_kotsu"
+              "timeFrom": "08:45",
+              "timeTo": "09:30",
+              "locFrom": "Kagoshima-Chuo",
+              "locTo": "Sakurajima Port",
+              "category": "travel",
+              "desc": "Kagoshima City Tram to Suizokukan-guchi & 15-min Sakurajima Ferry across Kinko Bay",
+              "placeName": "Sakurajima Ferry Terminal",
+              "linkType": "access"
             },
             {
               "id": "d5_s2",
-              "time": "14:00",
-              "endTime": "17:00",
-              "cat": "sightseeing",
-              "title": "Sengan-en Volcanic Bay Garden & Iso Coast",
-              "placeName": "Sengan-en",
-              "linkType": "guide",
-              "linkId": "guide_senganen"
+              "timeFrom": "09:40",
+              "timeTo": "12:45",
+              "locFrom": "Sakurajima Port",
+              "locTo": "Yunohira Observatory",
+              "category": "sightseeing",
+              "desc": "Sakurajima Island View Bus: Nagisa Lava Trail, Arimura Lava Lookout & Yunohira Observatory",
+              "placeName": "Sakurajima Yunohira Observatory",
+              "linkType": "guide"
             },
             {
               "id": "d5_s3",
-              "time": "18:30",
-              "endTime": "20:30",
-              "cat": "food",
-              "title": "Kagoshima Local Dinner & Fugetsudo Sablé Pickup",
-              "placeName": "Kagoshima-Chuo",
-              "linkType": "food",
-              "linkId": "food_kagoshima_kurobuta"
+              "timeFrom": "13:00",
+              "timeTo": "14:15",
+              "locFrom": "Sakurajima",
+              "locTo": "Kagoshima City",
+              "category": "meal",
+              "desc": "Ferry return & Kagoshima kurobuta / seafood lunch",
+              "placeName": "Kagoshima Dining",
+              "linkType": "food"
+            },
+            {
+              "id": "d5_s4",
+              "timeFrom": "14:30",
+              "timeTo": "17:00",
+              "locFrom": "Kagoshima",
+              "locTo": "Sengan-en",
+              "category": "sightseeing",
+              "desc": "Sengan-en volcanic bay garden, Shimadzu villa & Iso Coast Sakurajima vista",
+              "placeName": "Sengan-en Garden",
+              "linkType": "guide"
+            },
+            {
+              "id": "d5_s5",
+              "timeFrom": "17:30",
+              "timeTo": "18:15",
+              "locFrom": "Kagoshima-Chuo",
+              "locTo": "Amu Plaza / Fugetsudo",
+              "category": "shopping",
+              "desc": "Pick up Fugetsudo Satsumadori Sablé box & local tea souvenirs",
+              "placeName": "Fugetsudo Kagoshima-Chuo",
+              "linkType": "shopping"
+            },
+            {
+              "id": "d5_s6",
+              "timeFrom": "18:30",
+              "timeTo": "20:15",
+              "locFrom": "Kagoshima",
+              "locTo": "Kagoshima",
+              "category": "meal",
+              "desc": "Kagoshima black pork shabu-shabu & satsuma-age dinner",
+              "placeName": "Kagoshima Shabu-Shabu",
+              "linkType": "food"
             }
           ]
         },
@@ -424,43 +569,69 @@
           "timeSlots": [
             {
               "id": "d6_s1",
-              "time": "08:30",
-              "endTime": "09:45",
-              "cat": "transit",
-              "title": "JR Kirishima → Kirishima-Jingu Stn + Local Bus",
+              "timeFrom": "08:30",
+              "timeTo": "09:45",
+              "locFrom": "Kagoshima-Chuo",
+              "locTo": "Kirishima-Jingu",
+              "category": "travel",
+              "desc": "JR Kirishima Limited Express → Kirishima-Jingu Stn + local bus uphill",
               "placeName": "Kirishima-Jingu Station",
-              "linkType": "guide",
-              "linkId": "guide_kirishima"
+              "linkType": "access"
             },
             {
               "id": "d6_s2",
-              "time": "09:50",
-              "endTime": "12:30",
-              "cat": "sightseeing",
-              "title": "National Treasure Kirishima-Jingu & 2-Page Goshuin",
+              "timeFrom": "09:50",
+              "timeTo": "12:15",
+              "locFrom": "Kirishima-Jingu",
+              "locTo": "Kirishima-Jingu Shrine",
+              "category": "sightseeing",
+              "desc": "National Treasure Kirishima-Jingu vermilion sanctuary, sacred cedar & 2-page Goshuin",
               "placeName": "Kirishima-Jingu Shrine",
-              "linkType": "guide",
-              "linkId": "guide_kirishima"
+              "linkType": "guide"
             },
             {
               "id": "d6_s3",
-              "time": "13:15",
-              "endTime": "15:30",
-              "cat": "sightseeing",
-              "title": "Maruo Falls & Optional Clear-Sky Takachiho-gawara",
-              "placeName": "Maruo Falls",
-              "linkType": "guide",
-              "linkId": "guide_kirishima_area"
+              "timeFrom": "12:20",
+              "timeTo": "13:15",
+              "locFrom": "Kirishima",
+              "locTo": "Kirishima",
+              "category": "meal",
+              "desc": "Kirishima handmade soba & black pork lunch",
+              "placeName": "Kirishima Local Soba",
+              "linkType": "food"
             },
             {
               "id": "d6_s4",
-              "time": "16:15",
-              "endTime": "17:45",
-              "cat": "transit",
-              "title": "Return JR Kirishima → Kagoshima APA",
+              "timeFrom": "13:20",
+              "timeTo": "15:40",
+              "locFrom": "Kirishima-Jingu",
+              "locTo": "Maruo Falls",
+              "category": "sightseeing",
+              "desc": "Maruo Falls (zero-onsen nature walk) & optional clear-sky Takachiho-gawara crater trail",
+              "placeName": "Maruo Falls Kirishima",
+              "linkType": "guide"
+            },
+            {
+              "id": "d6_s5",
+              "timeFrom": "16:15",
+              "timeTo": "17:45",
+              "locFrom": "Kirishima-Jingu",
+              "locTo": "Kagoshima-Chuo",
+              "category": "travel",
+              "desc": "Return bus & JR Kirishima Limited Express → Kagoshima APA",
               "placeName": "Kagoshima-Chuo Station",
-              "linkType": "hotel",
-              "linkId": "2"
+              "linkType": "access"
+            },
+            {
+              "id": "d6_s6",
+              "timeFrom": "18:30",
+              "timeTo": "20:00",
+              "locFrom": "Kagoshima-Chuo",
+              "locTo": "Kagoshima",
+              "category": "meal",
+              "desc": "Kagoshima ramen or izakaya dinner near Kagoshima-Chuo",
+              "placeName": "Kagoshima-Chuo Dining",
+              "linkType": "food"
             }
           ]
         },
@@ -487,33 +658,60 @@
           "timeSlots": [
             {
               "id": "d7_s1",
-              "time": "11:22",
-              "endTime": "15:40",
-              "cat": "transit",
-              "title": "JR Kyushu '36+3' Friday Black Route (Car 5 Green Seat-Only)",
-              "placeName": "Osumi-Okawara Station",
-              "linkType": "access",
-              "linkId": "acc_jr36p3"
+              "timeFrom": "09:30",
+              "timeTo": "10:50",
+              "locFrom": "APA Kagoshima",
+              "locTo": "Kagoshima-Chuo Stn",
+              "category": "stay",
+              "desc": "Check out APA Kagoshima, grab coffee & station snacks before boarding",
+              "placeName": "Kagoshima-Chuo Station",
+              "linkType": "hotel",
+              "linkId": "2"
             },
             {
               "id": "d7_s2",
-              "time": "16:00",
-              "endTime": "17:30",
-              "cat": "hotel",
-              "title": "Check-in APA Miyazaki Eki Tachibanadori (2N)",
+              "timeFrom": "11:22",
+              "timeTo": "15:40",
+              "locFrom": "Kagoshima-Chuo",
+              "locTo": "Miyazaki Stn",
+              "category": "travel",
+              "desc": "JR Kyushu 36+3 Friday Black Route (Car 5 Green Seat-Only, scenic stops & onboard lounge)",
+              "placeName": "JR Kyushu 36+3 Train",
+              "linkType": "access"
+            },
+            {
+              "id": "d7_s3",
+              "timeFrom": "15:55",
+              "timeTo": "16:45",
+              "locFrom": "Miyazaki Stn",
+              "locTo": "APA Miyazaki",
+              "category": "stay",
+              "desc": "Check in at APA Hotel Miyazaki Eki Tachibanadori (2N) & refresh",
               "placeName": "APA Hotel Miyazaki Eki Tachibanadori",
               "linkType": "hotel",
               "linkId": "3"
             },
             {
-              "id": "d7_s3",
-              "time": "18:00",
-              "endTime": "20:00",
-              "cat": "food",
-              "title": "Original Miyazaki Chicken Nanban at Ogura Honten",
-              "placeName": "Ogura Honten",
-              "linkType": "food",
-              "linkId": "food_miyazaki_nanban"
+              "id": "d7_s4",
+              "timeFrom": "17:00",
+              "timeTo": "17:50",
+              "locFrom": "Miyazaki Stn",
+              "locTo": "Amu Plaza Miyazaki",
+              "category": "shopping",
+              "desc": "Browse Miyazaki mango sweets (Langue de Chat) & Hyuganatsu souvenirs",
+              "placeName": "Miyazaki Station",
+              "linkType": "shopping"
+            },
+            {
+              "id": "d7_s5",
+              "timeFrom": "18:00",
+              "timeTo": "20:00",
+              "locFrom": "Miyazaki",
+              "locTo": "Ogura Honten",
+              "category": "meal",
+              "desc": "Original Miyazaki Chicken Nanban dinner at Ogura Honten",
+              "placeName": "Ogura Honten Miyazaki",
+              "linkType": "food"
             }
           ]
         },
@@ -541,33 +739,70 @@
           "timeSlots": [
             {
               "id": "d8_s1",
-              "time": "08:30",
-              "endTime": "11:30",
-              "cat": "sightseeing",
-              "title": "Aoshima Shrine & Devil's Washboard Coast",
-              "placeName": "Aoshima Shrine",
-              "linkType": "guide",
-              "linkId": "guide_aoshima"
+              "timeFrom": "08:30",
+              "timeTo": "09:15",
+              "locFrom": "Miyazaki Stn",
+              "locTo": "Aoshima",
+              "category": "travel",
+              "desc": "JR Nichinan Line / Miyazaki Kotsu bus south to Aoshima Coast",
+              "placeName": "Aoshima Station",
+              "linkType": "access"
             },
             {
               "id": "d8_s2",
-              "time": "12:15",
-              "endTime": "15:30",
-              "cat": "sightseeing",
-              "title": "Udo-Jingu Cliff-Cave Shrine, Undama & Rabbit Kirie Goshuin",
-              "placeName": "Udo-Jingu Shrine",
-              "linkType": "guide",
-              "linkId": "guide_udo"
+              "timeFrom": "09:15",
+              "timeTo": "11:30",
+              "locFrom": "Aoshima",
+              "locTo": "Aoshima Shrine",
+              "category": "sightseeing",
+              "desc": "Subtropical Aoshima Island Shrine & Devil Washboard wave-cut rock coast",
+              "placeName": "Aoshima Shrine",
+              "linkType": "guide"
             },
             {
               "id": "d8_s3",
-              "time": "18:00",
-              "endTime": "19:30",
-              "cat": "hotel",
-              "title": "Ship Main Suitcase Miyazaki APA → Tokyo Nishishinjuku APA",
+              "timeFrom": "11:40",
+              "timeTo": "12:30",
+              "locFrom": "Aoshima",
+              "locTo": "Nichinan Coast",
+              "category": "meal",
+              "desc": "Fresh Miyazaki bonito / seafood bowl lunch along Nichinan Coast",
+              "placeName": "Aoshima Seafood Dining",
+              "linkType": "food"
+            },
+            {
+              "id": "d8_s4",
+              "timeFrom": "12:45",
+              "timeTo": "15:45",
+              "locFrom": "Aoshima",
+              "locTo": "Udo-Jingu",
+              "category": "sightseeing",
+              "desc": "Udo-Jingu ocean cliff-cave shrine, Undama lucky clay balls & Rabbit Kirie Goshuin",
+              "placeName": "Udo-Jingu Shrine",
+              "linkType": "guide"
+            },
+            {
+              "id": "d8_s5",
+              "timeFrom": "16:00",
+              "timeTo": "17:30",
+              "locFrom": "Udo-Jingu",
+              "locTo": "APA Miyazaki",
+              "category": "stay",
+              "desc": "Return Miyazaki Kotsu bus to Miyazaki & ship main suitcase via Yamato Takkyubin to Tokyo Nishishinjuku APA",
               "placeName": "APA Hotel Miyazaki Eki Tachibanadori",
               "linkType": "hotel",
               "linkId": "3"
+            },
+            {
+              "id": "d8_s6",
+              "timeFrom": "18:30",
+              "timeTo": "20:15",
+              "locFrom": "Miyazaki",
+              "locTo": "Tachibanadori",
+              "category": "meal",
+              "desc": "Miyazaki charcoal-grilled Jidori chicken (Sumibiyaki) dinner",
+              "placeName": "Miyazaki Jidori Sumibiyaki",
+              "linkType": "food"
             }
           ]
         },
@@ -596,43 +831,70 @@
           "timeSlots": [
             {
               "id": "d9_s1",
-              "time": "08:30",
-              "endTime": "10:55",
-              "cat": "transit",
-              "title": "Kagura Liner: Miyazaki → Takachiho Bus Center",
+              "timeFrom": "08:30",
+              "timeTo": "10:55",
+              "locFrom": "Miyazaki Stn",
+              "locTo": "Takachiho Bus Center",
+              "category": "travel",
+              "desc": "Check out Miyazaki APA & ride Kagura Liner Express Bus to Takachiho",
               "placeName": "Takachiho Bus Center",
-              "linkType": "access",
-              "linkId": "acc_miyakoh"
+              "linkType": "access"
             },
             {
               "id": "d9_s2",
-              "time": "11:15",
-              "endTime": "14:00",
-              "cat": "sightseeing",
-              "title": "Takachiho Gorge Rowboat (Manai Falls) & Rim Walk",
+              "timeFrom": "11:15",
+              "timeTo": "13:30",
+              "locFrom": "Takachiho Bus Center",
+              "locTo": "Takachiho Gorge",
+              "category": "sightseeing",
+              "desc": "Takachiho Gorge rowboat beneath Manai Falls & basalt gorge rim walk",
               "placeName": "Takachiho Gorge",
-              "linkType": "guide",
-              "linkId": "guide_takachiho"
+              "linkType": "guide"
             },
             {
               "id": "d9_s3",
-              "time": "14:15",
-              "endTime": "16:30",
-              "cat": "sightseeing",
-              "title": "Takachiho Shrine (+ Optional Taxi to Amano Iwato)",
-              "placeName": "Amano Iwato Shrine",
-              "linkType": "guide",
-              "linkId": "guide_amano_iwato"
+              "timeFrom": "13:35",
+              "timeTo": "14:25",
+              "locFrom": "Takachiho Gorge",
+              "locTo": "Takachiho",
+              "category": "meal",
+              "desc": "Takachiho beef or flowing nagashi-somen lunch beside the gorge",
+              "placeName": "Takachiho Gorge Dining",
+              "linkType": "food"
             },
             {
               "id": "d9_s4",
-              "time": "16:57",
-              "endTime": "19:50",
-              "cat": "transit",
-              "title": "Takachiho-go Bus → Kumamoto Sakuramachi BT",
-              "placeName": "Sakuramachi Bus Terminal",
-              "linkType": "access",
-              "linkId": "acc_takachiho_bus"
+              "timeFrom": "14:30",
+              "timeTo": "16:30",
+              "locFrom": "Takachiho",
+              "locTo": "Takachiho Shrine",
+              "category": "sightseeing",
+              "desc": "Takachiho Shrine ancient cedar grove (+ optional taxi to Amano Iwato Shrine)",
+              "placeName": "Takachiho Shrine",
+              "linkType": "guide"
+            },
+            {
+              "id": "d9_s5",
+              "timeFrom": "16:57",
+              "timeTo": "19:50",
+              "locFrom": "Takachiho Bus Center",
+              "locTo": "Kumamoto Sakuramachi",
+              "category": "travel",
+              "desc": "Takachiho-go Express Bus across Kyushu mountains → Kumamoto Sakuramachi BT",
+              "placeName": "Kumamoto Sakuramachi Bus Terminal",
+              "linkType": "access"
+            },
+            {
+              "id": "d9_s6",
+              "timeFrom": "20:00",
+              "timeTo": "21:15",
+              "locFrom": "Sakuramachi",
+              "locTo": "APA Kumamoto",
+              "category": "stay",
+              "desc": "Check in APA Hotel Kumamoto Sakuramachi Bus Terminal Minami & Kumamoto garlic-oil ramen",
+              "placeName": "APA Hotel Kumamoto Sakuramachi Bus Terminal Minami",
+              "linkType": "hotel",
+              "linkId": "4"
             }
           ]
         },
@@ -659,33 +921,59 @@
           "timeSlots": [
             {
               "id": "d10_s1",
-              "time": "08:35",
-              "endTime": "11:15",
-              "cat": "transit",
-              "title": "Kyushu Odan Bus #3: Kumamoto → Kurokawa Onsen",
+              "timeFrom": "08:35",
+              "timeTo": "11:15",
+              "locFrom": "Kumamoto Sakuramachi",
+              "locTo": "Kurokawa Onsen",
+              "category": "travel",
+              "desc": "Check out APA & board Kyushu Odan Bus #3 (08:35) to Kurokawa Onsen",
               "placeName": "Kurokawa Onsen Bus Stop",
-              "linkType": "access",
-              "linkId": "acc_oudan_bus"
+              "linkType": "access"
             },
             {
               "id": "d10_s2",
-              "time": "11:15",
-              "endTime": "15:00",
-              "cat": "sightseeing",
-              "title": "Kurokawa Village Stroll & Yamamizuki Shuttle Pickup",
-              "placeName": "Kurokawa Onsen",
-              "linkType": "guide",
-              "linkId": "guide_kurokawa"
+              "timeFrom": "11:25",
+              "timeTo": "13:00",
+              "locFrom": "Kurokawa Onsen",
+              "locTo": "Kurokawa Village",
+              "category": "meal",
+              "desc": "Local Kumamoto cafe / soba lunch & dorayaki sweets in Kurokawa village",
+              "placeName": "Kurokawa Onsen Village",
+              "linkType": "food"
             },
             {
               "id": "d10_s3",
-              "time": "15:00",
-              "endTime": "21:00",
-              "cat": "hotel",
-              "title": "Yamamizuki Type C Stream Bath, Kaiseki+Basashi & Yuakari Lanterns",
-              "placeName": "Yamamizuki",
-              "linkType": "guide",
-              "linkId": "guide_yamamizuki"
+              "timeFrom": "13:00",
+              "timeTo": "14:45",
+              "locFrom": "Kurokawa Village",
+              "locTo": "Kurokawa Onsen",
+              "category": "sightseeing",
+              "desc": "Cedar-lined hot spring village stroll, bamboo Yuakari lanterns & Yamamizuki shuttle pickup",
+              "placeName": "Kurokawa Onsen",
+              "linkType": "guide"
+            },
+            {
+              "id": "d10_s4",
+              "timeFrom": "15:00",
+              "timeTo": "18:00",
+              "locFrom": "Kurokawa Onsen",
+              "locTo": "Yamamizuki Ryokan",
+              "category": "stay",
+              "desc": "15:00 Check-in Yamamizuki (Type C, Booked) & riverside open-air stream rotenburo bath",
+              "placeName": "Yamamizuki Ryokan Kurokawa",
+              "linkType": "hotel",
+              "linkId": "5"
+            },
+            {
+              "id": "d10_s5",
+              "timeFrom": "18:15",
+              "timeTo": "21:00",
+              "locFrom": "Yamamizuki",
+              "locTo": "Yamamizuki",
+              "category": "meal",
+              "desc": "Seasonal ryokan kaiseki dinner with Kumamoto basashi & evening Yuakari bamboo lantern walk",
+              "placeName": "Yamamizuki Ryokan Kurokawa",
+              "linkType": "food"
             }
           ]
         },
@@ -714,31 +1002,69 @@
           "timeSlots": [
             {
               "id": "d11_s1",
-              "time": "10:45",
-              "endTime": "11:33",
-              "cat": "transit",
-              "title": "Kyushu Odan Bus: Kurokawa → Aso Station",
-              "placeName": "Aso Station",
-              "linkType": "access",
-              "linkId": "acc_oudan_bus"
+              "timeFrom": "08:00",
+              "timeTo": "10:15",
+              "locFrom": "Yamamizuki",
+              "locTo": "Kurokawa Bus Stop",
+              "category": "stay",
+              "desc": "Morning riverside bath, Japanese ryokan breakfast & shuttle to Kurokawa bus stop",
+              "placeName": "Yamamizuki Ryokan Kurokawa",
+              "linkType": "hotel",
+              "linkId": "5"
             },
             {
               "id": "d11_s2",
-              "time": "12:00",
-              "endTime": "16:00",
-              "cat": "sightseeing",
-              "title": "Mt. Aso Kusasenri Plateau, Volcano Museum & Nakadake Crater",
-              "placeName": "Mt. Aso",
-              "linkType": "guide",
-              "linkId": "guide_aso"
+              "timeFrom": "10:45",
+              "timeTo": "11:33",
+              "locFrom": "Kurokawa Onsen",
+              "locTo": "JR Aso Station",
+              "category": "travel",
+              "desc": "Kyushu Odan Bus: Kurokawa Onsen (10:45) → JR Aso Station (11:33)",
+              "placeName": "JR Aso Station",
+              "linkType": "access"
             },
             {
               "id": "d11_s3",
-              "time": "16:30",
-              "endTime": "18:30",
-              "cat": "transit",
-              "title": "JR Hohi Line / Bus → Kumamoto APA Sakuramachi",
-              "placeName": "Kumamoto",
+              "timeFrom": "11:50",
+              "timeTo": "13:00",
+              "locFrom": "Aso Stn",
+              "locTo": "Kusasenri Plateau",
+              "category": "meal",
+              "desc": "Aso caldera bus up to Kusasenri & Kumamoto Akaushi (red beef) donburi lunch",
+              "placeName": "Kusasenri-ga-hama Aso",
+              "linkType": "food"
+            },
+            {
+              "id": "d11_s4",
+              "timeFrom": "13:00",
+              "timeTo": "16:00",
+              "locFrom": "Kusasenri",
+              "locTo": "Mt. Aso Crater",
+              "category": "sightseeing",
+              "desc": "Kusasenri Plateau, Aso Volcano Museum & Nakadake Crater Rim (Level 2 status check)",
+              "placeName": "Mt. Aso Nakadake Crater",
+              "linkType": "guide"
+            },
+            {
+              "id": "d11_s5",
+              "timeFrom": "16:30",
+              "timeTo": "18:30",
+              "locFrom": "JR Aso Station",
+              "locTo": "Kumamoto Sakuramachi",
+              "category": "travel",
+              "desc": "JR Hohi Line / Sanko Bus return to Kumamoto City",
+              "placeName": "Kumamoto Sakuramachi",
+              "linkType": "access"
+            },
+            {
+              "id": "d11_s6",
+              "timeFrom": "18:45",
+              "timeTo": "20:30",
+              "locFrom": "Sakuramachi",
+              "locTo": "APA Kumamoto",
+              "category": "stay",
+              "desc": "Check in APA Kumamoto Sakuramachi & Kumamoto local dinner",
+              "placeName": "APA Hotel Kumamoto Sakuramachi Bus Terminal Minami",
               "linkType": "hotel",
               "linkId": "6"
             }
@@ -772,43 +1098,70 @@
           "timeSlots": [
             {
               "id": "d12_s1",
-              "time": "08:30",
-              "endTime": "10:30",
-              "cat": "transit",
-              "title": "JR Hohi → Tateno → Minamiaso Railway → Takamori Stn",
+              "timeFrom": "08:30",
+              "timeTo": "10:30",
+              "locFrom": "Kumamoto",
+              "locTo": "Takamori Stn",
+              "category": "travel",
+              "desc": "Check out APA Kumamoto; JR Hohi Line → Tateno → scenic Minamiaso Railway → Takamori",
               "placeName": "Takamori Station",
-              "linkType": "access",
-              "linkId": "acc_minamiaso"
+              "linkType": "access"
             },
             {
               "id": "d12_s2",
-              "time": "10:45",
-              "endTime": "13:30",
-              "cat": "sightseeing",
-              "title": "Kamishikimi Kumanoimasu Shrine & Ugeto-iwa Rock Arch",
+              "timeFrom": "10:45",
+              "timeTo": "13:15",
+              "locFrom": "Takamori Stn",
+              "locTo": "Kamishikimi Shrine",
+              "category": "sightseeing",
+              "desc": "Kamishikimi Kumanoimasu Shrine moss-covered lantern steps & Ugeto-iwa sacred rock arch",
               "placeName": "Kamishikimi Kumanoimasu Shrine",
-              "linkType": "guide",
-              "linkId": "guide_kamishikimi"
+              "linkType": "guide"
             },
             {
               "id": "d12_s3",
-              "time": "15:00",
-              "endTime": "16:03",
-              "cat": "transit",
-              "title": "Direct Sanko Takamori-go Bus (Last Bus) → Aso Kumamoto Airport (KMJ)",
-              "placeName": "Aso Kumamoto Airport",
-              "linkType": "access",
-              "linkId": "acc_takamori_bus"
+              "timeFrom": "13:20",
+              "timeTo": "14:40",
+              "locFrom": "Takamori",
+              "locTo": "Takamori",
+              "category": "meal",
+              "desc": "Traditional charcoal-grilled Takamori Dengaku lunch",
+              "placeName": "Takamori Dengaku",
+              "linkType": "food"
             },
             {
               "id": "d12_s4",
-              "time": "20:25",
-              "endTime": "23:10",
-              "cat": "transit",
-              "title": "ANA KMJ→HND (20:25–22:00) + Keikyu/Oedo → Nishishinjuku APA",
+              "timeFrom": "15:00",
+              "timeTo": "16:03",
+              "locFrom": "Takamori",
+              "locTo": "Aso Kumamoto Airport",
+              "category": "travel",
+              "desc": "Direct Sanko Takamori-go Bus (15:00 last bus) → Aso Kumamoto Airport (KMJ)",
+              "placeName": "Aso Kumamoto Airport",
+              "linkType": "access"
+            },
+            {
+              "id": "d12_s5",
+              "timeFrom": "17:30",
+              "timeTo": "23:10",
+              "locFrom": "KMJ Airport",
+              "locTo": "Nishishinjuku",
+              "category": "travel",
+              "desc": "Airport dinner, ANA KMJ 20:25 → HND 22:00 + Keikyu/Oedo Line to Nishishinjuku",
+              "placeName": "Haneda Airport / Nishishinjuku",
+              "linkType": "access"
+            },
+            {
+              "id": "d12_s6",
+              "timeFrom": "23:15",
+              "timeTo": "23:45",
+              "locFrom": "Nishishinjuku",
+              "locTo": "APA Nishishinjuku",
+              "category": "stay",
+              "desc": "Late check-in APA Hotel & Resort Nishishinjuku Gochome Eki Tower (4N) & retrieve shipped suitcase",
               "placeName": "APA Hotel & Resort Nishishinjuku Gochome Eki Tower",
-              "linkType": "access",
-              "linkId": "acc_ana_kmj"
+              "linkType": "hotel",
+              "linkId": "7"
             }
           ]
         },
@@ -835,23 +1188,58 @@
           "timeSlots": [
             {
               "id": "d13_s1",
-              "time": "09:30",
-              "endTime": "13:00",
-              "cat": "sightseeing",
-              "title": "Shinjuku Gyoen National Garden & Plum Groves",
-              "placeName": "Shinjuku Gyoen",
-              "linkType": "guide",
-              "linkId": "guide_tokyo"
+              "timeFrom": "09:30",
+              "timeTo": "12:30",
+              "locFrom": "Nishishinjuku",
+              "locTo": "Shinjuku Gyoen",
+              "category": "sightseeing",
+              "desc": "Shinjuku Gyoen National Garden winter-spring plum groves & traditional Japanese garden",
+              "placeName": "Shinjuku Gyoen National Garden",
+              "linkType": "guide"
             },
             {
               "id": "d13_s2",
-              "time": "14:00",
-              "endTime": "18:00",
-              "cat": "sightseeing",
-              "title": "Nezu Shrine / Yanaka & Tokyo Nature Walk",
-              "placeName": "Nezu Shrine",
-              "linkType": "guide",
-              "linkId": "guide_tokyo"
+              "timeFrom": "12:45",
+              "timeTo": "13:50",
+              "locFrom": "Shinjuku",
+              "locTo": "Shinjuku / Yotsuya",
+              "category": "meal",
+              "desc": "Relaxed Tokyo ramen, tonkatsu, or soba lunch",
+              "placeName": "Shinjuku Dining",
+              "linkType": "food"
+            },
+            {
+              "id": "d13_s3",
+              "timeFrom": "14:15",
+              "timeTo": "16:45",
+              "locFrom": "Shinjuku",
+              "locTo": "Nezu Shrine & Yanaka",
+              "category": "sightseeing",
+              "desc": "Nezu Shrine vermilion torii tunnels & retro Yanaka Ginza old-town walk",
+              "placeName": "Nezu Shrine Tokyo",
+              "linkType": "guide"
+            },
+            {
+              "id": "d13_s4",
+              "timeFrom": "17:00",
+              "timeTo": "18:30",
+              "locFrom": "Yanaka / Ueno",
+              "locTo": "Shinjuku",
+              "category": "shopping",
+              "desc": "Coffee break & Tokyo neighborhood craft / snack browsing",
+              "placeName": "Yanaka Ginza",
+              "linkType": "shopping"
+            },
+            {
+              "id": "d13_s5",
+              "timeFrom": "19:00",
+              "timeTo": "20:45",
+              "locFrom": "Shinjuku",
+              "locTo": "Nishishinjuku",
+              "category": "meal",
+              "desc": "West Shinjuku izakaya or sushi dinner",
+              "placeName": "Nishishinjuku Dining",
+              "linkType": "food"
             }
           ]
         },
@@ -879,33 +1267,69 @@
           "timeSlots": [
             {
               "id": "d14_s1",
-              "time": "08:00",
-              "endTime": "10:15",
-              "cat": "transit",
-              "title": "JR Tokaido / Kodama: Tokyo → Shin-Fuji / Fujikawa",
-              "placeName": "Fujikawa",
-              "linkType": "access",
-              "linkId": "acc_jr_central"
+              "timeFrom": "08:00",
+              "timeTo": "10:15",
+              "locFrom": "Tokyo Stn",
+              "locTo": "JR Fujikawa / Shin-Fuji",
+              "category": "travel",
+              "desc": "JR Tokaido / Kodama Shinkansen: Tokyo → Shin-Fuji / Fujikawa (weather-swappable Mt. Fuji day)",
+              "placeName": "JR Fujikawa Station",
+              "linkType": "access"
             },
             {
               "id": "d14_s2",
-              "time": "10:30",
-              "endTime": "15:30",
-              "cat": "sightseeing",
-              "title": "EXPASA Fujikawa Starbucks Mt. Fuji Deck & Miho Coast",
-              "placeName": "EXPASA Fujikawa",
-              "linkType": "guide",
-              "linkId": "guide_shizuoka"
+              "timeFrom": "10:25",
+              "timeTo": "11:45",
+              "locFrom": "Fujikawa Stn",
+              "locTo": "EXPASA Fujikawa",
+              "category": "meal",
+              "desc": "Morning coffee on the panoramic EXPASA Fujikawa Starbucks Mt. Fuji terrace",
+              "placeName": "Starbucks EXPASA Fujikawa",
+              "linkType": "food"
             },
             {
               "id": "d14_s3",
-              "time": "16:30",
-              "endTime": "18:45",
-              "cat": "transit",
-              "title": "Return to Tokyo Nishishinjuku APA",
-              "placeName": "Shinjuku",
-              "linkType": "access",
-              "linkId": "acc_jr_central"
+              "timeFrom": "12:15",
+              "timeTo": "14:30",
+              "locFrom": "Fujikawa",
+              "locTo": "Miho-no-Matsubara",
+              "category": "sightseeing",
+              "desc": "Miho-no-Matsubara UNESCO pine-lined coast & Mt. Fuji oceanfront views",
+              "placeName": "Miho-no-Matsubara Shizuoka",
+              "linkType": "guide"
+            },
+            {
+              "id": "d14_s4",
+              "timeFrom": "14:40",
+              "timeTo": "16:00",
+              "locFrom": "Shimizu / Shizuoka",
+              "locTo": "Shizuoka Stn",
+              "category": "meal",
+              "desc": "Shizuoka seafood bowl or dark-broth Shizuoka oden late lunch",
+              "placeName": "Shizuoka Station Dining",
+              "linkType": "food"
+            },
+            {
+              "id": "d14_s5",
+              "timeFrom": "16:30",
+              "timeTo": "18:45",
+              "locFrom": "Shizuoka",
+              "locTo": "Nishishinjuku",
+              "category": "travel",
+              "desc": "Return Shinkansen / JR to Tokyo Nishishinjuku APA",
+              "placeName": "APA Hotel & Resort Nishishinjuku Gochome Eki Tower",
+              "linkType": "access"
+            },
+            {
+              "id": "d14_s6",
+              "timeFrom": "19:15",
+              "timeTo": "20:45",
+              "locFrom": "Nishishinjuku",
+              "locTo": "Shinjuku",
+              "category": "meal",
+              "desc": "Relaxed Shinjuku dinner after Mt. Fuji excursion",
+              "placeName": "Shinjuku Dining",
+              "linkType": "food"
             }
           ]
         },
@@ -932,23 +1356,58 @@
           "timeSlots": [
             {
               "id": "d15_s1",
-              "time": "10:00",
-              "endTime": "14:00",
-              "cat": "sightseeing",
-              "title": "Hamarikyu / Rikugien Garden & Matcha Tea House",
-              "placeName": "Hamarikyu Gardens",
-              "linkType": "guide",
-              "linkId": "guide_tokyo"
+              "timeFrom": "10:00",
+              "timeTo": "12:15",
+              "locFrom": "Nishishinjuku",
+              "locTo": "Hamarikyu Gardens",
+              "category": "sightseeing",
+              "desc": "Hamarikyu tidal pond gardens & matcha tea at Nakajima-no-Ochaya teahouse",
+              "placeName": "Hamarikyu Gardens Tokyo",
+              "linkType": "guide"
             },
             {
               "id": "d15_s2",
-              "time": "17:30",
-              "endTime": "20:30",
-              "cat": "food",
-              "title": "Farewell Tokyo Dinner",
-              "placeName": "Shinjuku",
-              "linkType": "food",
-              "linkId": "food_tokyo_ramen"
+              "timeFrom": "12:30",
+              "timeTo": "13:45",
+              "locFrom": "Shiodome / Ginza",
+              "locTo": "Ginza",
+              "category": "meal",
+              "desc": "Ginza / Tsukiji sushi or tempura lunch",
+              "placeName": "Ginza Dining",
+              "linkType": "food"
+            },
+            {
+              "id": "d15_s3",
+              "timeFrom": "14:00",
+              "timeTo": "16:00",
+              "locFrom": "Ginza",
+              "locTo": "Rikugien Garden",
+              "category": "sightseeing",
+              "desc": "Rikugien Edo strolling garden or Imperial Palace East Gardens afternoon walk",
+              "placeName": "Rikugien Garden Tokyo",
+              "linkType": "guide"
+            },
+            {
+              "id": "d15_s4",
+              "timeFrom": "16:15",
+              "timeTo": "17:45",
+              "locFrom": "Ginza / Shinjuku",
+              "locTo": "Shinjuku",
+              "category": "shopping",
+              "desc": "Final Tokyo souvenir & tax-free shopping (matcha, sweets, skincare)",
+              "placeName": "Shinjuku Shopping",
+              "linkType": "shopping"
+            },
+            {
+              "id": "d15_s5",
+              "timeFrom": "18:15",
+              "timeTo": "20:30",
+              "locFrom": "Shinjuku / Ginza",
+              "locTo": "Tokyo",
+              "category": "meal",
+              "desc": "Farewell Tokyo celebration dinner (omakase / wagyu yakiniku)",
+              "placeName": "Tokyo Farewell Dinner",
+              "linkType": "food"
             }
           ]
         },
@@ -975,23 +1434,49 @@
           "timeSlots": [
             {
               "id": "d16_s1",
-              "time": "10:00",
-              "endTime": "12:00",
-              "cat": "transit",
-              "title": "Check-out Nishishinjuku APA & Keisei Access Express → NRT",
+              "timeFrom": "09:15",
+              "timeTo": "10:15",
+              "locFrom": "APA Nishishinjuku",
+              "locTo": "Nishishinjuku",
+              "category": "stay",
+              "desc": "Final luggage packing & check out APA Hotel Nishishinjuku Gochome Eki Tower",
+              "placeName": "APA Hotel & Resort Nishishinjuku Gochome Eki Tower",
+              "linkType": "hotel",
+              "linkId": "7"
+            },
+            {
+              "id": "d16_s2",
+              "timeFrom": "10:30",
+              "timeTo": "12:15",
+              "locFrom": "Nishishinjuku",
+              "locTo": "Narita Airport (NRT)",
+              "category": "travel",
+              "desc": "Toei Oedo / Keisei Access Express (or N-EX) transfer to Narita Airport",
               "placeName": "Narita International Airport",
               "linkType": "access",
               "linkId": "acc_keisei"
             },
             {
-              "id": "d16_s2",
-              "time": "13:00",
-              "endTime": "15:00",
-              "cat": "transit",
-              "title": "Duty-Free & Depart Tokyo → Singapore",
+              "id": "d16_s3",
+              "timeFrom": "12:30",
+              "timeTo": "13:45",
+              "locFrom": "Narita Airport",
+              "locTo": "NRT Duty-Free",
+              "category": "shopping",
+              "desc": "Check in bags, last-minute duty-free snacks & lounge relaxation",
+              "placeName": "Narita Airport Duty-Free",
+              "linkType": "shopping"
+            },
+            {
+              "id": "d16_s4",
+              "timeFrom": "14:00",
+              "timeTo": "15:30",
+              "locFrom": "Narita Airport",
+              "locTo": "Singapore (SIN)",
+              "category": "travel",
+              "desc": "Board return flight Tokyo → Singapore",
               "placeName": "Narita International Airport",
-              "linkType": "guide",
-              "linkId": "guide_tokyo"
+              "linkType": "access"
             }
           ]
         }
@@ -1524,33 +2009,50 @@
           "timeSlots": [
             {
               "id": "d1_s1",
-              "time": "17:05",
-              "endTime": "18:15",
-              "cat": "transit",
-              "title": "Land NRT (SQ12 First Class 1A) & Immigration",
-              "placeName": "Narita International Airport",
+              "timeFrom": "17:05",
+              "timeTo": "18:15",
+              "locFrom": "シンガポール",
+              "locTo": "成田空港 第1T",
+              "category": "travel",
+              "desc": "成田到着（SQ12 ファーストクラス 1A）・入国手続き＆ICカード準備",
+              "placeName": "成田国際空港",
               "linkType": "access",
               "linkId": "acc_keisei"
             },
             {
               "id": "d1_s2",
-              "time": "18:30",
-              "endTime": "19:50",
-              "cat": "transit",
-              "title": "Keisei Access Express → Suidobashi",
-              "placeName": "Suidobashi Station",
+              "timeFrom": "18:30",
+              "timeTo": "19:50",
+              "locFrom": "成田空港 第1T",
+              "locTo": "水道橋駅",
+              "category": "travel",
+              "desc": "京成アクセス特急 → 東日本橋 → 都営三田線で水道橋へ移動",
+              "placeName": "水道橋駅",
               "linkType": "access",
               "linkId": "acc_keisei"
             },
             {
               "id": "d1_s3",
-              "time": "20:00",
-              "endTime": "21:30",
-              "cat": "hotel",
-              "title": "Check-in APA Suidobashi & Light Dinner",
-              "placeName": "APA Hotel Suidobashi Ekimae",
+              "timeFrom": "20:00",
+              "timeTo": "20:30",
+              "locFrom": "水道橋駅",
+              "locTo": "アパホテル水道橋駅前",
+              "category": "stay",
+              "desc": "アパホテル〈水道橋駅前〉チェックイン・荷ほどき",
+              "placeName": "アパホテル〈水道橋駅前〉",
               "linkType": "hotel",
               "linkId": "0"
+            },
+            {
+              "id": "d1_s4",
+              "timeFrom": "20:35",
+              "timeTo": "21:45",
+              "locFrom": "水道橋",
+              "locTo": "水道橋",
+              "category": "meal",
+              "desc": "水道橋周辺で軽めの到着ディナー＆翌日の準備",
+              "placeName": "水道橋グルメ",
+              "linkType": "food"
             }
           ]
         },
@@ -1580,43 +2082,71 @@
           "timeSlots": [
             {
               "id": "d2_s1",
-              "time": "09:30",
-              "endTime": "12:30",
-              "cat": "sightseeing",
-              "title": "Sakura Jingū (Kawazu-zakura) & Setagaya Walk",
-              "placeName": "Sakura Jingū Shrine",
+              "timeFrom": "09:30",
+              "timeTo": "11:45",
+              "locFrom": "水道橋",
+              "locTo": "桜神宮",
+              "category": "sightseeing",
+              "desc": "世田谷・桜神宮の早咲き河津桜と季節限定御朱印＆周辺散策",
+              "placeName": "桜神宮",
               "linkType": "guide",
               "linkId": "guide_sakura_jingu"
             },
             {
               "id": "d2_s2",
-              "time": "13:00",
-              "endTime": "16:30",
-              "cat": "food",
-              "title": "Tokyo Lunch & Meiji Jingu Forest Stroll",
-              "placeName": "Meiji Jingu",
-              "linkType": "guide",
-              "linkId": "guide_tokyo"
+              "timeFrom": "12:00",
+              "timeTo": "13:15",
+              "locFrom": "桜新町",
+              "locTo": "原宿・表参道",
+              "category": "meal",
+              "desc": "原宿・表参道エリアで東京ランチ",
+              "placeName": "原宿・表参道",
+              "linkType": "food"
             },
             {
               "id": "d2_s3",
-              "time": "17:15",
-              "endTime": "20:55",
-              "cat": "transit",
-              "title": "Keikyu to HND → Skymark HND→FUK (18:55–20:55)",
-              "placeName": "Fukuoka Airport",
-              "linkType": "access",
-              "linkId": "acc_skymark"
+              "timeFrom": "13:30",
+              "timeTo": "16:00",
+              "locFrom": "原宿",
+              "locTo": "明治神宮",
+              "category": "sightseeing",
+              "desc": "明治神宮の杜・本殿参拝＆御苑散策",
+              "placeName": "明治神宮",
+              "linkType": "guide"
             },
             {
               "id": "d2_s4",
-              "time": "21:15",
-              "endTime": "22:30",
-              "cat": "food",
-              "title": "Check-in Hakata APA & Late-Night Hakata Issou Ramen",
-              "placeName": "Hakata Issou",
-              "linkType": "food",
-              "linkId": "food_hakata_issou"
+              "timeFrom": "16:45",
+              "timeTo": "20:55",
+              "locFrom": "品川・羽田",
+              "locTo": "福岡空港（FUK）",
+              "category": "travel",
+              "desc": "京急線で羽田第1Tへ → スカイマーク HND 18:55 → FUK 20:55 ＋ 地下鉄で博多へ",
+              "placeName": "羽田空港・福岡空港",
+              "linkType": "access"
+            },
+            {
+              "id": "d2_s5",
+              "timeFrom": "21:10",
+              "timeTo": "21:35",
+              "locFrom": "博多駅",
+              "locTo": "アパホテル博多駅東",
+              "category": "stay",
+              "desc": "アパホテル＆リゾート〈博多駅東〉チェックイン（2泊）",
+              "placeName": "アパホテル＆リゾート〈博多駅東〉",
+              "linkType": "hotel",
+              "linkId": "1"
+            },
+            {
+              "id": "d2_s6",
+              "timeFrom": "21:45",
+              "timeTo": "22:45",
+              "locFrom": "博多",
+              "locTo": "博多一双",
+              "category": "meal",
+              "desc": "深夜の濃厚泡系豚骨「博多一双 博多駅東本店」",
+              "placeName": "博多一双 博多駅東本店",
+              "linkType": "food"
             }
           ]
         },
@@ -1644,43 +2174,69 @@
           "timeSlots": [
             {
               "id": "d3_s1",
-              "time": "08:30",
-              "endTime": "09:30",
-              "cat": "transit",
-              "title": "JR Hakata → Fukuma + Nishitetsu Bus to Miyajidake",
-              "placeName": "Fukuma Station",
-              "linkType": "access",
-              "linkId": "acc_nishitetsu"
+              "timeFrom": "08:30",
+              "timeTo": "09:30",
+              "locFrom": "JR博多駅",
+              "locTo": "宮地嶽神社",
+              "category": "travel",
+              "desc": "JR鹿児島本線 博多→福間 ＋ 西鉄バスで宮地嶽神社へ",
+              "placeName": "宮地嶽神社",
+              "linkType": "access"
             },
             {
               "id": "d3_s2",
-              "time": "09:30",
-              "endTime": "12:00",
-              "cat": "sightseeing",
-              "title": "Miyajidake Paid-Seat Check-In, Oku-no-Miya 8 Shrines & Goshuin",
-              "placeName": "Miyajidake Shrine",
-              "linkType": "guide",
-              "linkId": "guide_miyajidake"
+              "timeFrom": "09:30",
+              "timeTo": "12:15",
+              "locFrom": "宮地嶽神社",
+              "locTo": "奥之宮八社",
+              "category": "sightseeing",
+              "desc": "有料観覧席受付・大注連縄・奥之宮八社めぐり＆金字見開き御朱印",
+              "placeName": "宮地嶽神社",
+              "linkType": "guide"
             },
             {
               "id": "d3_s3",
-              "time": "16:30",
-              "endTime": "18:30",
-              "cat": "sightseeing",
-              "title": "Hikari no Michi (Path of Light) 258.3° Sunset (18:09)",
-              "placeName": "Miyajidake Shrine",
-              "linkType": "guide",
-              "linkId": "guide_miyajidake"
+              "timeFrom": "12:30",
+              "timeTo": "14:00",
+              "locFrom": "宮地嶽参道",
+              "locTo": "福津海岸",
+              "category": "meal",
+              "desc": "名物松ヶ枝餅＆福津海岸沿いで海鮮ランチ・休憩",
+              "placeName": "福津海岸",
+              "linkType": "food"
             },
             {
               "id": "d3_s4",
-              "time": "19:30",
-              "endTime": "21:00",
-              "cat": "food",
-              "title": "Return to Hakata & Celebratory Dinner",
-              "placeName": "Hakata Station",
-              "linkType": "food",
-              "linkId": "food_hakata_issou"
+              "timeFrom": "15:30",
+              "timeTo": "18:30",
+              "locFrom": "宮地嶽参道",
+              "locTo": "宮地嶽神社大階段",
+              "category": "sightseeing",
+              "desc": "宮地嶽神社「光の道」258.3° 夕日鑑賞（日没18:09）",
+              "placeName": "宮地嶽神社 光の道",
+              "linkType": "guide"
+            },
+            {
+              "id": "d3_s5",
+              "timeFrom": "18:45",
+              "timeTo": "19:45",
+              "locFrom": "宮地嶽神社",
+              "locTo": "JR博多駅",
+              "category": "travel",
+              "desc": "西鉄バス＆JR福間駅から博多駅へ帰着",
+              "placeName": "JR博多駅",
+              "linkType": "access"
+            },
+            {
+              "id": "d3_s6",
+              "timeFrom": "20:00",
+              "timeTo": "21:30",
+              "locFrom": "博多",
+              "locTo": "博多",
+              "category": "meal",
+              "desc": "博多もつ鍋・焼き鳥でお祝いディナー",
+              "placeName": "博多グルメ",
+              "linkType": "food"
             }
           ]
         },
@@ -1708,43 +2264,81 @@
           "timeSlots": [
             {
               "id": "d4_s1",
-              "time": "08:30",
-              "endTime": "11:00",
-              "cat": "sightseeing",
-              "title": "Dazaifu Tenmangu Plum Blossoms & Umegae-mochi",
-              "placeName": "Dazaifu Tenmangu",
-              "linkType": "guide",
-              "linkId": "guide_dazaifu"
+              "timeFrom": "08:15",
+              "timeTo": "09:00",
+              "locFrom": "博多",
+              "locTo": "太宰府駅",
+              "category": "travel",
+              "desc": "博多アパチェックアウト・ロッカー預け＆西鉄電車で太宰府へ",
+              "placeName": "太宰府駅",
+              "linkType": "access"
             },
             {
               "id": "d4_s2",
-              "time": "11:15",
-              "endTime": "13:00",
-              "cat": "sightseeing",
-              "title": "Homangu Kamado Shrine (Mt. Homan Forest)",
-              "placeName": "Kamado Shrine",
-              "linkType": "guide",
-              "linkId": "guide_kamado"
+              "timeFrom": "09:00",
+              "timeTo": "11:00",
+              "locFrom": "太宰府駅",
+              "locTo": "太宰府天満宮",
+              "category": "sightseeing",
+              "desc": "太宰府天満宮の飛梅鑑賞＆焼きたて梅ヶ枝餅食べ歩き",
+              "placeName": "太宰府天満宮",
+              "linkType": "guide"
             },
             {
               "id": "d4_s3",
-              "time": "14:45",
-              "endTime": "16:25",
-              "cat": "transit",
-              "title": "Kyushu Shinkansen Sakura: Hakata → Kagoshima-Chuo",
-              "placeName": "Kagoshima-Chuo Station",
-              "linkType": "access",
-              "linkId": "acc_jr_pass"
+              "timeFrom": "11:15",
+              "timeTo": "12:50",
+              "locFrom": "太宰府",
+              "locTo": "宝満宮竈門神社",
+              "category": "sightseeing",
+              "desc": "まほろば号バスで宝満山麓の竈門神社参拝＆森の展望",
+              "placeName": "宝満宮竈門神社",
+              "linkType": "guide"
             },
             {
               "id": "d4_s4",
-              "time": "17:00",
-              "endTime": "20:00",
-              "cat": "food",
-              "title": "Check-in Kagoshima APA (3N) & Kurobuta Tonkatsu",
-              "placeName": "Kurokatsu-tei",
-              "linkType": "food",
-              "linkId": "food_kagoshima_kurobuta"
+              "timeFrom": "13:15",
+              "timeTo": "14:20",
+              "locFrom": "太宰府・博多",
+              "locTo": "博多駅",
+              "category": "meal",
+              "desc": "博多駅でランチ＆荷物ピックアップ・駅弁調達",
+              "placeName": "博多駅",
+              "linkType": "food"
+            },
+            {
+              "id": "d4_s5",
+              "timeFrom": "14:45",
+              "timeTo": "16:25",
+              "locFrom": "JR博多駅",
+              "locTo": "鹿児島中央駅",
+              "category": "travel",
+              "desc": "九州新幹線さくら：博多 → 鹿児島中央",
+              "placeName": "鹿児島中央駅",
+              "linkType": "access"
+            },
+            {
+              "id": "d4_s6",
+              "timeFrom": "16:45",
+              "timeTo": "17:30",
+              "locFrom": "鹿児島中央駅",
+              "locTo": "アパホテル鹿児島中央駅前",
+              "category": "stay",
+              "desc": "アパホテル〈鹿児島中央駅前〉チェックイン（3泊）",
+              "placeName": "アパホテル〈鹿児島中央駅前〉",
+              "linkType": "hotel",
+              "linkId": "2"
+            },
+            {
+              "id": "d4_s7",
+              "timeFrom": "18:00",
+              "timeTo": "19:45",
+              "locFrom": "鹿児島",
+              "locTo": "鹿児島",
+              "category": "meal",
+              "desc": "本場・鹿児島黒豚とんかつディナー",
+              "placeName": "鹿児島黒豚とんかつ",
+              "linkType": "food"
             }
           ]
         },
@@ -1772,33 +2366,69 @@
           "timeSlots": [
             {
               "id": "d5_s1",
-              "time": "09:00",
-              "endTime": "13:00",
-              "cat": "sightseeing",
-              "title": "Sakurajima Ferry, Lava Trail & Yunohira Observatory",
-              "placeName": "Sakurajima",
-              "linkType": "access",
-              "linkId": "acc_kagoshima_kotsu"
+              "timeFrom": "08:45",
+              "timeTo": "09:30",
+              "locFrom": "鹿児島中央",
+              "locTo": "桜島港",
+              "category": "travel",
+              "desc": "市電で水族館口へ＆桜島フェリー（15分）で錦江湾横断",
+              "placeName": "桜島フェリー",
+              "linkType": "access"
             },
             {
               "id": "d5_s2",
-              "time": "14:00",
-              "endTime": "17:00",
-              "cat": "sightseeing",
-              "title": "Sengan-en Volcanic Bay Garden & Iso Coast",
-              "placeName": "Sengan-en",
-              "linkType": "guide",
-              "linkId": "guide_senganen"
+              "timeFrom": "09:40",
+              "timeTo": "12:45",
+              "locFrom": "桜島港",
+              "locTo": "湯之平展望所",
+              "category": "sightseeing",
+              "desc": "サクラジマアイランドビュー周遊：溶岩なぎさ遊歩道・有村溶岩展望所・湯之平展望所",
+              "placeName": "桜島 湯之平展望所",
+              "linkType": "guide"
             },
             {
               "id": "d5_s3",
-              "time": "18:30",
-              "endTime": "20:30",
-              "cat": "food",
-              "title": "Kagoshima Local Dinner & Fugetsudo Sablé Pickup",
-              "placeName": "Kagoshima-Chuo",
-              "linkType": "food",
-              "linkId": "food_kagoshima_kurobuta"
+              "timeFrom": "13:00",
+              "timeTo": "14:15",
+              "locFrom": "桜島",
+              "locTo": "鹿児島市内",
+              "category": "meal",
+              "desc": "フェリー帰港＆鹿児島黒豚・地魚ランチ",
+              "placeName": "鹿児島ランチ",
+              "linkType": "food"
+            },
+            {
+              "id": "d5_s4",
+              "timeFrom": "14:30",
+              "timeTo": "17:00",
+              "locFrom": "鹿児島",
+              "locTo": "仙巌園",
+              "category": "sightseeing",
+              "desc": "島津家別邸・仙巌園＆磯海岸から桜島絶景鑑賞",
+              "placeName": "仙巌園",
+              "linkType": "guide"
+            },
+            {
+              "id": "d5_s5",
+              "timeFrom": "17:30",
+              "timeTo": "18:15",
+              "locFrom": "鹿児島中央",
+              "locTo": "風月堂・アミュプラザ",
+              "category": "shopping",
+              "desc": "風月堂さつまどりサブレ＆知覧茶お土産購入",
+              "placeName": "風月堂 鹿児島中央",
+              "linkType": "shopping"
+            },
+            {
+              "id": "d5_s6",
+              "timeFrom": "18:30",
+              "timeTo": "20:15",
+              "locFrom": "鹿児島",
+              "locTo": "鹿児島",
+              "category": "meal",
+              "desc": "黒豚しゃぶしゃぶ＆さつま揚げディナー",
+              "placeName": "鹿児島黒豚しゃぶしゃぶ",
+              "linkType": "food"
             }
           ]
         },
@@ -1826,43 +2456,69 @@
           "timeSlots": [
             {
               "id": "d6_s1",
-              "time": "08:30",
-              "endTime": "09:45",
-              "cat": "transit",
-              "title": "JR Kirishima → Kirishima-Jingu Stn + Local Bus",
-              "placeName": "Kirishima-Jingu Station",
-              "linkType": "guide",
-              "linkId": "guide_kirishima"
+              "timeFrom": "08:30",
+              "timeTo": "09:45",
+              "locFrom": "鹿児島中央",
+              "locTo": "霧島神宮",
+              "category": "travel",
+              "desc": "JR特急きりしま → 霧島神宮駅 ＋ 路線バスで霧島神宮へ",
+              "placeName": "霧島神宮駅",
+              "linkType": "access"
             },
             {
               "id": "d6_s2",
-              "time": "09:50",
-              "endTime": "12:30",
-              "cat": "sightseeing",
-              "title": "National Treasure Kirishima-Jingu & 2-Page Goshuin",
-              "placeName": "Kirishima-Jingu Shrine",
-              "linkType": "guide",
-              "linkId": "guide_kirishima"
+              "timeFrom": "09:50",
+              "timeTo": "12:15",
+              "locFrom": "霧島神宮",
+              "locTo": "霧島神宮",
+              "category": "sightseeing",
+              "desc": "国宝・霧島神宮参拝、ご神木鑑賞＆見開き御朱印拝受",
+              "placeName": "霧島神宮",
+              "linkType": "guide"
             },
             {
               "id": "d6_s3",
-              "time": "13:15",
-              "endTime": "15:30",
-              "cat": "sightseeing",
-              "title": "Maruo Falls & Optional Clear-Sky Takachiho-gawara",
-              "placeName": "Maruo Falls",
-              "linkType": "guide",
-              "linkId": "guide_kirishima_area"
+              "timeFrom": "12:20",
+              "timeTo": "13:15",
+              "locFrom": "霧島",
+              "locTo": "霧島",
+              "category": "meal",
+              "desc": "霧島手打ちそば・黒豚ランチ",
+              "placeName": "霧島そば",
+              "linkType": "food"
             },
             {
               "id": "d6_s4",
-              "time": "16:15",
-              "endTime": "17:45",
-              "cat": "transit",
-              "title": "Return JR Kirishima → Kagoshima APA",
-              "placeName": "Kagoshima-Chuo Station",
-              "linkType": "hotel",
-              "linkId": "2"
+              "timeFrom": "13:20",
+              "timeTo": "15:40",
+              "locFrom": "霧島神宮",
+              "locTo": "丸尾滝",
+              "category": "sightseeing",
+              "desc": "丸尾滝散策（温泉なし自然コース）＆晴天時は高千穂河原へ",
+              "placeName": "丸尾滝",
+              "linkType": "guide"
+            },
+            {
+              "id": "d6_s5",
+              "timeFrom": "16:15",
+              "timeTo": "17:45",
+              "locFrom": "霧島神宮",
+              "locTo": "鹿児島中央",
+              "category": "travel",
+              "desc": "路線バス＆JR特急きりしまで鹿児島アパへ帰着",
+              "placeName": "鹿児島中央駅",
+              "linkType": "access"
+            },
+            {
+              "id": "d6_s6",
+              "timeFrom": "18:30",
+              "timeTo": "20:00",
+              "locFrom": "鹿児島中央",
+              "locTo": "鹿児島",
+              "category": "meal",
+              "desc": "鹿児島中央駅周辺で鹿児島ラーメン・郷土居酒屋ディナー",
+              "placeName": "鹿児島中央グルメ",
+              "linkType": "food"
             }
           ]
         },
@@ -1889,33 +2545,60 @@
           "timeSlots": [
             {
               "id": "d7_s1",
-              "time": "11:22",
-              "endTime": "15:40",
-              "cat": "transit",
-              "title": "JR Kyushu '36+3' Friday Black Route (Car 5 Green Seat-Only)",
-              "placeName": "Osumi-Okawara Station",
-              "linkType": "access",
-              "linkId": "acc_jr36p3"
+              "timeFrom": "09:30",
+              "timeTo": "10:50",
+              "locFrom": "アパ鹿児島",
+              "locTo": "鹿児島中央駅",
+              "category": "stay",
+              "desc": "チェックアウト＆駅構内でコーヒー・軽食調達",
+              "placeName": "鹿児島中央駅",
+              "linkType": "hotel",
+              "linkId": "2"
             },
             {
               "id": "d7_s2",
-              "time": "16:00",
-              "endTime": "17:30",
-              "cat": "hotel",
-              "title": "Check-in APA Miyazaki Eki Tachibanadori (2N)",
-              "placeName": "APA Hotel Miyazaki Eki Tachibanadori",
+              "timeFrom": "11:22",
+              "timeTo": "15:40",
+              "locFrom": "鹿児島中央",
+              "locTo": "宮崎駅",
+              "category": "travel",
+              "desc": "JR九州D&S列車「36ぷらす3」金曜・黒の路（5号車グリーン席のみ）乗車",
+              "placeName": "JR九州 36ぷらす3",
+              "linkType": "access"
+            },
+            {
+              "id": "d7_s3",
+              "timeFrom": "15:55",
+              "timeTo": "16:45",
+              "locFrom": "宮崎駅",
+              "locTo": "アパ宮崎駅橘通",
+              "category": "stay",
+              "desc": "アパホテル〈宮崎駅橘通〉チェックイン（2泊）",
+              "placeName": "アパホテル〈宮崎駅橘通〉",
               "linkType": "hotel",
               "linkId": "3"
             },
             {
-              "id": "d7_s3",
-              "time": "18:00",
-              "endTime": "20:00",
-              "cat": "food",
-              "title": "Original Miyazaki Chicken Nanban at Ogura Honten",
-              "placeName": "Ogura Honten",
-              "linkType": "food",
-              "linkId": "food_miyazaki_nanban"
+              "id": "d7_s4",
+              "timeFrom": "17:00",
+              "timeTo": "17:50",
+              "locFrom": "宮崎駅",
+              "locTo": "アミュプラザみやざき",
+              "category": "shopping",
+              "desc": "宮崎マンゴーラングドシャ・日向夏お土産購入",
+              "placeName": "宮崎駅",
+              "linkType": "shopping"
+            },
+            {
+              "id": "d7_s5",
+              "timeFrom": "18:00",
+              "timeTo": "20:00",
+              "locFrom": "宮崎",
+              "locTo": "おぐら本店",
+              "category": "meal",
+              "desc": "元祖チキン南蛮「味のおぐら本店」ディナー",
+              "placeName": "おぐら本店 宮崎",
+              "linkType": "food"
             }
           ]
         },
@@ -1943,33 +2626,70 @@
           "timeSlots": [
             {
               "id": "d8_s1",
-              "time": "08:30",
-              "endTime": "11:30",
-              "cat": "sightseeing",
-              "title": "Aoshima Shrine & Devil's Washboard Coast",
-              "placeName": "Aoshima Shrine",
-              "linkType": "guide",
-              "linkId": "guide_aoshima"
+              "timeFrom": "08:30",
+              "timeTo": "09:15",
+              "locFrom": "宮崎駅",
+              "locTo": "青島",
+              "category": "travel",
+              "desc": "JR日南線・宮崎交通バスで青島海岸へ移動",
+              "placeName": "青島駅",
+              "linkType": "access"
             },
             {
               "id": "d8_s2",
-              "time": "12:15",
-              "endTime": "15:30",
-              "cat": "sightseeing",
-              "title": "Udo-Jingu Cliff-Cave Shrine, Undama & Rabbit Kirie Goshuin",
-              "placeName": "Udo-Jingu Shrine",
-              "linkType": "guide",
-              "linkId": "guide_udo"
+              "timeFrom": "09:15",
+              "timeTo": "11:30",
+              "locFrom": "青島",
+              "locTo": "青島神社",
+              "category": "sightseeing",
+              "desc": "亜熱帯植物に囲まれた青島神社＆鬼の洗濯板散策",
+              "placeName": "青島神社",
+              "linkType": "guide"
             },
             {
               "id": "d8_s3",
-              "time": "18:00",
-              "endTime": "19:30",
-              "cat": "hotel",
-              "title": "Ship Main Suitcase Miyazaki APA → Tokyo Nishishinjuku APA",
-              "placeName": "APA Hotel Miyazaki Eki Tachibanadori",
+              "timeFrom": "11:40",
+              "timeTo": "12:30",
+              "locFrom": "青島",
+              "locTo": "日南海岸",
+              "category": "meal",
+              "desc": "日南海岸沿いで新鮮カツオ・海鮮丼ランチ",
+              "placeName": "青島グルメ",
+              "linkType": "food"
+            },
+            {
+              "id": "d8_s4",
+              "timeFrom": "12:45",
+              "timeTo": "15:45",
+              "locFrom": "青島",
+              "locTo": "鵜戸神宮",
+              "category": "sightseeing",
+              "desc": "断崖洞窟の鵜戸神宮・運玉投げ＆うさぎ切り絵御朱印",
+              "placeName": "鵜戸神宮",
+              "linkType": "guide"
+            },
+            {
+              "id": "d8_s5",
+              "timeFrom": "16:00",
+              "timeTo": "17:30",
+              "locFrom": "鵜戸神宮",
+              "locTo": "アパ宮崎駅橘通",
+              "category": "stay",
+              "desc": "宮崎駅へ帰着＆大型スーツケースをヤマト宅急便で東京西新宿アパへ発送",
+              "placeName": "アパホテル〈宮崎駅橘通〉",
               "linkType": "hotel",
               "linkId": "3"
+            },
+            {
+              "id": "d8_s6",
+              "timeFrom": "18:30",
+              "timeTo": "20:15",
+              "locFrom": "宮崎",
+              "locTo": "橘通",
+              "category": "meal",
+              "desc": "宮崎名物・地鶏炭火焼ディナー",
+              "placeName": "宮崎地鶏炭火焼",
+              "linkType": "food"
             }
           ]
         },
@@ -1998,43 +2718,70 @@
           "timeSlots": [
             {
               "id": "d9_s1",
-              "time": "08:30",
-              "endTime": "10:55",
-              "cat": "transit",
-              "title": "Kagura Liner: Miyazaki → Takachiho Bus Center",
-              "placeName": "Takachiho Bus Center",
-              "linkType": "access",
-              "linkId": "acc_miyakoh"
+              "timeFrom": "08:30",
+              "timeTo": "10:55",
+              "locFrom": "宮崎駅",
+              "locTo": "高千穂バスセンター",
+              "category": "travel",
+              "desc": "宮崎アパチェックアウト＆特急バス「かぐらライナー」で高千穂へ",
+              "placeName": "高千穂バスセンター",
+              "linkType": "access"
             },
             {
               "id": "d9_s2",
-              "time": "11:15",
-              "endTime": "14:00",
-              "cat": "sightseeing",
-              "title": "Takachiho Gorge Rowboat (Manai Falls) & Rim Walk",
-              "placeName": "Takachiho Gorge",
-              "linkType": "guide",
-              "linkId": "guide_takachiho"
+              "timeFrom": "11:15",
+              "timeTo": "13:30",
+              "locFrom": "高千穂",
+              "locTo": "高千穂峡",
+              "category": "sightseeing",
+              "desc": "高千穂峡・真名井の滝貸しボート＆渓谷遊歩道散策",
+              "placeName": "高千穂峡",
+              "linkType": "guide"
             },
             {
               "id": "d9_s3",
-              "time": "14:15",
-              "endTime": "16:30",
-              "cat": "sightseeing",
-              "title": "Takachiho Shrine (+ Optional Taxi to Amano Iwato)",
-              "placeName": "Amano Iwato Shrine",
-              "linkType": "guide",
-              "linkId": "guide_amano_iwato"
+              "timeFrom": "13:35",
+              "timeTo": "14:25",
+              "locFrom": "高千穂峡",
+              "locTo": "高千穂",
+              "category": "meal",
+              "desc": "高千穂牛または流しそうめんランチ",
+              "placeName": "高千穂グルメ",
+              "linkType": "food"
             },
             {
               "id": "d9_s4",
-              "time": "16:57",
-              "endTime": "19:50",
-              "cat": "transit",
-              "title": "Takachiho-go Bus → Kumamoto Sakuramachi BT",
-              "placeName": "Sakuramachi Bus Terminal",
-              "linkType": "access",
-              "linkId": "acc_takachiho_bus"
+              "timeFrom": "14:30",
+              "timeTo": "16:30",
+              "locFrom": "高千穂",
+              "locTo": "高千穂神社",
+              "category": "sightseeing",
+              "desc": "高千穂神社参拝（希望時はタクシーで天岩戸神社へ）",
+              "placeName": "高千穂神社",
+              "linkType": "guide"
+            },
+            {
+              "id": "d9_s5",
+              "timeFrom": "16:57",
+              "timeTo": "19:50",
+              "locFrom": "高千穂バスセンター",
+              "locTo": "熊本桜町BT",
+              "category": "travel",
+              "desc": "特急バス「たかちほ号」16:57発 → 熊本桜町バスターミナル 19:50着",
+              "placeName": "熊本桜町バスターミナル",
+              "linkType": "access"
+            },
+            {
+              "id": "d9_s6",
+              "timeFrom": "20:00",
+              "timeTo": "21:15",
+              "locFrom": "桜町",
+              "locTo": "アパ熊本桜町",
+              "category": "stay",
+              "desc": "アパホテル〈熊本桜町バスターミナル南〉チェックイン＆熊本ラーメン",
+              "placeName": "アパホテル〈熊本桜町バスターミナル南〉",
+              "linkType": "hotel",
+              "linkId": "4"
             }
           ]
         },
@@ -2061,33 +2808,59 @@
           "timeSlots": [
             {
               "id": "d10_s1",
-              "time": "08:35",
-              "endTime": "11:15",
-              "cat": "transit",
-              "title": "Kyushu Odan Bus #3: Kumamoto → Kurokawa Onsen",
-              "placeName": "Kurokawa Onsen Bus Stop",
-              "linkType": "access",
-              "linkId": "acc_oudan_bus"
+              "timeFrom": "08:35",
+              "timeTo": "11:15",
+              "locFrom": "熊本桜町BT",
+              "locTo": "黒川温泉",
+              "category": "travel",
+              "desc": "チェックアウト＆九州横断バス3号（08:35発）で黒川温泉へ",
+              "placeName": "黒川温泉バス停",
+              "linkType": "access"
             },
             {
               "id": "d10_s2",
-              "time": "11:15",
-              "endTime": "15:00",
-              "cat": "sightseeing",
-              "title": "Kurokawa Village Stroll & Yamamizuki Shuttle Pickup",
-              "placeName": "Kurokawa Onsen",
-              "linkType": "guide",
-              "linkId": "guide_kurokawa"
+              "timeFrom": "11:25",
+              "timeTo": "13:00",
+              "locFrom": "黒川温泉",
+              "locTo": "黒川温泉街",
+              "category": "meal",
+              "desc": "黒川温泉街で地元そば・カフェランチ＆どら焼き食べ歩き",
+              "placeName": "黒川温泉街",
+              "linkType": "food"
             },
             {
               "id": "d10_s3",
-              "time": "15:00",
-              "endTime": "21:00",
-              "cat": "hotel",
-              "title": "Yamamizuki Type C Stream Bath, Kaiseki+Basashi & Yuakari Lanterns",
-              "placeName": "Yamamizuki",
-              "linkType": "guide",
-              "linkId": "guide_yamamizuki"
+              "timeFrom": "13:00",
+              "timeTo": "14:45",
+              "locFrom": "黒川温泉街",
+              "locTo": "黒川温泉",
+              "category": "sightseeing",
+              "desc": "温泉街散策・湯あかり竹灯籠スポット確認＆山みず木送迎ピックアップ",
+              "placeName": "黒川温泉",
+              "linkType": "guide"
+            },
+            {
+              "id": "d10_s4",
+              "timeFrom": "15:00",
+              "timeTo": "18:00",
+              "locFrom": "黒川温泉",
+              "locTo": "山みず木",
+              "category": "stay",
+              "desc": "15:00 山みず木（タイプC予約済）チェックイン＆渓流沿い露天風呂",
+              "placeName": "山みず木（黒川温泉）",
+              "linkType": "hotel",
+              "linkId": "5"
+            },
+            {
+              "id": "d10_s5",
+              "timeFrom": "18:15",
+              "timeTo": "21:00",
+              "locFrom": "山みず木",
+              "locTo": "山みず木",
+              "category": "meal",
+              "desc": "季節の会席料理＋熊本馬刺しディナー＆夜の湯あかり竹灯籠散策",
+              "placeName": "山みず木（黒川温泉）",
+              "linkType": "food"
             }
           ]
         },
@@ -2116,31 +2889,69 @@
           "timeSlots": [
             {
               "id": "d11_s1",
-              "time": "10:45",
-              "endTime": "11:33",
-              "cat": "transit",
-              "title": "Kyushu Odan Bus: Kurokawa → Aso Station",
-              "placeName": "Aso Station",
-              "linkType": "access",
-              "linkId": "acc_oudan_bus"
+              "timeFrom": "08:00",
+              "timeTo": "10:15",
+              "locFrom": "山みず木",
+              "locTo": "黒川温泉バス停",
+              "category": "stay",
+              "desc": "朝風呂＆旅館の和朝食後、送迎で黒川温泉バス停へ",
+              "placeName": "山みず木（黒川温泉）",
+              "linkType": "hotel",
+              "linkId": "5"
             },
             {
               "id": "d11_s2",
-              "time": "12:00",
-              "endTime": "16:00",
-              "cat": "sightseeing",
-              "title": "Mt. Aso Kusasenri Plateau, Volcano Museum & Nakadake Crater",
-              "placeName": "Mt. Aso",
-              "linkType": "guide",
-              "linkId": "guide_aso"
+              "timeFrom": "10:45",
+              "timeTo": "11:33",
+              "locFrom": "黒川温泉",
+              "locTo": "JR阿蘇駅",
+              "category": "travel",
+              "desc": "九州横断バス：黒川温泉（10:45）→ JR阿蘇駅（11:33）",
+              "placeName": "JR阿蘇駅",
+              "linkType": "access"
             },
             {
               "id": "d11_s3",
-              "time": "16:30",
-              "endTime": "18:30",
-              "cat": "transit",
-              "title": "JR Hohi Line / Bus → Kumamoto APA Sakuramachi",
-              "placeName": "Kumamoto",
+              "timeFrom": "11:50",
+              "timeTo": "13:00",
+              "locFrom": "阿蘇駅",
+              "locTo": "草千里ヶ浜",
+              "category": "meal",
+              "desc": "阿蘇火口線バスで草千里へ＆熊本名物あか牛丼ランチ",
+              "placeName": "草千里ヶ浜",
+              "linkType": "food"
+            },
+            {
+              "id": "d11_s4",
+              "timeFrom": "13:00",
+              "timeTo": "16:00",
+              "locFrom": "草千里",
+              "locTo": "阿蘇中岳火口",
+              "category": "sightseeing",
+              "desc": "草千里ヶ浜・阿蘇火山博物館＆中岳火口見学（噴火警戒レベル2確認）",
+              "placeName": "阿蘇中岳火口",
+              "linkType": "guide"
+            },
+            {
+              "id": "d11_s5",
+              "timeFrom": "16:30",
+              "timeTo": "18:30",
+              "locFrom": "JR阿蘇駅",
+              "locTo": "熊本桜町",
+              "category": "travel",
+              "desc": "JR豊肥本線・産交バスで熊本市街へ帰着",
+              "placeName": "熊本桜町",
+              "linkType": "access"
+            },
+            {
+              "id": "d11_s6",
+              "timeFrom": "18:45",
+              "timeTo": "20:30",
+              "locFrom": "桜町",
+              "locTo": "アパ熊本桜町",
+              "category": "stay",
+              "desc": "アパホテル〈熊本桜町バスターミナル南〉チェックイン＆熊本ディナー",
+              "placeName": "アパホテル〈熊本桜町バスターミナル南〉",
               "linkType": "hotel",
               "linkId": "6"
             }
@@ -2174,43 +2985,70 @@
           "timeSlots": [
             {
               "id": "d12_s1",
-              "time": "08:30",
-              "endTime": "10:30",
-              "cat": "transit",
-              "title": "JR Hohi → Tateno → Minamiaso Railway → Takamori Stn",
-              "placeName": "Takamori Station",
-              "linkType": "access",
-              "linkId": "acc_minamiaso"
+              "timeFrom": "08:30",
+              "timeTo": "10:30",
+              "locFrom": "熊本",
+              "locTo": "高森駅",
+              "category": "travel",
+              "desc": "チェックアウト＆JR豊肥線→立野→南阿蘇鉄道トロッコ区間→高森駅",
+              "placeName": "高森駅",
+              "linkType": "access"
             },
             {
               "id": "d12_s2",
-              "time": "10:45",
-              "endTime": "13:30",
-              "cat": "sightseeing",
-              "title": "Kamishikimi Kumanoimasu Shrine & Ugeto-iwa Rock Arch",
-              "placeName": "Kamishikimi Kumanoimasu Shrine",
-              "linkType": "guide",
-              "linkId": "guide_kamishikimi"
+              "timeFrom": "10:45",
+              "timeTo": "13:15",
+              "locFrom": "高森駅",
+              "locTo": "上色見熊野座神社",
+              "category": "sightseeing",
+              "desc": "苔むす灯籠参道の上色見熊野座神社＆穿戸岩（うげといわ）参拝",
+              "placeName": "上色見熊野座神社",
+              "linkType": "guide"
             },
             {
               "id": "d12_s3",
-              "time": "15:00",
-              "endTime": "16:03",
-              "cat": "transit",
-              "title": "Direct Sanko Takamori-go Bus (Last Bus) → Aso Kumamoto Airport (KMJ)",
-              "placeName": "Aso Kumamoto Airport",
-              "linkType": "access",
-              "linkId": "acc_takamori_bus"
+              "timeFrom": "13:20",
+              "timeTo": "14:40",
+              "locFrom": "高森",
+              "locTo": "高森",
+              "category": "meal",
+              "desc": "南阿蘇名物・囲炉裏炭火焼「高森田楽」ランチ",
+              "placeName": "高森田楽",
+              "linkType": "food"
             },
             {
               "id": "d12_s4",
-              "time": "20:25",
-              "endTime": "23:10",
-              "cat": "transit",
-              "title": "ANA KMJ→HND (20:25–22:00) + Keikyu/Oedo → Nishishinjuku APA",
-              "placeName": "APA Hotel & Resort Nishishinjuku Gochome Eki Tower",
-              "linkType": "access",
-              "linkId": "acc_ana_kmj"
+              "timeFrom": "15:00",
+              "timeTo": "16:03",
+              "locFrom": "高森",
+              "locTo": "阿蘇くまもと空港",
+              "category": "travel",
+              "desc": "産交直行バス「たかもり号」（15:00最終便）→ 阿蘇くまもと空港（KMJ）",
+              "placeName": "阿蘇くまもと空港",
+              "linkType": "access"
+            },
+            {
+              "id": "d12_s5",
+              "timeFrom": "17:30",
+              "timeTo": "23:10",
+              "locFrom": "熊本空港",
+              "locTo": "西新宿",
+              "category": "travel",
+              "desc": "空港ディナー後、ANA KMJ 20:25 → HND 22:00 ＋ 京急・大江戸線で西新宿へ",
+              "placeName": "羽田空港・西新宿",
+              "linkType": "access"
+            },
+            {
+              "id": "d12_s6",
+              "timeFrom": "23:15",
+              "timeTo": "23:45",
+              "locFrom": "西新宿",
+              "locTo": "アパ西新宿五丁目",
+              "category": "stay",
+              "desc": "アパホテル＆リゾート〈西新宿五丁目駅タワー〉チェックイン（4泊）・宅急便受取",
+              "placeName": "アパホテル＆リゾート〈西新宿五丁目駅タワー〉",
+              "linkType": "hotel",
+              "linkId": "7"
             }
           ]
         },
@@ -2237,23 +3075,58 @@
           "timeSlots": [
             {
               "id": "d13_s1",
-              "time": "09:30",
-              "endTime": "13:00",
-              "cat": "sightseeing",
-              "title": "Shinjuku Gyoen National Garden & Plum Groves",
-              "placeName": "Shinjuku Gyoen",
-              "linkType": "guide",
-              "linkId": "guide_tokyo"
+              "timeFrom": "09:30",
+              "timeTo": "12:30",
+              "locFrom": "西新宿",
+              "locTo": "新宿御苑",
+              "category": "sightseeing",
+              "desc": "新宿御苑の梅林・日本庭園をゆったり散策",
+              "placeName": "新宿御苑",
+              "linkType": "guide"
             },
             {
               "id": "d13_s2",
-              "time": "14:00",
-              "endTime": "18:00",
-              "cat": "sightseeing",
-              "title": "Nezu Shrine / Yanaka & Tokyo Nature Walk",
-              "placeName": "Nezu Shrine",
-              "linkType": "guide",
-              "linkId": "guide_tokyo"
+              "timeFrom": "12:45",
+              "timeTo": "13:50",
+              "locFrom": "新宿",
+              "locTo": "新宿・四谷",
+              "category": "meal",
+              "desc": "新宿・四谷エリアで東京ランチ",
+              "placeName": "新宿ランチ",
+              "linkType": "food"
+            },
+            {
+              "id": "d13_s3",
+              "timeFrom": "14:15",
+              "timeTo": "16:45",
+              "locFrom": "新宿",
+              "locTo": "根津神社・谷中銀座",
+              "category": "sightseeing",
+              "desc": "根津神社の千本鳥居＆下町レトロな谷中銀座散策",
+              "placeName": "根津神社",
+              "linkType": "guide"
+            },
+            {
+              "id": "d13_s4",
+              "timeFrom": "17:00",
+              "timeTo": "18:30",
+              "locFrom": "谷中・上野",
+              "locTo": "新宿",
+              "category": "shopping",
+              "desc": "カフェ休憩＆雑貨・和菓子ショッピング",
+              "placeName": "谷中銀座",
+              "linkType": "shopping"
+            },
+            {
+              "id": "d13_s5",
+              "timeFrom": "19:00",
+              "timeTo": "20:45",
+              "locFrom": "新宿",
+              "locTo": "西新宿",
+              "category": "meal",
+              "desc": "西新宿で寿司または居酒屋ディナー",
+              "placeName": "西新宿グルメ",
+              "linkType": "food"
             }
           ]
         },
@@ -2281,33 +3154,69 @@
           "timeSlots": [
             {
               "id": "d14_s1",
-              "time": "08:00",
-              "endTime": "10:15",
-              "cat": "transit",
-              "title": "JR Tokaido / Kodama: Tokyo → Shin-Fuji / Fujikawa",
-              "placeName": "Fujikawa",
-              "linkType": "access",
-              "linkId": "acc_jr_central"
+              "timeFrom": "08:00",
+              "timeTo": "10:15",
+              "locFrom": "東京駅",
+              "locTo": "富士川・新富士",
+              "category": "travel",
+              "desc": "JR東海道線・こだま新幹線で富士川へ（晴天振替OKの富士山日帰り）",
+              "placeName": "JR富士川駅",
+              "linkType": "access"
             },
             {
               "id": "d14_s2",
-              "time": "10:30",
-              "endTime": "15:30",
-              "cat": "sightseeing",
-              "title": "EXPASA Fujikawa Starbucks Mt. Fuji Deck & Miho Coast",
-              "placeName": "EXPASA Fujikawa",
-              "linkType": "guide",
-              "linkId": "guide_shizuoka"
+              "timeFrom": "10:25",
+              "timeTo": "11:45",
+              "locFrom": "富士川駅",
+              "locTo": "EXPASA富士川",
+              "category": "meal",
+              "desc": "EXPASA富士川スタバの富士山絶景テラスでモーニングコーヒー",
+              "placeName": "スターバックス EXPASA富士川",
+              "linkType": "food"
             },
             {
               "id": "d14_s3",
-              "time": "16:30",
-              "endTime": "18:45",
-              "cat": "transit",
-              "title": "Return to Tokyo Nishishinjuku APA",
-              "placeName": "Shinjuku",
-              "linkType": "access",
-              "linkId": "acc_jr_central"
+              "timeFrom": "12:15",
+              "timeTo": "14:30",
+              "locFrom": "富士川",
+              "locTo": "三保松原",
+              "category": "sightseeing",
+              "desc": "世界遺産・三保松原の松並木と海越しの富士山絶景",
+              "placeName": "三保松原",
+              "linkType": "guide"
+            },
+            {
+              "id": "d14_s4",
+              "timeFrom": "14:40",
+              "timeTo": "16:00",
+              "locFrom": "清水・静岡",
+              "locTo": "静岡駅",
+              "category": "meal",
+              "desc": "静岡海鮮丼または黒はんぺん・静岡おでんランチ",
+              "placeName": "静岡駅グルメ",
+              "linkType": "food"
+            },
+            {
+              "id": "d14_s5",
+              "timeFrom": "16:30",
+              "timeTo": "18:45",
+              "locFrom": "静岡",
+              "locTo": "西新宿",
+              "category": "travel",
+              "desc": "新幹線・JRで東京西新宿アパへ帰着",
+              "placeName": "アパホテル＆リゾート〈西新宿五丁目駅タワー〉",
+              "linkType": "access"
+            },
+            {
+              "id": "d14_s6",
+              "timeFrom": "19:15",
+              "timeTo": "20:45",
+              "locFrom": "西新宿",
+              "locTo": "新宿",
+              "category": "meal",
+              "desc": "富士山日帰り後の新宿ディナー",
+              "placeName": "新宿グルメ",
+              "linkType": "food"
             }
           ]
         },
@@ -2334,23 +3243,58 @@
           "timeSlots": [
             {
               "id": "d15_s1",
-              "time": "10:00",
-              "endTime": "14:00",
-              "cat": "sightseeing",
-              "title": "Hamarikyu / Rikugien Garden & Matcha Tea House",
-              "placeName": "Hamarikyu Gardens",
-              "linkType": "guide",
-              "linkId": "guide_tokyo"
+              "timeFrom": "10:00",
+              "timeTo": "12:15",
+              "locFrom": "西新宿",
+              "locTo": "浜離宮恩賜庭園",
+              "category": "sightseeing",
+              "desc": "浜離宮恩賜庭園＆中島の御茶屋で抹茶休憩",
+              "placeName": "浜離宮恩賜庭園",
+              "linkType": "guide"
             },
             {
               "id": "d15_s2",
-              "time": "17:30",
-              "endTime": "20:30",
-              "cat": "food",
-              "title": "Farewell Tokyo Dinner",
-              "placeName": "Shinjuku",
-              "linkType": "food",
-              "linkId": "food_tokyo_ramen"
+              "timeFrom": "12:30",
+              "timeTo": "13:45",
+              "locFrom": "汐留・銀座",
+              "locTo": "銀座",
+              "category": "meal",
+              "desc": "銀座・築地で寿司または天ぷらランチ",
+              "placeName": "銀座ランチ",
+              "linkType": "food"
+            },
+            {
+              "id": "d15_s3",
+              "timeFrom": "14:00",
+              "timeTo": "16:00",
+              "locFrom": "銀座",
+              "locTo": "六義園",
+              "category": "sightseeing",
+              "desc": "六義園または皇居東御苑で午後の庭園散策",
+              "placeName": "六義園",
+              "linkType": "guide"
+            },
+            {
+              "id": "d15_s4",
+              "timeFrom": "16:15",
+              "timeTo": "17:45",
+              "locFrom": "銀座・新宿",
+              "locTo": "新宿",
+              "category": "shopping",
+              "desc": "最終お土産＆免税ショッピング（抹茶・お菓子・コスメ）",
+              "placeName": "新宿ショッピング",
+              "linkType": "shopping"
+            },
+            {
+              "id": "d15_s5",
+              "timeFrom": "18:15",
+              "timeTo": "20:30",
+              "locFrom": "新宿・銀座",
+              "locTo": "東京",
+              "category": "meal",
+              "desc": "旅の締めくくり東京フェアウェルディナー",
+              "placeName": "東京ディナー",
+              "linkType": "food"
             }
           ]
         },
@@ -2377,23 +3321,49 @@
           "timeSlots": [
             {
               "id": "d16_s1",
-              "time": "10:00",
-              "endTime": "12:00",
-              "cat": "transit",
-              "title": "Check-out Nishishinjuku APA & Keisei Access Express → NRT",
-              "placeName": "Narita International Airport",
+              "timeFrom": "09:15",
+              "timeTo": "10:15",
+              "locFrom": "アパ西新宿五丁目",
+              "locTo": "西新宿",
+              "category": "stay",
+              "desc": "荷造り＆アパホテル＆リゾート〈西新宿五丁目駅タワー〉チェックアウト",
+              "placeName": "アパホテル＆リゾート〈西新宿五丁目駅タワー〉",
+              "linkType": "hotel",
+              "linkId": "7"
+            },
+            {
+              "id": "d16_s2",
+              "timeFrom": "10:30",
+              "timeTo": "12:15",
+              "locFrom": "西新宿",
+              "locTo": "成田空港（NRT）",
+              "category": "travel",
+              "desc": "都営大江戸線・京成アクセス特急（またはN-EX）で成田空港へ移動",
+              "placeName": "成田国際空港",
               "linkType": "access",
               "linkId": "acc_keisei"
             },
             {
-              "id": "d16_s2",
-              "time": "13:00",
-              "endTime": "15:00",
-              "cat": "transit",
-              "title": "Duty-Free & Depart Tokyo → Singapore",
-              "placeName": "Narita International Airport",
-              "linkType": "guide",
-              "linkId": "guide_tokyo"
+              "id": "d16_s3",
+              "timeFrom": "12:30",
+              "timeTo": "13:45",
+              "locFrom": "成田空港",
+              "locTo": "成田免税店",
+              "category": "shopping",
+              "desc": "チェックイン・免税お土産購入＆ラウンジで出発前休憩",
+              "placeName": "成田空港免税店",
+              "linkType": "shopping"
+            },
+            {
+              "id": "d16_s4",
+              "timeFrom": "14:00",
+              "timeTo": "15:30",
+              "locFrom": "成田空港",
+              "locTo": "シンガポール",
+              "category": "travel",
+              "desc": "東京 → シンガポール帰国便搭乗",
+              "placeName": "成田国際空港",
+              "linkType": "access"
             }
           ]
         }

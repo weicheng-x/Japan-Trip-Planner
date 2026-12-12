@@ -209,7 +209,7 @@ function run() {
   const presetExport = ctx.buildPresetExportPayload();
   assert.strictEqual(presetExport.envelope.schema, "jp-trip-planner-preset-v2");
   assert.strictEqual(presetExport.envelope.appVersion, ctx.APP_VERSION);
-  assert.strictEqual(ctx.APP_VERSION, "3.2.2");
+  assert.strictEqual(ctx.APP_VERSION, "3.2.3");
   const xlsx = ctx.buildExcelWorkbookPayload();
   assert(xlsx.bytes.length > 20000);
   assert.strictEqual(xlsx.bytes[0], 0x50);
@@ -756,7 +756,7 @@ function run() {
   assert.strictEqual(typeof ctx.fetchLiveFxRates, "function", "fetchLiveFxRates must be exposed");
   assert.strictEqual(typeof ctx.getCachedFxEntry, "function", "getCachedFxEntry must be exposed");
   assert.strictEqual(typeof ctx.refreshFxRate, "function", "refreshFxRate must be exposed");
-  assert.strictEqual(ctx.APP_VERSION, "3.2.2", "APP_VERSION must be 3.2.2");
+  assert.strictEqual(ctx.APP_VERSION, "3.2.3", "APP_VERSION must be 3.2.3");
   // Manual override marks mode as manual
   const fxInp = getEl("fxRateInput");
   fxInp.value = "118.50";
@@ -1089,7 +1089,7 @@ function run() {
 
   // 40. v3.1.0 UI Overhaul: Link Resolver, Master-Detail Timeline, Plan Modal, Budget Charts & Linked Presets
   {
-    assert.strictEqual(ctx.APP_VERSION, "3.2.2", "APP_VERSION must be 3.2.2");
+    assert.strictEqual(ctx.APP_VERSION, "3.2.3", "APP_VERSION must be 3.2.3");
     assert(ctx.buildGoogleMapsSearchUrl("Hoto Fudo", "Kawaguchiko").includes("google.com/maps/search/?api=1&query="), "Google Maps URL builder must produce valid search URL");
     assert.strictEqual(ctx.buildGoogleMapsSearchUrl("", ""), "", "Empty Google Maps query must return empty string");
     assert.strictEqual(ctx.computeSlotDurationMinutes({ timeFrom: "11:46", timeTo: "13:30" }), 104, "11:46-13:30 must be 104m");
@@ -1203,7 +1203,7 @@ function run() {
     assert.strictEqual(ctx.state.dataJa.days.length, 16);
     assert.strictEqual(ctx.state.fxRate, 124.66);
     assert.strictEqual(ctx.state.selectedPassId, "none");
-    assert.strictEqual(ctx.state._seededKyushuRev, 4, "Auto-refresh migration must stamp _seededKyushuRev = 4");
+    assert.strictEqual(ctx.state._seededKyushuRev, 5, "Auto-refresh migration must stamp _seededKyushuRev = 5");
 
     const totalHotelNights = ctx.state.dataEn.hotels.reduce((s, h) => s + h.nights, 0);
     const totalHotelJpy = ctx.state.dataEn.hotels.reduce((s, h) => s + h.totalJpy, 0);
@@ -1279,6 +1279,65 @@ function run() {
     assert(!/extreme points/i.test(ctx.state.customTitleEn || ""), "Migrated active title must not mention Extreme Points");
     assert(!ctx.state.savedCustomPresets.some(p => p.id === "userpreset_legacy_extreme_1"), "Legacy Extreme Points duplicate must be removed from savedCustomPresets");
     assert(!JSON.stringify(ctx.state.dataEn.days).match(/kozakibana|cape sata/i), "Migrated active days must not contain Kozakibana or Cape Sata");
+  }
+
+  // v3.2.3: Strict auto [Season] <Name> (N days) formatting + Detailed 16-day Kyushu slots + tokyoKobe11 hygiene
+  {
+    assert.strictEqual(
+      ctx.formatPresetLabel("[Winter] XXX (5 days)", "2027-02-20", 5, false),
+      "[Winter] [Winter] XXX (5 days) (5 days)",
+      "formatPresetLabel must wrap user input literally without stripping [Season] or (N days)"
+    );
+    assert.strictEqual(
+      ctx.formatPresetLabel("[Winter] XXX (5 days)", "2027-02-20", 6, false),
+      "[Winter] [Winter] XXX (5 days) (6 days)",
+      "formatPresetLabel must use actual day count (6 days) rather than user-typed (5 days)"
+    );
+
+    // Save a 6-day Winter trip with "[Winter] XXX (5 days)" and verify dropdown formatting
+    ctx.loadTripPreset("hokkaido7", { skipUndo: true, force: true });
+    ctx.state.startDate = "2027-02-20";
+    ctx.state.dataEn.days = ctx.state.dataEn.days.slice(0, 6);
+    ctx.state.dataJa.days = ctx.state.dataJa.days.slice(0, 6);
+    getEl("savePresetNameInput").value = "[Winter] XXX (5 days)";
+    ctx.confirmSaveAsNewPreset();
+    ctx.populatePresetSelectDropdown();
+    const selHtml = getEl("tripPresetSelect").innerHTML;
+    assert(
+      selHtml.includes("[Winter] [Winter] XXX (5 days) (6 days)"),
+      "Dropdown must render saved preset as [Winter] [Winter] XXX (5 days) (6 days)"
+    );
+
+    // Kyushu preset dropdown label & all 16 days have >= 4 canonical detailed slots (EN & JA)
+    assert(
+      selHtml.includes("[Winter] Kyushu Nature, Shrines &amp; 36+3 (16 days)"),
+      "Kyushu preset dropdown option must follow [Winter] <Name> (16 days)"
+    );
+    ctx.loadTripPreset("userpreset_kyushu_unique_feb2027_v2", { skipUndo: true, force: true });
+    const validCats = new Set(["travel", "meal", "sightseeing", "stay", "meet", "shopping", "other"]);
+    ["dataEn", "dataJa"].forEach(langKey => {
+      const days = ctx.state[langKey].days;
+      assert.strictEqual(days.length, 16, `${langKey} Kyushu must have 16 days`);
+      days.forEach((d, idx) => {
+        const slots = d.timeSlots || [];
+        assert(slots.length >= 4, `${langKey} Kyushu Day ${idx + 1} must have >= 4 detailed slots (got ${slots.length})`);
+        const cats = new Set();
+        slots.forEach(s => {
+          assert(s.timeFrom && s.timeTo && s.desc, `${langKey} Kyushu Day ${idx + 1} slot must have timeFrom, timeTo, desc`);
+          assert(validCats.has(s.category), `${langKey} Kyushu Day ${idx + 1} slot has invalid category: ${s.category}`);
+          cats.add(s.category);
+        });
+        assert(cats.size >= 2, `${langKey} Kyushu Day ${idx + 1} must have multiple distinct categories (not just sightseeing)`);
+      });
+    });
+
+    // tokyoKobe11 slots must never contain "undefined"
+    ctx.loadTripPreset("tokyoKobe11", { skipUndo: true, force: true });
+    const tkSlotsJson = JSON.stringify(ctx.state.dataEn.days.map(d => d.timeSlots));
+    assert(
+      !tkSlotsJson.includes("undefined"),
+      "tokyoKobe11 EN timeSlots must not contain undefined: " + tkSlotsJson.slice(Math.max(0, tkSlotsJson.indexOf("undefined") - 80), tkSlotsJson.indexOf("undefined") + 80)
+    );
   }
 
   console.log("ALL_UNIT_AND_AUDIT_TESTS_PASSED");

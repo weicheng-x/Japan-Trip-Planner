@@ -58,19 +58,20 @@
     const foodMeta = foodItem ? {
       placeName: foodItem.place || "",
       linkType: "food",
-      linkId: String(foodItem.id),
+      linkId: String(foodItem.id || ""),
       tabelogUrl: typeof window.resolveTabelogUrlForItem === "function" ? window.resolveTabelogUrlForItem(foodItem, isJa) : (foodItem.tabelogUrl || "")
     } : {};
+    const guideLoc = guideItem ? (guideItem.location || guideItem.loc || secondDest) : secondDest;
     const guideMeta = guideItem ? {
-      placeName: guideItem.location || secondDest,
+      placeName: guideLoc,
       linkType: "guide",
-      linkId: String(guideItem.id),
+      linkId: String(guideItem.id || ""),
       refUrl: guideItem.url || ""
     } : { placeName: secondDest };
     const travelMeta = accessItem ? {
       placeName: dest,
       linkType: "access",
-      linkId: String(accessItem.id),
+      linkId: String(accessItem.id || ""),
       refUrl: accessItem.url || ""
     } : { placeName: dest, linkType: "rail" };
 
@@ -100,19 +101,19 @@
       ];
     }
 
-    const sightDescJa = guideItem ? `${guideItem.location} 観光・散策` : `${secondDest}エリアの主要スポット観光・散策`;
-    const sightDescEn = guideItem ? `Explore ${guideItem.location}` : `Explore ${secondDest} highlights & scenic sights`;
+    const sightDescJa = guideItem ? `${guideLoc} 観光・散策` : `${secondDest}エリアの主要スポット観光・散策`;
+    const sightDescEn = guideItem ? `Explore ${guideLoc}` : `Explore ${secondDest} highlights & scenic sights`;
     const lunchDescJa = foodItem ? `${foodItem.dish}（${foodItem.place}）ランチ` : `${d.region || dest}のご当地グルメランチ・休憩`;
     const lunchDescEn = foodItem ? `${foodItem.dish} at ${foodItem.place}` : `Local specialty lunch & café break in ${d.region || dest}`;
 
     return isJa ? [
       Object.assign({ id: `slot_${d.day}_1`, timeFrom: "08:30", timeTo: "10:30", locFrom: origin, locTo: dest, category: "travel", desc: `移動：${firstLeg}` }, travelMeta),
-      Object.assign({ id: `slot_${d.day}_2`, timeFrom: "10:45", timeTo: "12:30", locFrom: dest, locTo: guideItem ? guideItem.location : secondDest, category: "sightseeing", desc: sightDescJa }, guideMeta),
+      Object.assign({ id: `slot_${d.day}_2`, timeFrom: "10:45", timeTo: "12:30", locFrom: dest, locTo: guideLoc, category: "sightseeing", desc: sightDescJa }, guideMeta),
       Object.assign({ id: `slot_${d.day}_3`, timeFrom: "12:30", timeTo: "14:00", locFrom: secondDest, locTo: foodItem ? foodItem.place : secondDest, category: "meal", desc: lunchDescJa }, foodMeta),
       Object.assign({ id: `slot_${d.day}_4`, timeFrom: "15:00", timeTo: "17:30", locFrom: secondDest, locTo: hotelName, category: "stay", desc: `お土産散策＆「${hotelName}」へ帰着・休憩` }, stayMeta)
     ] : [
       Object.assign({ id: `slot_${d.day}_1`, timeFrom: "08:30", timeTo: "10:30", locFrom: origin, locTo: dest, category: "travel", desc: `Transit: ${firstLeg}` }, travelMeta),
-      Object.assign({ id: `slot_${d.day}_2`, timeFrom: "10:45", timeTo: "12:30", locFrom: dest, locTo: guideItem ? guideItem.location : secondDest, category: "sightseeing", desc: sightDescEn }, guideMeta),
+      Object.assign({ id: `slot_${d.day}_2`, timeFrom: "10:45", timeTo: "12:30", locFrom: dest, locTo: guideLoc, category: "sightseeing", desc: sightDescEn }, guideMeta),
       Object.assign({ id: `slot_${d.day}_3`, timeFrom: "12:30", timeTo: "14:00", locFrom: secondDest, locTo: foodItem ? foodItem.place : secondDest, category: "meal", desc: lunchDescEn }, foodMeta),
       Object.assign({ id: `slot_${d.day}_4`, timeFrom: "15:00", timeTo: "17:30", locFrom: secondDest, locTo: hotelName, category: "stay", desc: `Afternoon shopping & return to ${hotelName}` }, stayMeta)
     ];
