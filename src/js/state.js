@@ -200,7 +200,7 @@ window.ensureSeededUserPresets = function() {
     }
     state._seededFeb2027 = true;
   }
-  const KYUSHU_SEED_REV = 2;
+  const KYUSHU_SEED_REV = 3;
   if ((!state._seededKyushuFeb2027 || (Number(state._seededKyushuRev) || 0) < KYUSHU_SEED_REV) && typeof window.buildUserKyushuFeb2027Preset === "function") {
     const freshKyushu = window.buildUserKyushuFeb2027Preset();
     const existingIdx = state.savedCustomPresets.findIndex(p => p.id === "userpreset_kyushu_unique_feb2027_v2");
@@ -279,11 +279,29 @@ window.switchTab = function(tabId, btnEl, opts) {
   document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
   const target = document.getElementById("tab-" + tabId);
   if (target) target.classList.add("active");
+  let activeBtn = btnEl;
   if (btnEl) {
     btnEl.classList.add("active");
   } else {
     const matchBtn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
-    if (matchBtn) matchBtn.classList.add("active");
+    if (matchBtn) {
+      matchBtn.classList.add("active");
+      activeBtn = matchBtn;
+    }
+  }
+  const tabList = typeof document !== "undefined" ? document.getElementById("navTabList") : null;
+  if (activeBtn && tabList && (Number(tabList.scrollWidth) || 0) > (Number(tabList.clientWidth) || 0) + 2) {
+    const btnLeft = Number(activeBtn.offsetLeft) || 0;
+    const btnW = Number(activeBtn.offsetWidth) || 0;
+    const cw = Number(tabList.clientWidth) || 0;
+    const sl = Number(tabList.scrollLeft) || 0;
+    let nextLeft = null;
+    if (btnLeft < sl + 16) nextLeft = Math.max(0, btnLeft - 16);
+    else if (btnLeft + btnW > sl + cw - 16) nextLeft = Math.max(0, btnLeft + btnW - cw + 16);
+    if (nextLeft !== null) {
+      if (typeof tabList.scrollTo === "function") tabList.scrollTo({ left: nextLeft, behavior: "smooth" });
+      else tabList.scrollLeft = nextLeft;
+    }
   }
   if (!(opts && opts.skipScroll) && typeof window.scrollTo === "function" && (window.scrollY || 0) > 220) {
     window.scrollTo({ top: 0, behavior: "smooth" });

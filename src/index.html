@@ -294,27 +294,32 @@
 </section>
 
 <div class="nav-wrapper">
-  <nav class="nav-bar">
-    <div class="tab-list" role="tablist">
-      <button type="button" class="tab-btn active" data-tab="overview" onclick="switchTab('overview', this)" id="tabBtnOverview">🗾 1. Overview & Map</button>
-      <button type="button" class="tab-btn" data-tab="itinerary" onclick="switchTab('itinerary', this)" id="tabBtnItinerary">🗓️ 2. Schedule</button>
-      <button type="button" class="tab-btn" data-tab="hotels" onclick="switchTab('hotels', this)" id="tabBtnHotels">🏨 3. Hotels & Stays</button>
-      <button type="button" class="tab-btn" data-tab="budget" onclick="switchTab('budget', this)" id="tabBtnBudget">💴 4. Budget & Analytics</button>
-      <button type="button" class="tab-btn" data-tab="rail" onclick="switchTab('rail', this)" id="tabBtnRail">🚄 5. Rail Pass & Transit</button>
-      <button type="button" class="tab-btn" data-tab="gourmet" onclick="switchTab('gourmet', this)" id="tabBtnGourmet">🍜 6. Gourmet</button>
-      <button type="button" class="tab-btn" data-tab="access" onclick="switchTab('access', this)" id="tabBtnAccess">🚌 7. Metro PDFs & Bus</button>
-      <button type="button" class="tab-btn" data-tab="guides" onclick="switchTab('guides', this)" id="tabBtnGuides">📖 8. Sightseeing Guides</button>
-      <button type="button" class="tab-btn" data-tab="shopping" onclick="switchTab('shopping', this)" id="tabBtnShopping">🛍️ 9. Shopping List</button>
+  <nav class="nav-bar" id="mainNavBar">
+    <div class="tab-list-viewport" id="navTabViewport">
+      <div class="tab-list" id="navTabList" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="overview" onclick="switchTab('overview', this)" id="tabBtnOverview">🗾 1. Overview & Map</button>
+        <button type="button" class="tab-btn" data-tab="itinerary" onclick="switchTab('itinerary', this)" id="tabBtnItinerary">🗓️ 2. Schedule</button>
+        <button type="button" class="tab-btn" data-tab="hotels" onclick="switchTab('hotels', this)" id="tabBtnHotels">🏨 3. Hotels & Stays</button>
+        <button type="button" class="tab-btn" data-tab="budget" onclick="switchTab('budget', this)" id="tabBtnBudget">💴 4. Budget & Analytics</button>
+        <button type="button" class="tab-btn" data-tab="rail" onclick="switchTab('rail', this)" id="tabBtnRail">🚄 5. Rail Pass & Transit</button>
+        <button type="button" class="tab-btn" data-tab="gourmet" onclick="switchTab('gourmet', this)" id="tabBtnGourmet">🍜 6. Gourmet</button>
+        <button type="button" class="tab-btn" data-tab="access" onclick="switchTab('access', this)" id="tabBtnAccess">🚌 7. Metro PDFs & Bus</button>
+        <button type="button" class="tab-btn" data-tab="guides" onclick="switchTab('guides', this)" id="tabBtnGuides">📖 8. Sightseeing Guides</button>
+        <button type="button" class="tab-btn" data-tab="shopping" onclick="switchTab('shopping', this)" id="tabBtnShopping">🛍️ 9. Shopping List</button>
+      </div>
     </div>
     <div class="action-bar">
       <button type="button" class="btn" id="btnMergeTransit" onclick="syncLocalTransitToBudget()" style="display:none;">⚡ Merge Transit</button>
       <button type="button" class="btn" id="btnUndo" onclick="undoLastChange()" style="display:none;">↩ Undo</button>
-      <button type="button" class="btn nav-more-btn" id="btnNavMoreActions" onclick="toggleNavMoreMenu(event)" aria-haspopup="true" aria-expanded="false" title="More actions">⋯</button>
+      <button type="button" class="btn nav-more-btn" id="btnNavMoreActions" onclick="toggleNavMoreMenu(event)" aria-haspopup="true" aria-expanded="false" title="More tabs & actions">⋯</button>
       <div class="action-bar-secondary" id="navMoreMenu">
-        <button type="button" class="btn" id="btnExportJson" onclick="closeNavMoreMenu();openShareExportModal()">📤 Export / Share</button>
-        <button type="button" class="btn" id="btnImportJson" onclick="closeNavMoreMenu();triggerImportPresetFile()">📥 Import</button>
-        <button type="button" class="btn" id="btnPrint" onclick="closeNavMoreMenu();printOrPdf()">🖨️ Print</button>
-        <button type="button" class="btn btn-danger" id="btnResetData" onclick="closeNavMoreMenu();confirmResetDefaultData()">↺ Reset</button>
+        <div class="nav-more-tabs-section" id="navMoreTabsSection"></div>
+        <div class="nav-more-actions-group" id="navMoreActionsGroup">
+          <button type="button" class="btn" id="btnExportJson" onclick="closeNavMoreMenu();openShareExportModal()">📤 Export / Share</button>
+          <button type="button" class="btn" id="btnImportJson" onclick="closeNavMoreMenu();triggerImportPresetFile()">📥 Import</button>
+          <button type="button" class="btn" id="btnPrint" onclick="closeNavMoreMenu();printOrPdf()">🖨️ Print</button>
+          <button type="button" class="btn btn-danger" id="btnResetData" onclick="closeNavMoreMenu();confirmResetDefaultData()">↺ Reset</button>
+        </div>
       </div>
     </div>
   </nav>

@@ -14,8 +14,8 @@ function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1440,
     height: 920,
-    minWidth: 1024,
-    minHeight: 700,
+    minWidth: 760,
+    minHeight: 680,
     show: !isSmokeTest,
     title: "JP Trip Planner",
     icon: path.join(__dirname, "icon.ico"),

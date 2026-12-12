@@ -1191,8 +1191,11 @@ function run() {
     const kyushuPath = path.join(rootDir, "itineraries", "Kyushu_Unique_16d_Feb2027.jptrip.json");
     const rawText = fs.readFileSync(kyushuPath, "utf8");
     assert(!rawText.includes("TODO_ANTIGRAVITY"), "Kyushu preset must contain zero TODO_ANTIGRAVITY placeholders");
-    ["Kozakibana", "Cape Sata", "Nankyu Ferry", "JAL Japan Explorer Pass", "Kumamoto Castle"].forEach(dropped => {
+    ["Kozakibana", "Cape Sata", "Nankyu Ferry", "Kumamoto Castle"].forEach(dropped => {
       assert(!rawText.includes(dropped), `Dropped destination/item must not appear in Kyushu preset: ${dropped}`);
+    });
+    ["08:35", "15:00", "3,500", "Level 2"].forEach(audited => {
+      assert(rawText.includes(audited), `Audited live finding must appear in Kyushu preset: ${audited}`);
     });
     const imp = ctx.applyImportedPresetText(rawText, { conflictMode: "overwrite" });
     assert(imp && imp.mode === "preset", "Kyushu preset must import cleanly");
@@ -1200,7 +1203,7 @@ function run() {
     assert.strictEqual(ctx.state.dataJa.days.length, 16);
     assert.strictEqual(ctx.state.fxRate, 124.66);
     assert.strictEqual(ctx.state.selectedPassId, "none");
-    assert.strictEqual(ctx.state._seededKyushuRev, 2, "Auto-refresh migration must stamp _seededKyushuRev = 2");
+    assert.strictEqual(ctx.state._seededKyushuRev, 3, "Auto-refresh migration must stamp _seededKyushuRev = 3");
 
     const totalHotelNights = ctx.state.dataEn.hotels.reduce((s, h) => s + h.nights, 0);
     const totalHotelJpy = ctx.state.dataEn.hotels.reduce((s, h) => s + h.totalJpy, 0);
@@ -1211,7 +1214,7 @@ function run() {
 
     const bSum = ctx.computeBudgetSummary();
     assert.strictEqual(bSum.shoppingGross, 12400, "Approved 7-item shoppingList must total ¥12,400");
-    assert.strictEqual(bSum.finalGrandTotalGroup, 508120, "Grand total must equal ¥508,120");
+    assert.strictEqual(bSum.finalGrandTotalGroup, 507050, "Grand total must equal ¥507,050");
 
     const railM = ctx.computeRailPassMetrics();
     assert.strictEqual(railM.passObj.id, "none", "Point-to-point beats JR Kyushu passes on Option 2 Improved");
@@ -1223,6 +1226,32 @@ function run() {
     ctx.setLanguage("ja");
     ctx.renderAll();
     ctx.setLanguage("en");
+  }
+
+  // Nav bar overflow menu (⋯) lists hidden tabs & toggles cleanly
+  {
+    const navBar = getEl("mainNavBar");
+    const tabList = getEl("navTabList");
+    navBar.clientWidth = 900;
+    tabList.clientWidth = 650;
+    tabList.scrollWidth = 1150;
+    tabList.scrollLeft = 0;
+    tabList.querySelectorAll = () => [
+      { dataset: { tab: "overview" }, textContent: "1. Overview", offsetLeft: 0, offsetWidth: 130 },
+      { dataset: { tab: "guides" }, textContent: "8. Sightseeing Guides", offsetLeft: 860, offsetWidth: 150 },
+      { dataset: { tab: "shopping" }, textContent: "9. Shopping List", offsetLeft: 1015, offsetWidth: 135 }
+    ];
+    ctx.updateNavBarLayout();
+    assert(navBar.classList.contains("compact-actions"), "Narrow nav bar must activate compact-actions");
+    assert(navBar.classList.contains("has-tab-overflow"), "Overflowing tab list must set has-tab-overflow");
+    assert(navBar.classList.contains("has-more-menu"), "Overflowing nav bar must show more menu button");
+    ctx.toggleNavMoreMenu();
+    assert(getEl("navMoreMenu").classList.contains("open"), "Clicking ⋯ must open navMoreMenu");
+    assert(getEl("navMoreTabsSection").innerHTML.includes("8. Sightseeing Guides"), "Overflow menu must include hidden Tab 8");
+    assert(getEl("navMoreTabsSection").innerHTML.includes("9. Shopping List"), "Overflow menu must include hidden Tab 9");
+    ctx.closeNavMoreMenu();
+    assert(!getEl("navMoreMenu").classList.contains("open"), "closeNavMoreMenu must close navMoreMenu");
+    delete tabList.querySelectorAll;
   }
 
   console.log("ALL_UNIT_AND_AUDIT_TESTS_PASSED");
