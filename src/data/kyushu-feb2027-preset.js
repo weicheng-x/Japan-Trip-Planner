@@ -236,7 +236,7 @@
           "JR Kagoshima Line Hakata ↔ Fukuma (¥840 RT)",
           "Nishitetsu Bus Fukuma ↔ Miyajidake (¥400 RT)"
         ],
-        "tip": "Arrive by 09:30 AM for ¥6,000 paid-seat check-in, claim Path of Light goshuincho + gold-ink 2-page spread, and enjoy Miyajihama beach before 18:09 sunset.",
+        "tip": "On-site check-in window is 09:30–16:00 JST at General Info (not a hard 09:30 cutoff); return to waiting room by 16:15 for 16:30 ceremony before 18:09 sunset.",
         "timeSlots": [
           {
             "id": "d3_s1",
@@ -300,7 +300,7 @@
           "Nishitetsu Rail/Bus Hakata ↔ Dazaifu + Mahoroba Bus to Kamado Shrine (¥1,520)",
           "Kyushu Shinkansen Sakura Hakata → Kagoshima-Chuo (¥11,130)"
         ],
-        "tip": "Leave suitcase at Hakata APA until afternoon. Dazaifu plum trees peak late Feb; Kamado Shrine on Mt. Homan is 10 min up by Mahoroba bus.",
+        "tip": "Leave suitcase at Hakata APA until afternoon. Dazaifu plum trees peak late Feb; Kamado Shrine is 10 min up by Mahoroba bus. Shinkansen pre-app opens Sat Jan 16 09:00 SGT (general Jan 23).",
         "timeSlots": [
           {
             "id": "d4_s1",
@@ -470,18 +470,18 @@
         "routeJp": "Day 7: JR Kyushu '36+3' Friday Black Route → Miyazaki",
         "routeEn": "Flagship Car 5 Green Seat-Only (11:22–15:40) + Osumi-Okawara Stop",
         "stay": 16500,
-        "travelBase": 7960,
+        "travelBase": 7630,
         "travelActualAdd": 0,
         "fun": 9000,
         "hotel": "APA Hotel Miyazaki Eki Tachibanadori",
         "hotelUrl": "https://www.apahotel.com/hotel/kyushu-okinawa/miyazaki/miyazakieki-tachibanadori/",
-        "jrOnly": 7960,
-        "totalAllLegs": 7960,
+        "jrOnly": 7630,
+        "totalAllLegs": 7630,
         "passCovered": false,
         "legs": [
-          "JR Kyushu '36+3' Friday Black Route Car 5 Green Seat-Only: 11:22 Kagoshima-Chuo → 15:40 Miyazaki (¥7,960)"
+          "JR Kyushu '36+3' Friday Black Route Car 5 Green Seat-Only (30 seats): 11:22 Kagoshima-Chuo → 15:40 Miyazaki (¥7,630)"
         ],
-        "tip": "Sept 2026 renovation made Car 5 the sole seat-only car. Verify Feb 26, 2027 calendar on Dec 16, 2026; book Jan 26, 2027 10:00 JST. Fallback: JR Kirishima (~¥4,170).",
+        "tip": "Car 5 has 30 seats (sole seat-only car). Verify Feb 26 calendar Dec 16 10:00 SGT; pre-app Tue Jan 19 09:00 SGT; general sale Tue Jan 26 09:00 SGT. Optional: pre-order Friday 'Kareigawa' ekiben. Fallback: JR Kirishima.",
         "timeSlots": [
           {
             "id": "d7_s1",
@@ -523,19 +523,19 @@
         "routeJp": "Day 8: Nichinan Coast — Aoshima Shrine & Udo-Jingu Cave Shrine",
         "routeEn": "Devil's Washboard, Pacific Cliff Cave & Single Suitcase Forward to Tokyo",
         "stay": 16500,
-        "travelBase": 5000,
+        "travelBase": 4500,
         "travelActualAdd": 0,
         "fun": 8500,
         "hotel": "APA Hotel Miyazaki Eki Tachibanadori",
         "hotelUrl": "https://www.apahotel.com/hotel/kyushu-okinawa/miyazaki/miyazakieki-tachibanadori/",
         "jrOnly": 0,
-        "totalAllLegs": 5000,
+        "totalAllLegs": 4500,
         "passCovered": false,
         "legs": [
-          "Miyazaki Kotsu 1-Day Bus Pass (¥2,500)",
-          "Yamato Takkyubin Suitcase Forward: Miyazaki APA → Tokyo Nishishinjuku APA (¥2,500)"
+          "Digital Visit Miyazaki Bus Pass via my route / Klook / KKday (¥2,000 — saves ¥500 vs paper)",
+          "Yamato Takkyubin Suitcase Forward: Miyazaki APA → Tokyo Nishishinjuku APA (¥2,500, 2-day transit)"
         ],
-        "tip": "Umisachi Yamasachi is suspended Dec 2026–Spring 2027; use Miyazaki Kotsu coastal bus. Ship main suitcase to Tokyo APA tonight so Days 9–12 are daypack-only!",
+        "tip": "Umisachi Yamasachi is suspended Dec 2026–Spring 2027. Yamato 2-day transit (翌々日) arrives Tokyo by Tue Mar 2 even if dispatched Sun Feb 28.",
         "timeSlots": [
           {
             "id": "d8_s1",
@@ -577,20 +577,20 @@
         "routeJp": "Day 9: Kagura Liner → Takachiho Gorge → Takachiho-go → Kumamoto",
         "routeEn": "08:30 Express Bus, Manai Falls Rowboat & 16:57 Bus to Kumamoto",
         "stay": 10500,
-        "travelBase": 6900,
+        "travelBase": 6600,
         "travelActualAdd": 0,
         "fun": 11500,
         "hotel": "APA Hotel Kumamoto Sakuramachi Bus Terminal Minami",
         "hotelUrl": "https://www.apahotel.com/hotel/kyushu-okinawa/kumamoto/kumamoto-nichigin/",
         "jrOnly": 0,
-        "totalAllLegs": 6900,
+        "totalAllLegs": 6600,
         "passCovered": false,
         "legs": [
-          "Kagura Liner Miyazaki 08:30 → Takachiho BC 10:55 (¥3,800)",
+          "Kagura Liner Miyazaki 08:30 → Takachiho BC 10:55 (¥3,500, 36 seats w/ toilet & USB)",
           "Takachiho local taxi/shuttle (¥500)",
-          "Takachiho-go 16:57 → Kumamoto Sakuramachi BT 19:50 (¥2,600)"
+          "Takachiho-go 16:57 → Kumamoto Sakuramachi BT 19:50 (¥2,600, ONLY afternoon bus)"
         ],
-        "tip": "Pre-book Takachiho rowboat 2 weeks ahead (Feb 14, 09:00 JST). Optional taxi dash to Amano Iwato Shrine only if pacing allows before 16:57 bus.",
+        "tip": "Sun Feb 28 is a Full Advance-Reservation Day (完全予約制日 — ZERO walk-ups!). Book boat Sun Feb 14 08:00 SGT on eipro.jp (¥5,100, 3D Secure, 15-min timer, sliding cancel fees 20% at 6d → 100% at 2d).",
         "timeSlots": [
           {
             "id": "d9_s1",
@@ -651,16 +651,16 @@
         "totalAllLegs": 2800,
         "passCovered": false,
         "legs": [
-          "Kyushu Odan Bus Kumamoto Sakuramachi BT → Kurokawa Onsen (¥2,800)"
+          "Kyushu Odan Bus #3: 08:35 Kumamoto Sakuramachi BT [Stop 6] → 11:15 Kurokawa Onsen (¥2,800, book 2 mo prior Jan 1 on J-Bus)"
         ],
-        "tip": "CONFIRMED BOOKING (¥67,650, Type C + basashi). Reserve Yamamizuki pickup (10:30–17:00) & drop-off (09:00–16:00) in advance; old village loop shuttle ended May 2022.",
+        "tip": "CONFIRMED BOOKING (¥67,650, Type C + basashi). 08:35→11:15 bus fits Yamamizuki pickup (10:30–17:00) cleanly; reserve pickup/drop-off in advance.",
         "timeSlots": [
           {
             "id": "d10_s1",
-            "time": "08:05",
-            "endTime": "10:55",
+            "time": "08:35",
+            "endTime": "11:15",
             "cat": "transit",
-            "title": "Kyushu Odan Bus: Kumamoto → Kurokawa Onsen",
+            "title": "Kyushu Odan Bus #3: Kumamoto → Kurokawa Onsen",
             "placeName": "Kurokawa Onsen Bus Stop",
             "linkType": "access",
             "linkId": "acc_oudan_bus"
@@ -704,11 +704,11 @@
         "totalAllLegs": 5250,
         "passCovered": false,
         "legs": [
-          "Kyushu Odan Bus 10:45 Kurokawa → 11:33 Aso Stn (¥1,500)",
-          "Sanko Aso Kako Line RT (¥1,400)",
+          "Kyushu Odan Bus #2: 10:45 Kurokawa → 11:33 Aso Stn (¥1,500, book 2 mo prior Jan 2 on J-Bus)",
+          "Sanko Aso Tozan Line RT (¥1,400, non-reserved)",
           "JR Hohi Line / Bus Aso → Kumamoto (¥2,350)"
         ],
-        "tip": "Check live Nakadake Crater gas alert before boarding Aso Kako Line. Use Aso Stn lockers for your daypack.",
+        "tip": "ALERT: Mt. Aso is at Volcanic Alert Level 2 (1km crater zone closed since Sept 1, 2026); Sanjo Square, Kusasenri & Volcano Museum remain open. Check aso-volcano.jp morning of Mar 2.",
         "timeSlots": [
           {
             "id": "d11_s1",
@@ -750,23 +750,23 @@
         "routeJp": "Day 12: Kamishikimi Kumanoimasu Shrine → Takamori-go → KMJ→HND",
         "routeEn": "Minami-Aso Mossy Lantern Shrine & Evening Flight to Tokyo",
         "stay": 16700,
-        "travelBase": 20460,
+        "travelBase": 20520,
         "travelActualAdd": 0,
         "fun": 7000,
         "hotel": "APA Hotel & Resort Nishishinjuku Gochome Eki Tower",
         "hotelUrl": "https://www.apahotel.com/resort/nishishinjuku-gochome-ekimae-tower/",
         "jrOnly": 760,
-        "totalAllLegs": 5460,
+        "totalAllLegs": 5520,
         "passCovered": false,
         "legs": [
           "JR Hohi Line Kumamoto → Tateno (¥760)",
-          "Minamiaso Railway Tateno → Takamori (¥490)",
-          "Takamori Stn ↔ Kamishikimi Shrine Taxi RT (¥2,000)",
-          "Sanko Takamori-go Bus Takamori → KMJ Airport (¥1,500)",
+          "Minamiaso Railway Tateno → Takamori (¥550, post-Oct 2026 fare)",
+          "Takamori Stn ↔ Kamishikimi Shrine Taxi RT (¥2,000; 14:08 Town Bus loops via Kyukamura)",
+          "Sanko Takamori-go Bus 15:00 Takamori Stn → 16:03 KMJ Airport (¥1,500, non-reserved, LAST of 3/day)",
           "ANA Super Value KMJ ~20:25 → HND ~22:00 (¥15,000, 20kg bag)",
-          "Keikyu + Toei Oedo HND → Nishishinjuku-gochome (¥710)"
+          "Keikyu + Toei Oedo HND → Nishishinjuku-gochome (¥710; last weekday train 23:29 JST → 00:38)"
         ],
-        "tip": "Drop daypack at Takamori Stn locker / Tourism Org. Direct Takamori-go bus reaches KMJ cleanly before ~20:25 ANA flight. Mt. Aso crater fallback only if closed Mar 2.",
+        "tip": "15:00 Takamori-go (→16:03 KMJ) is the LAST non-reserved airport bus (sole bus backup: reserved 18:16 Takachiho-go → 19:05 KMJ). Take a ~¥1,000 taxi back from Kamishikimi Shrine so you don't cut it tight.",
         "timeSlots": [
           {
             "id": "d12_s1",
@@ -790,10 +790,10 @@
           },
           {
             "id": "d12_s3",
-            "time": "15:30",
-            "endTime": "17:00",
+            "time": "15:00",
+            "endTime": "16:03",
             "cat": "transit",
-            "title": "Direct Sanko Takamori-go Bus → Aso Kumamoto Airport (KMJ)",
+            "title": "Direct Sanko Takamori-go Bus (Last Bus) → Aso Kumamoto Airport (KMJ)",
             "placeName": "Aso Kumamoto Airport",
             "linkType": "access",
             "linkId": "acc_takamori_bus"
@@ -969,7 +969,7 @@
         "legs": [
           "Toei Oedo + Keisei Access Express → Narita Airport (¥2,210)"
         ],
-        "tip": "RAIL PASS VERDICT: Point-to-point (selectedPassId: none) saves ¥3,120–¥7,190 vs JR Kyushu 3d/5d/7d passes. Fun budget includes ¥3,000 International Tourist Tax. All-in Grand Total: ¥508,120 (S$4,076.05 @ 124.66).",
+        "tip": "RAIL PASS VERDICT: Point-to-point (selectedPassId: none) saves ¥3,450–¥7,520 vs JR Kyushu 3d/5d/7d passes. Fun budget includes ¥3,000 International Tourist Tax. All-in Grand Total: ¥507,050 (S$4,067.46 @ 124.66).",
         "timeSlots": [
           {
             "id": "d16_s1",
@@ -1212,15 +1212,15 @@
         "region": "Miyazaki",
         "name": "JR Kyushu '36+3' Friday Black Route",
         "type": "D&S Train",
-        "desc": "11:22 Kagoshima-Chuo → Osumi-Okawara → 15:40 Miyazaki. Car 5 Green Seat-Only (~¥7,960). Verify Feb 26, 2027 on Dec 16, 2026; book Jan 26, 2027 10:00 JST.",
-        "url": "https://www.jrkyushu.co.jp/english/train/36plus3.html"
+        "desc": "11:22 Kagoshima-Chuo → Osumi-Okawara → 15:40 Miyazaki. Car 5 Green Seat-Only (30 seats, ~¥7,630). Dec 16, 2026 10:00 SGT/11:00 JST calendar drop; Jan 19 09:00 SGT pre-app; Jan 26 09:00 SGT general sale.",
+        "url": "https://www.jrkyushu-36plus3.jp/api/uploads/26120201.pdf"
       },
       {
         "id": "acc_jr_pass",
         "region": "Kyushu",
         "name": "JR Kyushu Official Rail Pass Portal",
         "type": "Reference",
-        "desc": "Point-to-point beats All Kyushu 3d/5d/7d passes by ¥3,120–¥7,190 on this route (selectedPassId: none).",
+        "desc": "Point-to-point beats All Kyushu 3d/5d/7d passes by ¥3,450–¥7,520 on this route (selectedPassId: none).",
         "url": "https://www.jrkyushu.co.jp/english/railpass/railpass.html"
       },
       {
@@ -1228,15 +1228,15 @@
         "region": "Miyazaki",
         "name": "Miyazaki Kotsu (Nichinan & Kagura Liner)",
         "type": "Bus",
-        "desc": "Nichinan Coast 1-Day Pass (Aoshima/Udo) & Sun 08:30 Kagura Liner (Dec 12, 2026 – Mar 28, 2027).",
-        "url": "https://www.miyakoh.co.jp/"
+        "desc": "Digital Visit Miyazaki Bus Pass (¥2,000 via my route/Klook/KKday vs ¥2,500 paper) & Sun 08:30 Kagura Liner (¥3,500, 36 seats, launched Nov 19, 2026 15:00 JST on Highwaybus.com).",
+        "url": "https://www.miyakoh.co.jp/news/2026/11/1212-3.html"
       },
       {
         "id": "acc_takachiho_bus",
         "region": "Takachiho",
         "name": "Sanko Bus 'Takachiho-go' (Takachiho → Kumamoto)",
         "type": "Highway Bus",
-        "desc": "16:57 Takachiho BC → 19:50 Kumamoto Sakuramachi BT (¥2,600, advance seat reservation required).",
+        "desc": "16:57 Takachiho BC → 19:50 Kumamoto Sakuramachi BT (ONLY afternoon bus; 1 mo prior = Thu Jan 28, 2027 on Highwaybus.com; Nov 1, 2026 fare rev.).",
         "url": "https://www.sankobus.jp/bus/takachiho/"
       },
       {
@@ -1244,15 +1244,15 @@
         "region": "Kurokawa Onsen",
         "name": "Sanko Bus 'Kyushu Odan Bus' (Kumamoto ↔ Kurokawa ↔ Aso)",
         "type": "Highway Bus",
-        "desc": "Day 10 Kumamoto→Kurokawa (¥2,800) & Day 11 10:45 Kurokawa→11:33 Aso Stn (¥1,500).",
-        "url": "https://www.sankobus.jp/bus/oudan/"
+        "desc": "2 MONTHS prior on J-Bus (発車オーライネット, NOT Highwaybus.com!): Fri Jan 1 for Mar 1 (08:35→11:15, ¥2,800) & Sat Jan 2 for Mar 2 (10:45→11:33, ¥1,500). Use unique password (Oct 15, 2026 breach notice).",
+        "url": "https://www.sankobus.jp/bus/kosoku-reserve/"
       },
       {
         "id": "acc_aso_bus",
         "region": "Kumamoto",
-        "name": "Sanko Bus Mt. Aso Kako Line (Aso Stn ↔ Crater)",
+        "name": "Sanko Bus Mt. Aso Kako Line (Aso Stn ↔ Sanjo)",
         "type": "Mountain Bus",
-        "desc": "Aso Stn → Kusasenri → Aso Sanjo Terminal (check live volcanic alert level before boarding).",
+        "desc": "Non-reserved (9–10x/day). Alert Level 2 active since Sept 1, 2026 (1km crater zone closed; Sanjo Square, Kusasenri & Volcano Museum open).",
         "url": "https://www.sankobus.jp/bus/asosen/"
       },
       {
@@ -1260,7 +1260,7 @@
         "region": "Kumamoto",
         "name": "Minamiaso Railway (Tateno ↔ Takamori)",
         "type": "Local Rail",
-        "desc": "Scenic caldera railway to Takamori Stn for Kamishikimi Kumanoimasu Shrine.",
+        "desc": "Scenic caldera railway to Takamori Stn (¥550 post-Oct 1, 2026 fare hike; Mar 13, 2027 timetable change is after Mar 3).",
         "url": "https://www.mt-torokko.com/"
       },
       {
@@ -1268,7 +1268,7 @@
         "region": "Kumamoto",
         "name": "Sanko Bus 'Takamori-go' (Takamori → KMJ Airport)",
         "type": "Airport Bus",
-        "desc": "Direct afternoon bus from Takamori Chuo to Aso Kumamoto Airport (KMJ, ¥1,500).",
+        "desc": "Non-reserved (first-come-first-served), ONLY 3/day from Takamori Stn: 05:45, 08:30, 15:00 → 16:03 KMJ (¥1,500). Sole bus backup: reserved 18:16 Takachiho-go → 19:05 KMJ.",
         "url": "https://www.sankobus.jp/bus/takamori/"
       },
       {
@@ -1276,7 +1276,7 @@
         "region": "Tokyo",
         "name": "ANA Super Value (KMJ → HND) & Keikyu Line",
         "type": "Flight/Rail",
-        "desc": "Evening ~20:25 KMJ→22:00 HND (~¥15,000, 20kg bag) + Keikyu/Oedo train to Nishishinjuku-gochome (¥710).",
+        "desc": "Evening ~20:25 KMJ→22:00 HND (~¥15,000, 20kg bag; compare vs dynamic JAL Explorer Pass). Last weekday Keikyu+Oedo train HND→Nishishinjuku-gochome departs 23:29 JST (arr 00:38, ¥710).",
         "url": "https://www.ana.co.jp/en/jp/"
       },
       {
@@ -1418,51 +1418,81 @@
     ],
     "prep": [
       {
-        "id": "prep_36p3_cal",
-        "title": "Dec 16, 2026 (11:00 JST / 10:00 SGT): Verify '36+3' Feb 26, 2027 Calendar",
-        "sub": "Check newly published Feb 25–Mar 29, 2027 operating calendar on JR Kyushu. (Only book on Dec 16 if opting for a Car 3/6 private room lunch plan.)",
-        "url": "https://www.jrkyushu.co.jp/english/train/36plus3.html"
-      },
-      {
-        "id": "prep_36p3_seat",
-        "title": "Jan 26, 2027 (10:00 JST / 09:00 SGT): Book '36+3' Car 5 Green Seat-Only",
-        "sub": "Book 1 month ahead via JR Kyushu Web Member ID (~¥7,960). Sept 2026 renovation made Car 5 the sole seat-only car. Fallback: JR Limited Express Kirishima.",
-        "url": "https://www.jrkyushu-36plus3.jp/"
-      },
-      {
-        "id": "prep_flights",
-        "title": "Book Domestic Flights: Skymark HND→FUK (Feb 21) & ANA KMJ→HND (Mar 3)",
-        "sub": "Skymark ~18:55 HND→20:55 FUK (~¥12,500, 60m buffer before 22:00 curfew) & ANA Super Value ~20:25 KMJ→22:00 HND (~¥15,000, 20kg bag incl.).",
-        "url": "https://www.skymark.co.jp/en/"
-      },
-      {
         "id": "prep_miyajidake",
-        "title": "Feb 2027: Reserve Miyajidake 'Hikari no Michi' Paid Seat (¥6,000)",
-        "sub": "Mon Feb 22, 2027 — 09:30 AM check-in, 258.3° dead-center sunset at 18:09. Also pick up Path of Light goshuincho + gold-ink spread.",
+        "title": "[BOOK NOW] Miyajidake 'Hikari no Michi' Paid Seat (Mon Feb 22, ¥6,000)",
+        "sub": "IN STOCK NOW on ColorMe Shop. Check-in window 09:30–16:00 JST (waiting room by 16:15, ceremony 16:30). Non-refundable; use Hakata APA address or Amazon Pay on JP checkout form.",
         "url": "https://miyajidake.shop-pro.jp/?pid=194260351"
       },
       {
-        "id": "prep_yamamizuki",
-        "title": "Confirm Yamamizuki Shuttle Pickup/Drop-off (Booked ¥67,650 Type C)",
-        "sub": "Email/call Yamamizuki to reserve Kurokawa Bus Stop pickup (10:30–17:00) on Mar 1 & drop-off (09:00–16:00) on Mar 2 for 10:45 Kyushu Odan Bus.",
-        "url": "https://www.489pro-x.com/ja/s/yamamizuki/"
-      },
-      {
-        "id": "prep_takachiho_boat",
-        "title": "Feb 14, 2027 (09:00 JST): Book Takachiho Gorge Rowboat + Buses",
-        "sub": "Reserve Feb 28 rowboat (2 weeks prior), Sun 08:30 Kagura Liner, 16:57 Takachiho-go, and Mar 1/2 Kyushu Odan Bus seats.",
-        "url": "https://takachiho-kanko.info/boat/"
-      },
-      {
         "id": "prep_hotels",
-        "title": "Book 7 APA Hotel Stays (14 Nights Total)",
-        "sub": "Suidobashi (1N), Hakata (2N), Kagoshima (3N), Miyazaki (2N — book early for NPB spring training!), Kumamoto (1N + 1N), Nishishinjuku (4N).",
+        "title": "[BOOK NOW] 7 APA Hotel Stays (14 Nights — Prioritize Miyazaki & Hakata!)",
+        "sub": "Miyazaki Feb 26–28 collides with Hawks/Orix/Giants 2nd-team NPB camp closing weekend; Hakata Feb 21–23 hits Emperor's Birthday holiday. Free-cancel day before arrival; avoid APA card maintenance Mon Feb 9 00:00–04:00 SGT (01:00–05:00 JST).",
         "url": "https://www.apahotel.com/hotel/kyushu-okinawa/miyazaki/miyazakieki-tachibanadori/"
       },
       {
+        "id": "prep_flights",
+        "title": "[BOOK NOW] Domestic Flights: HND→FUK (Feb 21) & KMJ→HND (Mar 3)",
+        "sub": "Compare Skymark (~18:55 HND→20:55 FUK, 60m buffer before FUK 22:00 curfew) & ANA (~20:25 KMJ→22:00 HND; last weekday Keikyu+Oedo train departs 23:29 JST) against dynamic JAL Japan Explorer Pass (2×23kg bags).",
+        "url": "https://www.skymark.co.jp/en/"
+      },
+      {
+        "id": "prep_kagura",
+        "title": "[BOOK NOW / FALLBACK JAN 28] Sun Feb 28 Kagura Liner (Miyazaki → Takachiho, ¥3,500)",
+        "sub": "Launched Nov 19, 2026 15:00 JST on Highwaybus.com (08:30→10:55, 36 seats w/ toilet & USB). Check now; if date is gated to 1 mo prior, book Thu Jan 28 07:00–08:00 SGT (08:00–09:00 JST).",
+        "url": "https://www.miyakoh.co.jp/news/2026/11/1212-3.html"
+      },
+      {
+        "id": "prep_36p3_cal",
+        "title": "Wed Dec 16, 2026 (10:00 SGT / 11:00 JST): Verify '36+3' Feb 26 Calendar",
+        "sub": "Official JR Kyushu PDF confirms Feb 25–Mar 29 calendar & Car 3/6 private room lunch plans (solo ¥32,100/¥39,000) release Dec 16 11:00 JST.",
+        "url": "https://www.jrkyushu-36plus3.jp/api/uploads/26120201.pdf"
+      },
+      {
+        "id": "prep_oudan",
+        "title": "Fri Jan 1 & Sat Jan 2, 2027 (08:00 SGT / 09:00 JST): Book Kyushu Odan Bus (2 Mo Prior!)",
+        "sub": "Opens 2 MONTHS prior on J-Bus (発車オーライネット, NOT Highwaybus.com!). Mar 1: 08:35→11:15 (3号); Mar 2: 10:45→11:33 (2号). Use unique password (Oct 15, 2026 breach notice).",
+        "url": "https://www.sankobus.jp/bus/kosoku-reserve/"
+      },
+      {
+        "id": "prep_btc",
+        "title": "Sat Jan 9, 2027: SQ12 First Class 'Book the Cook' Opens (6 Weeks Prior)",
+        "sub": "Pre-order main course via Singapore Airlines Manage Booking (closes 24h prior on Fri Feb 19).",
+        "url": "https://www.gotokyo.org/en/"
+      },
+      {
+        "id": "prep_shinkansen",
+        "title": "Sat Jan 16 (Pre-App) / Sat Jan 23 (General) 09:00 SGT: Kyushu Shinkansen (Feb 23 Holiday)",
+        "sub": "Hakata→Kagoshima-Chuo on Emperor's Birthday. JR Kyushu pre-app (事前申込) opens 1 week early at 10:00 JST; general sale Jan 23 10:00 JST.",
+        "url": "https://www.jrkyushu.co.jp/english/railpass/railpass.html"
+      },
+      {
+        "id": "prep_36p3_seat",
+        "title": "Tue Jan 19 (Pre-App) / Tue Jan 26 (General) 09:00 SGT: '36+3' Car 5 Green Seat-Only (~¥7,630)",
+        "sub": "30 seats (sole seat-only car). Test JR Kyushu Web Member ID early (JP phone/address format); bring exact physical credit card for pickup. Optional: pre-order Friday 'Kareigawa' ekiben.",
+        "url": "https://www.jrkyushu-36plus3.jp/"
+      },
+      {
+        "id": "prep_takachiho_bus",
+        "title": "Thu Jan 28, 2027 (07:00–08:00 SGT / 08:00–09:00 JST): Book 16:57 Takachiho-go Bus",
+        "sub": "Strictly 1 month prior on Highwaybus.com. ONLY afternoon bus from Takachiho BC → Kumamoto Sakuramachi BT (16:57→19:50).",
+        "url": "https://www.sankobus.jp/bus/takachiho/"
+      },
+      {
+        "id": "prep_takachiho_boat",
+        "title": "Sun Feb 14, 2027 (08:00 SGT / 09:00 JST): Book Takachiho Gorge Rowboat (¥5,100)",
+        "sub": "Sun Feb 28 is a Full Advance-Reservation Day (完全予約制日 — ZERO walk-ups!). 3D Secure + 15-min checkout timer on eipro.jp. Dec 1, 2026 cancel fees: 20% at 6d → 100% at 2d (09:00 JST).",
+        "url": "https://eipro.jp/takachiho1/terms/view/toppage"
+      },
+      {
+        "id": "prep_yamamizuki",
+        "title": "Confirm Yamamizuki Shuttle Pickup/Drop-off (BOOKED Type C, ¥67,650)",
+        "sub": "Reserve Kurokawa Bus Stop pickup (10:30–17:00; 08:35 bus arrives 11:15) on Mar 1 & drop-off (09:00–16:00) on Mar 2 for 10:45 Kyushu Odan Bus.",
+        "url": "https://www.489pro-x.com/ja/s/yamamizuki/"
+      },
+      {
         "id": "prep_takkyubin",
-        "title": "Plan Single Yamato Takkyubin Suitcase Forward (Feb 27 Night)",
-        "sub": "Ship main suitcase from APA Miyazaki → APA Nishishinjuku on Sat Feb 27 night (~¥2,500). Travel light with daypack through Takachiho, Kurokawa & Aso.",
+        "title": "Sat Feb 27 Night: Ship Main Suitcase Miyazaki APA → Tokyo Nishishinjuku APA (¥2,500)",
+        "sub": "Yamato 2-day transit (翌々日): even if dispatched Sun Feb 28, arrives Tue Mar 2 (1 day before Mar 3 check-in). Confirm front-desk cutoff on Feb 26.",
         "url": "https://www.apahotel.com/resort/nishishinjuku-gochome-ekimae-tower/"
       }
     ]
@@ -1608,7 +1638,7 @@
           "JR Kagoshima Line Hakata ↔ Fukuma (¥840 RT)",
           "Nishitetsu Bus Fukuma ↔ Miyajidake (¥400 RT)"
         ],
-        "tip": "Arrive by 09:30 AM for ¥6,000 paid-seat check-in, claim Path of Light goshuincho + gold-ink 2-page spread, and enjoy Miyajihama beach before 18:09 sunset.",
+        "tip": "On-site check-in window is 09:30–16:00 JST at General Info (not a hard 09:30 cutoff); return to waiting room by 16:15 for 16:30 ceremony before 18:09 sunset.",
         "timeSlots": [
           {
             "id": "d3_s1",
@@ -1672,7 +1702,7 @@
           "Nishitetsu Rail/Bus Hakata ↔ Dazaifu + Mahoroba Bus to Kamado Shrine (¥1,520)",
           "Kyushu Shinkansen Sakura Hakata → Kagoshima-Chuo (¥11,130)"
         ],
-        "tip": "Leave suitcase at Hakata APA until afternoon. Dazaifu plum trees peak late Feb; Kamado Shrine on Mt. Homan is 10 min up by Mahoroba bus.",
+        "tip": "Leave suitcase at Hakata APA until afternoon. Dazaifu plum trees peak late Feb; Kamado Shrine is 10 min up by Mahoroba bus. Shinkansen pre-app opens Sat Jan 16 09:00 SGT (general Jan 23).",
         "timeSlots": [
           {
             "id": "d4_s1",
@@ -1842,18 +1872,18 @@
         "routeJp": "Day 7：JR九州「36ぷらす3」金曜・黒の路 → 宮崎",
         "routeEn": "Flagship Car 5 Green Seat-Only (11:22–15:40) + Osumi-Okawara Stop",
         "stay": 16500,
-        "travelBase": 7960,
+        "travelBase": 7630,
         "travelActualAdd": 0,
         "fun": 9000,
         "hotel": "アパホテル〈宮崎駅橘通〉",
         "hotelUrl": "https://www.apahotel.com/hotel/kyushu-okinawa/miyazaki/miyazakieki-tachibanadori/",
-        "jrOnly": 7960,
-        "totalAllLegs": 7960,
+        "jrOnly": 7630,
+        "totalAllLegs": 7630,
         "passCovered": false,
         "legs": [
-          "JR Kyushu '36+3' Friday Black Route Car 5 Green Seat-Only: 11:22 Kagoshima-Chuo → 15:40 Miyazaki (¥7,960)"
+          "JR Kyushu '36+3' Friday Black Route Car 5 Green Seat-Only (30 seats): 11:22 Kagoshima-Chuo → 15:40 Miyazaki (¥7,630)"
         ],
-        "tip": "Sept 2026 renovation made Car 5 the sole seat-only car. Verify Feb 26, 2027 calendar on Dec 16, 2026; book Jan 26, 2027 10:00 JST. Fallback: JR Kirishima (~¥4,170).",
+        "tip": "Car 5 has 30 seats (sole seat-only car). Verify Feb 26 calendar Dec 16 10:00 SGT; pre-app Tue Jan 19 09:00 SGT; general sale Tue Jan 26 09:00 SGT. Optional: pre-order Friday 'Kareigawa' ekiben. Fallback: JR Kirishima.",
         "timeSlots": [
           {
             "id": "d7_s1",
@@ -1895,19 +1925,19 @@
         "routeJp": "Day 8：日南海岸（青島神社・鵜戸神宮）＆東京へ荷物発送",
         "routeEn": "Devil's Washboard, Pacific Cliff Cave & Single Suitcase Forward to Tokyo",
         "stay": 16500,
-        "travelBase": 5000,
+        "travelBase": 4500,
         "travelActualAdd": 0,
         "fun": 8500,
         "hotel": "アパホテル〈宮崎駅橘通〉",
         "hotelUrl": "https://www.apahotel.com/hotel/kyushu-okinawa/miyazaki/miyazakieki-tachibanadori/",
         "jrOnly": 0,
-        "totalAllLegs": 5000,
+        "totalAllLegs": 4500,
         "passCovered": false,
         "legs": [
-          "Miyazaki Kotsu 1-Day Bus Pass (¥2,500)",
-          "Yamato Takkyubin Suitcase Forward: Miyazaki APA → Tokyo Nishishinjuku APA (¥2,500)"
+          "Digital Visit Miyazaki Bus Pass via my route / Klook / KKday (¥2,000 — saves ¥500 vs paper)",
+          "Yamato Takkyubin Suitcase Forward: Miyazaki APA → Tokyo Nishishinjuku APA (¥2,500, 2-day transit)"
         ],
-        "tip": "Umisachi Yamasachi is suspended Dec 2026–Spring 2027; use Miyazaki Kotsu coastal bus. Ship main suitcase to Tokyo APA tonight so Days 9–12 are daypack-only!",
+        "tip": "Umisachi Yamasachi is suspended Dec 2026–Spring 2027. Yamato 2-day transit (翌々日) arrives Tokyo by Tue Mar 2 even if dispatched Sun Feb 28.",
         "timeSlots": [
           {
             "id": "d8_s1",
@@ -1949,20 +1979,20 @@
         "routeJp": "Day 9：かぐらライナー → 高千穂峡 → たかちほ号 → 熊本",
         "routeEn": "08:30 Express Bus, Manai Falls Rowboat & 16:57 Bus to Kumamoto",
         "stay": 10500,
-        "travelBase": 6900,
+        "travelBase": 6600,
         "travelActualAdd": 0,
         "fun": 11500,
         "hotel": "アパホテル〈熊本桜町バスターミナル南〉",
         "hotelUrl": "https://www.apahotel.com/hotel/kyushu-okinawa/kumamoto/kumamoto-nichigin/",
         "jrOnly": 0,
-        "totalAllLegs": 6900,
+        "totalAllLegs": 6600,
         "passCovered": false,
         "legs": [
-          "Kagura Liner Miyazaki 08:30 → Takachiho BC 10:55 (¥3,800)",
+          "Kagura Liner Miyazaki 08:30 → Takachiho BC 10:55 (¥3,500, 36 seats w/ toilet & USB)",
           "Takachiho local taxi/shuttle (¥500)",
-          "Takachiho-go 16:57 → Kumamoto Sakuramachi BT 19:50 (¥2,600)"
+          "Takachiho-go 16:57 → Kumamoto Sakuramachi BT 19:50 (¥2,600, ONLY afternoon bus)"
         ],
-        "tip": "Pre-book Takachiho rowboat 2 weeks ahead (Feb 14, 09:00 JST). Optional taxi dash to Amano Iwato Shrine only if pacing allows before 16:57 bus.",
+        "tip": "Sun Feb 28 is a Full Advance-Reservation Day (完全予約制日 — ZERO walk-ups!). Book boat Sun Feb 14 08:00 SGT on eipro.jp (¥5,100, 3D Secure, 15-min timer, sliding cancel fees 20% at 6d → 100% at 2d).",
         "timeSlots": [
           {
             "id": "d9_s1",
@@ -2023,16 +2053,16 @@
         "totalAllLegs": 2800,
         "passCovered": false,
         "legs": [
-          "Kyushu Odan Bus Kumamoto Sakuramachi BT → Kurokawa Onsen (¥2,800)"
+          "Kyushu Odan Bus #3: 08:35 Kumamoto Sakuramachi BT [Stop 6] → 11:15 Kurokawa Onsen (¥2,800, book 2 mo prior Jan 1 on J-Bus)"
         ],
-        "tip": "CONFIRMED BOOKING (¥67,650, Type C + basashi). Reserve Yamamizuki pickup (10:30–17:00) & drop-off (09:00–16:00) in advance; old village loop shuttle ended May 2022.",
+        "tip": "CONFIRMED BOOKING (¥67,650, Type C + basashi). 08:35→11:15 bus fits Yamamizuki pickup (10:30–17:00) cleanly; reserve pickup/drop-off in advance.",
         "timeSlots": [
           {
             "id": "d10_s1",
-            "time": "08:05",
-            "endTime": "10:55",
+            "time": "08:35",
+            "endTime": "11:15",
             "cat": "transit",
-            "title": "Kyushu Odan Bus: Kumamoto → Kurokawa Onsen",
+            "title": "Kyushu Odan Bus #3: Kumamoto → Kurokawa Onsen",
             "placeName": "Kurokawa Onsen Bus Stop",
             "linkType": "access",
             "linkId": "acc_oudan_bus"
@@ -2076,11 +2106,11 @@
         "totalAllLegs": 5250,
         "passCovered": false,
         "legs": [
-          "Kyushu Odan Bus 10:45 Kurokawa → 11:33 Aso Stn (¥1,500)",
-          "Sanko Aso Kako Line RT (¥1,400)",
+          "Kyushu Odan Bus #2: 10:45 Kurokawa → 11:33 Aso Stn (¥1,500, book 2 mo prior Jan 2 on J-Bus)",
+          "Sanko Aso Tozan Line RT (¥1,400, non-reserved)",
           "JR Hohi Line / Bus Aso → Kumamoto (¥2,350)"
         ],
-        "tip": "Check live Nakadake Crater gas alert before boarding Aso Kako Line. Use Aso Stn lockers for your daypack.",
+        "tip": "ALERT: Mt. Aso is at Volcanic Alert Level 2 (1km crater zone closed since Sept 1, 2026); Sanjo Square, Kusasenri & Volcano Museum remain open. Check aso-volcano.jp morning of Mar 2.",
         "timeSlots": [
           {
             "id": "d11_s1",
@@ -2122,23 +2152,23 @@
         "routeJp": "Day 12：上色見熊野座神社 → たかもり号 → 熊本→羽田 → 西新宿",
         "routeEn": "Minami-Aso Mossy Lantern Shrine & Evening Flight to Tokyo",
         "stay": 16700,
-        "travelBase": 20460,
+        "travelBase": 20520,
         "travelActualAdd": 0,
         "fun": 7000,
         "hotel": "アパホテル＆リゾート〈西新宿五丁目駅タワー〉",
         "hotelUrl": "https://www.apahotel.com/resort/nishishinjuku-gochome-ekimae-tower/",
         "jrOnly": 760,
-        "totalAllLegs": 5460,
+        "totalAllLegs": 5520,
         "passCovered": false,
         "legs": [
           "JR Hohi Line Kumamoto → Tateno (¥760)",
-          "Minamiaso Railway Tateno → Takamori (¥490)",
-          "Takamori Stn ↔ Kamishikimi Shrine Taxi RT (¥2,000)",
-          "Sanko Takamori-go Bus Takamori → KMJ Airport (¥1,500)",
+          "Minamiaso Railway Tateno → Takamori (¥550, post-Oct 2026 fare)",
+          "Takamori Stn ↔ Kamishikimi Shrine Taxi RT (¥2,000; 14:08 Town Bus loops via Kyukamura)",
+          "Sanko Takamori-go Bus 15:00 Takamori Stn → 16:03 KMJ Airport (¥1,500, non-reserved, LAST of 3/day)",
           "ANA Super Value KMJ ~20:25 → HND ~22:00 (¥15,000, 20kg bag)",
-          "Keikyu + Toei Oedo HND → Nishishinjuku-gochome (¥710)"
+          "Keikyu + Toei Oedo HND → Nishishinjuku-gochome (¥710; last weekday train 23:29 JST → 00:38)"
         ],
-        "tip": "Drop daypack at Takamori Stn locker / Tourism Org. Direct Takamori-go bus reaches KMJ cleanly before ~20:25 ANA flight. Mt. Aso crater fallback only if closed Mar 2.",
+        "tip": "15:00 Takamori-go (→16:03 KMJ) is the LAST non-reserved airport bus (sole bus backup: reserved 18:16 Takachiho-go → 19:05 KMJ). Take a ~¥1,000 taxi back from Kamishikimi Shrine so you don't cut it tight.",
         "timeSlots": [
           {
             "id": "d12_s1",
@@ -2162,10 +2192,10 @@
           },
           {
             "id": "d12_s3",
-            "time": "15:30",
-            "endTime": "17:00",
+            "time": "15:00",
+            "endTime": "16:03",
             "cat": "transit",
-            "title": "Direct Sanko Takamori-go Bus → Aso Kumamoto Airport (KMJ)",
+            "title": "Direct Sanko Takamori-go Bus (Last Bus) → Aso Kumamoto Airport (KMJ)",
             "placeName": "Aso Kumamoto Airport",
             "linkType": "access",
             "linkId": "acc_takamori_bus"
@@ -2341,7 +2371,7 @@
         "legs": [
           "Toei Oedo + Keisei Access Express → Narita Airport (¥2,210)"
         ],
-        "tip": "RAIL PASS VERDICT: Point-to-point (selectedPassId: none) saves ¥3,120–¥7,190 vs JR Kyushu 3d/5d/7d passes. Fun budget includes ¥3,000 International Tourist Tax. All-in Grand Total: ¥508,120 (S$4,076.05 @ 124.66).",
+        "tip": "RAIL PASS VERDICT: Point-to-point (selectedPassId: none) saves ¥3,450–¥7,520 vs JR Kyushu 3d/5d/7d passes. Fun budget includes ¥3,000 International Tourist Tax. All-in Grand Total: ¥507,050 (S$4,067.46 @ 124.66).",
         "timeSlots": [
           {
             "id": "d16_s1",
@@ -2584,15 +2614,15 @@
         "region": "宮崎",
         "name": "JR九州「36ぷらす3」金曜・黒の路",
         "type": "D&S列車",
-        "desc": "鹿児島中央11:22発→大隅大川原→宮崎15:40着。5号車グリーン席プラン（約¥7,960）。12/16運行確認・1/26 10:00予約。",
-        "url": "https://www.jrkyushu-36plus3.jp/"
+        "desc": "鹿児島中央11:22発→大隅大川原→宮崎15:40着。5号車グリーン席（30席・約¥7,630）。12/16 11:00運行確認・1/19事前申込・1/26 10:00一般発売。",
+        "url": "https://www.jrkyushu-36plus3.jp/api/uploads/26120201.pdf"
       },
       {
         "id": "acc_jr_pass",
         "region": "九州",
         "name": "JR九州レールパス公式案内",
         "type": "参考",
-        "desc": "本ルートは都度購入が全九州パスより¥3,120〜¥7,190お得（selectedPassId: none）。",
+        "desc": "本ルートは都度購入が全九州パスより¥3,450〜¥7,520お得（selectedPassId: none）。",
         "url": "https://www.jrkyushu.co.jp/english/railpass/railpass.html"
       },
       {
@@ -2600,15 +2630,15 @@
         "region": "宮崎",
         "name": "宮崎交通（日南海岸・かぐらライナー）",
         "type": "バス",
-        "desc": "日南海岸1日乗車券（青島・鵜戸神宮）＆日曜08:30かぐらライナー（2026/12/12–2027/3/28運行）。",
-        "url": "https://www.miyakoh.co.jp/"
+        "desc": "デジタルVISIT MIYAZAKI PASS（¥2,000）＆日曜08:30かぐらライナー（¥3,500・36席・11/19発売開始）。",
+        "url": "https://www.miyakoh.co.jp/news/2026/11/1212-3.html"
       },
       {
         "id": "acc_takachiho_bus",
         "region": "高千穂",
         "name": "九州産交バス「たかちほ号」（高千穂 → 熊本）",
         "type": "高速バス",
-        "desc": "高千穂BC 16:57発→熊本桜町BT 19:50着（¥2,600・要事前予約）。",
+        "desc": "高千穂BC 16:57発→熊本桜町BT 19:50着（午後最終便・1ヶ月前1/28ハイウェイバスドットコム発売）。",
         "url": "https://www.sankobus.jp/bus/takachiho/"
       },
       {
@@ -2616,15 +2646,15 @@
         "region": "黒川温泉",
         "name": "九州産交バス「九州横断バス」（熊本 ↔ 黒川 ↔ 阿蘇）",
         "type": "高速バス",
-        "desc": "Day 10 熊本→黒川（¥2,800）、Day 11 黒川10:45→阿蘇駅11:33（¥1,500）。",
-        "url": "https://www.sankobus.jp/bus/oudan/"
+        "desc": "2ヶ月前より発車オーライネットで予約（1/1・1/2発売）。Day 10 08:35→11:15（¥2,800）、Day 11 10:45→11:33（¥1,500）。",
+        "url": "https://www.sankobus.jp/bus/kosoku-reserve/"
       },
       {
         "id": "acc_aso_bus",
         "region": "熊本",
-        "name": "産交バス 阿蘇火口線（阿蘇駅 ↔ 火口）",
+        "name": "産交バス 阿蘇登山線（阿蘇駅 ↔ 阿蘇山上）",
         "type": "路線バス",
-        "desc": "阿蘇駅→草千里→阿蘇山上ターミナル（乗車前に火口規制情報を確認）。",
+        "desc": "予約不要（9〜10本/日）。2026/9/1より噴火警戒レベル2（火口1km規制中、山上広場・草千里は可）。",
         "url": "https://www.sankobus.jp/bus/asosen/"
       },
       {
@@ -2632,7 +2662,7 @@
         "region": "熊本",
         "name": "南阿蘇鉄道（立野 ↔ 高森）",
         "type": "ローカル線",
-        "desc": "立野駅から高森駅へ。上色見熊野座神社アクセスの起点。",
+        "desc": "立野→高森（2026/10/1改定運賃¥550）。3/13ダイヤ改正前の冬ダイヤで通常運行。",
         "url": "https://www.mt-torokko.com/"
       },
       {
@@ -2640,7 +2670,7 @@
         "region": "熊本",
         "name": "産交バス「たかもり号」（高森 → 阿蘇くまもと空港）",
         "type": "空港バス",
-        "desc": "高森中央から阿蘇くまもと空港（KMJ）へ直通（¥1,500）。",
+        "desc": "予約不要・先着順。高森駅発15:00→空港16:03が最終（¥1,500）。代替は要予約18:16たかちほ号→19:05着。",
         "url": "https://www.sankobus.jp/bus/takamori/"
       },
       {
@@ -2648,7 +2678,7 @@
         "region": "東京",
         "name": "ANAスーパーバリュー（熊本→羽田）＆京急線",
         "type": "国内線・鉄道",
-        "desc": "熊本20:25発→羽田22:00着（約¥15,000・20kg込）＋京急・大江戸線で西新宿五丁目へ（¥710）。",
+        "desc": "熊本20:25発→羽田22:00着（約¥15,000・20kg込）。羽田→西新宿五丁目平日終電は23:29発（00:38着・¥710）。",
         "url": "https://www.ana.co.jp/en/jp/"
       },
       {
@@ -2790,51 +2820,81 @@
     ],
     "prep": [
       {
-        "id": "prep_36p3_cal",
-        "title": "2026/12/16 11:00 JST：「36ぷらす3」2027/2/26運行カレンダー確認",
-        "sub": "2/25–3/29運行日程の公開を確認（個室ランチプラン希望の場合のみ12/16予約）。",
-        "url": "https://www.jrkyushu-36plus3.jp/"
-      },
-      {
-        "id": "prep_36p3_seat",
-        "title": "2027/1/26 10:00 JST：「36ぷらす3」5号車グリーン席プラン予約",
-        "sub": "JR九州Web会員IDで1ヶ月前発売直後に予約（約¥7,960）。2026年9月改装で5号車のみ座席専用。代替：特急きりしま。",
-        "url": "https://www.jrkyushu-36plus3.jp/"
-      },
-      {
-        "id": "prep_flights",
-        "title": "国内線予約：スカイマーク 羽田→福岡(2/21)＆ANA 熊本→羽田(3/3)",
-        "sub": "スカイマーク18:55発（約¥12,500・22時門限前60分余裕）＆ANAスーパーバリュー20:25発（約¥15,000・20kg込）。",
-        "url": "https://www.skymark.co.jp/en/"
-      },
-      {
         "id": "prep_miyajidake",
-        "title": "2027年2月：宮地嶽神社「光の道」特別席予約（¥6,000）",
-        "sub": "2/22(月) 09:30受付・18:09日没。光の道御朱印帳＋金文字見開き御朱印。",
+        "title": "【今すぐ予約】宮地嶽神社「光の道」特別席（2/22・¥6,000）",
+        "sub": "オンライン授与所で在庫あり。当日受付09:30–16:00（16:15控室集合・16:30祭典）。キャンセル不可。",
         "url": "https://miyajidake.shop-pro.jp/?pid=194260351"
       },
       {
-        "id": "prep_yamamizuki",
-        "title": "山みず木（予約済¥67,650・タイプC）バス停送迎を事前予約",
-        "sub": "3/1迎え（10:30–17:00）＆3/2送り（09:00–16:00、10:45九州横断バス接続）を宿へ連絡。",
-        "url": "https://www.489pro-x.com/ja/s/yamamizuki/"
-      },
-      {
-        "id": "prep_takachiho_boat",
-        "title": "2027/2/14 09:00 JST：高千穂峡ボート＆高速バス予約",
-        "sub": "2/28貸しボート（2週間前）、かぐらライナー08:30、たかちほ号16:57、九州横断バス3/1・3/2を予約。",
-        "url": "https://takachiho-kanko.info/boat/"
-      },
-      {
         "id": "prep_hotels",
-        "title": "アパホテル7拠点（計14泊）を予約",
-        "sub": "水道橋1泊・博多2泊・鹿児島3泊・宮崎2泊（キャンプ期につき早め推奨）・熊本1泊＋1泊・西新宿4泊。",
+        "title": "【今すぐ予約】アパホテル7拠点（計14泊・宮崎＆博多優先）",
+        "sub": "宮崎2/26–28はプロ野球キャンプ最終週末、博多2/21–23は天皇誕生日連休。前日までキャンセル無料（2/9 01:00–05:00 JST決済メンテ注意）。",
         "url": "https://www.apahotel.com/hotel/kyushu-okinawa/miyazaki/miyazakieki-tachibanadori/"
       },
       {
+        "id": "prep_flights",
+        "title": "【今すぐ予約】国内線：羽田→福岡(2/21)＆熊本→羽田(3/3)",
+        "sub": "スカイマーク18:55発（22時門限前60分余裕）＆ANA20:25発（羽田→西新宿五丁目平日終電23:29発）をJALエクスプローラーパスとも比較。",
+        "url": "https://www.skymark.co.jp/en/"
+      },
+      {
+        "id": "prep_kagura",
+        "title": "【今すぐ確認／代替1/28】2/28 かぐらライナー（宮崎→高千穂・¥3,500）",
+        "sub": "2026/11/19 15:00よりハイウェイバスドットコム発売開始（08:30→10:55・36席）。1ヶ月前制限時は1/28 08:00–09:00 JSTに予約。",
+        "url": "https://www.miyakoh.co.jp/news/2026/11/1212-3.html"
+      },
+      {
+        "id": "prep_36p3_cal",
+        "title": "2026/12/16 11:00 JST：「36ぷらす3」2/26運行カレンダー確認",
+        "sub": "2/25–3/29運行分カレンダー＆3・6号車個室ランチプラン発売開始。",
+        "url": "https://www.jrkyushu-36plus3.jp/api/uploads/26120201.pdf"
+      },
+      {
+        "id": "prep_oudan",
+        "title": "2027/1/1・1/2 09:00 JST：九州横断バス予約（2ヶ月前・発車オーライネット）",
+        "sub": "3/1分は1/1、3/2分は1/2発売。3/1は08:35→11:15（3号）、3/2は10:45→11:33（2号）。パスワード使い回し厳禁。",
+        "url": "https://www.sankobus.jp/bus/kosoku-reserve/"
+      },
+      {
+        "id": "prep_btc",
+        "title": "2027/1/9：SQ12ファーストクラス「ブック・ザ・クック」開始（6週間前）",
+        "sub": "出発6週間前〜24時間前までシンガポール航空予約管理画面から指定。",
+        "url": "https://www.gotokyo.org/jp/"
+      },
+      {
+        "id": "prep_shinkansen",
+        "title": "2027/1/16(事前申込)・1/23(一般) 10:00 JST：九州新幹線（2/23祝日）",
+        "sub": "博多→鹿児島中央。JR九州インターネット列車予約の事前申込は1週間前開始。",
+        "url": "https://www.jrkyushu.co.jp/english/railpass/railpass.html"
+      },
+      {
+        "id": "prep_36p3_seat",
+        "title": "2027/1/19(事前申込)・1/26(一般) 10:00 JST：「36ぷらす3」5号車グリーン席（約¥7,630）",
+        "sub": "全30席。JR九州Web会員を事前登録し決済用物理カードを携行。金曜限定「かれい川」駅弁も予約可。",
+        "url": "https://www.jrkyushu-36plus3.jp/"
+      },
+      {
+        "id": "prep_takachiho_bus",
+        "title": "2027/1/28 08:00–09:00 JST：16:57 たかちほ号予約（1ヶ月前）",
+        "sub": "ハイウェイバスドットコムで予約。高千穂BC→熊本桜町BTの午後唯一の便（16:57→19:50）。",
+        "url": "https://www.sankobus.jp/bus/takachiho/"
+      },
+      {
+        "id": "prep_takachiho_boat",
+        "title": "2027/2/14 09:00 JST：高千穂峡貸しボート予約（¥5,100）",
+        "sub": "2/28(日)は完全予約制日（当日券なし）。eipro.jpで3Dセキュア必須・15分制限。6日前20%→2日前100%の取消料規定。",
+        "url": "https://eipro.jp/takachiho1/terms/view/toppage"
+      },
+      {
+        "id": "prep_yamamizuki",
+        "title": "山みず木（予約済¥67,650・タイプC）黒川バス停送迎を事前予約",
+        "sub": "3/1迎え（10:30–17:00・08:35便は11:15着）＆3/2送り（09:00–16:00・10:45便接続）を宿へ連絡。",
+        "url": "https://www.489pro-x.com/ja/s/yamamizuki/"
+      },
+      {
         "id": "prep_takkyubin",
-        "title": "ヤマト宅急便（2/27夜・宮崎アパ→西新宿アパ）1回のみ手配",
-        "sub": "スーツケースを東京へ直送（約¥2,500）。高千穂・黒川・阿蘇はデイパックで軽快に移動。",
+        "title": "2/27夜：ヤマト宅急便（宮崎アパ→西新宿アパ・¥2,500）",
+        "sub": "宮崎→東京は翌々日着。2/28発送扱いでも3/2到着で3/3チェックインに余裕。",
         "url": "https://www.apahotel.com/resort/nishishinjuku-gochome-ekimae-tower/"
       }
     ]
