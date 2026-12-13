@@ -270,9 +270,10 @@ window.renderStaticChrome = function() {
   document.getElementById("tabBtnItinerary").innerHTML = en
     ? `🗓️ 2. Schedule <span class="tab-count">${daysLen}d</span>`
     : `🗓️ 2. 日別スケジュール <span class="tab-count">${daysLen}日</span>`;
+  const hotelsLen = typeof window.getDerivedHotelStays === "function" ? window.getDerivedHotelStays(d).length : 0;
   document.getElementById("tabBtnHotels").innerHTML = en
-    ? `🏨 3. Hotels & Stays <span class="tab-count">${(d.hotels || []).length}</span>`
-    : `🏨 3. 宿泊・ホテル台帳 <span class="tab-count">${(d.hotels || []).length}</span>`;
+    ? `🏨 3. Hotels & Stays <span class="tab-count">${hotelsLen}</span>`
+    : `🏨 3. 宿泊・ホテル台帳 <span class="tab-count">${hotelsLen}</span>`;
   document.getElementById("tabBtnBudget").innerHTML = en ? "💴 4. Budget & Analytics" : "💴 4. 費用・予算分析";
   document.getElementById("tabBtnRail").innerHTML = en ? "🚄 5. Rail Pass & Transit" : "🚄 5. 鉄道パス＆交通費";
   document.getElementById("tabBtnGourmet").innerHTML = en
@@ -605,7 +606,7 @@ window.renderKpis = function() {
   }
 
   // KPI 4: Stays, Map Stops & Curated Guides
-  const hotelsList = d.hotels || [];
+  const hotelsList = typeof window.getDerivedHotelStays === "function" ? window.getDerivedHotelStays(d) : [];
   const totalNights = hotelsList.reduce((s, h) => s + (Number(h.nights) || 0), 0);
   const stopsLen = window.getMatchedJapanLocations().length;
   document.getElementById("kpiTitle4").textContent = en ? "Stays, Map Stops & Guides" : "宿泊拠点・訪問都市＆ガイド";

@@ -76,11 +76,12 @@ function run() {
   assert.strictEqual(ctx.state.activePreset, "__draft__");
   assert.strictEqual(ctx.state.activeTab, "itinerary", "Wizard must switch user to Schedule tab");
   assert.strictEqual(ctx.state.dataEn.days.length, 5);
-  assert.strictEqual(ctx.state.dataEn.hotels.length, 2, "Should seed 2 chained hotel bases (Tokyo + Kyoto)");
-  assert.strictEqual(ctx.state.dataEn.hotels[0].checkIn, "2027-04-01");
-  assert.strictEqual(ctx.state.dataEn.hotels[0].checkOut, "2027-04-03");
-  assert.strictEqual(ctx.state.dataEn.hotels[1].checkIn, "2027-04-03");
-  assert.strictEqual(ctx.state.dataEn.hotels[1].checkOut, "2027-04-05");
+  const blankStays = ctx.getDerivedHotelStays(ctx.state.dataEn);
+  assert.strictEqual(blankStays.length, 2, "Should derive 2 chained hotel stays (Tokyo + Kyoto)");
+  assert.strictEqual(blankStays[0].checkIn, "2027-04-01");
+  assert.strictEqual(blankStays[0].checkOut, "2027-04-03");
+  assert.strictEqual(blankStays[1].checkIn, "2027-04-03");
+  assert.strictEqual(blankStays[1].checkOut, "2027-04-05");
   assert.strictEqual(ctx.computeBudgetSummary().finalGrandTotalGroup, 0, "Clean blank mode must start at ¥0");
   assert.strictEqual(ctx.state.dataEn.days[0].timeSlots.length, 0, "Empty slots option must keep slots empty");
   assert(ctx.state.dataEn.food.some(f => /Kyoto/i.test(f.region)), "Multi-city wizard must populate Kyoto gourmet too");
@@ -148,23 +149,14 @@ function run() {
   const sync2 = ctx.syncRegionalCatalogsFromSchedule();
   assert.strictEqual(sync2.foodAdded + sync2.accessAdded + sync2.guidesAdded, 0, "Second sync must add 0 duplicates");
 
-  // 9. Hotels auto-chaining, reorder & non-destructive region sync
-  getEl("newHotelName").value = "Kanazawa APA Hotel";
-  getEl("newHotelRegion").value = "Kanazawa";
-  getEl("newHotelNights").value = "1";
-  getEl("newHotelRate").value = "9500";
-  ctx.addCustomHotel();
-  const hLast = ctx.state.dataEn.hotels[ctx.state.dataEn.hotels.length - 1];
-  assert.strictEqual(hLast.checkIn, "2027-04-05", "New hotel should auto-chain checkIn from previous hotel checkOut");
-  assert.strictEqual(hLast.checkOut, "2027-04-06");
-  ctx.updateHotelField(2, "nights", "2");
-  assert.strictEqual(ctx.state.dataEn.hotels[2].checkOut, "2027-04-07");
-
-  // Safe sync test on goldenRoute (Day 3 Mt. Fuji stays "Mt. Fuji" / "Chubu", not overwritten to "Tokyo")
-  ctx.loadTripPreset("goldenRoute", { skipUndo: true, force: true });
-  const day3RegionBefore = ctx.state.dataEn.days[2].region;
-  ctx.syncHotelsToDailyBudget();
-  assert.strictEqual(ctx.state.dataEn.days[2].region, day3RegionBefore, "syncHotelsToDailyBudget must preserve sub-trip region like Chubu/Mt. Fuji");
+  // 9. Derived Hotel Timeline metadata & stay booking ref persistence
+  const staysBeforeMeta = ctx.getDerivedHotelStays(ctx.state.dataEn);
+  assert(staysBeforeMeta.length >= 2);
+  ctx.updateHotelMetaField(staysBeforeMeta[0].hotelKey, "url", "https://example-hotel.jp/");
+  ctx.updateStayBookingNote(staysBeforeMeta[0].stayKey, "CONF-9988");
+  const staysAfterMeta = ctx.getDerivedHotelStays(ctx.state.dataEn);
+  assert.strictEqual(staysAfterMeta[0].url, "https://example-hotel.jp/", "Hotel metadata URL must persist");
+  assert.strictEqual(staysAfterMeta[0].bookingNote, "CONF-9988", "Per-stay booking ref must persist");
 
   // 10. Undo snapshot completeness (subtitle, mapLocations, fxRate)
   ctx.state.fxRate = 122;
@@ -207,9 +199,9 @@ function run() {
   // 12. Share / Export (.jptrip.json + .xlsx OOXML ZIP verification)
   ctx.loadTripPreset("userpreset_feb2027_16d", { skipUndo: true, force: true });
   const presetExport = ctx.buildPresetExportPayload();
-  assert.strictEqual(presetExport.envelope.schema, "jp-trip-planner-preset-v2");
+  assert.strictEqual(presetExport.envelope.schema, "jp-trip-planner-preset-v3");
   assert.strictEqual(presetExport.envelope.appVersion, ctx.APP_VERSION);
-  assert.strictEqual(ctx.APP_VERSION, "3.2.3");
+  assert.strictEqual(ctx.APP_VERSION, "3.3.0");
   const xlsx = ctx.buildExcelWorkbookPayload();
   assert(xlsx.bytes.length > 20000);
   assert.strictEqual(xlsx.bytes[0], 0x50);
@@ -704,18 +696,14 @@ function run() {
   assert.strictEqual(ctx.state.expandedDays[22], undefined, "Deleted/stale Day 22 key must be cleaned up");
   assert.strictEqual(ctx.state.passStartDay, 21, "passStartDay must clamp to new day count after deletion");
 
-  // Hotel checkOut parenthetical note preserved on updateTripDates shift & departure-day stay cleared on partial hotel sync
+  // Shifting trip start date shifts stayBookingRefs keys along with derived check-in dates
   ctx.loadTripPreset("tohoku22", { skipUndo: true, force: true });
-  const splitOutSample = "2026-11-11 (Split: returns Day 20)";
-  ctx.state.dataEn.hotels[0].checkOut = splitOutSample;
+  const tStays0 = ctx.getDerivedHotelStays(ctx.state.dataEn);
+  ctx.updateStayBookingNote(tStays0[0].stayKey, "BOOK-TOHOKU-1");
   ctx.updateTripDates("2026-10-22", null);
-  assert(ctx.state.dataEn.hotels[0].checkOut.startsWith("2026-11-12") && ctx.state.dataEn.hotels[0].checkOut.includes("(Split: returns Day 20)"),
-    "Shifting trip start date must preserve parenthetical hotel notes");
-  ctx.state.dataEn.hotels = [ctx.state.dataEn.hotels[0]]; // Fewer nights than 21
-  ctx.state.dataEn.hotels[0].nights = 2;
-  ctx.state.dataEn.days[ctx.state.dataEn.days.length - 1].stay = 9999;
-  ctx.syncHotelsToDailyBudget();
-  assert.strictEqual(ctx.state.dataEn.days[ctx.state.dataEn.days.length - 1].stay, 0, "Partial hotel sync must still zero out departure-day stay");
+  const tStays1 = ctx.getDerivedHotelStays(ctx.state.dataEn);
+  assert.strictEqual(tStays1[0].checkIn, "2026-10-22");
+  assert.strictEqual(tStays1[0].bookingNote, "BOOK-TOHOKU-1", "Shifting startDate must keep stayBookingRefs attached to shifted stay");
 
   // 33. v2.2.0 Shared LOD Layer & Updated Overview Copy
   ctx.loadTripPreset("goldenRoute", { skipUndo: true, force: true });
@@ -747,7 +735,7 @@ function run() {
   ctx.loadTripPreset("tokyoKobe11", { skipUndo: true, force: true });
   assert.strictEqual(ctx.state.dataEn.days.length, 11, "tokyoKobe11 must have 11 days");
   assert.strictEqual(ctx.state.dataJa.days.length, 11, "tokyoKobe11 JA must have 11 days");
-  assert(ctx.state.dataEn.hotels.length >= 3, "tokyoKobe11 must include curated hotels");
+  assert(ctx.getDerivedHotelStays(ctx.state.dataEn).length >= 3, "tokyoKobe11 must derive curated hotels");
   const tkStops = ctx.getMatchedJapanLocations();
   assert(tkStops.some(s => s.prefId === "tokyo") && tkStops.some(s => s.prefId === "hyogo"),
     `tokyoKobe11 must span Tokyo to Hyogo/Kobe, got prefs: ${tkStops.map(s => s.prefId).join(",")}`);
@@ -756,7 +744,7 @@ function run() {
   assert.strictEqual(typeof ctx.fetchLiveFxRates, "function", "fetchLiveFxRates must be exposed");
   assert.strictEqual(typeof ctx.getCachedFxEntry, "function", "getCachedFxEntry must be exposed");
   assert.strictEqual(typeof ctx.refreshFxRate, "function", "refreshFxRate must be exposed");
-  assert.strictEqual(ctx.APP_VERSION, "3.2.3", "APP_VERSION must be 3.2.3");
+  assert.strictEqual(ctx.APP_VERSION, "3.3.0", "APP_VERSION must be 3.3.0");
   // Manual override marks mode as manual
   const fxInp = getEl("fxRateInput");
   fxInp.value = "118.50";
@@ -967,7 +955,7 @@ function run() {
     assert(getEl("itineraryList").innerHTML.includes("unrecognized-badge"), "Schedule cards must still render unrecognized-badge from selector output");
 
     // 38f. schema.js ARCH-3 allowlisted hydrator, prototype-pollution guard, snapshot & undo completeness
-    const pollutedJson = '{"__proto__":{"polluted":true},"evilExtra":123,"paxCount":-5,"fxRate":-10,"budgetTargetJpy":-500,"activeTab":"badtab","dataEn":{"days":[{"day":1,"stay":-100,"jrOnly":5000,"totalAllLegs":1000}]},"dataJa":{"days":[{"day":1,"stay":0}]}}';
+    const pollutedJson = '{"version":6,"__proto__":{"polluted":true},"evilExtra":123,"paxCount":-5,"fxRate":-10,"budgetTargetJpy":-500,"activeTab":"badtab","dataEn":{"days":[{"day":1,"stay":-100,"jrOnly":5000,"totalAllLegs":1000}]},"dataJa":{"days":[{"day":1,"stay":0}]}}';
     const okHydrate = ctx.applyStateFromParsed(JSON.parse(pollutedJson));
     assert.strictEqual(okHydrate, true, "applyStateFromParsed must accept valid-shaped JSON and sanitize bad fields");
     assert.strictEqual(({}).polluted, undefined, "Prototype pollution must be blocked");
@@ -979,11 +967,11 @@ function run() {
     assert.strictEqual(ctx.state.dataEn.days[0].stay, 0, "Negative day.stay must clamp to 0");
     assert.strictEqual(ctx.state.dataEn.days[0].totalAllLegs, 5000, "day.totalAllLegs must be clamped >= jrOnly");
 
-    const badEnv = ctx.validatePresetEnvelopeV2({ schema: "wrong", preset: {} });
-    assert.strictEqual(badEnv.ok, false, "validatePresetEnvelopeV2 must reject unsupported schema");
-    const goodEnv = ctx.validatePresetEnvelopeV2({ schema: "jp-trip-planner-preset-v2", preset: { dataEn: { days: [{ day: 1, stay: 5000 }] } } });
-    assert.strictEqual(goodEnv.ok, true, "validatePresetEnvelopeV2 must accept v2 preset and synthesize missing dataJa");
-    assert.strictEqual(goodEnv.preset.dataJa.days.length, 1, "validatePresetEnvelopeV2 must clone dataEn to dataJa when missing");
+    const badEnv = ctx.validatePresetEnvelopeV3({ schema: "jp-trip-planner-preset-v2", preset: {} });
+    assert.strictEqual(badEnv.ok, false, "validatePresetEnvelopeV3 must reject old v2 schema");
+    const goodEnv = ctx.validatePresetEnvelopeV3({ schema: "jp-trip-planner-preset-v3", preset: { dataEn: { days: [{ day: 1, stay: 5000 }] } } });
+    assert.strictEqual(goodEnv.ok, true, "validatePresetEnvelopeV3 must accept v3 preset and synthesize missing dataJa");
+    assert.strictEqual(goodEnv.preset.dataJa.days.length, 1, "validatePresetEnvelopeV3 must clone dataEn to dataJa when missing");
 
     ctx.state.customMapLocations = ["Kyoto", "Nara"];
     ctx.state.mapScopeMode = "customOnly";
@@ -1038,21 +1026,23 @@ function run() {
     assert.strictEqual(ctx.state.dataEn.days[0].jrOnly, 0, "Removing JR leg must subtract jrOnly");
     assert.strictEqual(ctx.state.dataEn.days[0].travelBase, 0, "Removing JR leg must subtract travelBase");
 
-    // 39d. Tab 2 stay/hotel edits reconcile into Tab 3 hotels & clear stale hotelUrl
+    // 39d. Tab 2 stay/hotel edits flow live into Tab 3 derived stays & clear stale hotelUrl
     ctx.state.dataEn.days[0].hotelUrl = "https://stale.example.com";
     ctx.updateDayField(0, "hotel", "Custom Shinjuku Inn");
     assert.strictEqual(ctx.state.dataEn.days[0].hotelUrl, "", "Editing hotel name must clear stale hotelUrl");
     ctx.updateDayField(0, "stay", 25000);
-    assert(ctx.state.dataEn.hotels[0].totalJpy > 0, "Editing Day 1 stay must sync into Tab 3 hotel totalJpy");
+    const derivedAfterEdit = ctx.getDerivedHotelStays(ctx.state.dataEn);
+    assert.strictEqual(derivedAfterEdit[0].name, "Custom Shinjuku Inn");
+    assert.strictEqual(derivedAfterEdit[0].totalJpy, 25000, "Editing Day 1 stay must flow live into Tab 3 derived stay totalJpy");
 
-    // 39e. analyzeTimeSlotIssues detects reversed, overlapping, and out-of-order slots
+    // 39e. analyzeTimeSlotIssues detects reversed, priority-overlap, and out-of-order slots
     const issues = ctx.analyzeTimeSlotIssues([
       { id: "s1", timeFrom: "10:00", timeTo: "12:00" },
       { id: "s2", timeFrom: "11:00", timeTo: "13:00" },
       { id: "s3", timeFrom: "15:00", timeTo: "13:00" },
       { id: "s4", timeFrom: "08:00", timeTo: "09:00" }
     ]);
-    assert(issues.overlapIds.has("s1") && issues.overlapIds.has("s2"), "Must detect overlapping slots s1 & s2");
+    assert(!issues.overlapIds.has("s1") && issues.overlapIds.has("s2"), "Unified priority rule: s1 takes priority, s2 is marked Overlap");
     assert(issues.reversedIds.has("s3"), "Must detect reversed slot s3");
     assert.strictEqual(issues.outOfOrder, true, "Must detect out-of-order slot s4");
 
@@ -1089,7 +1079,7 @@ function run() {
 
   // 40. v3.1.0 UI Overhaul: Link Resolver, Master-Detail Timeline, Plan Modal, Budget Charts & Linked Presets
   {
-    assert.strictEqual(ctx.APP_VERSION, "3.2.3", "APP_VERSION must be 3.2.3");
+    assert.strictEqual(ctx.APP_VERSION, "3.3.0", "APP_VERSION must be 3.3.0");
     assert(ctx.buildGoogleMapsSearchUrl("Hoto Fudo", "Kawaguchiko").includes("google.com/maps/search/?api=1&query="), "Google Maps URL builder must produce valid search URL");
     assert.strictEqual(ctx.buildGoogleMapsSearchUrl("", ""), "", "Empty Google Maps query must return empty string");
     assert.strictEqual(ctx.computeSlotDurationMinutes({ timeFrom: "11:46", timeTo: "13:30" }), 104, "11:46-13:30 must be 104m");
@@ -1164,25 +1154,26 @@ function run() {
     assert(Object.keys(febRev.foodDays).length >= 3, "Feb 2027 preset must have reverse-linked gourmet spots");
   }
 
-  // 50. Schema Hotel/ShoppingList Alignment, JR Kyushu Pass Tiers & Kyushu Unique 16d Import
+  // 50. Canonical v3 Schema, JR Kyushu Pass Tiers & Kyushu Unique 16d Import
   {
     const fs = require("fs");
-    const envCheck = ctx.validatePresetEnvelopeV2({
-      schema: "jp-trip-planner-preset-v2",
+    const envCheck = ctx.validatePresetEnvelopeV3({
+      schema: "jp-trip-planner-preset-v3",
       preset: {
         dataEn: {
-          days: [{ day: 1, stay: 12000 }],
-          hotels: [{ name: "Test APA", nights: 2, perNightJpy: 12000, totalJpy: 24000 }]
+          days: [{ day: 1, date: "2027-04-01", hotel: "Test APA", stay: 12000 }, { day: 2, date: "2027-04-02", hotel: "Test APA", stay: 12000 }],
+          hotelMeta: { "test apa": { url: "https://apa.example.com/", access: "Near Stn", highlights: "Clean" } }
         },
-        shoppingList: [{ id: "legacy_1", name: "Tea", store: "Station", url: "https://example.com/", price: 1500, qty: 2, done: true }]
+        shoppingList: [{ id: "shop_1", name: "Tea", store: "Station", url: "https://example.com/", price: 1500, qty: 2, bought: true }]
       }
     }, ctx.CURRENCY_META);
-    assert.strictEqual(envCheck.ok, true, "validatePresetEnvelopeV2 must accept hotel perNightJpy/totalJpy and shoppingList");
-    assert.strictEqual(envCheck.preset.dataEn.hotels[0].perNightJpy, 12000);
-    assert.strictEqual(envCheck.preset.dataEn.hotels[0].totalJpy, 24000);
-    assert.strictEqual(envCheck.preset.shoppingList[0].bought, true, "Legacy shoppingList done must migrate to bought");
+    assert.strictEqual(envCheck.ok, true, "validatePresetEnvelopeV3 must accept canonical v3 preset");
+    const derivedEnvStays = ctx.getDerivedHotelStays(envCheck.preset.dataEn);
+    assert.strictEqual(derivedEnvStays.length, 1);
+    assert.strictEqual(derivedEnvStays[0].perNightJpy, 12000);
+    assert.strictEqual(derivedEnvStays[0].totalJpy, 24000);
+    assert.strictEqual(envCheck.preset.shoppingList[0].bought, true);
     assert.strictEqual(envCheck.preset.shoppingList[0].store, "Station");
-    assert.strictEqual(envCheck.preset.shoppingList[0].done, undefined, "Stale done key must be removed");
 
     ["kyushu3", "kyushu5", "kyushu7"].forEach(pid => {
       assert(ctx.JR_PASS_CATALOG.some(p => p.id === pid), `JR_PASS_CATALOG must include ${pid}`);
@@ -1203,14 +1194,29 @@ function run() {
     assert.strictEqual(ctx.state.dataJa.days.length, 16);
     assert.strictEqual(ctx.state.fxRate, 124.66);
     assert.strictEqual(ctx.state.selectedPassId, "none");
-    assert.strictEqual(ctx.state._seededKyushuRev, 5, "Auto-refresh migration must stamp _seededKyushuRev = 5");
 
-    const totalHotelNights = ctx.state.dataEn.hotels.reduce((s, h) => s + h.nights, 0);
-    const totalHotelJpy = ctx.state.dataEn.hotels.reduce((s, h) => s + h.totalJpy, 0);
+    const derivedKyushuStays = ctx.getDerivedHotelStays(ctx.state.dataEn);
+    assert.strictEqual(derivedKyushuStays.length, 8, "Kyushu must derive 8 chronological stays");
+    const totalHotelNights = derivedKyushuStays.reduce((s, h) => s + h.nights, 0);
+    const totalHotelJpy = derivedKyushuStays.reduce((s, h) => s + h.totalJpy, 0);
     const totalDayStay = ctx.state.dataEn.days.reduce((s, d) => s + d.stay, 0);
     assert.strictEqual(totalHotelNights, 15, "Kyushu preset must cover 15 hotel nights");
     assert.strictEqual(totalHotelJpy, 259150);
-    assert.strictEqual(totalDayStay, totalHotelJpy, "Daily stay sum must match hotel ledger totalJpy");
+    assert.strictEqual(totalDayStay, totalHotelJpy, "Daily stay sum must match derived hotel totalJpy");
+
+    // Verify exact non-overlapping day references for APA Kumamoto #1 (D9), Yamamizuki (D10), APA Kumamoto #2 (D11)
+    assert.deepStrictEqual(Array.from(derivedKyushuStays[4].dayNums), [9], "APA Kumamoto #1 must reference only D9");
+    assert.deepStrictEqual(Array.from(derivedKyushuStays[5].dayNums), [10], "Yamamizuki must reference only D10");
+    assert.deepStrictEqual(Array.from(derivedKyushuStays[6].dayNums), [11], "APA Kumamoto #2 must reference only D11");
+    assert.strictEqual(derivedKyushuStays[6].occurrenceNum, 2, "APA Kumamoto #2 must be marked as Return Stay (2/2)");
+
+    // Verify Tabs 6, 7, 8 canonical fields on Kyushu (fixing blank Tabs 7 & 8)
+    assert.strictEqual(ctx.state.dataEn.access.length, 15);
+    assert.strictEqual(ctx.state.dataEn.guides.length, 18);
+    assert.strictEqual(ctx.state.dataEn.food.length, 8);
+    ctx.state.dataEn.access.forEach(a => assert(a.area && a.place && a.url, "Kyushu access item must have area, place, url"));
+    ctx.state.dataEn.guides.forEach(g => assert(g.area && g.location && g.url, "Kyushu guide item must have area, location, url"));
+    ctx.state.dataEn.food.forEach(f => assert(f.region && f.dish && f.place && f.transitText, "Kyushu food item must have region, dish, place, transitText"));
 
     const bSum = ctx.computeBudgetSummary();
     assert.strictEqual(bSum.shoppingGross, 12400, "Approved 7-item shoppingList must total ¥12,400");
@@ -1223,6 +1229,8 @@ function run() {
     ctx.renderAll();
     const prepHtml = getEl("prepChecklistGrid").innerHTML;
     assert(prepHtml.includes("Open Booking / Portal"), "Prep checklist must render clickable prep[].url links");
+    assert(!getEl("accessTableBody").innerHTML.includes("undefined"), "Tab 7 Kyushu table must not contain undefined");
+    assert(!getEl("guidesTableBody").innerHTML.includes("undefined"), "Tab 8 Kyushu table must not contain undefined");
     ctx.setLanguage("ja");
     ctx.renderAll();
     ctx.setLanguage("en");
@@ -1254,31 +1262,83 @@ function run() {
     delete tabList.querySelectorAll;
   }
 
-  // Legacy Extreme Points Kyushu active state migration (KYUSHU_SEED_REV = 4)
+  // v3.3.0: Tab 2 Auto-Slotting, Priority Overlap Matrix, Hourly DnD, Tab 3 Split-Stay & Tab 6 Dynamic D#
   {
-    const legacyState = {
-      version: 5,
-      activePreset: "userpreset_legacy_extreme_1",
-      _seededKyushuFeb2027: true,
-      _seededKyushuRev: 3,
-      customTitleEn: "Kyushu Experiences (Path of Light, Extreme Points, Takachiho, Kurokawa & Mt. Aso) + Flexible Tokyo",
-      savedCustomPresets: [
-        {
-          id: "userpreset_legacy_extreme_1",
-          labelEn: "[Winter] Kyushu Experiences (Path of Light, Extreme Points, Takachiho, Kurokawa & Mt. Aso) + Flexible Tokyo (16 days)",
-          dataEn: { days: [{ day: 1, region: "Sasebo", routeJp: "Kozakibana Westernmost Point & Cape Sata" }] },
-          dataJa: { days: [{ day: 1, region: "佐世保", routeJp: "神崎鼻・佐多岬" }] }
-        }
-      ],
-      dataEn: { days: [{ day: 1, region: "Sasebo", routeJp: "Kozakibana Westernmost Point & Cape Sata" }] },
-      dataJa: { days: [{ day: 1, region: "佐世保", routeJp: "神崎鼻・佐多岬" }] }
-    };
-    const ok = ctx.applyStateFromParsed(legacyState);
-    assert.strictEqual(ok, true);
-    assert.strictEqual(ctx.state.activePreset, "userpreset_kyushu_unique_feb2027_v2", "Legacy Extreme Points Kyushu active preset must migrate to Kyushu Nature, Shrines & 36+3");
-    assert(!/extreme points/i.test(ctx.state.customTitleEn || ""), "Migrated active title must not mention Extreme Points");
-    assert(!ctx.state.savedCustomPresets.some(p => p.id === "userpreset_legacy_extreme_1"), "Legacy Extreme Points duplicate must be removed from savedCustomPresets");
-    assert(!JSON.stringify(ctx.state.dataEn.days).match(/kozakibana|cape sata/i), "Migrated active days must not contain Kozakibana or Cape Sata");
+    // 1. Touching boundaries produce 0 overlaps
+    const touching = [
+      { id: "a", timeFrom: "09:00", timeTo: "10:00" },
+      { id: "b", timeFrom: "10:30", timeTo: "11:30" }
+    ];
+    ctx.insertTimeSlotByStartTime(touching, { id: "c", timeFrom: "10:00", timeTo: "10:30" });
+    assert.deepStrictEqual(touching.map(x => x.id), ["a", "c", "b"], "10:00-10:30 must slot between 09:00 and 10:30");
+    assert.strictEqual(ctx.analyzeTimeSlotIssues(touching).overlapIds.size, 0, "Touching 10:00->10:00 and 10:30->10:30 must have 0 overlaps");
+
+    // 2. Spilling duration (>30m): slots in between, subsequent 10:30-11:30 becomes Overlap
+    const spill = [
+      { id: "a", timeFrom: "09:00", timeTo: "10:00" },
+      { id: "b", timeFrom: "10:30", timeTo: "11:30" }
+    ];
+    ctx.insertTimeSlotByStartTime(spill, { id: "c", timeFrom: "10:00", timeTo: "11:00" });
+    assert.deepStrictEqual(spill.map(x => x.id), ["a", "c", "b"]);
+    const spillOv = ctx.analyzeTimeSlotIssues(spill).overlapIds;
+    assert(!spillOv.has("a") && !spillOv.has("c") && spillOv.has("b"), "Unified priority rule: b (10:30-11:30) gets Overlap");
+
+    // 3. Multiple events starting at X (10:00): earliest added takes priority; earlier event (09:45-10:15) takes priority over 10:00
+    const sameStart = [{ id: "x1", timeFrom: "10:00", timeTo: "11:00" }];
+    ctx.insertTimeSlotByStartTime(sameStart, { id: "x2", timeFrom: "10:00", timeTo: "10:30" });
+    ctx.insertTimeSlotByStartTime(sameStart, { id: "x3", timeFrom: "10:00", timeTo: "12:00" });
+    assert.deepStrictEqual(sameStart.map(x => x.id), ["x1", "x2", "x3"]);
+    const sameOv = ctx.analyzeTimeSlotIssues(sameStart).overlapIds;
+    assert(!sameOv.has("x1") && sameOv.has("x2") && sameOv.has("x3"), "Earliest added at 10:00 takes priority; subsequent ones get Overlap");
+
+    ctx.insertTimeSlotByStartTime(sameStart, { id: "early", timeFrom: "09:45", timeTo: "10:15" });
+    assert.strictEqual(sameStart[0].id, "early", "09:45-10:15 must slot before 10:00");
+    const earlyOv = ctx.analyzeTimeSlotIssues(sameStart).overlapIds;
+    assert(!earlyOv.has("early") && earlyOv.has("x1") && earlyOv.has("x2") && earlyOv.has("x3"), "Earlier 09:45 takes priority; 10:00 becomes Overlap");
+
+    // 4. Hourly drag-and-drop reorder preserves timings
+    ctx.loadTripPreset("tokyoKobe11", { skipUndo: true, force: true });
+    const d0Slots = ctx.state.dataEn.days[0].timeSlots;
+    const orig0 = Object.assign({}, d0Slots[0]);
+    const orig1 = Object.assign({}, d0Slots[1]);
+    ctx.reorderDayTimeSlot(0, 1, 0);
+    assert.strictEqual(ctx.state.dataEn.days[0].timeSlots[0].id, orig1.id);
+    assert.strictEqual(ctx.state.dataEn.days[0].timeSlots[0].timeFrom, orig1.timeFrom, "Drag reorder must NOT alter timeFrom");
+    assert.strictEqual(ctx.state.dataEn.days[0].timeSlots[0].timeTo, orig1.timeTo, "Drag reorder must NOT alter timeTo");
+    assert.strictEqual(ctx.state.dataEn.days[0].timeSlots[1].id, orig0.id);
+
+    // 5. Tab 3 split-stay on Tab 2 drag & auto-remerge
+    const splitDays = [
+      { day: 1, date: "2027-05-10", region: "Tokyo", hotel: "Hotel A", stay: 15000 },
+      { day: 2, date: "2027-05-11", region: "Tokyo", hotel: "Hotel A", stay: 15000 },
+      { day: 3, date: "2027-05-12", region: "Kyoto", hotel: "Hotel B", stay: 20000 },
+      { day: 4, date: "2027-05-13", region: "Kyoto", hotel: "Hotel B", stay: 20000 }
+    ];
+    const beforeSplit = ctx.deriveHotelStaysFromDays(splitDays, { "hotel a": { url: "https://a.jp/", access: "Stn A", highlights: "" } }, {});
+    assert.strictEqual(beforeSplit.length, 2);
+    // Drag Day 3 (Hotel B) between Day 1 & Day 2 (Hotel A)
+    const afterDragDays = [
+      { day: 1, date: "2027-05-10", region: "Tokyo", hotel: "Hotel A", stay: 15000 },
+      { day: 2, date: "2027-05-11", region: "Kyoto", hotel: "Hotel B", stay: 20000 },
+      { day: 3, date: "2027-05-12", region: "Tokyo", hotel: "Hotel A", stay: 15000 },
+      { day: 4, date: "2027-05-13", region: "Kyoto", hotel: "Hotel B", stay: 20000 }
+    ];
+    const afterSplit = ctx.deriveHotelStaysFromDays(afterDragDays, { "hotel a": { url: "https://a.jp/", access: "Stn A", highlights: "" } }, {});
+    assert.strictEqual(afterSplit.length, 4, "Dragging Hotel B between Hotel A days must split into 4 chronological stays");
+    assert.strictEqual(afterSplit[0].url, "https://a.jp/");
+    assert.strictEqual(afterSplit[2].url, "https://a.jp/", "Shared hotel metadata URL must apply to both split stays");
+    assert.strictEqual(afterSplit[2].occurrenceNum, 2, "Second Hotel A stay must be marked Return Stay (2/2)");
+
+    // 6. Tab 6 dynamic D# updates on reorderItineraryDay
+    ctx.loadTripPreset("userpreset_kyushu_unique_feb2027_v2", { skipUndo: true, force: true });
+    const revBefore = ctx.buildReverseLinkIndex(ctx.state.dataEn);
+    const hakataFoodId = "food_hakata_issou";
+    const daysBefore = (revBefore.foodDays[hakataFoodId] || []).slice();
+    assert(daysBefore.length > 0, "Hakata Issou must link to at least one day");
+    const firstLinkedDayIdx = daysBefore[0] - 1;
+    ctx.reorderItineraryDay(firstLinkedDayIdx, firstLinkedDayIdx + 1);
+    const revAfter = ctx.buildReverseLinkIndex(ctx.state.dataEn);
+    assert(revAfter.foodDays[hakataFoodId].includes(daysBefore[0] + 1), "Moving linked day must dynamically update Tab 6 D# chip");
   }
 
   // v3.2.3: Strict auto [Season] <Name> (N days) formatting + Detailed 16-day Kyushu slots + tokyoKobe11 hygiene

@@ -1,9 +1,9 @@
 // Application State, Persistence, Undo Snapshot & Date Resizer
 
-window.STORAGE_KEY = "jpTripPlanner_v5_state";
+window.STORAGE_KEY = "jpTripPlanner_v6_state";
 
 window.state = {
-  version: 5,
+  version: 6,
   lang: "en",
   currencyCode: "SGD",
   fxRate: 122,
@@ -31,6 +31,7 @@ window.state = {
   selectedMapStopId: null,
   mapPopupDismissed: false,
   _rev: 1,
+  _seededPresetIds: [],
   startDate: "2026-10-21",
   endDate: "2026-11-11",
   customTitleEn: null,
@@ -193,74 +194,34 @@ window.formatPresetLabel = function(descriptor, startDate, dayCnt, isJa) {
   return `${seasonTag} ${rawName} ${daysTag}`;
 };
 
-function isLegacyExtremePointsKyushu(obj) {
-  if (!obj || typeof obj !== "object") return false;
-  const titleText = `${obj.labelEn || ""} ${obj.customTitleEn || ""} ${obj.customSubtitleEn || ""}`;
-  if (/kyushu experiences.*extreme points/i.test(titleText)) return true;
-  const days = (obj.dataEn && Array.isArray(obj.dataEn.days)) ? obj.dataEn.days : [];
-  return days.some(d => /kozakibana|cape sata|神崎鼻|佐多岬/i.test(`${(d && d.routeJp) || ""} ${(d && d.routeEn) || ""} ${(d && d.tip) || ""}`));
-}
-
 window.ensureSeededUserPresets = function() {
   if (!Array.isArray(state.savedCustomPresets)) state.savedCustomPresets = [];
+  if (!Array.isArray(state._seededPresetIds)) state._seededPresetIds = [];
   let migrated = false;
-  if (!state._seededFeb2027 && typeof window.buildUserFeb2027Preset === "function") {
+
+  if (!state._seededPresetIds.includes("userpreset_feb2027_16d") && typeof window.buildUserFeb2027Preset === "function") {
     if (!state.savedCustomPresets.some(p => p.id === "userpreset_feb2027_16d")) {
-      state.savedCustomPresets.unshift(window.buildUserFeb2027Preset());
+      const feb = window.buildUserFeb2027Preset();
+      if (typeof window.normalizeTripDataset === "function") {
+        feb.dataEn = window.normalizeTripDataset(feb.dataEn);
+        feb.dataJa = window.normalizeTripDataset(feb.dataJa);
+      }
+      state.savedCustomPresets.unshift(feb);
     }
-    state._seededFeb2027 = true;
+    state._seededPresetIds.push("userpreset_feb2027_16d");
     migrated = true;
   }
-  const KYUSHU_SEED_REV = 5;
-  if ((!state._seededKyushuFeb2027 || (Number(state._seededKyushuRev) || 0) < KYUSHU_SEED_REV) && typeof window.buildUserKyushuFeb2027Preset === "function") {
+
+  if (!state._seededPresetIds.includes("userpreset_kyushu_unique_feb2027_v2") && typeof window.buildUserKyushuFeb2027Preset === "function") {
     const freshKyushu = window.buildUserKyushuFeb2027Preset();
+    if (typeof window.normalizeTripDataset === "function") {
+      freshKyushu.dataEn = window.normalizeTripDataset(freshKyushu.dataEn);
+      freshKyushu.dataJa = window.normalizeTripDataset(freshKyushu.dataJa);
+    }
     const existingIdx = state.savedCustomPresets.findIndex(p => p.id === "userpreset_kyushu_unique_feb2027_v2");
-    if (existingIdx >= 0) {
-      state.savedCustomPresets[existingIdx] = freshKyushu;
-    } else {
-      state.savedCustomPresets.unshift(freshKyushu);
-    }
-    state.savedCustomPresets = state.savedCustomPresets.filter(p =>
-      p.id === "userpreset_kyushu_unique_feb2027_v2" || !isLegacyExtremePointsKyushu(p)
-    );
-    const activeIsLegacyKyushu = state.activePreset === "userpreset_kyushu_unique_feb2027_v2" || isLegacyExtremePointsKyushu(state);
-    if (activeIsLegacyKyushu) {
-      state.activePreset = freshKyushu.id;
-      state.startDate = freshKyushu.startDate;
-      state.endDate = freshKyushu.endDate;
-      state.customTitleEn = typeof window.sanitizeTripDescriptor === "function" ? window.sanitizeTripDescriptor(freshKyushu.customTitleEn) : freshKyushu.customTitleEn;
-      state.customTitleJa = typeof window.sanitizeTripDescriptor === "function" ? window.sanitizeTripDescriptor(freshKyushu.customTitleJa) : freshKyushu.customTitleJa;
-      state.customSubtitleEn = freshKyushu.customSubtitleEn;
-      state.customSubtitleJa = freshKyushu.customSubtitleJa;
-      state.currencyCode = freshKyushu.currencyCode;
-      state.fxRate = freshKyushu.fxRate;
-      state.paxCount = freshKyushu.paxCount;
-      state.budgetMode = freshKyushu.budgetMode;
-      state.shareHotelRoom = freshKyushu.shareHotelRoom;
-      state.budgetTargetJpy = freshKyushu.budgetTargetJpy;
-      state.taxFreeEnabled = freshKyushu.taxFreeEnabled;
-      state.selectedPassId = freshKyushu.selectedPassId;
-      state.passStartDay = freshKyushu.passStartDay;
-      state.customPassPrice = freshKyushu.customPassPrice;
-      state.syncedLocalTransit = freshKyushu.syncedLocalTransit;
-      state.syncedRailPassCost = freshKyushu.syncedRailPassCost;
-      state.syncedRailPassNameEn = freshKyushu.syncedRailPassNameEn;
-      state.syncedRailPassNameJa = freshKyushu.syncedRailPassNameJa;
-      state.prepDone = JSON.parse(JSON.stringify(freshKyushu.prepDone || {}));
-      state.customMapLocations = [];
-      state.mapScopeMode = "schedule";
-      state.shoppingList = JSON.parse(JSON.stringify(freshKyushu.shoppingList || []));
-      state.dataEn = JSON.parse(JSON.stringify(freshKyushu.dataEn));
-      state.dataJa = JSON.parse(JSON.stringify(freshKyushu.dataJa));
-      state.activeRegionKey = "ALL";
-      state.activeFoodKey = "ALL";
-      state.activeAccessKey = "ALL";
-      state.activeGuideKey = "ALL";
-      state.focusedPrefId = null;
-      state.selectedMapStopId = null;
-    }
-    state._seededKyushuFeb2027 = true;
-    state._seededKyushuRev = KYUSHU_SEED_REV;
+    if (existingIdx >= 0) state.savedCustomPresets[existingIdx] = freshKyushu;
+    else state.savedCustomPresets.unshift(freshKyushu);
+    state._seededPresetIds.push("userpreset_kyushu_unique_feb2027_v2");
     migrated = true;
   }
   return migrated;
@@ -664,11 +625,21 @@ window.updateTripDates = function(newStartStr, newEndStr, opts) {
   if (newStartStr && prevStartDt) {
     const deltaDays = Math.round((startDt - prevStartDt) / (1000 * 60 * 60 * 24));
     if (deltaDays !== 0) {
-      [state.dataEn.hotels || [], state.dataJa.hotels || []].forEach(hList => {
-        hList.forEach(h => {
-          h.checkIn = window.shiftDateStringPreservingNote(h.checkIn, deltaDays);
-          h.checkOut = window.shiftDateStringPreservingNote(h.checkOut, deltaDays);
+      [state.dataEn, state.dataJa].forEach(ds => {
+        if (!ds || !ds.stayBookingRefs || typeof ds.stayBookingRefs !== "object") return;
+        const shifted = {};
+        Object.keys(ds.stayBookingRefs).forEach(k => {
+          const sep = k.indexOf("|");
+          if (sep > 0) {
+            const oldDate = k.slice(0, sep);
+            const rest = k.slice(sep);
+            const nextDate = window.shiftDateStringPreservingNote(oldDate, deltaDays) || oldDate;
+            shifted[nextDate + rest] = ds.stayBookingRefs[k];
+          } else {
+            shifted[k] = ds.stayBookingRefs[k];
+          }
         });
+        ds.stayBookingRefs = shifted;
       });
     }
   }

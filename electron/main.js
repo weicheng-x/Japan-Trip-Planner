@@ -98,7 +98,11 @@ function createWindow() {
             hasFxService: typeof window.fetchLiveFxRates === "function" && typeof window.refreshFxRate === "function",
             hasLinkResolver: typeof window.resolveSlotLinks === "function",
             hasPlanModal: typeof window.openPlanDetailModal === "function",
-            hasTimelineView: typeof window.renderScheduleTimelineView === "function"
+            hasTimelineView: typeof window.renderScheduleTimelineView === "function",
+            hasDerivedHotels: typeof window.deriveHotelStaysFromDays === "function",
+            hasAutoSlotInsert: typeof window.insertTimeSlotByStartTime === "function",
+            hasSlotReorder: typeof window.reorderDayTimeSlot === "function",
+            hasSchemaV3: typeof window.validatePresetEnvelopeV3 === "function"
           };
         })()`);
         console.log("SMOKE_PROBE:", JSON.stringify(probe));
@@ -107,7 +111,7 @@ function createWindow() {
           app.exit(1);
           return;
         }
-        if (!probe.heroImgComplete || probe.presetCount !== 8 || probe.hasCustomBlankInCatalog || !probe.hasFeb2027 || !probe.hasDesktopAPI || !probe.hasAutoPopulateGuides || !probe.hasTransitLegEditor || probe.prefectureCount !== 47 || probe.prefCatalogCount !== 47 || probe.cityCatalogCount < 75 || probe.prefGeoCount !== 47 || probe.cityGeoCount < 1765 || probe.shiCount !== 792 || probe.muniCount < 1740 || probe.cityHotelsCount !== 80 || probe.prefHotelsCount !== 47 || probe.wizardCityCount !== 12 || !probe.hasReorderDay || !probe.hasReorderWizard || !probe.hasWizardZoom || !probe.hasDisambiguate || !probe.hasDismissPlaceCard || !probe.hasRomanization || probe.appVersion !== "3.2.3" || !probe.hasSharedLod || !probe.hasFxService || !probe.hasLinkResolver || !probe.hasPlanModal || !probe.hasTimelineView) {
+        if (!probe.heroImgComplete || probe.presetCount !== 8 || probe.hasCustomBlankInCatalog || !probe.hasFeb2027 || !probe.hasDesktopAPI || !probe.hasAutoPopulateGuides || !probe.hasTransitLegEditor || probe.prefectureCount !== 47 || probe.prefCatalogCount !== 47 || probe.cityCatalogCount < 75 || probe.prefGeoCount !== 47 || probe.cityGeoCount < 1765 || probe.shiCount !== 792 || probe.muniCount < 1740 || probe.cityHotelsCount !== 80 || probe.prefHotelsCount !== 47 || probe.wizardCityCount !== 12 || !probe.hasReorderDay || !probe.hasReorderWizard || !probe.hasWizardZoom || !probe.hasDisambiguate || !probe.hasDismissPlaceCard || !probe.hasRomanization || probe.appVersion !== "3.3.0" || !probe.hasSharedLod || !probe.hasFxService || !probe.hasLinkResolver || !probe.hasPlanModal || !probe.hasTimelineView || !probe.hasDerivedHotels || !probe.hasAutoSlotInsert || !probe.hasSlotReorder || !probe.hasSchemaV3) {
           console.error("SMOKE_FAILED_ASSERTIONS", probe);
           app.exit(1);
           return;

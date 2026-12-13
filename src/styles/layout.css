@@ -774,6 +774,19 @@ body.hero-peek .hero-controls-row:hover {
   align-items: center;
   gap: 5px;
 }
+a.btn {
+  border-bottom: 1px solid var(--border-strong);
+  text-decoration: none;
+}
+a.btn:hover {
+  border-bottom-color: var(--ink-muted);
+}
+a.btn.btn-primary {
+  border-bottom-color: var(--accent);
+}
+a.btn.btn-primary:hover {
+  border-bottom-color: var(--accent-dark);
+}
 .btn:hover {
   border-color: var(--ink-muted);
   background: var(--surface-alt);

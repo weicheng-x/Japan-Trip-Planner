@@ -36,13 +36,16 @@ jobs:
       - name: Run automated planner tests
         run: npm test
 
+      - name: Build optimized GitHub Pages bundle
+        run: npm run build:pages
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
       - name: Upload static web app artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: src
+          path: dist-pages
 
       - name: Deploy to GitHub Pages
         id: deployment

@@ -1,4 +1,4 @@
-// Shared JSDoc Schema Contracts, Allowlisted State Hydrator & Preset Validator (zero DOM, zero window.state)
+// Shared JSDoc Schema Contracts, Canonical v3 Dataset Normalizer & Preset Validator (zero DOM, zero window.state)
 
 /**
  * @typedef {Object} TimeSlot
@@ -44,27 +44,84 @@
  */
 
 /**
- * @typedef {Object} HotelStay
+ * @typedef {Object} HotelMetaEntry
+ * @property {string} url
+ * @property {string} access
+ * @property {string} highlights
+ */
+
+/**
+ * @typedef {Object} DerivedHotelStay
+ * @property {number} stayIndex
+ * @property {string} hotelKey
+ * @property {string} stayKey
  * @property {string} name
- * @property {string} [region]
- * @property {string} [checkIn]
- * @property {string} [checkOut]
+ * @property {string} region
+ * @property {string} checkIn
+ * @property {string} checkOut
  * @property {number} nights
+ * @property {number[]} dayNums
  * @property {number} perNightJpy
  * @property {number} totalJpy
- * @property {string} [access]
- * @property {string} [url]
- * @property {string} [highlights]
- * @property {string} [bookingNote]
- * @property {boolean} [luxury]
+ * @property {boolean} hasVariableRates
+ * @property {boolean} luxury
+ * @property {string} url
+ * @property {string} access
+ * @property {string} highlights
+ * @property {string} bookingNote
+ * @property {number} occurrenceNum
+ * @property {number} occurrenceTotal
+ */
+
+/**
+ * @typedef {Object} FoodItem
+ * @property {string|number} id
+ * @property {string} region
+ * @property {string} dish
+ * @property {string} place
+ * @property {string} url
+ * @property {string} tabelogScore
+ * @property {string} tabelogUrl
+ * @property {string} transitLevel
+ * @property {string} transitText
+ * @property {string} sourceTag
+ * @property {string} note
+ * @property {boolean} tried
+ */
+
+/**
+ * @typedef {Object} AccessItem
+ * @property {string} id
+ * @property {string} area
+ * @property {string} day
+ * @property {string} place
+ * @property {string} url
+ * @property {string} note
+ */
+
+/**
+ * @typedef {Object} GuideItem
+ * @property {string} id
+ * @property {string} area
+ * @property {string} day
+ * @property {string} location
+ * @property {string} url
+ * @property {string} note
+ */
+
+/**
+ * @typedef {Object} PrepItem
+ * @property {string} id
+ * @property {string} title
+ * @property {string} sub
  */
 
 /**
  * @typedef {Object} ShoppingItem
  * @property {string} id
  * @property {string} name
- * @property {string} [store]
- * @property {string} [url]
+ * @property {string} store
+ * @property {string} url
  * @property {number} price
  * @property {number} qty
  * @property {boolean} bought
@@ -73,11 +130,12 @@
 /**
  * @typedef {Object} TripDataset
  * @property {TripDay[]} days
- * @property {HotelStay[]} hotels
- * @property {Array<Object>} food
- * @property {Array<Object>} access
- * @property {Array<Object>} guides
- * @property {Array<Object>} prep
+ * @property {Object<string, HotelMetaEntry>} hotelMeta
+ * @property {Object<string, string>} stayBookingRefs
+ * @property {FoodItem[]} food
+ * @property {AccessItem[]} access
+ * @property {GuideItem[]} guides
+ * @property {PrepItem[]} prep
  */
 
 /**
@@ -117,6 +175,19 @@
     "overview", "itinerary", "hotels", "budget", "rail", "gourmet", "access", "guides", "shopping"
   ]);
   const ALLOWED_FX_SOURCES = new Set(["default", "live", "cached", "manual", "offline", "stale"]);
+  const VALID_SLOT_CATS = new Set(["travel", "sightseeing", "meal", "shopping", "stay", "other"]);
+
+  window.PRESET_SCHEMA_ID = "jp-trip-planner-preset-v3";
+  window.APP_STATE_VERSION = 6;
+
+  /**
+   * Normalizes a hotel name into a stable lookup key for hotelMeta & stay grouping.
+   * @param {string|null|undefined} name
+   * @returns {string}
+   */
+  window.normalizeHotelKey = function(name) {
+    return String(name == null ? "" : name).trim().toLowerCase().replace(/\s+/g, " ");
+  };
 
   /**
    * Removes bracketed season tags and day-count suffixes from a trip title descriptor.
@@ -201,43 +272,171 @@
     return out;
   }
 
+  function sanitizeHotelMeta(rawMeta, legacyHotelsArr) {
+    const out = {};
+    if (Array.isArray(legacyHotelsArr)) {
+      legacyHotelsArr.forEach(h => {
+        if (!h || typeof h !== "object" || !h.name) return;
+        const key = window.normalizeHotelKey(h.name);
+        if (!key) return;
+        const prev = out[key] || { url: "", access: "", highlights: "" };
+        out[key] = {
+          url: String(h.url || prev.url || "").trim(),
+          access: String(h.access || prev.access || "").trim(),
+          highlights: String(h.highlights || prev.highlights || "").trim()
+        };
+      });
+    }
+    if (rawMeta && typeof rawMeta === "object" && !Array.isArray(rawMeta)) {
+      Object.keys(rawMeta).forEach(k => {
+        if (UNSAFE_KEYS.has(k) || !Object.prototype.hasOwnProperty.call(rawMeta, k)) return;
+        const v = rawMeta[k];
+        if (!v || typeof v !== "object") return;
+        const key = window.normalizeHotelKey(k);
+        if (!key) return;
+        out[key] = {
+          url: String(v.url || "").trim(),
+          access: String(v.access || "").trim(),
+          highlights: String(v.highlights || "").trim()
+        };
+      });
+    }
+    return out;
+  }
+
+  function sanitizeStayBookingRefs(rawRefs, legacyHotelsArr) {
+    const out = {};
+    if (Array.isArray(legacyHotelsArr)) {
+      legacyHotelsArr.forEach(h => {
+        if (!h || typeof h !== "object" || !h.name || !h.bookingNote) return;
+        const ci = String(h.checkIn || "").split("(")[0].trim();
+        const key = window.normalizeHotelKey(h.name);
+        if (ci && key) out[`${ci}|${key}`] = String(h.bookingNote).trim();
+      });
+    }
+    if (rawRefs && typeof rawRefs === "object" && !Array.isArray(rawRefs)) {
+      Object.keys(rawRefs).forEach(k => {
+        if (UNSAFE_KEYS.has(k) || !Object.prototype.hasOwnProperty.call(rawRefs, k)) return;
+        const val = String(rawRefs[k] == null ? "" : rawRefs[k]).trim();
+        if (val) out[k] = val;
+      });
+    }
+    return out;
+  }
+
   function sanitizeShoppingList(raw) {
     if (!Array.isArray(raw)) return [];
     return raw.filter(it => it && typeof it === "object").map((it, idx) => {
       const clean = window.stripUnsafeKeys(it);
-      clean.id = clean.id != null ? String(clean.id) : `shop_${idx + 1}`;
-      clean.name = clean.name != null ? String(clean.name) : "";
-      clean.store = clean.store != null ? String(clean.store) : "";
-      clean.url = clean.url != null ? String(clean.url) : "";
-      clean.price = Math.max(0, Math.round(Number(clean.price) || 0));
-      clean.qty = Math.max(1, parseInt(clean.qty, 10) || 1);
-      clean.bought = !!(clean.bought !== undefined ? clean.bought : clean.done);
-      delete clean.done;
-      return clean;
+      return {
+        id: clean.id != null ? String(clean.id) : `shop_${idx + 1}`,
+        name: clean.name != null ? String(clean.name) : "",
+        store: clean.store != null ? String(clean.store) : "",
+        url: clean.url != null ? String(clean.url) : "",
+        price: Math.max(0, Math.round(Number(clean.price) || 0)),
+        qty: Math.max(1, parseInt(clean.qty, 10) || 1),
+        bought: !!clean.bought
+      };
     });
   }
 
-  const VALID_SLOT_CATS = new Set(["travel", "sightseeing", "meal", "shopping", "stay", "other"]);
-  const SLOT_CAT_ALIASES = { transit: "travel", transport: "travel", hotel: "stay", lodging: "stay", food: "meal", dining: "meal", restaurant: "meal", shop: "shopping" };
-
-  function normalizeTimeSlot(rawSlot, dayRegion) {
+  function normalizeTimeSlot(rawSlot, dayRegion, idx) {
     const clean = window.stripUnsafeKeys(rawSlot);
-    const rawCat = String(clean.category || clean.cat || "sightseeing").toLowerCase().trim();
-    clean.category = VALID_SLOT_CATS.has(rawCat) ? rawCat : (SLOT_CAT_ALIASES[rawCat] || "sightseeing");
-    clean.timeFrom = String(clean.timeFrom || clean.time || "").trim();
-    clean.timeTo = String(clean.timeTo || clean.endTime || "").trim();
-    clean.desc = String(clean.desc || clean.title || "").trim();
-    if (!clean.locFrom) clean.locFrom = String(clean.placeName || dayRegion || "").trim();
-    if (!clean.locTo) clean.locTo = String(clean.placeName || dayRegion || "").trim();
-    delete clean.time;
-    delete clean.endTime;
-    delete clean.cat;
-    delete clean.title;
-    return clean;
+    const rawCat = String(clean.category || "sightseeing").toLowerCase().trim();
+    const out = {
+      id: clean.id != null && String(clean.id).trim() ? String(clean.id) : `slot_${idx + 1}`,
+      timeFrom: String(clean.timeFrom || "").trim(),
+      timeTo: String(clean.timeTo || "").trim(),
+      locFrom: String(clean.locFrom || clean.placeName || dayRegion || "").trim(),
+      locTo: String(clean.locTo || clean.placeName || dayRegion || "").trim(),
+      category: VALID_SLOT_CATS.has(rawCat) ? rawCat : "sightseeing",
+      desc: String(clean.desc || "").trim()
+    };
+    if (clean.placeName) out.placeName = String(clean.placeName).trim();
+    if (clean.mapUrl) out.mapUrl = String(clean.mapUrl).trim();
+    if (clean.refUrl) out.refUrl = String(clean.refUrl).trim();
+    if (clean.tabelogUrl) out.tabelogUrl = String(clean.tabelogUrl).trim();
+    if (clean.linkType) out.linkType = String(clean.linkType).trim();
+    if (clean.linkId != null && String(clean.linkId).trim() !== "") out.linkId = String(clean.linkId).trim();
+    return out;
+  }
+
+  function normalizeFoodList(raw) {
+    if (!Array.isArray(raw)) return [];
+    return raw.filter(x => x && typeof x === "object").map((x, idx) => {
+      const c = window.stripUnsafeKeys(x);
+      const out = {
+        id: c.id != null ? c.id : `food_${idx + 1}`,
+        region: String(c.region || "").trim(),
+        dish: String(c.dish || "").trim(),
+        place: String(c.place || "").trim(),
+        url: String(c.url || "").trim(),
+        tabelogScore: String(c.tabelogScore || "").trim(),
+        tabelogUrl: String(c.tabelogUrl || "").trim(),
+        transitLevel: String(c.transitLevel || "easy").trim(),
+        transitText: String(c.transitText || "").trim(),
+        sourceTag: String(c.sourceTag || "").trim(),
+        note: String(c.note || "").trim(),
+        tried: !!c.tried
+      };
+      if (c.prefId) out.prefId = String(c.prefId);
+      if (c.cityKey) out.cityKey = String(c.cityKey);
+      return out;
+    });
+  }
+
+  function normalizeAccessList(raw) {
+    if (!Array.isArray(raw)) return [];
+    return raw.filter(x => x && typeof x === "object").map((x, idx) => {
+      const c = window.stripUnsafeKeys(x);
+      const out = {
+        id: c.id != null ? String(c.id) : `acc_${idx + 1}`,
+        area: String(c.area || "").trim(),
+        day: String(c.day || "").trim(),
+        place: String(c.place || "").trim(),
+        url: String(c.url || "").trim(),
+        note: String(c.note || "").trim()
+      };
+      if (c.prefId) out.prefId = String(c.prefId);
+      if (c.cityKey) out.cityKey = String(c.cityKey);
+      return out;
+    });
+  }
+
+  function normalizeGuidesList(raw) {
+    if (!Array.isArray(raw)) return [];
+    return raw.filter(x => x && typeof x === "object").map((x, idx) => {
+      const c = window.stripUnsafeKeys(x);
+      const out = {
+        id: c.id != null ? String(c.id) : `gd_${idx + 1}`,
+        area: String(c.area || "").trim(),
+        day: String(c.day || "").trim(),
+        location: String(c.location || "").trim(),
+        url: String(c.url || "").trim(),
+        note: String(c.note || "").trim()
+      };
+      if (c.prefId) out.prefId = String(c.prefId);
+      if (c.cityKey) out.cityKey = String(c.cityKey);
+      return out;
+    });
+  }
+
+  function normalizePrepList(raw) {
+    if (!Array.isArray(raw)) return [];
+    return raw.filter(x => x && typeof x === "object").map((x, idx) => {
+      const c = window.stripUnsafeKeys(x);
+      const out = {
+        id: c.id != null ? String(c.id) : `p_${idx + 1}`,
+        title: String(c.title || "").trim(),
+        sub: String(c.sub || "").trim()
+      };
+      if (c.url) out.url = String(c.url).trim();
+      return out;
+    });
   }
 
   /**
-   * Normalizes a TripDataset (dataEn or dataJa), clamping numeric costs and stripping unsafe keys.
+   * Normalizes a TripDataset (dataEn or dataJa) into canonical v3 shape.
    * @param {Object} raw
    * @returns {TripDataset}
    */
@@ -256,34 +455,21 @@
       clean.needsAttention = !!clean.needsAttention;
       if (!Array.isArray(clean.legs)) clean.legs = [];
       if (Array.isArray(clean.timeSlots)) {
-        clean.timeSlots = clean.timeSlots.filter(s => s && typeof s === "object").map(s => normalizeTimeSlot(s, clean.region));
+        clean.timeSlots = clean.timeSlots
+          .filter(s => s && typeof s === "object")
+          .map((s, sIdx) => normalizeTimeSlot(s, clean.region, sIdx));
       }
       return clean;
     }) : [];
 
-    const hotels = Array.isArray(src.hotels) ? src.hotels.filter(h => h && typeof h === "object").map(h => {
-      const clean = window.stripUnsafeKeys(h);
-      const rawRate = clean.perNightJpy != null ? clean.perNightJpy : clean.perNight;
-      clean.nights = Math.max(1, parseInt(clean.nights, 10) || 1);
-      clean.perNightJpy = Math.max(0, Math.round(Number(rawRate) || 0));
-      const rawTot = clean.totalJpy != null
-        ? clean.totalJpy
-        : (clean.total != null ? clean.total : (clean.nights * clean.perNightJpy));
-      clean.totalJpy = Math.max(0, Math.round(Number(rawTot) || 0));
-      return clean;
-    }) : [];
-
-    const mapCleanArr = (arr) => Array.isArray(arr)
-      ? arr.filter(x => x && typeof x === "object").map(window.stripUnsafeKeys)
-      : [];
-
     return {
       days,
-      hotels,
-      food: mapCleanArr(src.food),
-      access: mapCleanArr(src.access),
-      guides: mapCleanArr(src.guides),
-      prep: mapCleanArr(src.prep)
+      hotelMeta: sanitizeHotelMeta(src.hotelMeta, src.hotels),
+      stayBookingRefs: sanitizeStayBookingRefs(src.stayBookingRefs, src.hotels),
+      food: normalizeFoodList(src.food),
+      access: normalizeAccessList(src.access),
+      guides: normalizeGuidesList(src.guides),
+      prep: normalizePrepList(src.prep)
     };
   };
 
@@ -325,23 +511,23 @@
   }
 
   /**
-   * Allowlisted hydrator for persisted or imported AppState. Returns null if required datasets are missing.
+   * Allowlisted hydrator for persisted or imported AppState (v6). Returns null if incompatible or missing datasets.
    * @param {Object} parsed
    * @param {Object} [currencyMeta]
    * @returns {Object|null}
    */
   window.normalizeAppState = function(parsed, currencyMeta) {
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+    if (Number(parsed.version) !== window.APP_STATE_VERSION) return null;
     if (!parsed.dataEn || typeof parsed.dataEn !== "object" || !parsed.dataJa || typeof parsed.dataJa !== "object") return null;
 
     const cur = resolveValidCurrency(parsed.currencyCode, currencyMeta);
     const fx = Number(parsed.fxRate);
-    const rawPreset = typeof parsed.activePreset === "string" && parsed.activePreset ? parsed.activePreset : "tohoku22";
-    const activePreset = rawPreset === "customBlank" ? "__draft__" : rawPreset;
+    const activePreset = typeof parsed.activePreset === "string" && parsed.activePreset ? parsed.activePreset : "tohoku22";
     const rawTab = typeof parsed.activeTab === "string" ? parsed.activeTab : "overview";
 
     return {
-      version: 5,
+      version: window.APP_STATE_VERSION,
       lang: parsed.lang === "ja" ? "ja" : "en",
       currencyCode: cur.code,
       fxRate: (Number.isFinite(fx) && fx > 0 && fx <= 9999) ? fx : cur.defaultRate,
@@ -369,9 +555,7 @@
       selectedMapStopId: typeof parsed.selectedMapStopId === "string" ? parsed.selectedMapStopId : null,
       mapPopupDismissed: !!parsed.mapPopupDismissed,
       _rev: Math.max(1, parseInt(parsed._rev, 10) || 1),
-      _seededFeb2027: !!parsed._seededFeb2027,
-      _seededKyushuFeb2027: !!parsed._seededKyushuFeb2027,
-      _seededKyushuRev: Math.max(0, parseInt(parsed._seededKyushuRev, 10) || 0),
+      _seededPresetIds: Array.isArray(parsed._seededPresetIds) ? parsed._seededPresetIds.map(x => String(x || "")).filter(Boolean) : [],
       startDate: typeof parsed.startDate === "string" ? parsed.startDate : "",
       endDate: typeof parsed.endDate === "string" ? parsed.endDate : "",
       customTitleEn: parsed.customTitleEn ? String(parsed.customTitleEn).trim() : null,
@@ -401,14 +585,14 @@
   };
 
   /**
-   * Validates and sanitizes a portable jp-trip-planner-preset-v2 envelope.
+   * Validates and sanitizes a portable jp-trip-planner-preset-v3 envelope.
    * @param {Object} parsed
    * @param {Object} [currencyMeta]
    * @returns {{ ok: true, preset: Object } | { ok: false, reason: string }}
    */
-  window.validatePresetEnvelopeV2 = function(parsed, currencyMeta) {
+  window.validatePresetEnvelopeV3 = function(parsed, currencyMeta) {
     if (!parsed || typeof parsed !== "object") return { ok: false, reason: "Invalid JSON payload" };
-    if (parsed.schema !== "jp-trip-planner-preset-v2") return { ok: false, reason: "Unsupported schema" };
+    if (parsed.schema !== window.PRESET_SCHEMA_ID) return { ok: false, reason: "Unsupported schema (expected jp-trip-planner-preset-v3)" };
     if (!parsed.preset || typeof parsed.preset !== "object" || !parsed.preset.dataEn) {
       return { ok: false, reason: "Missing preset.dataEn" };
     }

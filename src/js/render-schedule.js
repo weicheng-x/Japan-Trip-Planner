@@ -321,9 +321,15 @@
         const isOv = slotIssues.overlapIds.has(sIdStr);
         const warnBadges = `${isRev ? `<span class="slot-warn-badge">⚠️ ${en ? "Reversed" : "時刻逆転"}</span>` : ""}${isOv ? `<span class="slot-warn-badge">⚠️ ${en ? "Overlap" : "重複"}</span>` : ""}`;
         return `
-          <tr>
+          <tr draggable="true"
+            ondragstart="handleSlotDragStart(${idx}, ${sIdx}, event)"
+            ondragover="handleSlotDragOver(${sIdx}, event)"
+            ondragleave="handleSlotDragLeave(event)"
+            ondrop="handleSlotDrop(${idx}, ${sIdx}, event)"
+            ondragend="handleSlotDragEnd()">
             <td style="width:210px;">
               <div class="slot-time-wrap">
+                <span class="hourly-drag-handle" title="${en ? "Drag to reorder (keeps timings unchanged)" : "ドラッグで並べ替え（時刻は保持）"}">⠿</span>
                 <input type="time" class="slot-time-input" value="${window.escapeAttr(s.timeFrom || "09:00")}" data-slot-id="${sIdAttr}" onchange="updateDayTimeSlotField(${idx}, this.dataset.slotId, 'timeFrom', this.value)">
                 <span style="color:var(--ink-muted);font-weight:800;">→</span>
                 <input type="time" class="slot-time-input" value="${window.escapeAttr(s.timeTo || "10:30")}" data-slot-id="${sIdAttr}" onchange="updateDayTimeSlotField(${idx}, this.dataset.slotId, 'timeTo', this.value)">

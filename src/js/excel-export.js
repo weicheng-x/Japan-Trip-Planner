@@ -237,7 +237,7 @@
     const en = window.isEn();
     const d = window.curData();
     const daysList = d.days || [];
-    const hotelsList = d.hotels || [];
+    const hotelsList = typeof window.getDerivedHotelStays === "function" ? window.getDerivedHotelStays(d) : [];
     const foodList = d.food || [];
     const accessList = d.access || [];
     const guidesList = d.guides || [];

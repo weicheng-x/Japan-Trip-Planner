@@ -61,37 +61,54 @@
 })();
 
 (async function bootPlanner() {
-  try {
-    if (!localStorage.getItem(window.STORAGE_KEY) && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      state.animationsPaused = true;
+  const hideLoadingOverlay = () => {
+    if (typeof document === "undefined") return;
+    const ov = document.getElementById("appLoadingOverlay");
+    if (!ov) return;
+    if (ov.style) {
+      ov.style.opacity = "0";
+      ov.style.pointerEvents = "none";
     }
-  } catch (e) {
-    console.warn("[JP Trip Planner] Reduced-motion check failed:", e);
-  }
+    setTimeout(() => {
+      if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
+    }, 240);
+  };
 
-  let hydratedFromDesktop = false;
-  if (window.jpDesktopAPI && typeof window.jpDesktopAPI.loadState === "function") {
+  try {
     try {
-      const diskState = await window.jpDesktopAPI.loadState();
-      if (diskState && window.applyStateFromParsed(diskState)) {
-        hydratedFromDesktop = true;
+      if (!localStorage.getItem(window.STORAGE_KEY) && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        state.animationsPaused = true;
       }
     } catch (e) {
-      console.warn("[JP Trip Planner] Desktop state load failed:", e);
+      console.warn("[JP Trip Planner] Reduced-motion check failed:", e);
     }
-  }
 
-  if (!hydratedFromDesktop) {
-    window.loadStateSync();
-  }
+    let hydratedFromDesktop = false;
+    if (window.jpDesktopAPI && typeof window.jpDesktopAPI.loadState === "function") {
+      try {
+        const diskState = await window.jpDesktopAPI.loadState();
+        if (diskState && window.applyStateFromParsed(diskState)) {
+          hydratedFromDesktop = true;
+        }
+      } catch (e) {
+        console.warn("[JP Trip Planner] Desktop state load failed:", e);
+      }
+    }
 
-  if (state.activeTab) {
-    window.switchTab(state.activeTab, null, { skipSave: true });
-  }
+    if (!hydratedFromDesktop) {
+      window.loadStateSync();
+    }
 
-  window.ensureAllDaysHaveTimeSlots();
-  window.renderActiveViews();
-  if (typeof window.initLiveFxOnStartup === "function") {
-    window.initLiveFxOnStartup();
+    if (state.activeTab) {
+      window.switchTab(state.activeTab, null, { skipSave: true });
+    }
+
+    window.ensureAllDaysHaveTimeSlots();
+    window.renderActiveViews();
+    if (typeof window.initLiveFxOnStartup === "function") {
+      window.initLiveFxOnStartup();
+    }
+  } finally {
+    hideLoadingOverlay();
   }
 })();

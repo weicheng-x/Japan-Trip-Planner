@@ -4,9 +4,9 @@ window.buildPresetExportPayload = function() {
   const en = window.isEn();
   const snap = window.buildSnapshotFromActiveState(state.customTitleEn, state.customTitleJa, null);
   const envelope = {
-    schema: "jp-trip-planner-preset-v2",
+    schema: window.PRESET_SCHEMA_ID || "jp-trip-planner-preset-v3",
     exportedAt: new Date().toISOString(),
-    appVersion: window.APP_VERSION || "3.0.0",
+    appVersion: window.APP_VERSION || "3.3.0",
     preset: snap
   };
   const cleanName = window.sanitizeTripDescriptor(en ? snap.customTitleEn : snap.customTitleJa) || "Japan_Trip_Preset";
@@ -100,12 +100,12 @@ window.applyImportedPresetText = function(text, opts) {
   try {
     const parsed = JSON.parse(text);
 
-    // Mode 1: Single portable preset (.jptrip.json)
-    const v2Check = typeof window.validatePresetEnvelopeV2 === "function"
-      ? window.validatePresetEnvelopeV2(parsed, window.CURRENCY_META)
-      : { ok: !!(parsed && parsed.schema === "jp-trip-planner-preset-v2" && parsed.preset && parsed.preset.dataEn), preset: parsed && parsed.preset };
-    if (v2Check.ok && v2Check.preset) {
-      const p = v2Check.preset;
+    // Mode 1: Single portable preset (.jptrip.json, canonical v3)
+    const v3Check = typeof window.validatePresetEnvelopeV3 === "function"
+      ? window.validatePresetEnvelopeV3(parsed, window.CURRENCY_META)
+      : { ok: !!(parsed && parsed.schema === "jp-trip-planner-preset-v3" && parsed.preset && parsed.preset.dataEn), preset: parsed && parsed.preset };
+    if (v3Check.ok && v3Check.preset) {
+      const p = v3Check.preset;
       if (!Array.isArray(state.savedCustomPresets)) state.savedCustomPresets = [];
 
       const daysLen = (p.dataEn.days && p.dataEn.days.length) || 1;

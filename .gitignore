@@ -1,6 +1,7 @@
 node_modules/
 dist/
 dist-web/
+dist-pages/
 .DS_Store
 Thumbs.db
 desktop.ini

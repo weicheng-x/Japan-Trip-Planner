@@ -477,10 +477,6 @@
           d.totalAllLegs = numVal;
         }
       });
-      if (field === "stay" && typeof window.reconcileDayStayIntoHotels === "function") {
-        window.reconcileDayStayIntoHotels(state.dataEn.hotels, state.dataEn.days, idx);
-        window.reconcileDayStayIntoHotels(state.dataJa.hotels, state.dataJa.days, idx);
-      }
     } else {
       if (window.curData().days[idx]) window.curData().days[idx][field] = val;
       if (typeof window.shouldMirrorCustomText === "function" && window.shouldMirrorCustomText()) {
@@ -489,10 +485,6 @@
       }
       if (field === "hotel") {
         [enDay, jaDay].forEach(d => { if (d) d.hotelUrl = ""; });
-        if (typeof window.reconcileDayStayIntoHotels === "function") {
-          window.reconcileDayStayIntoHotels(state.dataEn.hotels, state.dataEn.days, idx);
-          window.reconcileDayStayIntoHotels(state.dataJa.hotels, state.dataJa.days, idx);
-        }
       }
     }
     window.saveState();

@@ -108,7 +108,43 @@ window.computeNextSlotDefaults = function(d, en) {
 };
 
 /**
- * Analyzes hourly time slots for reversed ranges, overlaps, and out-of-order sequences.
+ * Inserts a new time slot into a day's slots array strictly ordered by start time (timeFrom).
+ * Preserves insertion order for slots with identical start times.
+ * @param {Array<Object>} slots
+ * @param {Object} newSlot
+ * @returns {number} Insertion index
+ */
+window.insertTimeSlotByStartTime = function(slots, newSlot) {
+  if (!Array.isArray(slots) || !newSlot) return -1;
+  const toMin = (hhmm) => {
+    const m = String(hhmm || "").trim().match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) return null;
+    const h = parseInt(m[1], 10);
+    const min = parseInt(m[2], 10);
+    if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+    return h * 60 + min;
+  };
+  const newStart = toMin(newSlot.timeFrom);
+  if (newStart === null) {
+    slots.push(newSlot);
+    return slots.length - 1;
+  }
+  let insertIdx = slots.length;
+  for (let i = 0; i < slots.length; i++) {
+    const curStart = toMin(slots[i] && slots[i].timeFrom);
+    if (curStart !== null && curStart > newStart) {
+      insertIdx = i;
+      break;
+    }
+  }
+  slots.splice(insertIdx, 0, newSlot);
+  return insertIdx;
+};
+
+/**
+ * Analyzes hourly time slots for reversed ranges, overlaps (Unified Chronological Priority Rule), and out-of-order sequences.
+ * Earliest start time (and list order for equal start times) takes priority; any subsequent slot whose start time is strictly
+ * earlier than an earlier slot's end time is marked as overlapping. Touching boundaries (e.g. 10:00 -> 10:00) do NOT overlap.
  * @param {Array<Object>} slots
  * @returns {{ reversedIds: Set<string>, overlapIds: Set<string>, outOfOrder: boolean }}
  */
@@ -118,17 +154,20 @@ window.analyzeTimeSlotIssues = function(slots) {
   let outOfOrder = false;
   const list = Array.isArray(slots) ? slots : [];
   const toMin = (hhmm) => {
-    const m = String(hhmm || "").match(/^(\d{1,2}):(\d{2})$/);
+    const m = String(hhmm || "").trim().match(/^(\d{1,2}):(\d{2})$/);
     if (!m) return null;
-    return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+    const h = parseInt(m[1], 10);
+    const min = parseInt(m[2], 10);
+    if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+    return h * 60 + min;
   };
 
-  const parsed = list.map((s, i) => {
-    const id = (s && s.id) != null ? String(s.id) : `idx_${i}`;
+  const parsed = list.map((s, idx) => {
+    const id = (s && s.id) != null ? String(s.id) : `idx_${idx}`;
     const from = toMin(s && s.timeFrom);
     const to = toMin(s && s.timeTo);
     if (from !== null && to !== null && to < from) reversedIds.add(id);
-    return { id, from, to };
+    return { id, from, to, idx };
   });
 
   let prevFrom = null;
@@ -138,65 +177,138 @@ window.analyzeTimeSlotIssues = function(slots) {
       if (prevFrom !== null && a.from < prevFrom) outOfOrder = true;
       prevFrom = a.from;
     }
-    if (a.from === null || a.to === null || a.to <= a.from) continue;
-    for (let j = i + 1; j < parsed.length; j++) {
-      const b = parsed[j];
-      if (b.from === null || b.to === null || b.to <= b.from) continue;
-      if (a.from < b.to && b.from < a.to) {
-        overlapIds.add(a.id);
-        overlapIds.add(b.id);
-      }
+  }
+
+  const chronological = parsed
+    .filter(x => x.from !== null)
+    .sort((a, b) => (a.from - b.from) || (a.idx - b.idx));
+
+  let maxEnd = null;
+  for (let i = 0; i < chronological.length; i++) {
+    const cur = chronological[i];
+    if (maxEnd !== null && cur.from < maxEnd) {
+      overlapIds.add(cur.id);
+    }
+    if (cur.to !== null && cur.to > cur.from) {
+      maxEnd = maxEnd === null ? cur.to : Math.max(maxEnd, cur.to);
     }
   }
+
   return { reversedIds, overlapIds, outOfOrder };
 };
 
 /**
- * Reconciles a Tab 2 Schedule day stay/hotel edit back into the matching Tab 3 hotel block.
- * @param {Array<Object>} hotels
+ * Derives chronological overnight hotel stays directly from TripDay[] + hotelMeta + stayBookingRefs.
+ * Consecutive overnight days with the same normalized hotel name merge into one stay block;
+ * non-contiguous stays at the same hotel produce separate chronological stay blocks with occurrence counts.
  * @param {Array<Object>} days
- * @param {number} changedDayIdx
- * @returns {boolean}
+ * @param {Object<string, Object>} [hotelMeta]
+ * @param {Object<string, string>} [stayBookingRefs]
+ * @returns {Array<DerivedHotelStay>}
  */
-window.reconcileDayStayIntoHotels = function(hotels, days, changedDayIdx) {
-  if (!Array.isArray(hotels) || hotels.length === 0 || !Array.isArray(days) || !days[changedDayIdx]) return false;
-  let offset = 0;
-  let targetHotel = null;
-  let blockStart = 0;
-  let blockEnd = 0;
-  for (let i = 0; i < hotels.length; i++) {
-    const n = Math.max(1, parseInt(hotels[i].nights, 10) || 1);
-    if (changedDayIdx >= offset && changedDayIdx < offset + n) {
-      targetHotel = hotels[i];
-      blockStart = offset;
-      blockEnd = Math.min(days.length, offset + n);
-      break;
-    }
-    offset += n;
-  }
-  if (!targetHotel) return false;
+window.deriveHotelStaysFromDays = function(days, hotelMeta, stayBookingRefs) {
+  const list = Array.isArray(days) ? days : [];
+  const metaMap = hotelMeta && typeof hotelMeta === "object" ? hotelMeta : {};
+  const refsMap = stayBookingRefs && typeof stayBookingRefs === "object" ? stayBookingRefs : {};
+  const normKey = typeof window.normalizeHotelKey === "function"
+    ? window.normalizeHotelKey
+    : (s => String(s == null ? "" : s).trim().toLowerCase().replace(/\s+/g, " "));
+  const DEPARTURE_RE = /departure|airport|return flight|no stay|帰国|出発|空港発|宿泊なし/i;
 
-  const blockDays = days.slice(blockStart, blockEnd);
-  const sumStay = blockDays.reduce((s, d) => s + Math.max(0, Math.round(Number(d.stay) || 0)), 0);
-  const nNights = Math.max(1, parseInt(targetHotel.nights, 10) || blockDays.length || 1);
-  const avgRate = Math.round(sumStay / nNights);
-  let changed = false;
+  const stays = [];
+  for (let i = 0; i < list.length; i++) {
+    const d = list[i];
+    if (!d || typeof d !== "object") continue;
+    const hotelName = String(d.hotel || "").trim();
+    const stayCost = Math.max(0, Math.round(Number(d.stay) || 0));
+    const isLastDay = i === list.length - 1;
+    if (stayCost === 0 && (!hotelName || DEPARTURE_RE.test(hotelName) || (isLastDay && list.length > 1))) {
+      continue;
+    }
+    if (!hotelName && stayCost === 0) continue;
 
-  if (Number(targetHotel.totalJpy) !== sumStay) {
-    targetHotel.totalJpy = sumStay;
-    changed = true;
-  }
-  if (Number(targetHotel.perNightJpy) !== avgRate) {
-    targetHotel.perNightJpy = avgRate;
-    targetHotel.luxury = avgRate >= 30000;
-    changed = true;
-  }
-  const editedName = String(days[changedDayIdx].hotel || "").trim();
-  if (editedName && blockDays.every(d => String(d.hotel || "").trim() === editedName || blockDays.length === 1)) {
-    if (targetHotel.name !== editedName) {
-      targetHotel.name = editedName;
-      changed = true;
+    const effectiveName = hotelName || `${String(d.region || "Japan").trim()} Hotel`;
+    const hKey = normKey(effectiveName);
+    const dayNum = Number(d.day) || (i + 1);
+    const prev = stays.length > 0 ? stays[stays.length - 1] : null;
+    const isContiguous = !!(prev && prev.hotelKey === hKey && prev._lastDayIdx === i - 1);
+
+    if (isContiguous) {
+      prev.dayNums.push(dayNum);
+      prev.nights += 1;
+      prev.totalJpy += stayCost;
+      prev._rates.push(stayCost);
+      prev._lastDayIdx = i;
+      prev._lastDate = String(d.date || "").trim();
+      if (!prev.url && d.hotelUrl) prev.url = String(d.hotelUrl).trim();
+    } else {
+      const m = metaMap[hKey] || {};
+      stays.push({
+        stayIndex: stays.length,
+        hotelKey: hKey,
+        stayKey: "",
+        name: effectiveName,
+        region: String(d.region || "").trim(),
+        checkIn: String(d.date || "").trim(),
+        checkOut: "",
+        nights: 1,
+        dayNums: [dayNum],
+        perNightJpy: stayCost,
+        totalJpy: stayCost,
+        hasVariableRates: false,
+        luxury: stayCost >= 30000,
+        url: String(m.url || d.hotelUrl || "").trim(),
+        access: String(m.access || "").trim(),
+        highlights: String(m.highlights || "").trim(),
+        bookingNote: "",
+        occurrenceNum: 1,
+        occurrenceTotal: 1,
+        _rates: [stayCost],
+        _lastDayIdx: i,
+        _lastDate: String(d.date || "").trim()
+      });
     }
   }
-  return changed;
+
+  const keyTotals = {};
+  stays.forEach(st => {
+    keyTotals[st.hotelKey] = (keyTotals[st.hotelKey] || 0) + 1;
+  });
+  const keySeen = {};
+
+  stays.forEach(st => {
+    const nextDay = list[st._lastDayIdx + 1];
+    let checkOut = "";
+    if (nextDay && nextDay.date) {
+      checkOut = String(nextDay.date).trim();
+    } else if (st._lastDate && typeof window.shiftDateStringPreservingNote === "function") {
+      checkOut = window.shiftDateStringPreservingNote(st._lastDate, 1) || st._lastDate;
+    } else {
+      checkOut = st._lastDate;
+    }
+    st.checkOut = checkOut;
+    st.stayKey = `${st.checkIn || `d${st.dayNums[0]}`}|${st.hotelKey}`;
+    st.perNightJpy = st.nights > 0 ? Math.round(st.totalJpy / st.nights) : 0;
+    st.hasVariableRates = st._rates.some(r => r !== st._rates[0]);
+    st.luxury = st.perNightJpy >= 30000;
+    st.bookingNote = String(refsMap[st.stayKey] || "").trim();
+    keySeen[st.hotelKey] = (keySeen[st.hotelKey] || 0) + 1;
+    st.occurrenceNum = keySeen[st.hotelKey];
+    st.occurrenceTotal = keyTotals[st.hotelKey] || 1;
+    delete st._rates;
+    delete st._lastDayIdx;
+    delete st._lastDate;
+  });
+
+  return stays;
+};
+
+/**
+ * Convenience wrapper deriving chronological hotel stays from a TripDataset.
+ * @param {Object} dataset
+ * @returns {Array<DerivedHotelStay>}
+ */
+window.getDerivedHotelStays = function(dataset) {
+  if (!dataset || typeof dataset !== "object") return [];
+  return window.deriveHotelStaysFromDays(dataset.days, dataset.hotelMeta, dataset.stayBookingRefs);
 };

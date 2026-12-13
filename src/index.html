@@ -15,6 +15,12 @@
 </head>
 <body data-season="autumn">
 
+<div id="appLoadingOverlay" style="position:fixed;inset:0;z-index:20000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#FAF7F2;color:#1A2228;font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;transition:opacity 0.22s ease;">
+  <style>@keyframes jpSpin{to{transform:rotate(360deg)}}@media (prefers-color-scheme:dark){#appLoadingOverlay{background:#0F172A!important;color:#F1F5F9!important;}}</style>
+  <div style="width:36px;height:36px;border-radius:50%;border:3px solid rgba(200,62,43,0.22);border-top-color:#C83E2B;animation:jpSpin 0.75s linear infinite;"></div>
+  <div style="font-size:14px;font-weight:800;letter-spacing:0.2px;">🗾 Loading JP Trip Planner…</div>
+</div>
+
 <div id="toastBox" class="toast-box" role="status" aria-live="polite"></div>
 
 <div id="confirmModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle" onclick="if(event.target===this)closeConfirmModal()">

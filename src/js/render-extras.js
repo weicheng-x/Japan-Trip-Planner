@@ -78,7 +78,10 @@ window.renderGourmet = function() {
     : "訪問エリアごとの必食グルメを厳選（店名クリックで公式HP、評価バッジクリックで食べログへ遷移）。";
 
   const regCounts = {};
-  foodList.forEach(f => { regCounts[f.region] = (regCounts[f.region] || 0) + 1; });
+  foodList.forEach(f => {
+    const r = String(f.region || "").trim();
+    if (r) regCounts[r] = (regCounts[r] || 0) + 1;
+  });
   if (state.activeFoodKey !== "ALL" && state.activeFoodKey !== "EASY_ONLY" && !regCounts[state.activeFoodKey]) {
     state.activeFoodKey = "ALL";
   }
@@ -149,7 +152,7 @@ window.renderGourmet = function() {
             <button type="button" class="btn" style="padding:4px 10px;font-size:12px;" data-id="${safeFid}" onclick="toggleFoodTried(this.dataset.id)">
               ${f.tried ? (en ? "✅ Visited" : "✅ 訪問済") : (en ? "☐ Wishlist / Visited" : "☐ 行きたい / 訪問済")}
             </button>
-            ${mapsUrl ? `<a href="${window.escapeAttr(mapsUrl)}" target="_blank" rel="noopener noreferrer" class="btn" style="padding:4px 9px;font-size:11.5px;border-bottom:none;">📍 ${en ? "Maps" : "地図"}</a>` : ""}
+            ${mapsUrl ? `<a href="${window.escapeAttr(mapsUrl)}" target="_blank" rel="noopener noreferrer" class="btn" style="padding:4px 9px;font-size:11.5px;">📍 ${en ? "Maps" : "地図"}</a>` : ""}
           </div>
           <button type="button" class="btn btn-danger" style="padding:4px 8px;font-size:11.5px;" data-id="${safeFid}" onclick="deleteFood(this.dataset.id)">🗑️</button>
         </div>
@@ -195,7 +198,7 @@ window.addAccessRow = function() {
     return;
   }
   window.pushUndoSnapshot("Add transit link");
-  const obj = { id: typeof window.makeUid === "function" ? window.makeUid("acc") : ("acc_" + Date.now()), area, day: en ? "Custom" : "カスタム", place, url, note, isExisting: true };
+  const obj = { id: typeof window.makeUid === "function" ? window.makeUid("acc") : ("acc_" + Date.now()), area, day: en ? "Custom" : "カスタム", place, url, note };
   state.dataEn.access.unshift(Object.assign({}, obj));
   state.dataJa.access.unshift(Object.assign({}, obj));
   window.saveState();
@@ -215,7 +218,10 @@ window.renderAccessTable = function() {
     : "大都市の公式地下鉄・バス路線図PDFおよび郊外観光バス・離島フェリー時刻表リンク集です。";
 
   const areaCounts = {};
-  accessList.forEach(a => { areaCounts[a.area] = (areaCounts[a.area] || 0) + 1; });
+  accessList.forEach(a => {
+    const ar = String(a.area || "").trim();
+    if (ar) areaCounts[ar] = (areaCounts[ar] || 0) + 1;
+  });
   if (state.activeAccessKey !== "ALL" && !areaCounts[state.activeAccessKey]) {
     state.activeAccessKey = "ALL";
   }
@@ -259,7 +265,7 @@ window.renderAccessTable = function() {
         <td><input type="text" class="editable-text" style="font-weight:700;" value="${window.escapeAttr(a.place || "")}" data-id="${safeId}" onchange="updateAccessField(this.dataset.id, 'place', this.value)"></td>
         <td style="white-space:nowrap;">
           ${cleanUrl
-            ? `<a href="${window.escapeAttr(cleanUrl)}" target="_blank" rel="noopener noreferrer" class="btn ${isPdf ? "btn-primary" : ""}" style="border-bottom:none;font-size:12px;${isPdf ? "color:#FFF;" : ""}">${isPdf ? (en ? "📄 Open PDF ↗" : "📄 PDFを開く ↗") : (en ? "🚌 Timetable ↗" : "🚌 時刻表を開く ↗")}</a>`
+            ? `<a href="${window.escapeAttr(cleanUrl)}" target="_blank" rel="noopener noreferrer" class="btn ${isPdf ? "btn-primary" : ""}" style="font-size:12px;${isPdf ? "color:#FFF;" : ""}">${isPdf ? (en ? "📄 Open PDF ↗" : "📄 PDFを開く ↗") : (en ? "🚌 Timetable ↗" : "🚌 時刻表を開く ↗")}</a>`
             : `<span class="no-site-badge">${en ? "No URL" : "URLなし"}</span>`}
         </td>
         <td><input type="text" class="editable-text" style="font-size:12px;color:var(--ink-muted);" value="${window.escapeAttr(a.note || "")}" data-id="${safeId}" onchange="updateAccessField(this.dataset.id, 'note', this.value)"></td>
@@ -307,7 +313,7 @@ window.addGuideRow = function() {
     return;
   }
   window.pushUndoSnapshot("Add sightseeing guide");
-  const obj = { id: typeof window.makeUid === "function" ? window.makeUid("gd") : ("gd_" + Date.now()), area, day: en ? "Custom" : "カスタム", location, url, note, isExisting: true };
+  const obj = { id: typeof window.makeUid === "function" ? window.makeUid("gd") : ("gd_" + Date.now()), area, day: en ? "Custom" : "カスタム", location, url, note };
   state.dataEn.guides.unshift(Object.assign({}, obj));
   state.dataJa.guides.unshift(Object.assign({}, obj));
   window.saveState();
@@ -354,7 +360,10 @@ window.renderGuidesTable = function() {
     : "各滞在地の公式ガイド・散策コース一覧です。";
 
   const areaCounts = {};
-  guidesList.forEach(g => { areaCounts[g.area] = (areaCounts[g.area] || 0) + 1; });
+  guidesList.forEach(g => {
+    const ar = String(g.area || "").trim();
+    if (ar) areaCounts[ar] = (areaCounts[ar] || 0) + 1;
+  });
   if (state.activeGuideKey !== "ALL" && !areaCounts[state.activeGuideKey]) {
     state.activeGuideKey = "ALL";
   }
@@ -395,7 +404,7 @@ window.renderGuidesTable = function() {
         <td><strong>${window.escapeHtml(g.area)}</strong></td>
         <td style="white-space:nowrap;font-size:12px;color:var(--ink-muted);">${window.escapeHtml(g.day)}${dayChips}</td>
         <td><input type="text" class="editable-text" style="font-weight:700;" value="${window.escapeAttr(g.location || "")}" data-id="${safeId}" onchange="updateGuideField(this.dataset.id, 'location', this.value)"></td>
-        <td style="white-space:nowrap;">${cleanUrl ? `<a href="${window.escapeAttr(cleanUrl)}" target="_blank" rel="noopener noreferrer" class="btn" style="border-bottom:none;font-size:12px;">📖 ${en ? "Open Guide ↗" : "ガイドを開く ↗"}</a>` : `<span class="no-site-badge">No URL</span>`}</td>
+        <td style="white-space:nowrap;">${cleanUrl ? `<a href="${window.escapeAttr(cleanUrl)}" target="_blank" rel="noopener noreferrer" class="btn" style="font-size:12px;">📖 ${en ? "Open Guide ↗" : "ガイドを開く ↗"}</a>` : `<span class="no-site-badge">No URL</span>`}</td>
         <td><input type="text" class="editable-text" style="font-size:12px;color:var(--ink-muted);" value="${window.escapeAttr(g.note || "")}" data-id="${safeId}" onchange="updateGuideField(this.dataset.id, 'note', this.value)"></td>
         <td><button type="button" class="btn btn-danger" style="padding:4px 8px;font-size:11.5px;" data-id="${safeId}" onclick="deleteGuideRow(this.dataset.id)">🗑️</button></td>
       </tr>
@@ -509,7 +518,7 @@ window.renderShoppingTab = function() {
           <td style="text-align:center;"><input type="checkbox" ${it.bought ? "checked" : ""} data-id="${safeId}" onchange="updateShoppingItem(this.dataset.id, 'bought', this.checked)"></td>
           <td><input type="text" class="editable-text" style="font-weight:700;${it.bought ? "text-decoration:line-through;" : ""}" value="${window.escapeAttr(it.name || "")}" data-id="${safeId}" onchange="updateShoppingItem(this.dataset.id, 'name', this.value)"></td>
           <td><input type="text" class="editable-text" style="font-size:12px;" value="${window.escapeAttr(it.store || "")}" placeholder="${en ? "Store..." : "店舗..."}" data-id="${safeId}" onchange="updateShoppingItem(this.dataset.id, 'store', this.value)"></td>
-          <td>${cleanUrl ? `<a href="${window.escapeAttr(cleanUrl)}" target="_blank" rel="noopener noreferrer" class="btn" style="font-size:11.5px;border-bottom:none;">🔗 ${en ? "Open ↗" : "開く ↗"}</a>` : `<span class="no-site-badge">—</span>`}</td>
+          <td>${cleanUrl ? `<a href="${window.escapeAttr(cleanUrl)}" target="_blank" rel="noopener noreferrer" class="btn" style="font-size:11.5px;">🔗 ${en ? "Open ↗" : "開く ↗"}</a>` : `<span class="no-site-badge">—</span>`}</td>
           <td class="num-col"><input type="number" class="editable-num" value="${p}" min="0" step="100" data-id="${safeId}" onchange="updateShoppingItem(this.dataset.id, 'price', this.value)"></td>
           <td class="num-col"><input type="number" class="editable-num" style="width:62px;" value="${q}" min="1" max="999" data-id="${safeId}" onchange="updateShoppingItem(this.dataset.id, 'qty', this.value)"></td>
           <td class="num-col"><strong>${window.fmtJpy(sub)}</strong></td>

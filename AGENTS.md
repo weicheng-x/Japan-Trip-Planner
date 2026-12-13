@@ -1,6 +1,6 @@
 # AGENTS.md — JP Trip Planner Codebase & UI Architecture Guide
 
-Persistent engineering and design reference for coding agents working on **JP Trip Planner** (`weicheng-x/Japan-Trip-Planner`, currently `v3.2.3`).
+Persistent engineering and design reference for coding agents working on **JP Trip Planner** (`weicheng-x/Japan-Trip-Planner`, currently `v3.3.0`).
 
 ---
 
@@ -9,9 +9,13 @@ Persistent engineering and design reference for coding agents working on **JP Tr
 - **Zero-Bundler Plain JS/CSS:** `src/index.html` is the single source of truth for CSS `<link>` and JS `<script>` load order. The same `src/` runs on GitHub Pages, inside Electron (`electron/main.js`), and bundled into a single offline portable HTML file (`dist-web/JP_Trip_Planner.html`).
 - **Dynamic Asset Discovery:** `scripts/build-standalone.js`, `scripts/test-planner.js`, and `scripts/export-feb2027-files.js` dynamically parse `<link>` / `<script>` tags from `src/index.html`. Any new stylesheet or script added to `src/index.html` is automatically bundled and tested.
 - **Zero External Runtime Dependencies:** Never add npm frontend frameworks, CDN scripts, or paid map APIs. All charts (Tab 4 Donut & Daily Spend Velocity) and the Japan map (47 prefectures + 1,747 MLIT municipalities) are pure inline SVG + CSS so the app works 100% offline.
-- **Backward Compatibility (Never Break):**
-  - `localStorage` state key: `jpTripPlanner_v5_state`
-  - Portable preset schema: `jp-trip-planner-preset-v2` (`.jptrip.json`)
+- **Canonical Schema & Persistence (`v3.3.0`):**
+  - `localStorage` state key: `jpTripPlanner_v6_state` (`version: 6`)
+  - Portable preset schema: `jp-trip-planner-preset-v3` (`.jptrip.json`, validated by `validatePresetEnvelopeV3`)
+  - `days[]` is the single source of truth for nightly hotel stays, dates, and rates; Tab 3 derives chronological stay blocks via `deriveHotelStaysFromDays(days, hotelMeta, stayBookingRefs)`.
+  - Strict canonical dataset fields across all presets (including `kyushu-feb2027-preset.js`): `access` (`id, area, day, place, url, note`), `guides` (`id, area, day, location, url, note`), `food` (`id, region, dish, place, url, tabelogScore, tabelogUrl, transitLevel, transitText, sourceTag, note, tried`), `prep` (`id, title, sub`), `hotelMeta` (`{ url, access, highlights }`), `stayBookingRefs` (`Record<"YYYY-MM-DD|hotelKey", string>`).
+  - Never set inline `border-bottom:none` on outlined `<a class="btn">` links (`layout.css` handles `a.btn` borders cleanly).
+  - GitHub Pages deploys an optimized single-bundle artifact (`scripts/build-pages.js` → `dist-pages/`, 2 requests instead of 52) paired with an instant loading curtain (`#appLoadingOverlay`) in `src/index.html` hidden at the end of `bootPlanner()`.
   - Keep `window.APP_VERSION` (`src/js/utils.js`), `package.json`, `electron/main.js` smoke probe, and `README.md` in sync on every version bump.
 - **Data & Precision Rules:**
   - Store JPY amounts as integers (`Math.round`); convert FX via minor units (`window.convertJpyToCurrency`).
@@ -47,10 +51,15 @@ Persistent engineering and design reference for coding agents working on **JP Tr
 ## 3. Key UI Design Decisions (`v3.1.0`)
 
 - **4-Season Light/Dark Theme System:** All UI components inherit CSS custom properties (`--bg`, `--surface`, `--surface-alt`, `--ink`, `--ink-muted`, `--accent`, `--indigo`, `--forest`, `--gold`, `--border`) across Sakura, Summer, Autumn, Winter + Dark Mode, with full `EN ⇄ JP` bilingual support.
-- **Tab 2 (Schedule) Master–Detail Timeline + Collapse-to-Edit:**
+- **Tab 2 (Schedule) Master–Detail Timeline, Auto-Slotting & Drag-and-Drop (`v3.3.0`):**
   - Default mode (`state.scheduleViewMode === "timeline"`): Editorial Day-by-Day vertical rail with countdown pill (`Today · In X days`), 6-category legend, proportional duration-weighted category color bars (`.tl-cat-bar`), and inter-day transit connector cards.
-  - Day Detail mode (`"day"`): Clicking a day opens the Hourly Day Detail view with a floating top Day-Picker strip, Day Hero stats, inline `✏️ Edit Day` panel, vertical hourly rail, and bottom `+ Add Plan` + prev/next day nav.
+  - Day Detail mode (`"day"`): Hourly Day Detail view with floating Day-Picker strip, Day Hero stats, inline `✏️ Edit Day` panel, vertical hourly rail, bottom `+ Add Plan`, and prev/next day nav.
+  - **Auto-Slotting & Unified Priority Overlap Rule:** Adding a plan (or editing `timeFrom`) inserts strictly by start time (`insertTimeSlotByStartTime`), preserving insertion order for equal start times. `analyzeTimeSlotIssues` marks any subsequent overlapping slot (`start < maxEndSoFar`, touching boundaries like `10:00 → 10:00` are NOT overlaps) with a subtle bottom-left `⚠ Overlap` pill.
+  - **Hourly Drag-and-Drop:** Users can drag-and-drop hourly cards (`reorderDayTimeSlot`) to reorder freely **without altering event timings**.
   - Compact/Edit mode (`"compact"`): Triggered via **`⊟ Collapse to Edit List`** (and reversed via **`⊞ Expand Timeline`**) for rapid multi-day inline editing.
+- **Tab 3 (Hotels & Stays) Live Chronological Hotel Timeline (`v3.3.0`):**
+  - Derived live from Tab 2 & Tab 4 (`deriveHotelStaysFromDays`): consecutive nights at the same hotel merge automatically; dragging another hotel's day in between splits into distinct chronological stay blocks with a subtle `"Return Stay"` pill (auto-merging back when adjacent).
+  - Each stay card shows ONLY its own overnight `🗓️ D#` chips, check-in → check-out dates, nightly/subtotal rates, `📍 Maps` & `🔗 Official Hotel Site` buttons, and metadata-only inline editing (Station Access, Highlights, Official URL shared by hotel name; Booking Ref # per stay).
 - **Clickable Item Detail Modal & Two-Way Cross-Tab Linking (`plan-modal.js`):**
   - Clicking any hourly plan opens `#planDetailModalBackdrop` with `📍 Open in Google Maps` (free deep-link), separated `🍽️ Tabelog` / `🌐 Official Website` / `📖 Reference` CTAs, cross-tab jump pills (Hotels, Gourmet, Rail/Bus, Guides, Shopping, Day Budget, Map), and inline `✏️ Edit Plan & Links` with an entity picker.
   - Reverse links: Hotels (Tab 3), Gourmet (Tab 6), Access (Tab 7), and Guides (Tab 8) display clickable `🗓️ D#` chips jumping straight into Tab 2 Day Detail, plus `📍 Maps` links on Hotels/Gourmet/Map Place Cards.

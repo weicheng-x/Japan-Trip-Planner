@@ -29,10 +29,17 @@
     return chosen;
   }
 
-  function findHotelIdxForDay(hotels, day) {
-    if (!Array.isArray(hotels) || !day || !day.hotel) return -1;
+  function findHotelIdxForDay(ds, day) {
+    if (!ds || !day) return -1;
+    const stays = typeof window.getDerivedHotelStays === "function" ? window.getDerivedHotelStays(ds) : [];
+    const dayNum = Number(day.day) || 0;
+    if (dayNum > 0) {
+      const byDay = stays.findIndex(h => Array.isArray(h.dayNums) && h.dayNums.includes(dayNum));
+      if (byDay >= 0) return byDay;
+    }
+    if (!day.hotel) return -1;
     const target = String(day.hotel).toLowerCase();
-    return hotels.findIndex(h => {
+    return stays.findIndex(h => {
       const hn = String((h && h.name) || "").toLowerCase();
       return hn && (hn === target || hn.includes(target) || target.includes(hn));
     });
@@ -49,7 +56,7 @@
     const isArrivalDay = idx === 0 && /arrive|arrival|airport|到着/i.test(`${d.routeJp} ${d.routeEn}`);
 
     const ds = dataset && typeof dataset === "object" ? dataset : null;
-    const hIdx = ds ? findHotelIdxForDay(ds.hotels, d) : -1;
+    const hIdx = ds ? findHotelIdxForDay(ds, d) : -1;
     const foodItem = ds ? pickCatalogItemForDay(ds.food, "region", d, usedTracker && usedTracker.food) : null;
     const guideItem = ds ? pickCatalogItemForDay(ds.guides, "area", d, usedTracker && usedTracker.guides) : null;
     const accessItem = ds ? pickCatalogItemForDay(ds.access, "area", d, usedTracker && usedTracker.access) : null;
@@ -151,9 +158,16 @@
     const otherDays = window.isEn() ? state.dataJa.days : state.dataEn.days;
     const mirrorText = typeof window.shouldMirrorCustomText === "function" && window.shouldMirrorCustomText();
     if (activeDays[dayIdx] && Array.isArray(activeDays[dayIdx].timeSlots)) {
-      const s = activeDays[dayIdx].timeSlots.find(x => x.id === slotId);
+      const slotsArr = activeDays[dayIdx].timeSlots;
+      const sIdx = slotsArr.findIndex(x => x.id === slotId);
+      const s = sIdx >= 0 ? slotsArr[sIdx] : null;
       if (s) {
+        const prevTimeFrom = s.timeFrom;
         s[field] = val;
+        if (field === "timeFrom" && val !== prevTimeFrom && typeof window.insertTimeSlotByStartTime === "function") {
+          slotsArr.splice(sIdx, 1);
+          window.insertTimeSlotByStartTime(slotsArr, s);
+        }
         if ((field === "timeFrom" || field === "timeTo") && s.timeFrom && s.timeTo && s.timeTo < s.timeFrom) {
           window.showToast(window.isEn()
             ? `⚠️ End time (${s.timeTo}) is earlier than start time (${s.timeFrom})`
@@ -162,9 +176,16 @@
       }
     }
     if (otherDays[dayIdx] && Array.isArray(otherDays[dayIdx].timeSlots)) {
-      const sOther = otherDays[dayIdx].timeSlots.find(x => x.id === slotId);
+      const otherSlots = otherDays[dayIdx].timeSlots;
+      const oIdx = otherSlots.findIndex(x => x.id === slotId);
+      const sOther = oIdx >= 0 ? otherSlots[oIdx] : null;
       if (sOther && (mirrorText || field === "timeFrom" || field === "timeTo" || field === "category")) {
+        const prevOtherFrom = sOther.timeFrom;
         sOther[field] = val;
+        if (field === "timeFrom" && val !== prevOtherFrom && typeof window.insertTimeSlotByStartTime === "function") {
+          otherSlots.splice(oIdx, 1);
+          window.insertTimeSlotByStartTime(otherSlots, sOther);
+        }
       }
     }
     window.saveState();
@@ -221,7 +242,12 @@
     [state.dataEn.days[dayIdx], state.dataJa.days[dayIdx]].forEach(target => {
       if (!target) return;
       if (!Array.isArray(target.timeSlots)) target.timeSlots = [];
-      target.timeSlots.push(Object.assign({}, newSlot));
+      const copy = Object.assign({}, newSlot);
+      if (typeof window.insertTimeSlotByStartTime === "function") {
+        window.insertTimeSlotByStartTime(target.timeSlots, copy);
+      } else {
+        target.timeSlots.push(copy);
+      }
     });
     state.expandedDays[dayNum] = true;
     window.saveState();
@@ -250,6 +276,27 @@
     window.saveState();
     window.renderItineraryCards();
     window.showToast(window.isEn() ? "🗑️ Removed time slot" : "🗑️ 時間枠を削除しました");
+  };
+
+  window.reorderDayTimeSlot = function(dayIdx, fromSlotIdx, toSlotIdx) {
+    window.ensureAllDaysHaveTimeSlots();
+    const enDay = state.dataEn && state.dataEn.days && state.dataEn.days[dayIdx];
+    const jaDay = state.dataJa && state.dataJa.days && state.dataJa.days[dayIdx];
+    const enSlots = enDay && Array.isArray(enDay.timeSlots) ? enDay.timeSlots : [];
+    const n = enSlots.length;
+    if (fromSlotIdx < 0 || fromSlotIdx >= n || toSlotIdx < 0 || toSlotIdx >= n || fromSlotIdx === toSlotIdx) {
+      return false;
+    }
+    window.pushUndoSnapshot(`Reorder slot on Day ${dayIdx + 1}`);
+    [enDay, jaDay].forEach(target => {
+      if (!target || !Array.isArray(target.timeSlots) || target.timeSlots.length <= Math.max(fromSlotIdx, toSlotIdx)) return;
+      const [moved] = target.timeSlots.splice(fromSlotIdx, 1);
+      target.timeSlots.splice(toSlotIdx, 0, moved);
+    });
+    window.saveState();
+    window.renderItineraryCards();
+    window.showToast(window.isEn() ? "↕ Reordered plan (timings preserved)" : "↕ 予定の順序を変更しました（時刻は保持）");
+    return true;
   };
 
   window.sortDayTimeSlots = function(dayIdx, evt) {

@@ -163,8 +163,20 @@
     return xTokens.some(t => y.includes(t));
   }
 
+  function getHotelsForDataset(ds) {
+    if (typeof window.getDerivedHotelStays === "function") {
+      return window.getDerivedHotelStays(ds);
+    }
+    return Array.isArray(ds && ds.hotels) ? ds.hotels : [];
+  }
+
   function findHotelMatch(slot, day, hotels) {
     if (!Array.isArray(hotels) || hotels.length === 0) return null;
+    const dayNum = Number(day && day.day) || 0;
+    if (dayNum > 0) {
+      const byDay = hotels.findIndex(h => Array.isArray(h.dayNums) && h.dayNums.includes(dayNum));
+      if (byDay >= 0) return { item: hotels[byDay], idx: byDay };
+    }
     if (slot.linkType === "hotel" && slot.linkId != null && slot.linkId !== "") {
       const idxNum = parseInt(slot.linkId, 10);
       if (!Number.isNaN(idxNum) && hotels[idxNum]) return { item: hotels[idxNum], idx: idxNum };
@@ -268,7 +280,7 @@
     let targetTab = "";
 
     if (linkType === "hotel" || (!linkType && cat === "stay")) {
-      const hm = findHotelMatch(s, d, ds.hotels);
+      const hm = findHotelMatch(s, d, getHotelsForDataset(ds));
       const hUrl = cleanSafeUrl((hm && hm.item.url) || d.hotelUrl);
       if (hUrl && !TABELOG_HOST_RE.test(hUrl)) officialUrl = hUrl;
       linkedEntityType = "hotel";
@@ -373,24 +385,21 @@
     };
 
     const days = Array.isArray(ds.days) ? ds.days : [];
-    const hotels = Array.isArray(ds.hotels) ? ds.hotels : [];
+    const hotels = getHotelsForDataset(ds);
+
+    hotels.forEach((h, hIdx) => {
+      if (Array.isArray(h.dayNums) && h.dayNums.length > 0) {
+        hotelDays[String(hIdx)] = h.dayNums.slice();
+      }
+    });
 
     days.forEach(d => {
       const dayNum = Number(d.day) || 0;
       if (!dayNum) return;
-      if (d.hotel && hotels.length > 0) {
-        const dh = normLower(d.hotel);
-        const hIdx = hotels.findIndex(h => {
-          const hn = normLower(h.name);
-          return hn && (hn === dh || hn.includes(dh) || dh.includes(hn));
-        });
-        if (hIdx >= 0) addDay(hotelDays, String(hIdx), dayNum);
-      }
       const slots = Array.isArray(d.timeSlots) ? d.timeSlots : [];
       slots.forEach(s => {
         const res = window.resolveSlotLinks(s, d, ds, true);
-        if (res.linkedEntityType === "hotel" && res.linkedEntityId !== "") addDay(hotelDays, res.linkedEntityId, dayNum);
-        else if (res.linkedEntityType === "food" && res.linkedEntityId !== "") addDay(foodDays, res.linkedEntityId, dayNum);
+        if (res.linkedEntityType === "food" && res.linkedEntityId !== "") addDay(foodDays, res.linkedEntityId, dayNum);
         else if (res.linkedEntityType === "guide" && res.linkedEntityId !== "") addDay(guideDays, res.linkedEntityId, dayNum);
         else if (res.linkedEntityType === "access" && res.linkedEntityId !== "") addDay(accessDays, res.linkedEntityId, dayNum);
       });

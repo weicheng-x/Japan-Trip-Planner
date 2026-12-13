@@ -2,6 +2,76 @@
 
 (function() {
   let _dayEditOpen = false;
+  let _slotDragState = { dayIdx: null, fromIdx: null };
+
+  function clearSlotDragVisuals() {
+    if (typeof document === "undefined") return;
+    document.querySelectorAll(".hourly-row.slot-dragging, .hourly-row.slot-drag-over-top, .hourly-row.slot-drag-over-bottom").forEach(el => {
+      el.classList.remove("slot-dragging", "slot-drag-over-top", "slot-drag-over-bottom");
+    });
+  }
+
+  window.armSlotDrag = function(slotIdx) {
+    const row = typeof document !== "undefined" ? document.querySelector(`.hourly-row[data-slot-idx="${slotIdx}"]`) : null;
+    if (row) row.setAttribute("draggable", "true");
+  };
+
+  window.disarmSlotDrag = function(slotIdx) {
+    const row = typeof document !== "undefined" ? document.querySelector(`.hourly-row[data-slot-idx="${slotIdx}"]`) : null;
+    if (row) row.setAttribute("draggable", "false");
+  };
+
+  window.handleSlotDragStart = function(dayIdx, slotIdx, evt) {
+    _slotDragState = { dayIdx, fromIdx: slotIdx };
+    if (evt && evt.dataTransfer) {
+      evt.dataTransfer.effectAllowed = "move";
+      evt.dataTransfer.setData("text/plain", String(slotIdx));
+    }
+    const el = evt && evt.currentTarget;
+    if (el && el.classList) setTimeout(() => el.classList.add("slot-dragging"), 0);
+  };
+
+  window.handleSlotDragOver = function(targetIdx, evt) {
+    if (evt) {
+      evt.preventDefault();
+      if (evt.dataTransfer) evt.dataTransfer.dropEffect = "move";
+    }
+    if (_slotDragState.fromIdx === null || _slotDragState.fromIdx === targetIdx) return;
+    const el = evt && evt.currentTarget;
+    if (!el || !el.classList) return;
+    const rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+    const isBottom = rect ? (evt.clientY > rect.top + rect.height / 2) : (_slotDragState.fromIdx < targetIdx);
+    el.classList.toggle("slot-drag-over-top", !isBottom);
+    el.classList.toggle("slot-drag-over-bottom", isBottom);
+  };
+
+  window.handleSlotDragLeave = function(evt) {
+    const el = evt && evt.currentTarget;
+    if (el && el.classList) el.classList.remove("slot-drag-over-top", "slot-drag-over-bottom");
+  };
+
+  window.handleSlotDrop = function(dayIdx, targetIdx, evt) {
+    if (evt) evt.preventDefault();
+    let fromIdx = _slotDragState.fromIdx;
+    if ((fromIdx === null || isNaN(fromIdx)) && evt && evt.dataTransfer) {
+      const parsed = parseInt(evt.dataTransfer.getData("text/plain"), 10);
+      if (!isNaN(parsed)) fromIdx = parsed;
+    }
+    clearSlotDragVisuals();
+    _slotDragState = { dayIdx: null, fromIdx: null };
+    if (fromIdx === null || isNaN(fromIdx) || fromIdx === targetIdx) return;
+    if (typeof window.reorderDayTimeSlot === "function") {
+      window.reorderDayTimeSlot(dayIdx, fromIdx, targetIdx);
+    }
+  };
+
+  window.handleSlotDragEnd = function() {
+    clearSlotDragVisuals();
+    _slotDragState = { dayIdx: null, fromIdx: null };
+    if (typeof document !== "undefined") {
+      document.querySelectorAll(".hourly-row[draggable='true']").forEach(r => r.setAttribute("draggable", "false"));
+    }
+  };
 
   const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const FULL_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -292,34 +362,49 @@
       </div>
     `;
 
+    const slotIssues = typeof window.analyzeTimeSlotIssues === "function"
+      ? window.analyzeTimeSlotIssues(slots)
+      : { reversedIds: new Set(), overlapIds: new Set(), outOfOrder: false };
+
     const hourlyHtml = slots.length === 0 ? `
       <div class="section-card" style="text-align:center;padding:22px;">
         <p class="lead" style="margin-bottom:10px;">${en ? "No hourly plans yet for this day." : "この日の時間帯別プランはまだありません。"}</p>
         <button type="button" class="btn btn-primary" onclick="fillStarterTimeSlots(${idx}, event)">✨ ${en ? "Fill Starter Slots" : "基本プランを自動生成"}</button>
       </div>
-    ` : `<ol class="hourly-rail">${slots.map(s => {
+    ` : `<ol class="hourly-rail">${slots.map((s, sIdx) => {
       const catMeta = (window.SLOT_CATEGORIES || []).find(c => c.key === (s.category || "sightseeing")) || { key: "other", icon: "📌", labelEn: "Other", labelJa: "その他" };
       const durMins = typeof window.computeSlotDurationMinutes === "function" ? window.computeSlotDurationMinutes(s) : null;
       const durStr = durMins && typeof window.formatDurationLabel === "function" ? window.formatDurationLabel(durMins, en) : "";
       const links = typeof window.resolveSlotLinks === "function" ? window.resolveSlotLinks(s, d, ds, en) : {};
+      const sIdStr = s.id != null ? String(s.id) : `idx_${sIdx}`;
+      const isOverlap = slotIssues.overlapIds && slotIssues.overlapIds.has(sIdStr);
       const chips = [];
+      if (isOverlap) {
+        chips.push(`<span class="hourly-overlap-badge" title="${window.escapeAttr(en ? "Overlaps with an earlier scheduled activity" : "前の予定と時間帯が重複しています")}">⚠ ${en ? "Overlap" : "重複"}</span>`);
+      }
       if (links.googleMapsUrl) chips.push(`<span class="hourly-link-chip">📍 ${en ? "Maps" : "地図"}</span>`);
       if (links.tabelogUrl) chips.push(`<span class="hourly-link-chip">🍽️ ${en ? "Tabelog" : "食べログ"}</span>`);
       if (links.officialUrl) chips.push(`<span class="hourly-link-chip">🌐 ${en ? "Official" : "公式"}</span>`);
       if (links.linkedEntityType === "guide") chips.push(`<span class="hourly-link-chip">📖 ${en ? "Guide" : "ガイド"}</span>`);
 
       return `
-        <li class="hourly-row">
+        <li class="hourly-row" data-slot-idx="${sIdx}" draggable="false"
+          ondragstart="handleSlotDragStart(${idx}, ${sIdx}, event)"
+          ondragover="handleSlotDragOver(${sIdx}, event)"
+          ondragleave="handleSlotDragLeave(event)"
+          ondrop="handleSlotDrop(${idx}, ${sIdx}, event)"
+          ondragend="handleSlotDragEnd()">
           <div class="hourly-time-col">
             <div class="hourly-time-start">${window.escapeHtml(s.timeFrom || "")}</div>
             <div class="hourly-time-end">${window.escapeHtml(s.timeTo || "")}</div>
           </div>
           <div class="hourly-track-col"><span class="hourly-node"></span></div>
           <div class="hourly-slot-card" role="button" tabindex="0" data-slot-id="${window.escapeAttr(s.id)}"
-            onclick="openPlanDetailModal(${idx}, this.dataset.slotId)"
+            onclick="if(!event.target.closest('.hourly-drag-handle'))openPlanDetailModal(${idx}, this.dataset.slotId)"
             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPlanDetailModal(${idx}, this.dataset.slotId);}">
             <div class="hourly-slot-top">
-              <div>
+              <div style="display:flex;align-items:baseline;flex-wrap:wrap;">
+                <span class="hourly-drag-handle" onmousedown="armSlotDrag(${sIdx})" onmouseup="disarmSlotDrag(${sIdx})" title="${en ? "Drag to reorder (keeps timings unchanged)" : "ドラッグで並べ替え（時刻は変更されません）"}">⠿</span>
                 <span class="hourly-slot-title">${window.escapeHtml(s.desc || s.placeName || s.locTo || "")}</span>
                 ${durStr ? `<span class="hourly-slot-dur">· ${window.escapeHtml(durStr)}</span>` : ""}
               </div>

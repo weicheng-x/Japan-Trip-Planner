@@ -403,8 +403,8 @@ window.loadTripPreset = function(presetKey, opts) {
       if (Array.isArray(found.customMapLocations)) state.customMapLocations = found.customMapLocations.slice();
       if (found.mapScopeMode === "customOnly" || found.mapScopeMode === "schedule") state.mapScopeMode = found.mapScopeMode;
       state.prepDone = found.prepDone ? JSON.parse(JSON.stringify(found.prepDone)) : {};
-      state.dataEn = JSON.parse(JSON.stringify(found.dataEn));
-      state.dataJa = JSON.parse(JSON.stringify(found.dataJa));
+      state.dataEn = typeof window.normalizeTripDataset === "function" ? window.normalizeTripDataset(found.dataEn) : JSON.parse(JSON.stringify(found.dataEn));
+      state.dataJa = typeof window.normalizeTripDataset === "function" ? window.normalizeTripDataset(found.dataJa) : JSON.parse(JSON.stringify(found.dataJa));
       state.shoppingList = JSON.parse(JSON.stringify(found.shoppingList || []));
       if (typeof window.ensureAllDaysHaveTimeSlots === "function") {
         window.ensureAllDaysHaveTimeSlots();
@@ -428,8 +428,8 @@ window.loadTripPreset = function(presetKey, opts) {
   state.customSubtitleJa = payload.subtitleJa;
   state.selectedPassId = payload.selectedPassId || "none";
   state.passStartDay = payload.passStartDay || 1;
-  state.dataEn = payload.dataEn;
-  state.dataJa = payload.dataJa;
+  state.dataEn = typeof window.normalizeTripDataset === "function" ? window.normalizeTripDataset(payload.dataEn) : payload.dataEn;
+  state.dataJa = typeof window.normalizeTripDataset === "function" ? window.normalizeTripDataset(payload.dataJa) : payload.dataJa;
 
   if (typeof window.ensureAllDaysHaveTimeSlots === "function") {
     window.ensureAllDaysHaveTimeSlots();

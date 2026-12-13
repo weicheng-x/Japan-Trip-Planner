@@ -86,11 +86,15 @@
     const curVal = curLinkType && curLinkId !== "" ? `${curLinkType}:${curLinkId}` : (curLinkType || "");
     let html = `<option value="">${en ? "Auto-match by name / region" : "名前・エリアから自動リンク"}</option>`;
 
-    if (Array.isArray(ds.hotels) && ds.hotels.length > 0) {
+    const derivedHotels = typeof window.getDerivedHotelStays === "function" ? window.getDerivedHotelStays(ds) : [];
+    if (derivedHotels.length > 0) {
       html += `<optgroup label="${en ? "🏨 Hotels (Tab 3)" : "🏨 ホテル（タブ3）"}">` +
-        ds.hotels.map((h, i) => {
+        derivedHotels.map((h, i) => {
           const v = `hotel:${i}`;
-          return `<option value="${window.escapeAttr(v)}" ${curVal === v ? "selected" : ""}>${window.escapeHtml(h.name)}</option>`;
+          const dRange = h.dayNums && h.dayNums.length > 0
+            ? (h.dayNums.length === 1 ? `D${h.dayNums[0]}` : `D${h.dayNums[0]}–D${h.dayNums[h.dayNums.length - 1]}`)
+            : "";
+          return `<option value="${window.escapeAttr(v)}" ${curVal === v ? "selected" : ""}>${window.escapeHtml(`${h.name}${dRange ? ` (${dRange})` : ""}`)}</option>`;
         }).join("") + `</optgroup>`;
     }
     if (Array.isArray(ds.food) && ds.food.length > 0) {
@@ -287,17 +291,34 @@
     const refUrl = isTabelog ? "" : rawRef;
 
     window.pushUndoSnapshot("Edit plan details");
+    const prevTimeFrom = slot.timeFrom;
     Object.assign(slot, { timeFrom, timeTo, category, desc: desc || slot.desc, placeName, mapUrl, tabelogUrl, refUrl, linkType, linkId });
+    if (timeFrom !== prevTimeFrom && typeof window.insertTimeSlotByStartTime === "function") {
+      const sIdx = day.timeSlots.indexOf(slot);
+      if (sIdx >= 0) {
+        day.timeSlots.splice(sIdx, 1);
+        window.insertTimeSlotByStartTime(day.timeSlots, slot);
+      }
+    }
 
-    const otherSlot = otherDays[dayIdx] && Array.isArray(otherDays[dayIdx].timeSlots)
-      ? otherDays[dayIdx].timeSlots.find(s => String(s.id) === String(slotId))
+    const otherDay = otherDays[dayIdx];
+    const otherSlot = otherDay && Array.isArray(otherDay.timeSlots)
+      ? otherDay.timeSlots.find(s => String(s.id) === String(slotId))
       : null;
     if (otherSlot) {
+      const prevOtherFrom = otherSlot.timeFrom;
       const mirror = typeof window.shouldMirrorCustomText === "function" && window.shouldMirrorCustomText();
       Object.assign(otherSlot, { timeFrom, timeTo, category, mapUrl, tabelogUrl, refUrl, linkType, linkId });
       if (mirror) {
         otherSlot.desc = slot.desc;
         otherSlot.placeName = placeName;
+      }
+      if (timeFrom !== prevOtherFrom && typeof window.insertTimeSlotByStartTime === "function") {
+        const oIdx = otherDay.timeSlots.indexOf(otherSlot);
+        if (oIdx >= 0) {
+          otherDay.timeSlots.splice(oIdx, 1);
+          window.insertTimeSlotByStartTime(otherDay.timeSlots, otherSlot);
+        }
       }
     }
 
