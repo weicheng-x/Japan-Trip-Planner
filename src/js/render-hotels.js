@@ -20,7 +20,7 @@ window.updateHotelMetaField = function(hotelKey, field, val) {
       });
     }
   });
-  window.saveState();
+  window.saveState({ debounce: true });
   window.refreshActiveViews();
 };
 
@@ -34,8 +34,23 @@ window.updateStayBookingNote = function(stayKey, val) {
     if (cleanVal) ds.stayBookingRefs[key] = cleanVal;
     else delete ds.stayBookingRefs[key];
   });
-  window.saveState();
+  window.saveState({ debounce: true });
 };
+
+function _bindHotelsDelegation() {
+  if (typeof window.registerDelegatedEvents !== "function") return;
+  window.registerDelegatedEvents("hotelGrid", {
+    click: {
+      "switch-tab": (el) => { if (el.dataset.tab) window.switchTabById(el.dataset.tab); },
+      "open-day": (el) => window.openScheduleDayDetail(Number(el.dataset.day)),
+      "jump-budget": (el) => window.jumpToLinkedEntity("budget", { dayNum: Number(el.dataset.day) })
+    },
+    change: {
+      "hotel-meta": (el) => window.updateHotelMetaField(el.dataset.hkey, el.dataset.field, el.value),
+      "stay-booking": (el) => window.updateStayBookingNote(el.dataset.skey, el.value)
+    }
+  });
+}
 
 window.renderHotelsTab = function() {
   const en = window.isEn();
@@ -71,8 +86,8 @@ window.renderHotelsTab = function() {
     <div class="hotel-flow-banner">
       <span>🔄 ${en ? "Synced live with Schedule & Budget — consecutive nights merge automatically; split stays appear in exact trip order." : "日程・予算とリアルタイム連動中 — 連泊は自動統合され、途中に別宿が入る場合は時系列で自動分割されます。"}</span>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button type="button" class="btn" style="font-size:11.5px;padding:4px 10px;" onclick="switchTabById('itinerary')">🗓️ ${en ? "Edit Stays in Schedule" : "タブ2で宿・日程を編集"}</button>
-        <button type="button" class="btn" style="font-size:11.5px;padding:4px 10px;" onclick="switchTabById('budget')">💴 ${en ? "Edit Rates in Budget" : "タブ4で宿泊費を編集"}</button>
+        <button type="button" class="btn" style="font-size:11.5px;padding:4px 10px;" data-action="switch-tab" data-tab="itinerary">🗓️ ${en ? "Edit Stays in Schedule" : "タブ2で宿・日程を編集"}</button>
+        <button type="button" class="btn" style="font-size:11.5px;padding:4px 10px;" data-action="switch-tab" data-tab="budget">💴 ${en ? "Edit Rates in Budget" : "タブ4で宿泊費を編集"}</button>
       </div>
     </div>
   `;
@@ -91,7 +106,7 @@ window.renderHotelsTab = function() {
     const safeHKey = window.escapeAttr(h.hotelKey);
     const safeSKey = window.escapeAttr(h.stayKey);
     const dayChipsHtml = (h.dayNums || []).map(dn =>
-      `<button type="button" class="rev-day-chip" onclick="openScheduleDayDetail(${dn})">🗓️ D${dn}</button>`
+      `<button type="button" class="rev-day-chip" data-action="open-day" data-day="${dn}">🗓️ D${dn}</button>`
     ).join("");
     const firstDayNum = (h.dayNums && h.dayNums[0]) || 1;
     const returnBadgeHtml = h.occurrenceTotal > 1 && h.occurrenceNum > 1
@@ -114,7 +129,7 @@ window.renderHotelsTab = function() {
             </div>
             <div class="rev-day-chips">
               ${dayChipsHtml}
-              <button type="button" class="rev-day-chip" onclick="jumpToLinkedEntity('budget', { dayNum: ${firstDayNum} })" title="${en ? "View in Tab 4 Budget" : "タブ4の予算台帳を見る"}">💴 ${en ? "Budget" : "予算"}</button>
+              <button type="button" class="rev-day-chip" data-action="jump-budget" data-day="${firstDayNum}" title="${en ? "View in Tab 4 Budget" : "タブ4の予算台帳を見る"}">💴 ${en ? "Budget" : "予算"}</button>
             </div>
           </div>
 
@@ -123,30 +138,26 @@ window.renderHotelsTab = function() {
           <div class="hotel-meta-box">
             <div class="hotel-meta-row">
               <strong>🚉</strong>
-              <input type="text" class="editable-text" style="font-size:12px;" data-hkey="${safeHKey}"
+              <input type="text" class="editable-text" style="font-size:12px;" data-hkey="${safeHKey}" data-field="access" data-change-action="hotel-meta"
                 value="${window.escapeAttr(h.access || "")}"
-                onchange="updateHotelMetaField(this.dataset.hkey, 'access', this.value)"
                 placeholder="${en ? "Station access note (shared across stays at this hotel)..." : "最寄り駅・アクセス（同ホテルで共有）..."}">
             </div>
             <div class="hotel-meta-row">
               <strong>✨</strong>
-              <input type="text" class="editable-text" style="font-size:12px;color:var(--ink-muted);" data-hkey="${safeHKey}"
+              <input type="text" class="editable-text" style="font-size:12px;color:var(--ink-muted);" data-hkey="${safeHKey}" data-field="highlights" data-change-action="hotel-meta"
                 value="${window.escapeAttr(h.highlights || "")}"
-                onchange="updateHotelMetaField(this.dataset.hkey, 'highlights', this.value)"
                 placeholder="${en ? "Highlights / room notes..." : "特徴・設備メモ..."}">
             </div>
             <div class="hotel-meta-row hotel-meta-divider">
               <span class="hotel-meta-lbl">🔖 ${en ? "Ref #:" : "予約メモ:"}</span>
-              <input type="text" class="editable-text hotel-meta-input" data-skey="${safeSKey}"
+              <input type="text" class="editable-text hotel-meta-input" data-skey="${safeSKey}" data-change-action="stay-booking"
                 value="${window.escapeAttr(h.bookingNote || "")}"
-                onchange="updateStayBookingNote(this.dataset.skey, this.value)"
                 placeholder="${en ? "Booking confirmation # / check-in note for this stay..." : "この滞在の予約番号・チェックイン時刻..."}">
             </div>
             <div class="hotel-meta-row">
               <span class="hotel-meta-lbl">🔗 URL:</span>
-              <input type="url" class="editable-text hotel-meta-input" data-hkey="${safeHKey}"
+              <input type="url" class="editable-text hotel-meta-input" data-hkey="${safeHKey}" data-field="url" data-change-action="hotel-meta"
                 value="${window.escapeAttr(h.url || "")}"
-                onchange="updateHotelMetaField(this.dataset.hkey, 'url', this.value)"
                 placeholder="https://...">
             </div>
           </div>
@@ -169,4 +180,5 @@ window.renderHotelsTab = function() {
   }).join("");
 
   grid.innerHTML = `<div style="grid-column: 1 / -1;">${infoBarHtml}<div class="tl-rail hotel-tl-rail">${timelineItemsHtml}</div></div>`;
+  _bindHotelsDelegation();
 };

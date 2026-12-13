@@ -1,6 +1,15 @@
 // Application State, Persistence, Undo Snapshot & Date Resizer
 
 window.STORAGE_KEY = "jpTripPlanner_v6_state";
+window.PRESETS_STORAGE_KEY = "jpTripPlanner_v6_presets";
+
+window.deepCloneData = function(obj) {
+  if (obj === null || obj === undefined || typeof obj !== "object") return obj;
+  if (typeof structuredClone === "function") {
+    try { return structuredClone(obj); } catch (e) { /* fallback */ }
+  }
+  return JSON.parse(JSON.stringify(obj));
+};
 
 window.state = {
   version: 6,
@@ -56,8 +65,10 @@ window.state = {
 };
 
 const _undoStack = [];
+let _lastUndoRev = -1;
 
 window.pushUndoSnapshot = function(label) {
+  if (_undoStack.length > 0 && _lastUndoRev === state._rev) return;
   try {
     const snap = JSON.stringify({
       label: label || "",
@@ -93,7 +104,12 @@ window.pushUndoSnapshot = function(label) {
       dataEn: state.dataEn,
       dataJa: state.dataJa
     });
+    if (_undoStack.length > 0 && _undoStack[_undoStack.length - 1] === snap) {
+      _lastUndoRev = state._rev;
+      return;
+    }
     _undoStack.push(snap);
+    _lastUndoRev = state._rev;
     if (_undoStack.length > 15) _undoStack.shift();
   } catch (e) {
     console.warn("[JP Trip Planner] Failed to capture undo snapshot:", e);
@@ -140,7 +156,8 @@ window.undoLastChange = function() {
     state.shoppingList = snap.shoppingList || [];
     state.dataEn = snap.dataEn;
     state.dataJa = snap.dataJa;
-    window.saveState();
+    _lastUndoRev = -1;
+    window.saveState({ immediate: true });
     window.refreshActiveViews();
     window.showToast(window.isEn() ? "↩ Undid last change" : "↩ 直前の操作を取り消しました");
   } catch (e) {
@@ -154,25 +171,104 @@ window.shouldMirrorCustomText = function() {
 };
 
 let _desktopSaveTimer = null;
+let _localSaveTimer = null;
+let _pendingLocalSave = false;
+let _pendingPresetsSync = false;
+let _presetsStoredCount = -1;
+
 window.bumpStateRev = function() {
   state._rev = (Number(state._rev) || 1) + 1;
   return state._rev;
 };
 
-window.saveState = function(opts) {
-  if (!(opts && opts.skipRevBump)) window.bumpStateRev();
+function notifyStorageQuotaWarning(e) {
+  const isQuota = e && (e.name === "QuotaExceededError" || e.code === 22 || e.code === 1014 || /quota/i.test(String(e.message || "")));
+  if (isQuota && typeof window.showToast === "function" && !window._quotaWarned) {
+    window._quotaWarned = true;
+    window.showToast(window.isEn()
+      ? "⚠️ Browser storage limit reached — export a backup or delete old saved presets."
+      : "⚠️ ブラウザ保存容量の上限に達しました。バックアップを保存するか不要なプリセットを削除してください。");
+  }
+}
+
+function hasPresetsKeyInStorage() {
   try {
-    localStorage.setItem(window.STORAGE_KEY, JSON.stringify(state));
+    return typeof localStorage !== "undefined" && localStorage.getItem(window.PRESETS_STORAGE_KEY) !== null;
+  } catch (e) {
+    return false;
+  }
+}
+
+function writeStorageNow(syncPresets) {
+  let presetsOk = false;
+  const presetsArr = Array.isArray(state.savedCustomPresets) ? state.savedCustomPresets : [];
+  const mustWritePresets = !!syncPresets || _presetsStoredCount !== presetsArr.length || !hasPresetsKeyInStorage();
+
+  if (mustWritePresets) {
+    try {
+      localStorage.setItem(window.PRESETS_STORAGE_KEY, JSON.stringify(presetsArr));
+      _presetsStoredCount = presetsArr.length;
+      presetsOk = true;
+    } catch (e) {
+      console.warn("[JP Trip Planner] Failed to save presets to localStorage:", e);
+      notifyStorageQuotaWarning(e);
+      presetsOk = false;
+    }
+  } else {
+    presetsOk = true;
+  }
+
+  try {
+    if (presetsOk) {
+      const primaryPayload = Object.assign({}, state);
+      delete primaryPayload.savedCustomPresets;
+      localStorage.setItem(window.STORAGE_KEY, JSON.stringify(primaryPayload));
+    } else {
+      localStorage.setItem(window.STORAGE_KEY, JSON.stringify(state));
+    }
   } catch (e) {
     console.warn("[JP Trip Planner] Failed to save state to localStorage:", e);
-    const isQuota = e && (e.name === "QuotaExceededError" || e.code === 22 || e.code === 1014 || /quota/i.test(String(e.message || "")));
-    if (isQuota && typeof window.showToast === "function" && !window._quotaWarned) {
-      window._quotaWarned = true;
-      window.showToast(window.isEn()
-        ? "⚠️ Browser storage limit reached — export a backup or delete old saved presets."
-        : "⚠️ ブラウザ保存容量の上限に達しました。バックアップを保存するか不要なプリセットを削除してください。");
-    }
+    notifyStorageQuotaWarning(e);
   }
+}
+
+window.flushPendingSave = function() {
+  if (_localSaveTimer !== null) {
+    clearTimeout(_localSaveTimer);
+    _localSaveTimer = null;
+  }
+  if (!_pendingLocalSave) return false;
+  const syncPresets = _pendingPresetsSync;
+  _pendingLocalSave = false;
+  _pendingPresetsSync = false;
+  writeStorageNow(syncPresets);
+  return true;
+};
+
+window.saveState = function(opts) {
+  const o = opts || {};
+  if (!o.skipRevBump) window.bumpStateRev();
+  const needPresets = !!o.syncPresets || _presetsStoredCount !== (Array.isArray(state.savedCustomPresets) ? state.savedCustomPresets.length : 0);
+
+  if (o.debounce && !o.immediate) {
+    _pendingLocalSave = true;
+    _pendingPresetsSync = _pendingPresetsSync || needPresets;
+    if (_localSaveTimer !== null) clearTimeout(_localSaveTimer);
+    _localSaveTimer = setTimeout(() => {
+      _localSaveTimer = null;
+      window.flushPendingSave();
+    }, 150);
+  } else {
+    if (_localSaveTimer !== null) {
+      clearTimeout(_localSaveTimer);
+      _localSaveTimer = null;
+    }
+    const syncPresets = _pendingPresetsSync || needPresets;
+    _pendingLocalSave = false;
+    _pendingPresetsSync = false;
+    writeStorageNow(syncPresets);
+  }
+
   if (window.jpDesktopAPI && typeof window.jpDesktopAPI.saveState === "function") {
     clearTimeout(_desktopSaveTimer);
     _desktopSaveTimer = setTimeout(() => {
@@ -184,6 +280,16 @@ window.saveState = function(opts) {
     }, 250);
   }
 };
+
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+  window.addEventListener("pagehide", () => window.flushPendingSave());
+  window.addEventListener("beforeunload", () => window.flushPendingSave());
+}
+if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") window.flushPendingSave();
+  });
+}
 
 window.formatPresetLabel = function(descriptor, startDate, dayCnt, isJa) {
   const rawName = String(descriptor == null ? "" : descriptor).trim() || (isJa ? "カスタム日本旅行" : "Custom Japan Route");
@@ -234,7 +340,7 @@ window.applyStateFromParsed = function(parsed) {
   window.bumpStateRev();
   const migrated = window.ensureSeededUserPresets();
   if (migrated && typeof window.saveState === "function") {
-    window.saveState({ skipRevBump: true });
+    window.saveState({ skipRevBump: true, immediate: true, syncPresets: true });
   }
   document.documentElement.lang = state.lang === "ja" ? "ja" : "en";
   document.body.classList.toggle("dark-mode", !!state.darkMode);
@@ -247,7 +353,26 @@ window.loadStateSync = function() {
     const saved = localStorage.getItem(window.STORAGE_KEY);
     if (saved) {
       const parsed = JSON.parse(saved);
-      if (window.applyStateFromParsed(parsed)) return true;
+      let loadedFromPresetsKey = false;
+      try {
+        const rawPresets = localStorage.getItem(window.PRESETS_STORAGE_KEY);
+        if (rawPresets !== null) {
+          const parsedPresets = JSON.parse(rawPresets);
+          if (Array.isArray(parsedPresets)) {
+            parsed.savedCustomPresets = parsedPresets;
+            loadedFromPresetsKey = true;
+          }
+        }
+      } catch (pe) {
+        console.warn("[JP Trip Planner] Failed to parse presets key, falling back to primary state:", pe);
+      }
+      const hadLegacyPresetsInPrimary = Array.isArray(parsed && parsed.savedCustomPresets) && !loadedFromPresetsKey;
+      if (window.applyStateFromParsed(parsed)) {
+        if (hadLegacyPresetsInPrimary || !loadedFromPresetsKey) {
+          window.saveState({ skipRevBump: true, immediate: true, syncPresets: true });
+        }
+        return true;
+      }
     }
   } catch (e) {
     console.warn("[JP Trip Planner] Failed to load saved localStorage state:", e);
@@ -264,8 +389,8 @@ window.setLanguage = function(lang) {
   state.activeAccessKey = "ALL";
   state.activeGuideKey = "ALL";
   document.documentElement.lang = state.lang;
-  window.saveState();
-  window.renderAll();
+  window.saveState({ immediate: true });
+  window.refreshActiveViews();
   window.showToast(state.lang === "en" ? "🌐 Switched language to English" : "🇯🇵 表示言語を日本語に切り替えました");
 };
 
@@ -323,7 +448,7 @@ window.switchTab = function(tabId, btnEl, opts) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   if (!(opts && opts.skipSave)) {
-    window.saveState({ skipRevBump: true });
+    window.saveState({ skipRevBump: true, debounce: true });
   }
 };
 
@@ -368,7 +493,9 @@ window.updateCurrencyCode = function(code) {
     ? `💱 Switched currency to ${code} (1 ${code} = ¥${state.fxRate})`
     : `💱 通貨を ${code}（1 ${code} = ${state.fxRate}円）に切り替えました`);
   if (typeof window.applyFxRateForCurrency === "function") {
-    Promise.resolve(window.applyFxRateForCurrency(code, { silent: true })).catch(() => {});
+    Promise.resolve(window.applyFxRateForCurrency(code, { silent: true })).catch(e => {
+      console.warn("[JP Trip Planner] Currency switch FX fetch error:", e);
+    });
   }
 };
 
@@ -432,7 +559,7 @@ window.handleFxInput = function(el, isBlurOrChange) {
   state.fxRate = num;
   state.fxManualOverride = true;
   state.fxSource = "manual";
-  window.saveState();
+  window.saveState({ debounce: true });
   window.refreshActiveViews();
 };
 
@@ -469,7 +596,7 @@ window.handlePaxInput = function(el, isBlurOrChange) {
   if (n > 99) n = 99;
   el.value = String(n);
   state.paxCount = n;
-  window.saveState();
+  window.saveState({ debounce: true });
   window.refreshActiveViews();
 };
 
@@ -479,7 +606,7 @@ window.debouncedUpdateCustomTitle = window.debounce(function(val) {
   else state.customTitleJa = clean;
   const daysLen = ((window.curData() && window.curData().days) || []).length;
   document.title = window.formatPresetLabel(clean, state.startDate, daysLen, !window.isEn());
-  window.saveState();
+  window.saveState({ debounce: true });
 }, 180);
 
 window.normalizeHeroTitleOnBlur = function(el) {
@@ -496,7 +623,7 @@ window.normalizeHeroTitleOnBlur = function(el) {
 window.debouncedUpdateCustomSubtitle = window.debounce(function(val) {
   if (window.isEn()) state.customSubtitleEn = val;
   else state.customSubtitleJa = val;
-  window.saveState();
+  window.saveState({ debounce: true });
   if (typeof window.renderStaticChrome === "function") window.renderStaticChrome();
 }, 180);
 
@@ -569,49 +696,18 @@ window.updateTripDates = function(newStartStr, newEndStr, opts) {
     window.pushUndoSnapshot("Resize dates");
   }
 
-  while (daysEn.length < targetDayCount) {
-    const nextNum = daysEn.length + 1;
-    const isDepartureDayObj = (d) => d && (Number(d.stay) === 0 || /departure|airport|帰国|出発/i.test(String(d.hotel || "")));
-    const refEn = [...daysEn].reverse().find(d => !isDepartureDayObj(d)) || daysEn[daysEn.length - 1] || { region: "Tokyo", hotel: "Tokyo Hotel", stay: 0 };
-    const refJa = [...daysJa].reverse().find(d => !isDepartureDayObj(d)) || daysJa[daysJa.length - 1] || { region: "東京", hotel: "東京ホテル", stay: 0 };
-    const isCleanBlank = state.activePreset === "__draft__" && daysEn.every(d => (Number(d.stay) || 0) === 0 && (Number(d.fun) || 0) === 0);
+  const deltaDays = (newStartStr && prevStartDt)
+    ? Math.round((startDt - prevStartDt) / (1000 * 60 * 60 * 24))
+    : 0;
+  const resized = window.resizeTripDays(state.dataEn, state.dataJa, {
+    targetDayCount,
+    startStr: window.formatDateYMD(startDt),
+    isDraft: state.activePreset === "__draft__",
+    allowShrink: !!newEndStr,
+    deltaDays
+  });
 
-    daysEn.push(window.createTripDay({
-      day: nextNum, dow: "Mon", date: startStr,
-      region: refEn.region || "Tokyo",
-      routeJp: `Day ${nextNum}: ${refEn.region || "Tokyo"} Exploration & Sightseeing`,
-      routeEn: "Custom Japan sightseeing, local dining & transit",
-      stay: isCleanBlank ? 0 : (Number(refEn.stay) || 12000),
-      travelBase: isCleanBlank ? 0 : 1500,
-      fun: isCleanBlank ? 0 : 8000,
-      hotel: refEn.hotel || "Tokyo Hotel",
-      hotelUrl: refEn.hotelUrl || "",
-      jrOnly: isCleanBlank ? 0 : 1500,
-      totalAllLegs: isCleanBlank ? 0 : 1500,
-      legs: isCleanBlank ? [] : ["Local JR / Subway transit (¥1,500)"],
-      tip: "Click any field to customize this day's route, hotel, or costs.",
-      timeSlots: isCleanBlank ? [] : undefined
-    }));
-    daysJa.push(window.createTripDay({
-      day: nextNum, dow: "月", date: startStr,
-      region: refJa.region || "東京",
-      routeJp: `Day ${nextNum}：${refJa.region || "東京"} 観光・散策`,
-      routeEn: "自由散策・ご当地グルメ・現地移動",
-      stay: isCleanBlank ? 0 : (Number(refJa.stay) || 12000),
-      travelBase: isCleanBlank ? 0 : 1500,
-      fun: isCleanBlank ? 0 : 8000,
-      hotel: refJa.hotel || "ホテル拠点",
-      hotelUrl: refJa.hotelUrl || "",
-      jrOnly: isCleanBlank ? 0 : 1500,
-      totalAllLegs: isCleanBlank ? 0 : 1500,
-      legs: isCleanBlank ? [] : ["JR・地下鉄・現地移動（¥1,500）"],
-      tip: "日程・ホテル・予算を自由にカスタマイズできます。",
-      timeSlots: isCleanBlank ? [] : undefined
-    }));
-  }
-  if (newEndStr && daysEn.length > targetDayCount) {
-    daysEn.length = targetDayCount;
-    daysJa.length = targetDayCount;
+  if (resized.shrunk) {
     state.passStartDay = Math.max(1, Math.min(targetDayCount, parseInt(state.passStartDay, 10) || 1));
     if (state.expandedDays && typeof state.expandedDays === "object") {
       Object.keys(state.expandedDays).forEach(k => {
@@ -620,32 +716,8 @@ window.updateTripDates = function(newStartStr, newEndStr, opts) {
     }
   }
 
-  const range = window.reindexDayDates(daysEn, daysJa, window.formatDateYMD(startDt));
-
-  if (newStartStr && prevStartDt) {
-    const deltaDays = Math.round((startDt - prevStartDt) / (1000 * 60 * 60 * 24));
-    if (deltaDays !== 0) {
-      [state.dataEn, state.dataJa].forEach(ds => {
-        if (!ds || !ds.stayBookingRefs || typeof ds.stayBookingRefs !== "object") return;
-        const shifted = {};
-        Object.keys(ds.stayBookingRefs).forEach(k => {
-          const sep = k.indexOf("|");
-          if (sep > 0) {
-            const oldDate = k.slice(0, sep);
-            const rest = k.slice(sep);
-            const nextDate = window.shiftDateStringPreservingNote(oldDate, deltaDays) || oldDate;
-            shifted[nextDate + rest] = ds.stayBookingRefs[k];
-          } else {
-            shifted[k] = ds.stayBookingRefs[k];
-          }
-        });
-        ds.stayBookingRefs = shifted;
-      });
-    }
-  }
-
-  state.startDate = range.startDate;
-  state.endDate = range.endDate;
+  state.startDate = resized.startDate;
+  state.endDate = resized.endDate;
 
   if (typeof window.ensureAllDaysHaveTimeSlots === "function") {
     window.ensureAllDaysHaveTimeSlots();

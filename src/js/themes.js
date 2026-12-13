@@ -514,6 +514,8 @@
     for (let i = 0; i < countBody; i++) _bodyParticles.push(createSeasonalParticle(seasonKey, wBody, hBody, true));
   };
 
+  let _bodyTickCount = 0;
+
   function stepSeasonAnimation(ts) {
     if ((state && state.animationsPaused) || (typeof document !== "undefined" && document.hidden)) {
       _seasonAnimFrame = null;
@@ -590,6 +592,8 @@
         }
 
         const waterTopY = heroCanvas.height * 0.74;
+        hCtx.save();
+        hCtx.lineCap = "round";
         for (let j = _fireworkSparks.length - 1; j >= 0; j--) {
           const sp = _fireworkSparks[j];
           sp.prevX = sp.x;
@@ -605,11 +609,9 @@
             continue;
           }
           const flicker = sp.twinkle && sp.alpha < 0.55 ? (Math.random() > 0.30 ? 1 : 0.25) : 1;
-          hCtx.save();
           hCtx.globalAlpha = sp.alpha * flicker;
           hCtx.strokeStyle = sp.color;
           hCtx.lineWidth = sp.size;
-          hCtx.lineCap = "round";
           hCtx.beginPath();
           hCtx.moveTo(sp.prevX, sp.prevY);
           hCtx.lineTo(sp.x, sp.y);
@@ -627,8 +629,8 @@
               hCtx.stroke();
             }
           }
-          hCtx.restore();
         }
+        hCtx.restore();
       }
 
       // Gentle summer embers on body canvas
@@ -709,8 +711,16 @@
         });
       };
 
-      if (heroVisible && hCtx) updateAndDrawList(_heroParticles, hCtx, heroCanvas.width, heroCanvas.height);
-      updateAndDrawList(_bodyParticles, bCtx, bodyCanvas.width, bodyCanvas.height);
+      _bodyTickCount++;
+      const drawBody = heroVisible || (_bodyTickCount % 2 === 0);
+      if (heroVisible && hCtx) {
+        hCtx.clearRect(0, 0, heroCanvas.width, heroCanvas.height);
+        updateAndDrawList(_heroParticles, hCtx, heroCanvas.width, heroCanvas.height);
+      }
+      if (drawBody) {
+        bCtx.clearRect(0, 0, bodyCanvas.width, bodyCanvas.height);
+        updateAndDrawList(_bodyParticles, bCtx, bodyCanvas.width, bodyCanvas.height);
+      }
     }
 
     _seasonAnimFrame = requestAnimationFrame(stepSeasonAnimation);

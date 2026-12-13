@@ -3,11 +3,64 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-function createDomSandbox(srcDir) {
-  const resolvedSrc = srcDir || path.resolve(__dirname, "..", "..", "src");
+function createDomSandbox(srcDir, opts) {
+  const options = (srcDir && typeof srcDir === "object") ? srcDir : (opts || {});
+  const resolvedSrc = (typeof srcDir === "string" ? srcDir : options.srcDir) || path.resolve(__dirname, "..", "..", "src");
   const noop = () => {};
   const storage = new Map();
   const els = new Map();
+  const winListeners = new Map();
+  const docListeners = new Map();
+
+  let nowMs = 0;
+  let nextTimerId = 1;
+  const timers = new Map();
+  const useFakeTimers = !!options.fakeTimers;
+
+  const setTimeoutImpl = useFakeTimers
+    ? (fn, delay) => {
+        const id = nextTimerId++;
+        timers.set(id, { fn, runAt: nowMs + Math.max(0, Number(delay) || 0) });
+        return id;
+      }
+    : () => 1;
+  const clearTimeoutImpl = useFakeTimers
+    ? (id) => { timers.delete(id); }
+    : noop;
+
+  const advanceTimersByTime = (ms) => {
+    nowMs += Math.max(0, Number(ms) || 0);
+    let progressed = true;
+    while (progressed) {
+      progressed = false;
+      const due = [...timers.entries()]
+        .filter(([, t]) => t.runAt <= nowMs)
+        .sort((a, b) => a[1].runAt - b[1].runAt);
+      if (due.length > 0) {
+        const [id, t] = due[0];
+        timers.delete(id);
+        t.fn();
+        progressed = true;
+      }
+    }
+  };
+  const pendingTimerCount = () => timers.size;
+
+  const addListener = (map, evt, fn) => {
+    if (typeof fn !== "function") return;
+    if (!map.has(evt)) map.set(evt, []);
+    map.get(evt).push(fn);
+  };
+  const removeListener = (map, evt, fn) => {
+    if (!map.has(evt)) return;
+    map.set(evt, map.get(evt).filter(f => f !== fn));
+  };
+  const dispatchWindowEvent = (evt, payload) => {
+    (winListeners.get(evt) || []).slice().forEach(fn => fn(payload || { type: evt }));
+  };
+  const dispatchDocumentEvent = (evt, payload) => {
+    (docListeners.get(evt) || []).slice().forEach(fn => fn(payload || { type: evt }));
+  };
 
   const makeEl = (id) => ({
     id,
@@ -68,18 +121,20 @@ function createDomSandbox(srcDir) {
     Uint8Array, Uint32Array, DataView, Buffer,
     btoa: (s) => Buffer.from(s, "binary").toString("base64"),
     encodeURIComponent, parseInt, parseFloat, isNaN, isFinite, Infinity,
-    setTimeout: () => 1, clearTimeout: noop, requestAnimationFrame: () => 1, cancelAnimationFrame: noop,
+    setTimeout: setTimeoutImpl, clearTimeout: clearTimeoutImpl, requestAnimationFrame: () => 1, cancelAnimationFrame: noop,
     localStorage: {
       getItem: (k) => storage.has(k) ? storage.get(k) : null,
-      setItem: (k, v) => storage.set(k, String(v))
+      setItem: (k, v) => storage.set(k, String(v)),
+      removeItem: (k) => storage.delete(k)
     },
     document: {
       title: "",
+      visibilityState: "visible",
       documentElement: makeEl("html"),
       body,
       activeElement: null,
-      addEventListener: noop,
-      removeEventListener: noop,
+      addEventListener: (evt, fn) => addListener(docListeners, evt, fn),
+      removeEventListener: (evt, fn) => removeListener(docListeners, evt, fn),
       getElementById: getEl,
       querySelector: () => makeEl("q"),
       querySelectorAll: () => [],
@@ -88,8 +143,8 @@ function createDomSandbox(srcDir) {
     innerWidth: 1440,
     innerHeight: 900,
     scrollTo: noop,
-    addEventListener: noop,
-    removeEventListener: noop
+    addEventListener: (evt, fn) => addListener(winListeners, evt, fn),
+    removeEventListener: (evt, fn) => removeListener(winListeners, evt, fn)
   };
   ctx.window = ctx;
   ctx.self = ctx;
@@ -100,7 +155,7 @@ function createDomSandbox(srcDir) {
   loadOrder.forEach(rel => {
     vm.runInContext(fs.readFileSync(path.join(resolvedSrc, rel), "utf8"), ctx, { filename: rel });
   });
-  return { ctx, els, getEl, storage };
+  return { ctx, els, getEl, storage, advanceTimersByTime, pendingTimerCount, dispatchWindowEvent, dispatchDocumentEvent };
 }
 
 module.exports = { createDomSandbox };

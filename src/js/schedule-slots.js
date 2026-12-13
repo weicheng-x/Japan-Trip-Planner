@@ -126,9 +126,27 @@
     ];
   };
 
+  const _hydratedDatasetSig = typeof WeakMap === "function" ? new WeakMap() : null;
+
+  function computeHydrationSig(dataset) {
+    const days = dataset.days || [];
+    let s = String(days.length);
+    for (let i = 0; i < days.length; i++) {
+      const d = days[i];
+      if (!d || !Array.isArray(d.timeSlots)) return "";
+      s += `|${d.timeSlots.length}`;
+    }
+    return s;
+  }
+
   window.hydrateDatasetSlotLinks = function(dataset, isJa) {
     if (!dataset || !Array.isArray(dataset.days)) return;
+    const fastSig = computeHydrationSig(dataset);
+    if (fastSig && _hydratedDatasetSig && _hydratedDatasetSig.get(dataset) === fastSig) {
+      return;
+    }
     const days = dataset.days;
+    const derivedHotels = typeof window.getDerivedHotelStays === "function" ? window.getDerivedHotelStays(dataset) : [];
     const usedTracker = { food: new Set(), guides: new Set(), access: new Set() };
     days.forEach((d, idx) => {
       if (!Array.isArray(d.timeSlots)) {
@@ -138,12 +156,18 @@
       if (d.timeSlots.length === 0 || typeof window.resolveSlotLinks !== "function") return;
       d.timeSlots.forEach(s => {
         if (!s || typeof s !== "object") return;
-        const resolved = window.resolveSlotLinks(s, d, dataset, !isJa);
+        const alreadyLinked = !!(s.linkType && s.placeName && (s.linkType === "rail" || s.linkType === "shopping" || (s.linkId != null && s.linkId !== "")));
+        if (alreadyLinked) return;
+        const resolved = window.resolveSlotLinks(s, d, dataset, !isJa, derivedHotels);
         if (!s.linkType && resolved.linkedEntityType) s.linkType = resolved.linkedEntityType;
         if ((s.linkId == null || s.linkId === "") && resolved.linkedEntityId !== "") s.linkId = resolved.linkedEntityId;
         if (!s.placeName && resolved.venueName) s.placeName = resolved.venueName;
       });
     });
+    if (_hydratedDatasetSig) {
+      const postSig = computeHydrationSig(dataset);
+      if (postSig) _hydratedDatasetSig.set(dataset, postSig);
+    }
   };
 
   window.ensureAllDaysHaveTimeSlots = function() {

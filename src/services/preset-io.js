@@ -6,7 +6,7 @@ window.buildPresetExportPayload = function() {
   const envelope = {
     schema: window.PRESET_SCHEMA_ID || "jp-trip-planner-preset-v3",
     exportedAt: new Date().toISOString(),
-    appVersion: window.APP_VERSION || "3.3.0",
+    appVersion: window.APP_VERSION || "3.4.0",
     preset: snap
   };
   const cleanName = window.sanitizeTripDescriptor(en ? snap.customTitleEn : snap.customTitleJa) || "Japan_Trip_Preset";
@@ -145,6 +145,7 @@ window.applyImportedPresetText = function(text, opts) {
           state.savedCustomPresets.push(importedObj);
         }
         window.loadTripPreset(targetId, { skipUndo: true, force: true });
+        window.saveState({ skipRevBump: true, immediate: true, syncPresets: true });
         window.showToast(en ? `📥 Imported shared preset: "${importedObj.labelEn}"!` : `📥 共有プリセット「${importedObj.labelJa}」を読み込みました！`);
         return targetId;
       };
@@ -183,7 +184,7 @@ window.applyImportedPresetText = function(text, opts) {
       window.showToast(en ? "⚠️ Invalid preset or trip JSON file" : "⚠️ 無効なプリセットまたはJSONファイルです");
       return null;
     }
-    window.saveState();
+    window.saveState({ immediate: true, syncPresets: true });
     window.refreshActiveViews();
     window.showToast(en ? "📂 Loaded full planner backup from JSON file!" : "📂 旅程バックアップJSONを読み込みました！");
     return { mode: "fullBackup" };

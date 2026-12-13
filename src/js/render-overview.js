@@ -80,7 +80,7 @@
           </div>
           <div class="logic-step-box">
             <strong>3. Pass Optimizer & Hotels</strong>
-            Tab 5 compares your active Rail Pass against point-to-point fares and syncs directly to KPI Card #3. Tab 3 syncs hotels & rates back to the schedule.
+            Tab 5 compares your active Rail Pass against point-to-point fares and syncs directly to KPI Card #3. Tab 3 derives chronological hotel stays live from Tab 2 &amp; Tab 4.
           </div>
           <div class="logic-step-box">
             <strong>4. Group / Pax & Shopping</strong>
@@ -105,7 +105,7 @@
           </div>
           <div class="logic-step-box">
             <strong>③ 鉄道パス最適化＆ホテル連動</strong>
-            タブ5でJRパス vs 個別運賃を試算でき、上部のKPIカードとも完全一致。タブ3から日別宿泊費へワンクリック反映可能です。
+            タブ5でJRパス vs 個別運賃を試算でき、上部のKPIカードとも完全一致。タブ3の宿泊タイムラインはタブ2・タブ4から自動生成されます。
           </div>
           <div class="logic-step-box">
             <strong>④ 買い物免税＆JSON保存</strong>

@@ -1,9 +1,9 @@
 {
   "schema": "jp-trip-planner-preset-v3",
-  "exportedAt": "2026-12-13T09:01:33.459Z",
-  "appVersion": "3.3.0",
+  "exportedAt": "2026-12-13T16:14:33.551Z",
+  "appVersion": "3.4.0",
   "preset": {
-    "id": "userpreset_1797152493458_1",
+    "id": "userpreset_1797178473550_1",
     "labelEn": "[Winter] Tokyo, Kawazu Sakura, Fujikawa SA, Kyoto, Kanazawa, Takayama & Kusatsu (16 days)",
     "labelJa": "[冬] 東京・河津桜・富士川SA・京都・金沢・飛騨高山＆草津温泉 (16日間)",
     "startDate": "2027-02-21",
@@ -3850,7 +3850,7 @@
       ]
     },
     "shoppingList": [],
-    "updatedAt": "2026-12-13T09:01:33.459Z",
+    "updatedAt": "2026-12-13T16:14:33.551Z",
     "_activeLangHint": "en"
   }
 }

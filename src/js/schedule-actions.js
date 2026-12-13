@@ -462,6 +462,7 @@
   };
 
   window.updateDayField = function(idx, field, val) {
+    if (!["stay", "travelBase", "fun", "hotel", "routeJp", "routeEn", "region", "tip"].includes(field)) return;
     const enDay = state.dataEn && state.dataEn.days && state.dataEn.days[idx];
     const jaDay = state.dataJa && state.dataJa.days && state.dataJa.days[idx];
     if (field === "stay" || field === "travelBase" || field === "fun") {
@@ -487,31 +488,44 @@
         [enDay, jaDay].forEach(d => { if (d) d.hotelUrl = ""; });
       }
     }
-    window.saveState();
+    window.saveState({ debounce: true });
 
-    // Preserve keyboard focus on Tab 2 Schedule by patching summary DOM in-place instead of rebuilding cards
+    // Preserve keyboard focus on Tab 2 Schedule (Compact & Day Detail) and Tab 4 Budget by patching summary DOM in-place
     const curDay = window.curData().days && window.curData().days[idx];
     const inPlaceFields = ["stay", "travelBase", "fun", "hotel", "routeEn", "tip"];
-    if (state.activeTab === "itinerary" && curDay && inPlaceFields.includes(field) && typeof document !== "undefined" && document.getElementById(`day-cost-pill-${curDay.day}`)) {
+    if (curDay && inPlaceFields.includes(field) && typeof document !== "undefined") {
       const dayTotal = (Number(curDay.stay) || 0) + (Number(curDay.travelBase) || 0) + (Number(curDay.fun) || 0);
-      const pillEl = document.getElementById(`day-cost-pill-${curDay.day}`);
-      if (pillEl) pillEl.innerHTML = `${window.fmtJpy(dayTotal)} <small>(${window.fmtSgd(dayTotal)})</small>`;
-      const stayFx = document.getElementById(`day-stay-fx-${curDay.day}`);
-      if (stayFx) stayFx.textContent = `(${window.fmtSgd(curDay.stay)})`;
-      const travelFx = document.getElementById(`day-travel-fx-${curDay.day}`);
-      if (travelFx) travelFx.textContent = `(${window.fmtSgd(curDay.travelBase)})`;
-      const funFx = document.getElementById(`day-fun-fx-${curDay.day}`);
-      if (funFx) funFx.textContent = `(${window.fmtSgd(curDay.fun)})`;
-      if (field === "hotel") {
-        const linkEl = document.getElementById(`day-hotel-link-${curDay.day}`);
-        if (linkEl) linkEl.style.display = "none";
+      if (state.activeTab === "itinerary" && (document.getElementById(`day-cost-pill-${curDay.day}`) || document.getElementById(`day-detail-cost-val-${curDay.day}`))) {
+        const pillEl = document.getElementById(`day-cost-pill-${curDay.day}`);
+        if (pillEl) pillEl.innerHTML = `${window.fmtJpy(dayTotal)} <small>(${window.fmtSgd(dayTotal)})</small>`;
+        const detailCostEl = document.getElementById(`day-detail-cost-val-${curDay.day}`);
+        if (detailCostEl) detailCostEl.textContent = window.fmtJpy(dayTotal);
+        const stayFx = document.getElementById(`day-stay-fx-${curDay.day}`);
+        if (stayFx) stayFx.textContent = `(${window.fmtSgd(curDay.stay)})`;
+        const travelFx = document.getElementById(`day-travel-fx-${curDay.day}`);
+        if (travelFx) travelFx.textContent = `(${window.fmtSgd(curDay.travelBase)})`;
+        const funFx = document.getElementById(`day-fun-fx-${curDay.day}`);
+        if (funFx) funFx.textContent = `(${window.fmtSgd(curDay.fun)})`;
+        if (field === "hotel") {
+          const linkEl = document.getElementById(`day-hotel-link-${curDay.day}`);
+          if (linkEl) linkEl.style.display = "none";
+        }
+        if (typeof window.renderStaticChrome === "function") window.renderStaticChrome();
+        if (typeof window.renderKpis === "function") window.renderKpis();
+        if (window._dirtyTabs) {
+          ["overview", "hotels", "budget", "rail", "gourmet", "access", "guides", "shopping"].forEach(t => window._dirtyTabs.add(t));
+        }
+        return;
       }
-      if (typeof window.renderStaticChrome === "function") window.renderStaticChrome();
-      if (typeof window.renderKpis === "function") window.renderKpis();
-      if (window._dirtyTabs) {
-        ["overview", "hotels", "budget", "rail", "gourmet", "access", "guides", "shopping"].forEach(t => window._dirtyTabs.add(t));
+      if (state.activeTab === "budget" && ["stay", "travelBase", "fun"].includes(field) && typeof window.patchBudgetSummaryInPlace === "function") {
+        window.patchBudgetSummaryInPlace(idx);
+        if (typeof window.renderStaticChrome === "function") window.renderStaticChrome();
+        if (typeof window.renderKpis === "function") window.renderKpis();
+        if (window._dirtyTabs) {
+          ["overview", "itinerary", "hotels", "rail", "gourmet", "access", "guides", "shopping"].forEach(t => window._dirtyTabs.add(t));
+        }
+        return;
       }
-      return;
     }
     window.refreshActiveViews();
   };

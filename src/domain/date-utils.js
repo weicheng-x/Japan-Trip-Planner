@@ -66,6 +66,20 @@ window.shiftDateStringPreservingNote = function(raw, deltaDays) {
 };
 
 /**
+ * Parses "HH:MM" into integer minutes [0..1439], or null if invalid.
+ * @param {string|null|undefined} hhmm
+ * @returns {number|null}
+ */
+window.parseTimeMinutes = function(hhmm) {
+  const m = String(hhmm == null ? "" : hhmm).trim().match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return null;
+  const h = parseInt(m[1], 10);
+  const min = parseInt(m[2], 10);
+  if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+  return h * 60 + min;
+};
+
+/**
  * Adds deltaMins to an HH:MM string, clamped to 00:00..23:30.
  * @param {string} hhmm
  * @param {number} deltaMins
@@ -107,5 +121,66 @@ window.reindexDayDates = function(enDays, jaDays, startDateStr) {
   return {
     startDate: window.formatDateYMD(startDt),
     endDate: window.formatDateYMD(finalDt)
+  };
+};
+
+/**
+ * Computes trip countdown status relative to today.
+ * @param {string} startDateYmd
+ * @param {string} endDateYmd
+ * @param {Date} [nowDate]
+ * @returns {Object}
+ */
+window.computeTripCountdown = function(startDateYmd, endDateYmd, nowDate) {
+  const now = nowDate instanceof Date && !Number.isNaN(nowDate.getTime()) ? nowDate : new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const monthsEn = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const daysEn = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const daysJa = window.DOW_JA;
+  const todayLabelEn = `${daysEn[today.getDay()]}, ${today.getDate()} ${monthsEn[today.getMonth()]} ${today.getFullYear()}`;
+  const todayLabelJa = `${today.getFullYear()}年${today.getMonth() + 1}月${today.getDate()}日(${daysJa[today.getDay()]})`;
+
+  const sDt = window.parseDateLocal(startDateYmd);
+  const eDt = window.parseDateLocal(endDateYmd) || sDt;
+  if (!sDt) {
+    return { status: "none", daysUntil: null, currentDay: null, totalDays: 0, labelEn: "", labelJa: "", todayLabelEn, todayLabelJa };
+  }
+  const totalDays = Math.max(1, Math.round((eDt - sDt) / 86400000) + 1);
+  const diffStart = Math.round((sDt - today) / 86400000);
+  if (diffStart > 0) {
+    return {
+      status: "upcoming",
+      daysUntil: diffStart,
+      currentDay: null,
+      totalDays,
+      labelEn: diffStart === 1 ? "Tomorrow" : `In ${diffStart} days`,
+      labelJa: diffStart === 1 ? "明日出発" : `出発まであと${diffStart}日`,
+      todayLabelEn,
+      todayLabelJa
+    };
+  }
+  const diffEnd = Math.round((eDt - today) / 86400000);
+  if (diffEnd >= 0) {
+    const curDay = Math.min(totalDays, Math.max(1, -diffStart + 1));
+    return {
+      status: "active",
+      daysUntil: 0,
+      currentDay: curDay,
+      totalDays,
+      labelEn: `Day ${curDay} of ${totalDays}`,
+      labelJa: `旅行中 Day ${curDay} / ${totalDays}`,
+      todayLabelEn,
+      todayLabelJa
+    };
+  }
+  return {
+    status: "past",
+    daysUntil: diffStart,
+    currentDay: null,
+    totalDays,
+    labelEn: "Completed",
+    labelJa: "完了済み",
+    todayLabelEn,
+    todayLabelJa
   };
 };

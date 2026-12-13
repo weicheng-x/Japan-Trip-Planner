@@ -26,14 +26,7 @@ jobs:
         run: npm ci
 
       - name: Syntax check JS files
-        shell: pwsh
-        run: |
-          $files = Get-ChildItem -Path src, electron, scripts -Filter *.js -Recurse
-          foreach ($f in $files) {
-            node --check $f.FullName
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          }
-          Write-Host "Checked $($files.Count) JS files."
+        run: npm run check
 
       - name: Run automated planner tests
         run: npm test

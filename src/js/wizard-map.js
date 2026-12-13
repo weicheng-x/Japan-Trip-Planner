@@ -5,10 +5,6 @@
   let _wizardMapPrefId = null;
   let _wizardMapMuniFilter = "";
   let _wizardMapViewBox = Object.assign({}, DEFAULT_WIZ_VB);
-  let _wizMapDrag = null;
-  let _wizRafPending = false;
-  let _wizPendingVb = null;
-  let _wizSuppressClick = false;
   let _lastWizMuniSig = "";
 
   function getSelected() {
@@ -35,12 +31,7 @@
   }
 
   function parseWizViewBox(svgEl) {
-    const raw = (svgEl && svgEl.getAttribute("viewBox")) || "";
-    const parts = raw.trim().split(/\s+/).map(Number);
-    if (parts.length === 4 && parts.every(n => !isNaN(n) && n !== undefined)) {
-      return { vx: parts[0], vy: parts[1], vw: parts[2], vh: parts[3] };
-    }
-    return Object.assign({}, _wizardMapViewBox || DEFAULT_WIZ_VB);
+    return window.parseSvgViewBox(svgEl, _wizardMapViewBox || DEFAULT_WIZ_VB);
   }
 
   function buildWizardDynamicMuniContent(box, en) {
@@ -78,24 +69,19 @@
     }
   };
 
+  const _wizViewport = typeof window.attachSvgPanZoom === "function"
+    ? window.attachSvgPanZoom({
+      svgSelector: "#wizardJapanMapSvg",
+      wheelRootId: "wizardMapPickerWrap",
+      fallbackVb: DEFAULT_WIZ_VB,
+      minW: 14, maxW: 1050, minX: -100, maxX: 960, minY: -80, maxY: 980,
+      onBeforeApply: (vb) => { _wizardMapViewBox = Object.assign({}, vb); },
+      onAfterApply: (svgEl) => { window.updateWizardDynamicMuniLayer(svgEl); }
+    })
+    : { applyViewBox: () => {} };
+
   function applyWizViewBox(svgEl, vb) {
-    if (!svgEl || !vb) return;
-    _wizPendingVb = vb;
-    _wizardMapViewBox = Object.assign({}, vb);
-    if (_wizRafPending) return;
-    _wizRafPending = true;
-    const exec = () => {
-      _wizRafPending = false;
-      if (_wizPendingVb && svgEl) {
-        svgEl.setAttribute(
-          "viewBox",
-          `${_wizPendingVb.vx.toFixed(1)} ${_wizPendingVb.vy.toFixed(1)} ${_wizPendingVb.vw.toFixed(1)} ${_wizPendingVb.vh.toFixed(1)}`
-        );
-        window.updateWizardDynamicMuniLayer(svgEl);
-      }
-    };
-    if (typeof requestAnimationFrame === "function") requestAnimationFrame(exec);
-    else exec();
+    _wizViewport.applyViewBox(svgEl, vb);
   }
 
   function renderMapPickerPanel() {
@@ -203,17 +189,7 @@
   window.wizardZoomMap = function(factor) {
     const svg = typeof document !== "undefined" ? document.getElementById("wizardJapanMapSvg") : null;
     const cur = svg ? parseWizViewBox(svg) : Object.assign({}, _wizardMapViewBox || DEFAULT_WIZ_VB);
-    const nextW = Math.max(14, Math.min(1050, cur.vw * (Number(factor) || 1)));
-    const scale = nextW / cur.vw;
-    const nextH = cur.vh * scale;
-    const cx = cur.vx + cur.vw / 2;
-    const cy = cur.vy + cur.vh / 2;
-    const nextVb = {
-      vx: Math.max(-100, Math.min(960, cx - nextW / 2)),
-      vy: Math.max(-80, Math.min(980, cy - nextH / 2)),
-      vw: nextW,
-      vh: nextH
-    };
+    const nextVb = window.zoomSvgViewBoxCentered(cur, factor, { minW: 14, maxW: 1050, minX: -100, maxX: 960, minY: -80, maxY: 980 });
     if (svg) applyWizViewBox(svg, nextVb);
     else _wizardMapViewBox = nextVb;
   };
@@ -266,90 +242,4 @@
       if (svg) _wizardMapViewBox = parseWizViewBox(svg);
     }
   };
-
-  // Free drag-to-pan & cursor-anchored wheel zoom on the Wizard Interactive Map
-  if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
-    const onWizPointerMove = evt => {
-      if (!_wizMapDrag || !_wizMapDrag.svg) return;
-      const dxPx = evt.clientX - _wizMapDrag.startX;
-      const dyPx = evt.clientY - _wizMapDrag.startY;
-      if (!_wizMapDrag.moved && Math.hypot(dxPx, dyPx) < 4) return;
-      _wizMapDrag.moved = true;
-      _wizSuppressClick = true;
-      const rect = _wizMapDrag.svg.getBoundingClientRect();
-      if (!rect || !rect.width || !rect.height) return;
-      const vb = _wizMapDrag.startVb;
-      const unitsPerPx = Math.max(vb.vw / rect.width, vb.vh / rect.height);
-      applyWizViewBox(_wizMapDrag.svg, {
-        vx: Math.max(-100, Math.min(960, vb.vx - dxPx * unitsPerPx)),
-        vy: Math.max(-80, Math.min(980, vb.vy - dyPx * unitsPerPx)),
-        vw: vb.vw,
-        vh: vb.vh
-      });
-    };
-
-    const endWizDrag = () => {
-      if (typeof document.removeEventListener === "function") {
-        document.removeEventListener("pointermove", onWizPointerMove);
-        document.removeEventListener("pointerup", endWizDrag);
-        document.removeEventListener("pointercancel", endWizDrag);
-      }
-      if (_wizMapDrag && _wizMapDrag.moved) {
-        setTimeout(() => { _wizSuppressClick = false; }, 60);
-      }
-      _wizMapDrag = null;
-    };
-
-    document.addEventListener("pointerdown", evt => {
-      const svg = evt && evt.target && evt.target.closest ? evt.target.closest("#wizardJapanMapSvg") : null;
-      if (!svg || evt.button !== 0) return;
-      _wizMapDrag = {
-        svg,
-        startX: evt.clientX,
-        startY: evt.clientY,
-        moved: false,
-        startVb: parseWizViewBox(svg)
-      };
-      document.addEventListener("pointermove", onWizPointerMove);
-      document.addEventListener("pointerup", endWizDrag);
-      document.addEventListener("pointercancel", endWizDrag);
-    });
-
-    document.addEventListener("click", evt => {
-      if (_wizSuppressClick && evt && evt.target && evt.target.closest && evt.target.closest("#wizardJapanMapSvg")) {
-        evt.stopPropagation();
-        evt.preventDefault();
-        _wizSuppressClick = false;
-      }
-    }, true);
-
-    const onWizWheel = evt => {
-      const svg = evt && evt.target && evt.target.closest ? evt.target.closest("#wizardJapanMapSvg") : null;
-      if (!svg) return;
-      evt.preventDefault();
-      const rect = svg.getBoundingClientRect();
-      if (!rect || !rect.width || !rect.height) return;
-      const cur = parseWizViewBox(svg);
-      const factor = evt.deltaY < 0 ? 0.84 : 1.19;
-      const nextW = Math.max(14, Math.min(1050, cur.vw * factor));
-      const scale = nextW / cur.vw;
-      const nextH = cur.vh * scale;
-
-      const relX = Math.max(0, Math.min(1, (evt.clientX - rect.left) / rect.width));
-      const relY = Math.max(0, Math.min(1, (evt.clientY - rect.top) / rect.height));
-      const anchorX = cur.vx + relX * cur.vw;
-      const anchorY = cur.vy + relY * cur.vh;
-
-      applyWizViewBox(svg, {
-        vx: Math.max(-100, Math.min(960, anchorX - relX * nextW)),
-        vy: Math.max(-80, Math.min(980, anchorY - relY * nextH)),
-        vw: nextW,
-        vh: nextH
-      });
-    };
-    const wizWheelRoot = (typeof document.getElementById === "function" && document.getElementById("wizardMapPickerWrap")) || document;
-    if (typeof wizWheelRoot.addEventListener === "function") {
-      wizWheelRoot.addEventListener("wheel", onWizWheel, { passive: false });
-    }
-  }
 })();

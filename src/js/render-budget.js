@@ -177,8 +177,8 @@ window.renderBudgetTable = function() {
         <td class="num-col"><input type="number" class="editable-num" value="${stay}" min="0" step="100" onchange="updateDayField(${idx}, 'stay', this.value)"></td>
         <td class="num-col"><input type="number" class="editable-num" value="${travel}" min="0" step="100" onchange="updateDayField(${idx}, 'travelBase', this.value)"></td>
         <td class="num-col"><input type="number" class="editable-num" value="${fun}" min="0" step="100" onchange="updateDayField(${idx}, 'fun', this.value)"></td>
-        <td class="num-col"><strong>${window.fmtJpy(rowTotal)}</strong></td>
-        <td class="num-col" style="color:var(--ink-muted);">${window.fmtSgd(rowTotal)}</td>
+        <td class="num-col"><strong id="budget-row-jpy-${d.day}">${window.fmtJpy(rowTotal)}</strong></td>
+        <td class="num-col" id="budget-row-fx-${d.day}" style="color:var(--ink-muted);">${window.fmtSgd(rowTotal)}</td>
       </tr>
     `;
   }).join("");
@@ -257,7 +257,7 @@ window.renderBudgetTable = function() {
     const donutSegs = cats.map(c => {
       const ratio = b.finalGrandTotalGroup > 0 ? (c.val / denom) : 0;
       const len = ratio * circ;
-      const seg = `<circle cx="78" cy="78" r="${r}" fill="none" stroke="${c.color}" stroke-width="18" stroke-dasharray="${len.toFixed(2)} ${(circ - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 78 78)" style="cursor:pointer;" onclick="switchTabById('${c.tab}')"><title>${window.escapeHtml(c.label)}: ${window.fmtJpy(c.val)}</title></circle>`;
+      const seg = `<circle cx="78" cy="78" r="${r}" fill="none" stroke="${c.color}" stroke-width="18" stroke-dasharray="${len.toFixed(2)} ${(circ - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 78 78)" style="cursor:pointer;" data-tab="${window.escapeAttr(c.tab)}" onclick="switchTabById(this.dataset.tab)"><title>${window.escapeHtml(c.label)}: ${window.fmtJpy(c.val)}</title></circle>`;
       offset += len;
       return seg;
     }).join("");
@@ -265,7 +265,7 @@ window.renderBudgetTable = function() {
     const donutLegendHtml = cats.map(c => {
       const pct = b.finalGrandTotalGroup > 0 ? Math.round((c.val / denom) * 100) : 0;
       return `
-        <button type="button" class="budget-legend-item" onclick="switchTabById('${c.tab}')">
+        <button type="button" class="budget-legend-item" data-tab="${window.escapeAttr(c.tab)}" onclick="switchTabById(this.dataset.tab)">
           <span class="budget-legend-left"><span class="budget-legend-swatch" style="background:${c.color};"></span>${c.label}</span>
           <span>${pct}% · ${window.fmtJpy(c.val)}</span>
         </button>
@@ -358,4 +358,40 @@ window.renderBudgetTable = function() {
         <div class="bar-track"><div class="bar-fill" style="width:${entry.pct}%;background:var(--indigo);"></div></div>
       </div>
     `).join("");
+};
+
+// In-place Tab 4 summary patcher (PERF-6): updates row totals, footer totals & hero KPIs without rebuilding #budgetTableBody so active inputs keep focus
+window.patchBudgetSummaryInPlace = function(dayIdx) {
+  const daysList = (window.curData() && window.curData().days) || [];
+  const d = daysList[dayIdx];
+  if (!d) return;
+  const b = window.computeBudgetSummary();
+  const rowTotal = (Number(d.stay) || 0) + (Number(d.travelBase) || 0) + (Number(d.fun) || 0);
+  const rowJpy = document.getElementById(`budget-row-jpy-${d.day}`);
+  const rowFx = document.getElementById(`budget-row-fx-${d.day}`);
+  if (rowJpy) rowJpy.textContent = window.fmtJpy(rowTotal);
+  if (rowFx) rowFx.textContent = window.fmtSgd(rowTotal);
+
+  const itinJpy = document.getElementById("budgetItineraryGrandTotalJpy");
+  const itinSgd = document.getElementById("budgetItineraryGrandTotalSgd");
+  if (itinJpy) itinJpy.textContent = window.fmtJpy(b.itineraryBaselineGroup);
+  if (itinSgd) itinSgd.textContent = window.fmtSgd(b.itineraryBaselineGroup);
+
+  const finalJpy = document.getElementById("budgetFinalGrandTotalJpy");
+  const finalSgd = document.getElementById("budgetFinalGrandTotalSgd");
+  if (finalJpy) finalJpy.textContent = window.fmtJpy(b.finalGrandTotalGroup);
+  if (finalSgd) finalSgd.textContent = window.fmtSgd(b.finalGrandTotalGroup);
+
+  const paxJpy = document.getElementById("budgetFinalPerPaxJpy");
+  const paxSgd = document.getElementById("budgetFinalPerPaxSgd");
+  if (paxJpy) paxJpy.textContent = `${window.fmtJpy(b.perPaxFinal)} / pax`;
+  if (paxSgd) paxSgd.textContent = `${window.fmtSgd(b.perPaxFinal)} / pax`;
+
+  const leadEl = document.getElementById("budgetAnalyticsLead");
+  if (leadEl) {
+    const en = window.isEn();
+    leadEl.innerHTML = en
+      ? `Itinerary Baseline: <strong>${window.fmtJpy(b.itineraryBaselineGroup)}</strong>${b.unmergedTransitGroup > 0 ? ` + Unmerged Local Transit: <strong>${window.fmtJpy(b.unmergedTransitGroup)}</strong>` : ""} + Shopping (Net): <strong>${window.fmtJpy(b.shoppingNet)}</strong> = <strong>Final Grand Total: ${window.fmtJpy(b.finalGrandTotalGroup)} (${window.fmtSgd(b.finalGrandTotalGroup)})</strong>${b.pax > 1 ? ` • <strong>Per Person (${b.pax} Pax): ${window.fmtJpy(b.perPaxFinal)} (${window.fmtSgd(b.perPaxFinal)})</strong>` : ""}.`
+      : `旅程基本予算：<strong>${window.fmtJpy(b.itineraryBaselineGroup)}</strong>${b.unmergedTransitGroup > 0 ? ` ＋ 未合算現地交通：<strong>${window.fmtJpy(b.unmergedTransitGroup)}</strong>` : ""} ＋ 買い物合計：<strong>${window.fmtJpy(b.shoppingNet)}</strong> ＝ <strong>最終総合計：${window.fmtJpy(b.finalGrandTotalGroup)} (${window.fmtSgd(b.finalGrandTotalGroup)})</strong>${b.pax > 1 ? ` • <strong>1名あたり（${b.pax}名）：${window.fmtJpy(b.perPaxFinal)} (${window.fmtSgd(b.perPaxFinal)})</strong>` : ""}。`;
+  }
 };

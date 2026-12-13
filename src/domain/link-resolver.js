@@ -1,7 +1,7 @@
 // Pure Domain Link Resolver, Time/Duration Math, Trip Countdown, Reverse Link Index & Daily Spend Series (zero DOM, zero window.state)
 
 (function() {
-  const TABELOG_HOST_RE = /^https?:\/\/(?:[a-z0-9-]+\.)?tabelog\.com\//i;
+  const TABELOG_HOST_RE = window.TABELOG_HOST_RE || /^https?:\/\/(?:[a-z0-9-]+\.)?tabelog\.com\//i;
   const TRANSIT_HINT_RE = /→|↔|shinkansen|新幹線|express|特急|flight|✈️|ferry|高速船|bus|バス/i;
 
   function cleanSafeUrl(raw) {
@@ -39,20 +39,6 @@
   };
 
   /**
-   * Parses "HH:MM" into integer minutes [0..1439], or null if invalid.
-   * @param {string} hhmm
-   * @returns {number|null}
-   */
-  window.parseTimeMinutes = function(hhmm) {
-    const m = normStr(hhmm).match(/^(\d{1,2}):(\d{2})$/);
-    if (!m) return null;
-    const h = parseInt(m[1], 10);
-    const min = parseInt(m[2], 10);
-    if (h < 0 || h > 23 || min < 0 || min > 59) return null;
-    return h * 60 + min;
-  };
-
-  /**
    * Computes positive duration in minutes for a time slot, or null if invalid/reversed.
    * @param {Object} slot
    * @returns {number|null}
@@ -87,72 +73,8 @@
   };
 
   function parseYmdMidnight(ymd) {
-    const m = normStr(ymd).match(/^(\d{4})-(\d{2})-(\d{2})/);
-    if (!m) return null;
-    const dt = new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
-    return Number.isNaN(dt.getTime()) ? null : dt;
+    return typeof window.parseDateLocal === "function" ? window.parseDateLocal(ymd) : null;
   }
-
-  /**
-   * Computes trip countdown status relative to today.
-   * @param {string} startDateYmd
-   * @param {string} endDateYmd
-   * @param {Date} [nowDate]
-   * @returns {Object}
-   */
-  window.computeTripCountdown = function(startDateYmd, endDateYmd, nowDate) {
-    const now = nowDate instanceof Date && !Number.isNaN(nowDate.getTime()) ? nowDate : new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const monthsEn = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-    const daysEn = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-    const daysJa = ["日", "月", "火", "水", "木", "金", "土"];
-    const todayLabelEn = `${daysEn[today.getDay()]}, ${today.getDate()} ${monthsEn[today.getMonth()]} ${today.getFullYear()}`;
-    const todayLabelJa = `${today.getFullYear()}年${today.getMonth() + 1}月${today.getDate()}日(${daysJa[today.getDay()]})`;
-
-    const sDt = parseYmdMidnight(startDateYmd);
-    const eDt = parseYmdMidnight(endDateYmd) || sDt;
-    if (!sDt) {
-      return { status: "none", daysUntil: null, currentDay: null, totalDays: 0, labelEn: "", labelJa: "", todayLabelEn, todayLabelJa };
-    }
-    const totalDays = Math.max(1, Math.round((eDt - sDt) / 86400000) + 1);
-    const diffStart = Math.round((sDt - today) / 86400000);
-    if (diffStart > 0) {
-      return {
-        status: "upcoming",
-        daysUntil: diffStart,
-        currentDay: null,
-        totalDays,
-        labelEn: diffStart === 1 ? "Tomorrow" : `In ${diffStart} days`,
-        labelJa: diffStart === 1 ? "明日出発" : `出発まであと${diffStart}日`,
-        todayLabelEn,
-        todayLabelJa
-      };
-    }
-    const diffEnd = Math.round((eDt - today) / 86400000);
-    if (diffEnd >= 0) {
-      const curDay = Math.min(totalDays, Math.max(1, -diffStart + 1));
-      return {
-        status: "active",
-        daysUntil: 0,
-        currentDay: curDay,
-        totalDays,
-        labelEn: `Day ${curDay} of ${totalDays}`,
-        labelJa: `旅行中 Day ${curDay} / ${totalDays}`,
-        todayLabelEn,
-        todayLabelJa
-      };
-    }
-    return {
-      status: "past",
-      daysUntil: diffStart,
-      currentDay: null,
-      totalDays,
-      labelEn: "Completed",
-      labelJa: "完了済み",
-      todayLabelEn,
-      todayLabelJa
-    };
-  };
 
   function regionLooseMatch(a, b) {
     const x = normLower(a);
@@ -263,12 +185,16 @@
    * @param {boolean} en
    * @returns {Object}
    */
-  window.resolveSlotLinks = function(slot, day, dataset, en) {
+  window.resolveSlotLinks = function(slot, day, dataset, en, precomputedHotels, opts) {
     const s = slot || {};
     const d = day || {};
     const ds = dataset || {};
     const cat = s.category || "sightseeing";
     const linkType = s.linkType || "";
+    const options = opts || {};
+    const tabelogResolver = typeof options.resolveTabelogUrl === "function"
+      ? options.resolveTabelogUrl
+      : (typeof window.resolveTabelogUrlForItem === "function" ? window.resolveTabelogUrlForItem : null);
 
     let officialUrl = "";
     let tabelogUrl = cleanSafeUrl(s.tabelogUrl);
@@ -280,7 +206,8 @@
     let targetTab = "";
 
     if (linkType === "hotel" || (!linkType && cat === "stay")) {
-      const hm = findHotelMatch(s, d, getHotelsForDataset(ds));
+      const hotelsList = Array.isArray(precomputedHotels) ? precomputedHotels : getHotelsForDataset(ds);
+      const hm = findHotelMatch(s, d, hotelsList);
       const hUrl = cleanSafeUrl((hm && hm.item.url) || d.hotelUrl);
       if (hUrl && !TABELOG_HOST_RE.test(hUrl)) officialUrl = hUrl;
       linkedEntityType = "hotel";
@@ -293,9 +220,7 @@
         const rawHome = cleanSafeUrl(fm.url);
         if (rawHome && !TABELOG_HOST_RE.test(rawHome)) officialUrl = rawHome;
         if (!tabelogUrl) {
-          const resolvedTb = typeof window.resolveTabelogUrlForItem === "function"
-            ? window.resolveTabelogUrlForItem(fm, !en)
-            : (fm.tabelogUrl || "");
+          const resolvedTb = tabelogResolver ? tabelogResolver(fm, !en) : (fm.tabelogUrl || "");
           tabelogUrl = cleanSafeUrl(resolvedTb);
         }
         linkedEntityType = "food";
@@ -366,6 +291,25 @@
     };
   };
 
+  let _revLinkCache = null;
+
+  function buildReverseLinkSig(ds) {
+    const days = Array.isArray(ds.days) ? ds.days : [];
+    let sig = `${days.length}|${(ds.food || []).length}|${(ds.guides || []).length}|${(ds.access || []).length}`;
+    for (let i = 0; i < days.length; i++) {
+      const d = days[i];
+      if (!d) continue;
+      sig += `\x01${d.day || ""}:${d.date || ""}:${d.region || ""}:${d.hotel || ""}:${d.stay || 0}`;
+      const slots = Array.isArray(d.timeSlots) ? d.timeSlots : [];
+      for (let j = 0; j < slots.length; j++) {
+        const s = slots[j];
+        if (!s) continue;
+        sig += `\x02${s.id || ""}:${s.category || ""}:${s.linkType || ""}:${s.linkId || ""}:${s.placeName || ""}:${s.locTo || ""}:${s.desc || ""}`;
+      }
+    }
+    return sig;
+  }
+
   /**
    * Builds a reverse index mapping hotels, gourmet spots, guides, and access items to the Day numbers referencing them.
    * @param {Object} dataset
@@ -373,6 +317,11 @@
    */
   window.buildReverseLinkIndex = function(dataset) {
     const ds = dataset || {};
+    const sig = buildReverseLinkSig(ds);
+    if (_revLinkCache && _revLinkCache.sig === sig) {
+      return _revLinkCache.val;
+    }
+
     const hotelDays = {};
     const foodDays = {};
     const guideDays = {};
@@ -398,7 +347,7 @@
       if (!dayNum) return;
       const slots = Array.isArray(d.timeSlots) ? d.timeSlots : [];
       slots.forEach(s => {
-        const res = window.resolveSlotLinks(s, d, ds, true);
+        const res = window.resolveSlotLinks(s, d, ds, true, hotels);
         if (res.linkedEntityType === "food" && res.linkedEntityId !== "") addDay(foodDays, res.linkedEntityId, dayNum);
         else if (res.linkedEntityType === "guide" && res.linkedEntityId !== "") addDay(guideDays, res.linkedEntityId, dayNum);
         else if (res.linkedEntityType === "access" && res.linkedEntityId !== "") addDay(accessDays, res.linkedEntityId, dayNum);
@@ -409,7 +358,9 @@
       Object.keys(map).forEach(k => map[k].sort((a, b) => a - b));
     });
 
-    return { hotelDays, foodDays, guideDays, accessDays };
+    const val = { hotelDays, foodDays, guideDays, accessDays };
+    _revLinkCache = { sig, val };
+    return val;
   };
 
   /**
@@ -451,63 +402,6 @@
       timeLabel,
       durationLabel,
       legSummary: normStr(majorLeg)
-    };
-  };
-
-  /**
-   * Computes daily stacked spend series & budget cap burn metrics for Tab 4 charts.
-   * @param {Array<Object>} days
-   * @param {Object} budgetSummary
-   * @param {number} [budgetTargetJpy]
-   * @returns {Object}
-   */
-  window.computeDailyBudgetSeries = function(days, budgetSummary, budgetTargetJpy) {
-    const list = Array.isArray(days) ? days : [];
-    const b = budgetSummary || {};
-    const stayMult = Number(b.stayMult) > 0 ? Number(b.stayMult) : 1;
-    const personMult = Number(b.personMult) > 0 ? Number(b.personMult) : 1;
-
-    let maxDayTotal = 0;
-    let peakDay = null;
-    const items = list.map(d => {
-      const stay = Math.max(0, Math.round(Number(d.stay) || 0)) * stayMult;
-      const travel = Math.max(0, Math.round(Number(d.travelBase) || 0)) * personMult;
-      const fun = Math.max(0, Math.round(Number(d.fun) || 0)) * personMult;
-      const total = stay + travel + fun;
-      const entry = {
-        day: Number(d.day) || 1,
-        date: normStr(d.date),
-        dow: normStr(d.dow),
-        region: normStr(d.region),
-        stay,
-        travel,
-        fun,
-        total
-      };
-      if (total > maxDayTotal) {
-        maxDayTotal = total;
-        peakDay = entry;
-      }
-      return entry;
-    });
-
-    const grandTotal = Math.max(0, Math.round(Number(b.finalGrandTotalGroup) || 0));
-    const dayCount = Math.max(1, items.length);
-    const dailyAvg = Math.round(grandTotal / dayCount);
-    const capJpy = Math.max(0, Math.round(Number(budgetTargetJpy) || 0));
-    const usedPct = capJpy > 0 ? Math.round((grandTotal / capJpy) * 100) : 0;
-    const remainingJpy = capJpy > 0 ? (capJpy - grandTotal) : 0;
-    const dailyAllowanceJpy = capJpy > 0 ? Math.round(capJpy / dayCount) : 0;
-
-    return {
-      items,
-      maxDayTotal,
-      dailyAvg,
-      peakDay,
-      capJpy,
-      usedPct,
-      remainingJpy,
-      dailyAllowanceJpy
     };
   };
 })();

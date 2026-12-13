@@ -11,6 +11,16 @@
     return days.filter(d => window._mapGeo.getStopsForDayStrict(d).some(m => m.id === stop.id));
   }
 
+  window.renderOverviewMapOnly = function() {
+    if (typeof document === "undefined") return;
+    const mapCard = document.getElementById("overviewMapCard");
+    if (mapCard && typeof window.buildInteractiveJapanMapHtml === "function") {
+      mapCard.innerHTML = window.buildInteractiveJapanMapHtml();
+    } else if (typeof window.renderActiveViews === "function") {
+      window.renderActiveViews();
+    }
+  };
+
   window.focusMapPrefecture = function(prefId) {
     const en = window.isEn();
     window._preserveLiveViewBox = false;
@@ -23,8 +33,8 @@
       const pref = window.getPrefectureById(prefId);
       if (pref) window.showToast(en ? `🗾 Zoomed to ${pref.nameEn} Prefecture` : `🗾 ${pref.nameJa}を拡大表示しました`);
     }
-    window.saveState();
-    window.renderActiveViews();
+    window.saveState({ skipRevBump: true, debounce: true });
+    window.renderOverviewMapOnly();
   };
 
   window.selectMapLocationPin = function(locId, regionKey) {
@@ -38,8 +48,8 @@
     state.selectedMapStopId = locId;
     state.focusedPrefId = null;
     state.manualMapZoom = null;
-    window.saveState();
-    window.renderActiveViews();
+    window.saveState({ skipRevBump: true, debounce: true });
+    window.renderOverviewMapOnly();
   };
 
   window.selectMapCityGeo = function(geoId) {
@@ -60,15 +70,15 @@
     state.mapPopupDismissed = false;
     state.focusedPrefId = null;
     state.selectedMapStopId = geoId;
-    window.saveState();
-    window.renderActiveViews();
+    window.saveState({ skipRevBump: true, debounce: true });
+    window.renderOverviewMapOnly();
   };
 
   window.dismissMapPlaceCard = function() {
     state.mapPopupDismissed = true;
     const card = typeof document !== "undefined" ? document.getElementById("gmapsPlaceCard") : null;
     if (card && card.parentNode) card.parentNode.removeChild(card);
-    window.saveState();
+    window.saveState({ skipRevBump: true, debounce: true });
   };
 
   window.clearMapBoundarySelection = function() {
@@ -77,8 +87,8 @@
     state.mapPopupDismissed = false;
     state.selectedMapStopId = null;
     state.focusedPrefId = null;
-    window.saveState();
-    window.renderActiveViews();
+    window.saveState({ skipRevBump: true, debounce: true });
+    window.renderOverviewMapOnly();
   };
 
   window.quickAddPlaceFromMap = function(placeLabel) {
@@ -163,7 +173,7 @@
           ${defH ? `<div class="gmaps-place-hotel">🏨 ${en ? "3–4★ Default:" : "標準3〜4★ホテル:"} ${window.escapeHtml(en ? defH.nameEn : defH.nameJa)}</div>` : ""}
           <div class="gmaps-place-actions">
             ${hasPlanned
-              ? `<button type="button" class="btn btn-primary" style="font-size:11px;padding:4px 9px;" onclick="jumpToRegionSchedule('PREF:${window.escapeAttr(activePrefId)}')">📅 ${en ? "Filter Prefecture in Schedule" : "日程表で絞込"} →</button>`
+              ? `<button type="button" class="btn btn-primary" style="font-size:11px;padding:4px 9px;" data-pref-key="PREF:${window.escapeAttr(activePrefId)}" onclick="jumpToRegionSchedule(this.dataset.prefKey)">📅 ${en ? "Filter Prefecture in Schedule" : "日程表で絞込"} →</button>`
               : `<button type="button" class="btn btn-primary" style="font-size:11px;padding:4px 9px;" data-place="${window.escapeAttr(en ? pref.nameEn : pref.nameJa)}" onclick="quickAddPlaceFromMap(this.dataset.place)">${en ? `+ Add ${window.escapeHtml(pref.nameEn)} Day` : `+ ${window.escapeHtml(pref.nameJa)}を追加`}</button>`}
             ${typeof window.buildGoogleMapsSearchUrl === "function" ? `<a href="${window.escapeAttr(window.buildGoogleMapsSearchUrl(pref.nameEn + " Prefecture", ""))}" target="_blank" rel="noopener" class="btn" style="font-size:11px;padding:4px 8px;">📍 ${en ? "Google Maps" : "Googleマップ"}</a>` : ""}
           </div>
@@ -235,8 +245,8 @@
 
   window.buildInteractiveJapanMapHtml = function() {
     const en = window.isEn();
-    const stops = window.getMatchedJapanLocations();
-    stops.forEach((s, i) => { s._routeIdx = i; });
+    const rawStops = window.getMatchedJapanLocations();
+    const stops = rawStops.map((s, i) => Object.assign({}, s, { _routeIdx: i }));
 
     const prefPaths = window.JAPAN_PREF_PATHS || {};
     const prefGroups = new Map();

@@ -59,33 +59,43 @@ window.PRESET_CATALOG_META = [
     return { enDays, jaDays };
   }
 
-  function buildBilingualHotels(startDate, specs) {
-    const enHotels = [];
-    const jaHotels = [];
-    specs.forEach((h, idx) => {
+  function buildBilingualHotelMeta(startDate, specs) {
+    const normKey = typeof window.normalizeHotelKey === "function"
+      ? window.normalizeHotelKey
+      : (s => String(s == null ? "" : s).trim().toLowerCase().replace(/\s+/g, " "));
+    const enHotelMeta = {};
+    const jaHotelMeta = {};
+    const enStayBookingRefs = {};
+    const jaStayBookingRefs = {};
+    (specs || []).forEach(h => {
+      if (!h) return;
       const ci = addDaysYmd(startDate, h.startDay - 1).ymd;
-      const co = h.splitNoteEn ? `${addDaysYmd(startDate, h.startDay - 1 + (h.firstSpan || h.nights)).ymd} (${h.splitNoteEn})` : addDaysYmd(startDate, h.startDay - 1 + h.nights).ymd;
-      const coJa = h.splitNoteJa ? `${addDaysYmd(startDate, h.startDay - 1 + (h.firstSpan || h.nights)).ymd}（${h.splitNoteJa}）` : addDaysYmd(startDate, h.startDay - 1 + h.nights).ymd;
-      const total = h.nights * h.rate;
-      const base = {
-        order: idx + 1,
-        nights: h.nights,
-        perNightJpy: h.rate,
-        totalJpy: total,
-        url: h.url || "",
-        luxury: !!h.luxury,
-        startDayOffset: h.startDay - 1
-      };
-      enHotels.push(Object.assign({}, base, {
-        name: h.nameEn, region: h.regEn, checkIn: ci, checkOut: co,
-        access: h.accEn, highlights: h.hiEn, bookingNote: h.noteEn || ""
-      }));
-      jaHotels.push(Object.assign({}, base, {
-        name: h.nameJa, region: h.regJa, checkIn: ci, checkOut: coJa,
-        access: h.accJa, highlights: h.hiJa, bookingNote: h.noteJa || ""
-      }));
+      const kEn = normKey(h.nameEn);
+      if (kEn) {
+        const prevEn = enHotelMeta[kEn] || { url: "", access: "", highlights: "" };
+        enHotelMeta[kEn] = {
+          url: String(h.url || prevEn.url || "").trim(),
+          access: String(h.accEn || prevEn.access || "").trim(),
+          highlights: String(h.hiEn || prevEn.highlights || "").trim()
+        };
+        if (ci && h.noteEn && String(h.noteEn).trim()) {
+          enStayBookingRefs[`${ci}|${kEn}`] = String(h.noteEn).trim();
+        }
+      }
+      const kJa = normKey(h.nameJa);
+      if (kJa) {
+        const prevJa = jaHotelMeta[kJa] || { url: "", access: "", highlights: "" };
+        jaHotelMeta[kJa] = {
+          url: String(h.url || prevJa.url || "").trim(),
+          access: String(h.accJa || prevJa.access || "").trim(),
+          highlights: String(h.hiJa || prevJa.highlights || "").trim()
+        };
+        if (ci && h.noteJa && String(h.noteJa).trim()) {
+          jaStayBookingRefs[`${ci}|${kJa}`] = String(h.noteJa).trim();
+        }
+      }
     });
-    return { enHotels, jaHotels };
+    return { enHotelMeta, jaHotelMeta, enStayBookingRefs, jaStayBookingRefs };
   }
 
   function buildPrep(customItems) {
@@ -110,7 +120,7 @@ window.PRESET_CATALOG_META = [
   window.PRESET_HELPERS = {
     addDaysYmd,
     buildBilingualDays,
-    buildBilingualHotels,
+    buildBilingualHotelMeta,
     buildPrep
   };
 
@@ -279,9 +289,9 @@ window.PRESET_CATALOG_META = [
       jaDays.forEach(d => { d.timeSlots = []; });
     }
 
-    const { enHotels, jaHotels } = hotelBlocks.length > 0
-      ? buildBilingualHotels(start, hotelBlocks)
-      : { enHotels: [], jaHotels: [] };
+    const { enHotelMeta, jaHotelMeta, enStayBookingRefs, jaStayBookingRefs } = hotelBlocks.length > 0
+      ? buildBilingualHotelMeta(start, hotelBlocks)
+      : { enHotelMeta: {}, jaHotelMeta: {}, enStayBookingRefs: {}, jaStayBookingRefs: {} };
 
     const foodKeys = Array.from(new Set(selectedCities.flatMap(c => c.foodKeys || ["Tokyo"])));
     const accessKeys = Array.from(new Set(selectedCities.flatMap(c => c.accessKeys || ["Tokyo"])));
@@ -303,8 +313,8 @@ window.PRESET_CATALOG_META = [
       subtitleJa: `カスタム${daysCount}日間プラン（${cityTrailJa}）• 自由に編集可能`,
       selectedPassId: "none",
       passStartDay: 1,
-      dataEn: { days: enDays, hotels: enHotels, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en },
-      dataJa: { days: jaDays, hotels: jaHotels, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja }
+      dataEn: { days: enDays, hotelMeta: enHotelMeta, stayBookingRefs: enStayBookingRefs, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en },
+      dataJa: { days: jaDays, hotelMeta: jaHotelMeta, stayBookingRefs: jaStayBookingRefs, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja }
     };
   };
 })();

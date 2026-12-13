@@ -2,7 +2,7 @@
 // Shared metadata, helpers & buildBlankTripPayload live in data/preset-helpers.js.
 
 (function() {
-  const { addDaysYmd, buildBilingualDays, buildBilingualHotels, buildPrep } = window.PRESET_HELPERS;
+  const { addDaysYmd, buildBilingualDays, buildBilingualHotelMeta, buildPrep } = window.PRESET_HELPERS;
 
   function buildRawPresetPayload(presetKey) {
     if (presetKey === "tokyoKobe11" && typeof window.buildTokyoKobeSpringPreset === "function") {
@@ -127,7 +127,7 @@
           tipJa: "沖縄にはJR線がないためJRパスは不要です（ゆいレール・高速船・路線バス＋国内線利用）。"
         }
       ]);
-      const { enHotels, jaHotels } = buildBilingualHotels(start, [
+      const { enHotelMeta, jaHotelMeta, enStayBookingRefs, jaStayBookingRefs } = buildBilingualHotelMeta(start, [
         { startDay: 1, nights: 2, rate: 14500, nameEn: "Hotel Collective Naha (Arrival Nights 1–2)", nameJa: "ホテルコレクティブ（那覇・到着2泊）", regEn: "Okinawa", regJa: "沖縄本島", url: "https://hotelcollective.jp/en/", accEn: "Right on Kokusai Dori (5-min walk from Kenchomae Monorail)", accJa: "国際通り沿い（ゆいレール県庁前駅 徒歩5分）", hiEn: "Spacious central Naha hotel with outdoor pool, steps from Makishi Market & Tsuboya.", hiJa: "国際通りの中心に位置し、屋外プール完備・公設市場ややちむん通りも徒歩圏。" },
         { startDay: 3, nights: 1, rate: 25000, nameEn: "Kafuu Resort Fuchaku Condo Hotel (Onna-son)", nameJa: "カフー リゾート フチャク コンド・ホテル（恩納村）", regEn: "Okinawa", regJa: "沖縄本島", url: "https://www.kafuu-okinawa.jp/en/", accEn: "Onna-son West Coast (Okinawa Airport Shuttle stops directly)", accJa: "恩納村西海岸（沖縄エアポートシャトル停車）", hiEn: "Ocean-view suite resort ideally placed between Blue Cave and Churaumi Aquarium.", hiJa: "全室オーシャンビュー！青の洞窟と美ら海水族館の中間に位置する人気リゾート。", luxury: true },
         { startDay: 4, nights: 1, rate: 14500, nameEn: "Hotel Collective Naha (Pre-Flight Night 4)", nameJa: "ホテルコレクティブ（那覇・離島前泊）", regEn: "Okinawa", regJa: "沖縄本島", url: "https://hotelcollective.jp/en/", accEn: "15 min via Yui Rail to Naha Airport Domestic Terminal", accJa: "那覇空港までゆいレールで約15分", hiEn: "Convenient city night before morning flight to Ishigaki Island.", hiJa: "翌朝の石垣島フライトに備えた那覇市街ベース。" },
@@ -160,8 +160,8 @@
         subtitleJa: "沖縄本島4日間（那覇・恩納村・美ら海）＋ 八重山諸島3日間（石垣島・竹富島）",
         selectedPassId: "none",
         passStartDay: 1,
-        dataEn: { days: enDays, hotels: enHotels, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en },
-        dataJa: { days: jaDays, hotels: jaHotels, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja }
+        dataEn: { days: enDays, hotelMeta: enHotelMeta, stayBookingRefs: enStayBookingRefs, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en },
+        dataJa: { days: jaDays, hotelMeta: jaHotelMeta, stayBookingRefs: jaStayBookingRefs, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja }
       };
     }
 
@@ -281,7 +281,7 @@
           tipJa: "特急ひだ（高山〜富山）は北陸アーチパス対象外です。タブ5で個別運賃と比較確認できます。"
         }
       ]);
-      const { enHotels, jaHotels } = buildBilingualHotels(start, [
+      const { enHotelMeta, jaHotelMeta, enStayBookingRefs, jaStayBookingRefs } = buildBilingualHotelMeta(start, [
         { startDay: 1, nights: 2, firstSpan: 1, splitNoteEn: "plus Night 7 return", splitNoteJa: "＋最終日前夜7泊目", rate: 18000, nameEn: "Hotel Metropolitan Tokyo Marunouchi", nameJa: "ホテルメトロポリタン丸の内", regEn: "Tokyo", regJa: "東京", url: "https://tokyo-marunouchi.hotel-metropolitan.com/", accEn: "1-min direct walk from JR Tokyo Station Nihombashi Exit", accJa: "JR東京駅 日本橋口直結 徒歩1分", hiEn: "Direct Hokuriku Shinkansen access at Tokyo Station.", hiJa: "東京駅サピアタワー直結で北陸新幹線への乗換が極めてスムーズ。" },
         { startDay: 2, nights: 3, rate: 15500, nameEn: "Hotel Nikko Kanazawa", nameJa: "ホテル日航金沢", regEn: "Chubu", regJa: "金沢・北陸", url: "https://www.hnkanazawa.jp/en/", accEn: "3-min underground walk from JR Kanazawa Station East Exit", accJa: "JR金沢駅 兼六園口より地下道直結徒歩3分", hiEn: "Ideal 3-night base steps from Kanazawa bus terminal for Shirakawa-go & Loop Bus.", hiJa: "バスターミナル目の前で兼六園・白川郷・加賀温泉への拠点に最適。" },
         { startDay: 5, nights: 2, rate: 22000, nameEn: "Hotel Associa Takayama Resort (Onsen)", nameJa: "ホテルアソシア高山リゾート（飛騨温泉）", regEn: "Chubu", regJa: "白川郷・高山", url: "https://www.associa.com/tky/multi/en/", accEn: "8-min free shuttle bus from JR Takayama Station", accJa: "JR高山駅より無料シャトルバス8分", hiEn: "Hilltop hot spring resort with multi-tiered outdoor baths facing the snowy Northern Alps.", hiJa: "雪の北アルプスを一望する多層露天風呂が自慢の高山リゾート。", luxury: true }
@@ -309,8 +309,8 @@
         subtitleJa: "雪化粧の五箇山相倉・白川郷合掌造り・兼六園雪吊り・冬カニ＆加賀・飛騨温泉",
         selectedPassId: "hokuriku7",
         passStartDay: 2,
-        dataEn: { days: enDays, hotels: enHotels, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en },
-        dataJa: { days: jaDays, hotels: jaHotels, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja }
+        dataEn: { days: enDays, hotelMeta: enHotelMeta, stayBookingRefs: enStayBookingRefs, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en },
+        dataJa: { days: jaDays, hotelMeta: jaHotelMeta, stayBookingRefs: jaStayBookingRefs, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja }
       };
     }
 
@@ -416,7 +416,7 @@
           tipJa: "7日間のJR北海道レールパス（¥26,000）で札幌〜富良野〜登別〜函館の全JR線がカバーされます。"
         }
       ]);
-      const { enHotels, jaHotels } = buildBilingualHotels(start, [
+      const { enHotelMeta, jaHotelMeta, enStayBookingRefs, jaStayBookingRefs } = buildBilingualHotelMeta(start, [
         { startDay: 1, nights: 4, firstSpan: 3, splitNoteEn: "plus Night 6 return", splitNoteJa: "＋6泊目帰着泊", rate: 15000, nameEn: "JR Tower Hotel Nikko Sapporo", nameJa: "JRタワーホテル日航札幌", regEn: "Hokkaido", regJa: "札幌・小樽", url: "https://www.jrhotels.co.jp/tower/english/", accEn: "Directly connected inside JR Sapporo Station South Exit", accJa: "JR札幌駅 南口直結", hiEn: "Skyscraper hotel with 22F natural hot spring sky spa and effortless rail connections.", hiJa: "JR札幌駅直結のランドマークホテル。22階天然温泉スパ完備で道内移動に抜群の利便性。" },
         { startDay: 4, nights: 1, rate: 28000, nameEn: "Dai-ichi Takimotokan (Noboribetsu Onsen)", nameJa: "第一滝本館（登別温泉）", regEn: "Hokkaido", regJa: "登別温泉", url: "https://takimotokan.co.jp/en/", accEn: "15-min Donan Bus from JR Noboribetsu Station", accJa: "JR登別駅から道南バス15分（地獄谷目の前）", hiEn: "35 hot spring baths across 5 distinct volcanic mineral waters facing Jigokudani.", hiJa: "5種類の泉質と35の湯舟を誇り、大浴場から地獄谷を望む登別の老舗名旅館。", luxury: true },
         { startDay: 5, nights: 1, rate: 16500, nameEn: "La Vista Hakodate Bay", nameJa: "ラビスタ函館ベイ", regEn: "Hokkaido", regJa: "函館", url: "https://la-vista-bay.hokkaidohotelsjapan.com/en/", accEn: "15-min walk from JR Hakodate Station (Red Brick Warehouses)", accJa: "JR函館駅徒歩15分（金森赤レンガ倉庫すぐ）", hiEn: "Famous rooftop bay-view onsen and Japan-renowned seafood ikura breakfast buffet.", hiJa: "函館山を望む最上階天然温泉露天風呂と名物「海鮮いくら丼」朝食が大人気。" }
@@ -442,8 +442,8 @@
         subtitleJa: "7月の富良野ラベンダー・小樽運河・登別地獄谷温泉＆函館山百万ドルの夜景",
         selectedPassId: "hokkaido7",
         passStartDay: 1,
-        dataEn: { days: enDays, hotels: enHotels, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en },
-        dataJa: { days: jaDays, hotels: jaHotels, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja }
+        dataEn: { days: enDays, hotelMeta: enHotelMeta, stayBookingRefs: enStayBookingRefs, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en },
+        dataJa: { days: jaDays, hotelMeta: jaHotelMeta, stayBookingRefs: jaStayBookingRefs, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja }
       };
     }
 
@@ -563,7 +563,7 @@
           tipJa: "タブ5注目：この行程はJR九州運賃合計が約¥11,300のため、全国/全九州パスより個別きっぷの方がお得です。"
         }
       ]);
-      const { enHotels, jaHotels } = buildBilingualHotels(start, [
+      const { enHotelMeta, jaHotelMeta, enStayBookingRefs, jaStayBookingRefs } = buildBilingualHotelMeta(start, [
         { startDay: 1, nights: 4, firstSpan: 2, splitNoteEn: "plus Nights 6–7 return", splitNoteJa: "＋6〜7泊目博多帰着", rate: 14500, nameEn: "JR Kyushu Hotel Blossom Hakata Central", nameJa: "JR九州ホテル ブラッサム博多中央", regEn: "Kyushu", regJa: "福岡・博多", url: "https://www.jrk-hotels.co.jp/en/Hakata_central/", accEn: "2-min walk from JR Hakata Station Hakata Exit", accJa: "JR博多駅 博多口より徒歩2分", hiEn: "Prime hub steps from Shinkansen, Yufuin no Mori & 5-min airport subway.", hiJa: "博多駅正面の好立地。新幹線・ゆふいんの森・空港地下鉄アクセス抜群。" },
         { startDay: 3, nights: 2, rate: 24000, nameEn: "Beppu Onsen Suginoi Hotel", nameJa: "別府温泉 杉乃井ホテル", regEn: "Kyushu", regJa: "由布院・別府", url: "https://suginoi.orixhotelsandresorts.com/", accEn: "10-min free shuttle bus from JR Beppu Station West Exit", accJa: "JR別府駅 西口より無料シャトルバス10分", hiEn: "Multi-tiered infinity Tanayu open-air hot spring baths overlooking Beppu Bay.", hiJa: "別府湾を一望する5段棚田状の展望露天風呂「棚湯」が圧巻の温泉リゾート。", luxury: true },
         { startDay: 5, nights: 1, rate: 26000, nameEn: "Kurokawa Onsen Traditional Riverside Ryokan", nameJa: "黒川温泉 渓流沿いの老舗旅館", regEn: "Kyushu", regJa: "黒川温泉", url: "https://www.kurokawaonsen.or.jp/free/engo", accEn: "5-min walk or ryokan pickup from Kurokawa Onsen Bus Stop", accJa: "黒川温泉バス停より徒歩5分（送迎あり）", hiEn: "Secluded forest hot spring inn with open-air riverside baths and Kumamoto kaiseki.", hiJa: "渓流のせせらぎを聴きながら露天風呂と熊本の会席料理を味わう名湯ステイ。", luxury: true }
@@ -589,8 +589,8 @@
         subtitleJa: "大濠公園の桜・ゆふいんの森・別府地獄めぐり・黒川温泉湯めぐり＆阿蘇・熊本城",
         selectedPassId: "none",
         passStartDay: 1,
-        dataEn: { days: enDays, hotels: enHotels, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en },
-        dataJa: { days: jaDays, hotels: jaHotels, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja }
+        dataEn: { days: enDays, hotelMeta: enHotelMeta, stayBookingRefs: enStayBookingRefs, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en },
+        dataJa: { days: jaDays, hotelMeta: jaHotelMeta, stayBookingRefs: jaStayBookingRefs, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja }
       };
     }
 
@@ -710,7 +710,7 @@
           tipJa: "関西・広島エリアパス（¥17,000・5日間）でDay 4〜8のJR・新幹線・宮島フェリー計¥24,240以上がカバーされます！"
         }
       ]);
-      const { enHotels, jaHotels } = buildBilingualHotels(start, [
+      const { enHotelMeta, jaHotelMeta, enStayBookingRefs, jaStayBookingRefs } = buildBilingualHotelMeta(start, [
         { startDay: 1, nights: 2, rate: 17500, nameEn: "Hotel Granvia Kyoto", nameJa: "ホテルグランヴィア京都", regEn: "Kansai", regJa: "京都", url: "https://www.granviakyoto.com/", accEn: "Directly inside JR Kyoto Station Central Exit", accJa: "JR京都駅 中央口直結", hiEn: "Unbeatable Kyoto hub right above Shinkansen, Nara Line (Tofuku-ji/Inari), and subways.", hiJa: "新幹線・奈良線（東福寺・稲荷）・地下鉄バスターミナルすべて直結の最高拠点。" },
         { startDay: 3, nights: 2, rate: 15500, nameEn: "Cross Hotel Osaka (Dotonbori / Namba)", nameJa: "クロスホテル大阪（道頓堀・なんば）", regEn: "Kansai", regJa: "大阪", url: "https://cross-osaka.orixhotelsandresorts.com/", accEn: "3-min walk from Namba Station Exit 14 (1 min to Dotonbori)", accJa: "大阪メトロなんば駅14番出口徒歩3分（道頓堀徒歩1分）", hiEn: "Stylish lifestyle hotel in the center of Minami dining and shopping.", hiJa: "道頓堀と心斎橋筋のすぐそばに位置し、大阪グルメ＆ショッピングに最適。" },
         { startDay: 5, nights: 1, rate: 18500, nameEn: "Kobe Meriken Park Oriental Hotel", nameJa: "神戸メリケンパークオリエンタルホテル", regEn: "Kansai", regJa: "神戸・有馬", url: "https://en.kobe-orientalhotel.co.jp/", accEn: "Free shuttle bus from JR Sannomiya Station", accJa: "JR三宮駅から無料シャトルバス運行", hiEn: "270-degree harbor-view pier hotel surrounded by Kobe Port lights.", hiJa: "三方を海に囲まれ、全室バルコニー付で神戸港の夜景を堪能できる象徴的ホテル。", luxury: true },
@@ -737,8 +737,8 @@
         subtitleJa: "東福寺の紅葉・大阪道頓堀・神戸ビーフ＆有馬温泉・姫路城＆厳島神社",
         selectedPassId: "kansaiHiroshima5",
         passStartDay: 4,
-        dataEn: { days: enDays, hotels: enHotels, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en },
-        dataJa: { days: jaDays, hotels: jaHotels, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja }
+        dataEn: { days: enDays, hotelMeta: enHotelMeta, stayBookingRefs: enStayBookingRefs, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en },
+        dataJa: { days: jaDays, hotelMeta: jaHotelMeta, stayBookingRefs: jaStayBookingRefs, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja }
       };
     }
 
@@ -886,7 +886,7 @@
           tipJa: "タブ5で検証可能：全国版7日間JRパス(¥50,000)より、区間きっぷ＋関西広島パス(¥17,000)の方が大幅に節約できます！"
         }
       ]);
-      const { enHotels, jaHotels } = buildBilingualHotels(start, [
+      const { enHotelMeta, jaHotelMeta, enStayBookingRefs, jaStayBookingRefs } = buildBilingualHotelMeta(start, [
         { startDay: 1, nights: 3, rate: 15000, nameEn: "Shinjuku Washington Hotel (Tokyo)", nameJa: "新宿ワシントンホテル（東京）", regEn: "Tokyo", regJa: "東京", url: "https://en.washington-hotels.jp/shinjuku/", accEn: "8-min walk from JR Shinjuku Station South Exit", accJa: "JR新宿駅 南口より徒歩8分", hiEn: "West Tokyo base ideal for Mt. Fuji buses and Odakyu Romancecar to Hakone.", hiJa: "バスタ新宿・小田急線乗り場に近く河口湖・箱根方面への出発拠点に最適。" },
         { startDay: 4, nights: 1, rate: 28000, nameEn: "Hakone Yumoto Onsen Ryokan", nameJa: "箱根湯本 温泉旅館", regEn: "Chubu", regJa: "箱根", url: "https://www.hakoneyumoto.com/", accEn: "5-min shuttle from Hakone-Yumoto Station", accJa: "箱根湯本駅より送迎5分", hiEn: "Traditional hot spring ryokan with open-air rotenburo and seasonal kaiseki.", hiJa: "渓流沿いの露天風呂と季節の会席料理を味わう箱根温泉泊。", luxury: true },
         { startDay: 5, nights: 2, rate: 16000, nameEn: "Hotel Granvia Kyoto", nameJa: "ホテルグランヴィア京都", regEn: "Kansai", regJa: "京都", url: "https://www.granviakyoto.com/", accEn: "Directly inside JR Kyoto Station", accJa: "JR京都駅直結", hiEn: "Steps from Shinkansen platforms, Nara Line, and Kyoto City buses.", hiJa: "新幹線・在来線・バスターミナルすべて駅直結の好立地。" },
@@ -915,8 +915,8 @@
         subtitleJa: "東京・富士山河口湖・箱根温泉・京都・奈良・広島・大阪を巡る王道10日間",
         selectedPassId: "none",
         passStartDay: 5,
-        dataEn: { days: enDays, hotels: enHotels, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en },
-        dataJa: { days: jaDays, hotels: jaHotels, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja }
+        dataEn: { days: enDays, hotelMeta: enHotelMeta, stayBookingRefs: enStayBookingRefs, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en },
+        dataJa: { days: jaDays, hotelMeta: jaHotelMeta, stayBookingRefs: jaStayBookingRefs, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja }
       };
     }
 

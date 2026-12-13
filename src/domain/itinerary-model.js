@@ -116,14 +116,7 @@ window.computeNextSlotDefaults = function(d, en) {
  */
 window.insertTimeSlotByStartTime = function(slots, newSlot) {
   if (!Array.isArray(slots) || !newSlot) return -1;
-  const toMin = (hhmm) => {
-    const m = String(hhmm || "").trim().match(/^(\d{1,2}):(\d{2})$/);
-    if (!m) return null;
-    const h = parseInt(m[1], 10);
-    const min = parseInt(m[2], 10);
-    if (h < 0 || h > 23 || min < 0 || min > 59) return null;
-    return h * 60 + min;
-  };
+  const toMin = window.parseTimeMinutes;
   const newStart = toMin(newSlot.timeFrom);
   if (newStart === null) {
     slots.push(newSlot);
@@ -153,14 +146,7 @@ window.analyzeTimeSlotIssues = function(slots) {
   const overlapIds = new Set();
   let outOfOrder = false;
   const list = Array.isArray(slots) ? slots : [];
-  const toMin = (hhmm) => {
-    const m = String(hhmm || "").trim().match(/^(\d{1,2}):(\d{2})$/);
-    if (!m) return null;
-    const h = parseInt(m[1], 10);
-    const min = parseInt(m[2], 10);
-    if (h < 0 || h > 23 || min < 0 || min > 59) return null;
-    return h * 60 + min;
-  };
+  const toMin = window.parseTimeMinutes;
 
   const parsed = list.map((s, idx) => {
     const id = (s && s.id) != null ? String(s.id) : `idx_${idx}`;
@@ -213,7 +199,7 @@ window.deriveHotelStaysFromDays = function(days, hotelMeta, stayBookingRefs) {
   const normKey = typeof window.normalizeHotelKey === "function"
     ? window.normalizeHotelKey
     : (s => String(s == null ? "" : s).trim().toLowerCase().replace(/\s+/g, " "));
-  const DEPARTURE_RE = /departure|airport|return flight|no stay|帰国|出発|空港発|宿泊なし/i;
+  const DEPARTURE_RE = window.DEPARTURE_HOTEL_RE || /departure|airport|return flight|no stay|帰国|出発|空港発|宿泊なし/i;
 
   const stays = [];
   for (let i = 0; i < list.length; i++) {
@@ -303,12 +289,132 @@ window.deriveHotelStaysFromDays = function(days, hotelMeta, stayBookingRefs) {
   return stays;
 };
 
+let _derivedStaysCache = null;
+
+function buildDerivedStaysSig(days, hotelMeta, stayBookingRefs) {
+  const list = Array.isArray(days) ? days : [];
+  let sig = String(list.length);
+  for (let i = 0; i < list.length; i++) {
+    const d = list[i];
+    if (!d) { sig += "|_"; continue; }
+    sig += `|${d.day || ""}:${d.date || ""}:${d.region || ""}:${d.hotel || ""}:${d.stay || 0}:${d.hotelUrl || ""}`;
+  }
+  if (hotelMeta && typeof hotelMeta === "object") {
+    const mk = Object.keys(hotelMeta);
+    for (let i = 0; i < mk.length; i++) {
+      const k = mk[i];
+      const v = hotelMeta[k];
+      if (v) sig += `\x01${k}=${v.url || ""}|${v.access || ""}|${v.highlights || ""}`;
+    }
+  }
+  if (stayBookingRefs && typeof stayBookingRefs === "object") {
+    const rk = Object.keys(stayBookingRefs);
+    for (let i = 0; i < rk.length; i++) {
+      const k = rk[i];
+      sig += `\x02${k}=${stayBookingRefs[k] || ""}`;
+    }
+  }
+  return sig;
+}
+
 /**
- * Convenience wrapper deriving chronological hotel stays from a TripDataset.
+ * Convenience wrapper deriving chronological hotel stays from a TripDataset (memoized by structural signature).
  * @param {Object} dataset
  * @returns {Array<DerivedHotelStay>}
  */
 window.getDerivedHotelStays = function(dataset) {
   if (!dataset || typeof dataset !== "object") return [];
-  return window.deriveHotelStaysFromDays(dataset.days, dataset.hotelMeta, dataset.stayBookingRefs);
+  const sig = buildDerivedStaysSig(dataset.days, dataset.hotelMeta, dataset.stayBookingRefs);
+  if (_derivedStaysCache && _derivedStaysCache.sig === sig) {
+    return _derivedStaysCache.stays;
+  }
+  const stays = window.deriveHotelStaysFromDays(dataset.days, dataset.hotelMeta, dataset.stayBookingRefs);
+  _derivedStaysCache = { sig, stays };
+  return stays;
+};
+
+/**
+ * Pure day-array resize & booking-ref date shift helper (extracted from state.js updateTripDates).
+ * Mutates dataEn.days / dataJa.days and stayBookingRefs in place and returns { startDate, endDate, shrunk }.
+ */
+window.resizeTripDays = function(dataEn, dataJa, opts) {
+  const o = opts || {};
+  const daysEn = (dataEn && Array.isArray(dataEn.days)) ? dataEn.days : [];
+  const daysJa = (dataJa && Array.isArray(dataJa.days)) ? dataJa.days : [];
+  const targetDayCount = Math.max(1, Math.min(60, parseInt(o.targetDayCount, 10) || daysEn.length || 1));
+  const startStr = o.startStr || "2026-10-21";
+  const isDraft = !!o.isDraft;
+
+  const isDepartureDayObj = (d) => d && (Number(d.stay) === 0 || (window.DEPARTURE_HOTEL_RE && window.DEPARTURE_HOTEL_RE.test(String(d.hotel || ""))));
+  const isCleanBlank = isDraft && daysEn.length > 0 && daysEn.every(d => (Number(d.stay) || 0) === 0 && (Number(d.fun) || 0) === 0);
+
+  while (daysEn.length < targetDayCount) {
+    const nextNum = daysEn.length + 1;
+    const refEn = [...daysEn].reverse().find(d => !isDepartureDayObj(d)) || daysEn[daysEn.length - 1] || { region: "Tokyo", hotel: "Tokyo Hotel", stay: 0 };
+    const refJa = [...daysJa].reverse().find(d => !isDepartureDayObj(d)) || daysJa[daysJa.length - 1] || { region: "東京", hotel: "東京ホテル", stay: 0 };
+
+    daysEn.push(window.createTripDay({
+      day: nextNum, dow: "Mon", date: startStr,
+      region: refEn.region || "Tokyo",
+      routeJp: `Day ${nextNum}: ${refEn.region || "Tokyo"} Exploration & Sightseeing`,
+      routeEn: "Custom Japan sightseeing, local dining & transit",
+      stay: isCleanBlank ? 0 : (Number(refEn.stay) || 12000),
+      travelBase: isCleanBlank ? 0 : 1500,
+      fun: isCleanBlank ? 0 : 8000,
+      hotel: refEn.hotel || "Tokyo Hotel",
+      hotelUrl: refEn.hotelUrl || "",
+      jrOnly: isCleanBlank ? 0 : 1500,
+      totalAllLegs: isCleanBlank ? 0 : 1500,
+      legs: isCleanBlank ? [] : ["Local JR / Subway transit (¥1,500)"],
+      tip: "Click any field to customize this day's route, hotel, or costs.",
+      timeSlots: isCleanBlank ? [] : undefined
+    }));
+    daysJa.push(window.createTripDay({
+      day: nextNum, dow: "月", date: startStr,
+      region: refJa.region || "東京",
+      routeJp: `Day ${nextNum}：${refJa.region || "東京"} 観光・散策`,
+      routeEn: "自由散策・ご当地グルメ・現地移動",
+      stay: isCleanBlank ? 0 : (Number(refJa.stay) || 12000),
+      travelBase: isCleanBlank ? 0 : 1500,
+      fun: isCleanBlank ? 0 : 8000,
+      hotel: refJa.hotel || "ホテル拠点",
+      hotelUrl: refJa.hotelUrl || "",
+      jrOnly: isCleanBlank ? 0 : 1500,
+      totalAllLegs: isCleanBlank ? 0 : 1500,
+      legs: isCleanBlank ? [] : ["JR・地下鉄・現地移動（¥1,500）"],
+      tip: "日程・ホテル・予算を自由にカスタマイズできます。",
+      timeSlots: isCleanBlank ? [] : undefined
+    }));
+  }
+
+  let shrunk = false;
+  if (o.allowShrink && daysEn.length > targetDayCount) {
+    daysEn.length = targetDayCount;
+    daysJa.length = targetDayCount;
+    shrunk = true;
+  }
+
+  const range = window.reindexDayDates(daysEn, daysJa, startStr);
+
+  const deltaDays = Number(o.deltaDays) || 0;
+  if (deltaDays !== 0 && typeof window.shiftDateStringPreservingNote === "function") {
+    [dataEn, dataJa].forEach(ds => {
+      if (!ds || !ds.stayBookingRefs || typeof ds.stayBookingRefs !== "object") return;
+      const shifted = {};
+      Object.keys(ds.stayBookingRefs).forEach(k => {
+        const sep = k.indexOf("|");
+        if (sep > 0) {
+          const oldDate = k.slice(0, sep);
+          const rest = k.slice(sep);
+          const nextDate = window.shiftDateStringPreservingNote(oldDate, deltaDays) || oldDate;
+          shifted[nextDate + rest] = ds.stayBookingRefs[k];
+        } else {
+          shifted[k] = ds.stayBookingRefs[k];
+        }
+      });
+      ds.stayBookingRefs = shifted;
+    });
+  }
+
+  return { startDate: range.startDate, endDate: range.endDate, shrunk };
 };

@@ -1,6 +1,6 @@
 # AGENTS.md — JP Trip Planner Codebase & UI Architecture Guide
 
-Persistent engineering and design reference for coding agents working on **JP Trip Planner** (`weicheng-x/Japan-Trip-Planner`, currently `v3.3.0`).
+Persistent engineering and design reference for coding agents working on **JP Trip Planner** (`weicheng-x/Japan-Trip-Planner`, currently `v3.4.0`).
 
 ---
 
@@ -9,8 +9,8 @@ Persistent engineering and design reference for coding agents working on **JP Tr
 - **Zero-Bundler Plain JS/CSS:** `src/index.html` is the single source of truth for CSS `<link>` and JS `<script>` load order. The same `src/` runs on GitHub Pages, inside Electron (`electron/main.js`), and bundled into a single offline portable HTML file (`dist-web/JP_Trip_Planner.html`).
 - **Dynamic Asset Discovery:** `scripts/build-standalone.js`, `scripts/test-planner.js`, and `scripts/export-feb2027-files.js` dynamically parse `<link>` / `<script>` tags from `src/index.html`. Any new stylesheet or script added to `src/index.html` is automatically bundled and tested.
 - **Zero External Runtime Dependencies:** Never add npm frontend frameworks, CDN scripts, or paid map APIs. All charts (Tab 4 Donut & Daily Spend Velocity) and the Japan map (47 prefectures + 1,747 MLIT municipalities) are pure inline SVG + CSS so the app works 100% offline.
-- **Canonical Schema & Persistence (`v3.3.0`):**
-  - `localStorage` state key: `jpTripPlanner_v6_state` (`version: 6`)
+- **Canonical Schema & Persistence (`v3.4.0`):**
+  - `localStorage` state key: `jpTripPlanner_v6_state` (`version: 6`) + split custom presets key `jpTripPlanner_v6_presets` (with 150ms trailing debounce & `visibilitychange`/`pagehide`/`beforeunload` sync flush)
   - Portable preset schema: `jp-trip-planner-preset-v3` (`.jptrip.json`, validated by `validatePresetEnvelopeV3`)
   - `days[]` is the single source of truth for nightly hotel stays, dates, and rates; Tab 3 derives chronological stay blocks via `deriveHotelStaysFromDays(days, hotelMeta, stayBookingRefs)`.
   - Strict canonical dataset fields across all presets (including `kyushu-feb2027-preset.js`): `access` (`id, area, day, place, url, note`), `guides` (`id, area, day, location, url, note`), `food` (`id, region, dish, place, url, tabelogScore, tabelogUrl, transitLevel, transitText, sourceTag, note, tried`), `prep` (`id, title, sub`), `hotelMeta` (`{ url, access, highlights }`), `stayBookingRefs` (`Record<"YYYY-MM-DD|hotelKey", string>`).
@@ -39,11 +39,13 @@ Persistent engineering and design reference for coding agents working on **JP Tr
   - `tohoku22.js`, `presets.js`, `preset-tokyo-kobe-spring.js`, `preset-helpers.js`, `feb2027-preset.js` — 8 built-in presets + pre-seeded `userpreset_feb2027_16d`, all hydrated with dynamic catalog links via `hydrateDatasetSlotLinks`.
   - `japan-geo.js`, `gazetteer.js`, `japan-places-index.js`, `romanization.js` — all 47 prefectures + 1,747 MLIT municipalities and false-positive place guards.
   - `prefectures-catalog.js`, `cities-catalog.js`, `hotels-catalog.js`, `catalogs.js` — curated offline gourmet, transit, guide, and 3–4★ hotel catalogs.
+- **`src/services/`**:
+  - `fx-service.js`, `xlsx-writer.js`, `excel-export.js`, `catalog-sync.js`, `preset-manager.js`, `preset-io.js`.
 - **`src/js/`**:
-  - `utils.js`, `fx-service.js`, `excel-export.js`, `themes.js`, `state.js`, `preset-manager.js`, `preset-io.js`, `app.js`.
-  - `wizard-map.js`, `wizard-picker.js`, `map-geo.js`, `map.js`, `map-interact.js`.
+  - `utils.js`, `delegated-events.js`, `themes.js`, `state.js`, `app.js`.
+  - `svg-viewport.js`, `wizard-map.js`, `wizard-picker.js`, `map-geo.js`, `map.js`, `map-interact.js`.
   - `schedule-slots.js`, `schedule-actions.js`, `plan-modal.js` (`v3.1.0`), `render-timeline.js` (`v3.1.0`), `render-schedule.js`.
-  - `render-chrome.js`, `render-overview.js`, `render-hotels.js`, `render-budget.js`, `render-rail.js`, `render-extras.js`.
+  - `nav-bar.js`, `render-chrome.js`, `render-overview.js`, `render-hotels.js`, `render-budget.js`, `render-rail.js`, `render-gourmet.js`, `render-access-guides.js`, `render-shopping.js`.
 - **`src/styles/`**: `themes.css`, `layout.css`, `map.css`, `schedule.css`, `timeline.css` (`v3.1.0`), `budget.css` (`v3.1.0`), `components.css`.
 
 ---

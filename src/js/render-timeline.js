@@ -354,7 +354,7 @@
           </div>
           <div class="day-stat-chip clickable" onclick="jumpToLinkedEntity('budget', { dayNum: ${d.day} })" title="${en ? "View in Budget Tab 4" : "タブ4の予算台帳を見る"}">
             <span class="day-stat-lbl">${en ? "Daily Cost →" : "日計予算 →"}</span>
-            <span class="day-stat-val">${window.fmtJpy(dayTotal)}</span>
+            <span class="day-stat-val" id="day-detail-cost-val-${d.day}">${window.fmtJpy(dayTotal)}</span>
           </div>
           ${d.hotel ? `<div class="day-stat-chip clickable" onclick="jumpToLinkedEntity('hotels', {})" title="${en ? "View in Hotels Tab 3" : "タブ3のホテル台帳を見る"}"><span class="day-stat-lbl">🏨 ${en ? "Hotel →" : "宿泊 →"}</span><span class="day-stat-val" style="font-size:12.5px;">${window.escapeHtml(d.hotel)}</span></div>` : ""}
         </div>

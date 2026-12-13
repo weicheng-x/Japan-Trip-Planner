@@ -1,6 +1,6 @@
 // Shared Utilities: Versioning, IDs, XSS Escaping, Safe URLs, Currency Formatting, Modals, CSV Export
 
-window.APP_VERSION = "3.3.0";
+window.APP_VERSION = "3.4.0";
 
 let _uidSeq = 0;
 window.makeUid = function(prefix) {
@@ -23,20 +23,6 @@ window.escapeHtml = function(str) {
 };
 
 window.escapeAttr = window.escapeHtml;
-
-window.safeUrl = function(url) {
-  const s = String(url || "").trim();
-  if (!s) return "";
-  try {
-    const parsed = new URL(s);
-    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
-      return parsed.href;
-    }
-  } catch (e) {
-    if (!(e instanceof TypeError)) console.warn("[JP Trip Planner] safeUrl error:", e);
-  }
-  return "";
-};
 
 window.curData = function() {
   return state.lang === "ja" ? state.dataJa : state.dataEn;
@@ -184,9 +170,9 @@ window.buildCsvPayload = function() {
   ];
 
   (window.curData().days || []).forEach(d => {
-    const stay = Number(d.stay) || 0;
-    const travel = Number(d.travelBase) || 0;
-    const fun = Number(d.fun) || 0;
+    const stay = Math.max(0, Math.round(Number(d.stay) || 0)) * summary.stayMult;
+    const travel = Math.max(0, Math.round(Number(d.travelBase) || 0)) * summary.personMult;
+    const fun = Math.max(0, Math.round(Number(d.fun) || 0)) * summary.personMult;
     const tot = stay + travel + fun;
     rows.push([
       d.day,
@@ -199,13 +185,17 @@ window.buildCsvPayload = function() {
     ]);
   });
 
+  if (summary.railPassGroup > 0) {
+    const passLbl = en ? (state.syncedRailPassNameEn || "Synced Rail Pass") : (state.syncedRailPassNameJa || "適用済み鉄道パス");
+    rows.push(["", "", "", "", window.csvSafeCell(passLbl), "", 0, summary.railPassGroup, 0, summary.railPassGroup, conv(summary.railPassGroup)]);
+  }
   if (summary.unmergedTransitGroup > 0) {
     rows.push(["", "", "", "", window.csvSafeCell(en ? "Unmerged Local Transit" : "未合算現地交通費"), "", 0, summary.unmergedTransitGroup, 0, summary.unmergedTransitGroup, conv(summary.unmergedTransitGroup)]);
   }
   if (summary.shoppingNet > 0) {
     rows.push(["", "", "", "", window.csvSafeCell(en ? "Shopping List (Net)" : "買い物リスト合計"), "", 0, 0, summary.shoppingNet, summary.shoppingNet, conv(summary.shoppingNet)]);
   }
-  rows.push(["", "", "", "", window.csvSafeCell(en ? `Final Grand Total (${summary.pax} Pax)` : `最終総合計 (${summary.pax}名)`), "", summary.stayGroup, summary.travelGroup + summary.unmergedTransitGroup, summary.funGroup + summary.shoppingNet, summary.finalGrandTotalGroup, conv(summary.finalGrandTotalGroup)]);
+  rows.push(["", "", "", "", window.csvSafeCell(en ? `Final Grand Total (${summary.pax} Pax)` : `最終総合計 (${summary.pax}名)`), "", summary.stayGroup, summary.travelGroup + summary.railPassGroup + summary.unmergedTransitGroup, summary.funGroup + summary.shoppingNet, summary.finalGrandTotalGroup, conv(summary.finalGrandTotalGroup)]);
 
   const rawTitle = (en ? state.customTitleEn : state.customTitleJa) || "Japan_Trip_Plan";
   const safeBase = window.sanitizeFilenameBase(rawTitle, "Japan_Trip_Plan", 60);

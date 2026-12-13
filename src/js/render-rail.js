@@ -21,6 +21,12 @@
     window.refreshActiveViews();
   };
 
+  window.switchToRecommendedPass = function(passId, startDay) {
+    const parsedDay = parseInt(startDay, 10);
+    if (!isNaN(parsedDay) && parsedDay >= 1) state.passStartDay = parsedDay;
+    window.selectJapanPass(passId);
+  };
+
   window.updatePassStartDay = function(val) {
     state.passStartDay = Math.max(1, parseInt(val, 10) || 1);
     window.saveState();
@@ -258,7 +264,7 @@
           ${altBeatsZero ? `
             <li><strong>${en ? `Best Window (Days ${bestAlt.eval.startDay}–${Math.min(daysList.length, bestAlt.eval.endDay)}):` : `最適開始日（Day ${bestAlt.eval.startDay}〜${Math.min(daysList.length, bestAlt.eval.endDay)}）：`}</strong> ${en ? `Covers ${window.fmtJpy(bestAlt.eval.coveredJrSum)} vs ${window.fmtJpy(bestAlt.pass.price)} pass` : `対象JR運賃 ${window.fmtJpy(bestAlt.eval.coveredJrSum)}（パス代 ${window.fmtJpy(bestAlt.pass.price)}）`}</li>
             <li><strong>${en ? "Net Savings vs Individual Tickets:" : "通常きっぷ比："}</strong> <strong style="color:var(--forest);">${en ? `Save ${window.fmtJpy(bestAlt.eval.netSavings)}` : `${window.fmtJpy(bestAlt.eval.netSavings)} お得`}</strong></li>
-            <li><button type="button" class="btn" style="padding:3px 9px;font-size:11px;margin-top:4px;" onclick="state.passStartDay=${bestAlt.eval.startDay};selectJapanPass('${window.escapeAttr(bestAlt.pass.id)}')">⚡ ${en ? "Switch to This Pass" : "このパスに切替"}</button></li>
+            <li><button type="button" class="btn" style="padding:3px 9px;font-size:11px;margin-top:4px;" data-pass-id="${window.escapeAttr(bestAlt.pass.id)}" data-start-day="${bestAlt.eval.startDay}" onclick="switchToRecommendedPass(this.dataset.passId, Number(this.dataset.startDay))">⚡ ${en ? "Switch to This Pass" : "このパスに切替"}</button></li>
           ` : `
             <li>${en ? `Across all ${daysList.length} days, JR fares total ${window.fmtJpy(noPassEval.jrSum)} — no alternative pass yields net savings.` : `全${daysList.length}日間のJR運賃計は ${window.fmtJpy(noPassEval.jrSum)} のため、他パスを購入するメリットはありません。`}</li>
           `}

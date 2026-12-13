@@ -41,7 +41,7 @@
   }
 
   window.buildTokyoKobeSpringPreset = function() {
-    const { addDaysYmd, buildBilingualDays, buildBilingualHotels, buildPrep } = window.PRESET_HELPERS;
+    const { addDaysYmd, buildBilingualDays, buildBilingualHotelMeta, buildPrep } = window.PRESET_HELPERS;
     const start = "2027-03-27";
 
     const { enDays, jaDays } = buildBilingualDays(start, [
@@ -201,7 +201,7 @@
       }
     ]);
 
-    const { enHotels, jaHotels } = buildBilingualHotels(start, [
+    const { enHotelMeta, jaHotelMeta, enStayBookingRefs, jaStayBookingRefs } = buildBilingualHotelMeta(start, [
       {
         startDay: 1, nights: 3, rate: 16500,
         nameEn: "Mitsui Garden Hotel Ueno", nameJa: "三井ガーデンホテル上野",
@@ -565,8 +565,8 @@
       subtitleJa: "2027年3月27日(土)〜4月6日(火) • 11日間（5拠点10泊）• 東京・修善寺・彦根・京都・大阪・神戸",
       selectedPassId: "none",
       passStartDay: 4,
-      dataEn: { days: enDays, hotels: enHotels, food: food.en, access: access.en, guides: guides.en, prep: prep.en },
-      dataJa: { days: jaDays, hotels: jaHotels, food: food.ja, access: access.ja, guides: guides.ja, prep: prep.ja }
+      dataEn: { days: enDays, hotelMeta: enHotelMeta, stayBookingRefs: enStayBookingRefs, food: food.en, access: access.en, guides: guides.en, prep: prep.en },
+      dataJa: { days: jaDays, hotelMeta: jaHotelMeta, stayBookingRefs: jaStayBookingRefs, food: food.ja, access: access.ja, guides: guides.ja, prep: prep.ja }
     };
   };
 })();

@@ -403,7 +403,7 @@ window.buildUserFeb2027Preset = function() {
     jaDays[i].timeSlots = s.slotsJa.slice();
   });
 
-  const { enHotels, jaHotels } = H.buildBilingualHotels(start, [
+  const { enHotelMeta, jaHotelMeta, enStayBookingRefs, jaStayBookingRefs } = H.buildBilingualHotelMeta(start, [
     { startDay: 1, nights: 3, rate: 15500, nameEn: "APA Hotel & Resort Shinjuku Kabukicho Tower", nameJa: "アパホテル＆リゾート〈新宿歌舞伎町タワー〉", regEn: "Tokyo", regJa: "東京", url: "https://www3.apahotel.com/", accEn: "6-min walk from JR Shinjuku Station East/West Exits & Seibu Shinjuku Stn", accJa: "JR新宿駅・西武新宿駅至近・大浴場完備", hiEn: "Ideal West-Tokyo APA base with top-floor public bath & easy walking access to Shinjuku Fuji Excursion / Busta Shinjuku.", hiJa: "バスタ新宿・特急富士回遊乗り場へ徒歩圏内！最上階大浴場付で東京観光・河口湖日帰りに最適。" },
     { startDay: 4, nights: 2, rate: 9200, nameEn: "APA Hotel Shizuoka-eki Kita", nameJa: "アパホテル〈静岡駅北〉", regEn: "Shizuoka", regJa: "静岡", url: "https://www3.apahotel.com/", accEn: "5-min walk from JR Shizuoka Station North Exit", accJa: "JR静岡駅 北口徒歩5分", hiEn: "High-value Shizuoka hub just 28 min by JR Tokaido Line from Fujikawa Stn (EXPASA Starbucks) & direct Shinkansen to Kyoto.", hiJa: "富士川SAスタバ（JR富士川駅28分）＆静岡おでん青葉横丁、翌日の京都新幹線移動に抜群。" },
     { startDay: 6, nights: 3, rate: 13500, nameEn: "APA Hotel Kyoto Ekimae", nameJa: "アパホテル〈京都駅前〉", regEn: "Kyoto", regJa: "京都", url: "https://www3.apahotel.com/", accEn: "3-min walk from JR Kyoto Station Central Exit", accJa: "JR京都駅 中央口より徒歩3分", hiEn: "Weekend Kyoto base steps from Shinkansen, JR Inari/Arashiyama lines & City Bus hub.", hiJa: "週末の清水・北野天満宮梅苑・嵐山＆月曜朝サンダーバード金沢行きに最適な駅正面アパ。" },
@@ -429,8 +429,8 @@ window.buildUserFeb2027Preset = function() {
     ]
   });
 
-  const dataEn = { days: enDays, hotels: enHotels, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en };
-  const dataJa = { days: jaDays, hotels: jaHotels, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja };
+  const dataEn = { days: enDays, hotelMeta: enHotelMeta, stayBookingRefs: enStayBookingRefs, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en };
+  const dataJa = { days: jaDays, hotelMeta: jaHotelMeta, stayBookingRefs: jaStayBookingRefs, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja };
   if (typeof window.hydrateDatasetSlotLinks === "function") {
     window.hydrateDatasetSlotLinks(dataEn, false);
     window.hydrateDatasetSlotLinks(dataJa, true);

@@ -323,6 +323,9 @@
     }
 
     window.saveState();
+    if (window._dirtyTabs) {
+      ["gourmet", "access", "guides", "hotels"].forEach(t => window._dirtyTabs.add(t));
+    }
     window.closeAllModals();
     window.renderItineraryCards();
     window.showToast(window.isEn() ? "✅ Updated plan & links" : "✅ 予定とリンクを更新しました");

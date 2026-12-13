@@ -88,10 +88,10 @@ function buildSnapshotFromActiveState(descEn, descJa, existingId) {
     syncedRailPassNameJa: state.syncedRailPassNameJa || null,
     customMapLocations: Array.isArray(state.customMapLocations) ? state.customMapLocations.slice() : [],
     mapScopeMode: state.mapScopeMode || "schedule",
-    prepDone: JSON.parse(JSON.stringify(state.prepDone || {})),
-    dataEn: JSON.parse(JSON.stringify(state.dataEn)),
-    dataJa: JSON.parse(JSON.stringify(state.dataJa)),
-    shoppingList: JSON.parse(JSON.stringify(state.shoppingList || [])),
+    prepDone: window.deepCloneData(state.prepDone || {}),
+    dataEn: window.deepCloneData(state.dataEn),
+    dataJa: window.deepCloneData(state.dataJa),
+    shoppingList: window.deepCloneData(state.shoppingList || []),
     updatedAt: new Date().toISOString(),
     _activeLangHint: en ? "en" : "ja"
   };
@@ -290,7 +290,7 @@ window.confirmOverwritePreset = function() {
   state.customTitleEn = updated.customTitleEn;
   state.customTitleJa = updated.customTitleJa;
   window.closeAllModals();
-  window.saveState();
+  window.saveState({ immediate: true, syncPresets: true });
   window.refreshActiveViews();
   window.showToast(en ? `💾 Updated preset "${updated.labelEn}" (no duplicate created)` : `💾 プリセット「${updated.labelJa}」を上書き保存しました`);
   return updated;
@@ -320,7 +320,7 @@ window.confirmSaveAsNewPreset = function() {
   state.customTitleEn = created.customTitleEn;
   state.customTitleJa = created.customTitleJa;
   window.closeAllModals();
-  window.saveState();
+  window.saveState({ immediate: true, syncPresets: true });
   window.refreshActiveViews();
   window.showToast(en ? `💾 Saved new preset: "${created.labelEn}"!` : `💾 新規プリセット「${created.labelJa}」を保存しました！`);
   return created;
@@ -343,6 +343,7 @@ window.confirmDeleteCustomPreset = function() {
     function() {
       state.savedCustomPresets = (state.savedCustomPresets || []).filter(p => p.id !== id);
       window.loadTripPreset("tohoku22", { silent: true, force: true });
+      window.saveState({ skipRevBump: true, immediate: true, syncPresets: true });
       window.showToast(en ? "🗑️ Deleted custom preset" : "🗑️ カスタムプリセットを削除しました");
     },
     en ? "Delete" : "削除"
@@ -461,6 +462,7 @@ window.confirmResetDefaultData = function() {
       state.shoppingList = [];
       window.ensureSeededUserPresets();
       window.loadTripPreset("tohoku22", { skipUndo: true, force: true });
+      window.saveState({ skipRevBump: true, immediate: true, syncPresets: true });
       window.showToast(en ? "↺ Reset planner to default values" : "↺ 初期データにリセットしました");
     },
     en ? "Reset" : "リセット"

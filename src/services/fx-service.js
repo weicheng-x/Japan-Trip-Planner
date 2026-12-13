@@ -214,10 +214,14 @@
       return { applied: false, reason: "manual_override" };
     }
 
+    const nextRate = res.rates[targetCode];
+    const nextSource = res.fromCache ? "cached" : "live";
+    const unchanged = !!(st && st.fxRate === nextRate && st.fxSource === nextSource && st.fxLastUpdated === res.fetchedAt && (!options.force || !st.fxManualOverride));
+
     if (st) {
-      st.fxRate = res.rates[targetCode];
+      st.fxRate = nextRate;
       st.fxLastUpdated = res.fetchedAt;
-      st.fxSource = res.fromCache ? "cached" : "live";
+      st.fxSource = nextSource;
       if (options.force) st.fxManualOverride = false;
     }
 
@@ -225,8 +229,10 @@
     if (fxInp && document.activeElement !== fxInp && st) {
       fxInp.value = String(st.fxRate);
     }
-    if (typeof window.saveState === "function") window.saveState();
-    if (typeof window.refreshActiveViews === "function") window.refreshActiveViews();
+    if (!unchanged) {
+      if (typeof window.saveState === "function") window.saveState({ debounce: true });
+      if (typeof window.refreshActiveViews === "function") window.refreshActiveViews();
+    }
 
     return {
       applied: true,
@@ -240,7 +246,6 @@
     const st = window.state;
     const code = (st && st.currencyCode) || "SGD";
     const en = typeof window.isEn === "function" ? window.isEn() : true;
-    if (st) st.fxManualOverride = false;
 
     const res = await window.applyFxRateForCurrency(code, { force: true, silent: true });
     if (typeof window.showToast === "function") {
@@ -261,7 +266,9 @@
     const st = window.state;
     if (st && st.fxManualOverride) return;
     const code = (st && st.currencyCode) || "SGD";
-    Promise.resolve(window.applyFxRateForCurrency(code, { force: false, silent: true })).catch(() => {});
+    Promise.resolve(window.applyFxRateForCurrency(code, { force: false, silent: true })).catch(e => {
+      console.warn("[JP Trip Planner] Startup FX fetch error:", e);
+    });
   };
 
   window.getFxStatusMeta = function(en) {

@@ -1,56 +1,27 @@
 // Smooth Google Maps Pan/Wheel Zoom Interaction & Map-to-Schedule "+ Add Stop" Action
 
 (function() {
-  let _dragState = null;
-  let _rafPending = false;
-  let _pendingVb = null;
-  let _suppressNextClick = false;
-
-  function parseViewBox(svgEl) {
-    const raw = (svgEl && svgEl.getAttribute("viewBox")) || "26 28 895 922";
-    const parts = raw.trim().split(/\s+/).map(Number);
-    return parts.length === 4 && parts.every(n => !isNaN(n))
-      ? { vx: parts[0], vy: parts[1], vw: parts[2], vh: parts[3] }
-      : { vx: 26, vy: 28, vw: 895, vh: 922 };
-  }
-
-  function applyViewBox(svgEl, vb) {
-    if (!svgEl || !vb) return;
-    _pendingVb = vb;
-    window._liveMapViewBox = vb;
-    if (_rafPending) return;
-    _rafPending = true;
-    const exec = () => {
-      _rafPending = false;
-      if (_pendingVb && svgEl) {
-        svgEl.setAttribute(
-          "viewBox",
-          `${_pendingVb.vx.toFixed(1)} ${_pendingVb.vy.toFixed(1)} ${_pendingVb.vw.toFixed(1)} ${_pendingVb.vh.toFixed(1)}`
-        );
+  const _viewport = typeof window.attachSvgPanZoom === "function"
+    ? window.attachSvgPanZoom({
+      svgSelector: "#dynamicJapanMapSvg",
+      wheelRootId: "overviewMapCard",
+      fallbackVb: { vx: 26, vy: 28, vw: 895, vh: 922 },
+      minW: 18, maxW: 1050, minX: -80, maxX: 940, minY: -60, maxY: 960,
+      onBeforeApply: (vb) => { window._liveMapViewBox = vb; },
+      onAfterApply: (svgEl) => {
         if (typeof window.updateDynamicCityLayerForViewBox === "function") {
           window.updateDynamicCityLayerForViewBox(svgEl);
         }
       }
-    };
-    if (typeof requestAnimationFrame === "function") requestAnimationFrame(exec);
-    else exec();
-  }
+    })
+    : { applyViewBox: () => {} };
 
   window.zoomInteractiveMap = function(factor) {
     const svg = document.getElementById("dynamicJapanMapSvg");
     if (!svg) return;
-    const cur = parseViewBox(svg);
-    const nextW = Math.max(12, Math.min(1050, cur.vw * factor));
-    const scale = nextW / cur.vw;
-    const nextH = cur.vh * scale;
-    const cx = cur.vx + cur.vw / 2;
-    const cy = cur.vy + cur.vh / 2;
-    applyViewBox(svg, {
-      vx: Math.max(-60, Math.min(920, cx - nextW / 2)),
-      vy: Math.max(-40, Math.min(960, cy - nextH / 2)),
-      vw: nextW,
-      vh: nextH
-    });
+    const cur = window.parseSvgViewBox(svg, { vx: 26, vy: 28, vw: 895, vh: 922 });
+    const nextVb = window.zoomSvgViewBoxCentered(cur, factor, { minW: 12, maxW: 1050, minX: -60, maxX: 920, minY: -40, maxY: 960 });
+    _viewport.applyViewBox(svg, nextVb);
   };
 
   window.resetInteractiveMapView = function() {
@@ -61,95 +32,10 @@
     state.focusedPrefId = null;
     state.manualMapZoom = null;
     state.mapScopeMode = "schedule";
-    window.saveState();
-    window.renderActiveViews();
+    window.saveState({ skipRevBump: true, debounce: true });
+    if (typeof window.renderOverviewMapOnly === "function") window.renderOverviewMapOnly();
+    else window.renderActiveViews();
   };
-
-  if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
-    const onPointerMove = evt => {
-      if (!_dragState || !_dragState.svg) return;
-      const dxPx = evt.clientX - _dragState.startX;
-      const dyPx = evt.clientY - _dragState.startY;
-      if (!_dragState.moved && Math.hypot(dxPx, dyPx) < 4) return;
-      _dragState.moved = true;
-      _suppressNextClick = true;
-      const rect = _dragState.svg.getBoundingClientRect();
-      if (!rect || !rect.width || !rect.height) return;
-      // Compute effective Uniform Scale matching preserveAspectRatio="xMidYMid meet"
-      const vb = _dragState.startVb;
-      const unitsPerPx = Math.max(vb.vw / rect.width, vb.vh / rect.height);
-      applyViewBox(_dragState.svg, {
-        vx: Math.max(-80, Math.min(940, vb.vx - dxPx * unitsPerPx)),
-        vy: Math.max(-60, Math.min(960, vb.vy - dyPx * unitsPerPx)),
-        vw: vb.vw,
-        vh: vb.vh
-      });
-    };
-
-    const endDrag = () => {
-      if (typeof document.removeEventListener === "function") {
-        document.removeEventListener("pointermove", onPointerMove);
-        document.removeEventListener("pointerup", endDrag);
-        document.removeEventListener("pointercancel", endDrag);
-      }
-      if (_dragState && _dragState.moved) {
-        setTimeout(() => { _suppressNextClick = false; }, 60);
-      }
-      _dragState = null;
-    };
-
-    document.addEventListener("pointerdown", evt => {
-      const svg = evt && evt.target && evt.target.closest ? evt.target.closest("#dynamicJapanMapSvg") : null;
-      if (!svg || evt.button !== 0) return;
-      _dragState = {
-        svg,
-        startX: evt.clientX,
-        startY: evt.clientY,
-        moved: false,
-        startVb: parseViewBox(svg)
-      };
-      document.addEventListener("pointermove", onPointerMove);
-      document.addEventListener("pointerup", endDrag);
-      document.addEventListener("pointercancel", endDrag);
-    });
-
-    document.addEventListener("click", evt => {
-      if (_suppressNextClick && evt && evt.target && evt.target.closest && evt.target.closest("#dynamicJapanMapSvg")) {
-        evt.stopPropagation();
-        evt.preventDefault();
-        _suppressNextClick = false;
-      }
-    }, true);
-
-    const onWheel = evt => {
-      const svg = evt && evt.target && evt.target.closest ? evt.target.closest("#dynamicJapanMapSvg") : null;
-      if (!svg) return;
-      evt.preventDefault();
-      const rect = svg.getBoundingClientRect();
-      if (!rect || !rect.width || !rect.height) return;
-      const cur = parseViewBox(svg);
-      const factor = evt.deltaY < 0 ? 0.84 : 1.19;
-      const nextW = Math.max(18, Math.min(1050, cur.vw * factor));
-      const scale = nextW / cur.vw;
-      const nextH = cur.vh * scale;
-
-      const relX = Math.max(0, Math.min(1, (evt.clientX - rect.left) / rect.width));
-      const relY = Math.max(0, Math.min(1, (evt.clientY - rect.top) / rect.height));
-      const anchorX = cur.vx + relX * cur.vw;
-      const anchorY = cur.vy + relY * cur.vh;
-
-      applyViewBox(svg, {
-        vx: Math.max(-80, Math.min(940, anchorX - relX * nextW)),
-        vy: Math.max(-60, Math.min(960, anchorY - relY * nextH)),
-        vw: nextW,
-        vh: nextH
-      });
-    };
-    const mapWheelRoot = (typeof document.getElementById === "function" && document.getElementById("overviewMapCard")) || document;
-    if (typeof mapWheelRoot.addEventListener === "function") {
-      mapWheelRoot.addEventListener("wheel", onWheel, { passive: false });
-    }
-  }
 
   window.addCustomMapLocation = function() {
     const en = window.isEn();

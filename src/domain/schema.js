@@ -146,6 +146,7 @@
  * @property {number} personMult
  * @property {number} stayGroup
  * @property {number} travelGroup
+ * @property {number} railPassGroup
  * @property {number} funGroup
  * @property {number} unmergedTransitGroup
  * @property {number} shoppingGross
@@ -179,6 +180,32 @@
 
   window.PRESET_SCHEMA_ID = "jp-trip-planner-preset-v3";
   window.APP_STATE_VERSION = 6;
+  window.TABELOG_HOST_RE = /^https?:\/\/(?:[a-z0-9-]+\.)?tabelog\.com\//i;
+  window.DEPARTURE_HOTEL_RE = /departure|airport|return flight|no stay|帰国|出発|空港発|宿泊なし/i;
+
+  /**
+   * Validates and normalizes an http(s) URL, returning "" for unsafe or invalid schemes.
+   * @param {string|null|undefined} url
+   * @returns {string}
+   */
+  window.safeUrl = function(url) {
+    const s = String(url || "").trim();
+    if (!s) return "";
+    if (typeof URL === "function") {
+      try {
+        const parsed = new URL(s);
+        if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+          return parsed.href;
+        }
+      } catch (e) {
+        if (!(e instanceof TypeError) && typeof console !== "undefined" && console.warn) {
+          console.warn("[JP Trip Planner] safeUrl error:", e);
+        }
+      }
+      return "";
+    }
+    return /^https?:\/\/[^\s"'<>]+$/i.test(s) ? s : "";
+  };
 
   /**
    * Normalizes a hotel name into a stable lookup key for hotelMeta & stay grouping.

@@ -102,7 +102,11 @@ function createWindow() {
             hasDerivedHotels: typeof window.deriveHotelStaysFromDays === "function",
             hasAutoSlotInsert: typeof window.insertTimeSlotByStartTime === "function",
             hasSlotReorder: typeof window.reorderDayTimeSlot === "function",
-            hasSchemaV3: typeof window.validatePresetEnvelopeV3 === "function"
+            hasSchemaV3: typeof window.validatePresetEnvelopeV3 === "function",
+            hasFlushPendingSave: typeof window.flushPendingSave === "function",
+            presetsStorageKey: window.PRESETS_STORAGE_KEY || "",
+            hasDelegatedEvents: typeof window.registerDelegatedEvents === "function",
+            hasXlsxWriter: typeof window.buildXlsxFromSheets === "function"
           };
         })()`);
         console.log("SMOKE_PROBE:", JSON.stringify(probe));
@@ -111,7 +115,7 @@ function createWindow() {
           app.exit(1);
           return;
         }
-        if (!probe.heroImgComplete || probe.presetCount !== 8 || probe.hasCustomBlankInCatalog || !probe.hasFeb2027 || !probe.hasDesktopAPI || !probe.hasAutoPopulateGuides || !probe.hasTransitLegEditor || probe.prefectureCount !== 47 || probe.prefCatalogCount !== 47 || probe.cityCatalogCount < 75 || probe.prefGeoCount !== 47 || probe.cityGeoCount < 1765 || probe.shiCount !== 792 || probe.muniCount < 1740 || probe.cityHotelsCount !== 80 || probe.prefHotelsCount !== 47 || probe.wizardCityCount !== 12 || !probe.hasReorderDay || !probe.hasReorderWizard || !probe.hasWizardZoom || !probe.hasDisambiguate || !probe.hasDismissPlaceCard || !probe.hasRomanization || probe.appVersion !== "3.3.0" || !probe.hasSharedLod || !probe.hasFxService || !probe.hasLinkResolver || !probe.hasPlanModal || !probe.hasTimelineView || !probe.hasDerivedHotels || !probe.hasAutoSlotInsert || !probe.hasSlotReorder || !probe.hasSchemaV3) {
+        if (!probe.heroImgComplete || probe.presetCount !== 8 || probe.hasCustomBlankInCatalog || !probe.hasFeb2027 || !probe.hasDesktopAPI || !probe.hasAutoPopulateGuides || !probe.hasTransitLegEditor || probe.prefectureCount !== 47 || probe.prefCatalogCount !== 47 || probe.cityCatalogCount < 75 || probe.prefGeoCount !== 47 || probe.cityGeoCount < 1765 || probe.shiCount !== 792 || probe.muniCount < 1740 || probe.cityHotelsCount !== 80 || probe.prefHotelsCount !== 47 || probe.wizardCityCount !== 12 || !probe.hasReorderDay || !probe.hasReorderWizard || !probe.hasWizardZoom || !probe.hasDisambiguate || !probe.hasDismissPlaceCard || !probe.hasRomanization || probe.appVersion !== "3.4.0" || !probe.hasSharedLod || !probe.hasFxService || !probe.hasLinkResolver || !probe.hasPlanModal || !probe.hasTimelineView || !probe.hasDerivedHotels || !probe.hasAutoSlotInsert || !probe.hasSlotReorder || !probe.hasSchemaV3 || !probe.hasFlushPendingSave || probe.presetsStorageKey !== "jpTripPlanner_v6_presets" || !probe.hasDelegatedEvents || !probe.hasXlsxWriter) {
           console.error("SMOKE_FAILED_ASSERTIONS", probe);
           app.exit(1);
           return;
@@ -246,7 +250,9 @@ ipcMain.handle("save-state", async (_evt, stateObj) => {
   try {
     const p = getStateFilePath();
     fs.mkdirSync(path.dirname(p), { recursive: true });
-    fs.writeFileSync(p, JSON.stringify(stateObj), "utf8");
+    const tmp = p + ".tmp";
+    fs.writeFileSync(tmp, JSON.stringify(stateObj), "utf8");
+    fs.renameSync(tmp, p);
     return { ok: true };
   } catch (e) {
     return { ok: false, error: e.message };
@@ -263,21 +269,6 @@ ipcMain.handle("export-json", async (_evt, defaultName, content) => {
     if (res.canceled || !res.filePath) return { ok: false, canceled: true };
     fs.writeFileSync(res.filePath, content, "utf8");
     return { ok: true, filePath: res.filePath };
-  } catch (err) {
-    return { ok: false, error: err && err.message ? err.message : String(err) };
-  }
-});
-
-ipcMain.handle("import-json", async () => {
-  try {
-    const res = await dialog.showOpenDialog(mainWindow, {
-      title: "Open Japan Trip Backup (JSON)",
-      properties: ["openFile"],
-      filters: [{ name: "JSON Files", extensions: ["json"] }]
-    });
-    if (res.canceled || !res.filePaths || !res.filePaths[0]) return { ok: false, canceled: true };
-    const content = fs.readFileSync(res.filePaths[0], "utf8");
-    return { ok: true, content, filePath: res.filePaths[0] };
   } catch (err) {
     return { ok: false, error: err && err.message ? err.message : String(err) };
   }

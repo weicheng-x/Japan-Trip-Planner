@@ -21,6 +21,7 @@ window.convertJpyToCurrency = function(jpyVal, fxRate) {
  *   budgetMode?: string,
  *   shareHotelRoom?: boolean,
  *   syncedLocalTransit?: boolean,
+ *   syncedRailPassCost?: number,
  *   shoppingList?: Array<Object>,
  *   taxFreeEnabled?: boolean
  * }} params
@@ -39,10 +40,10 @@ window.computeBudgetSummaryPure = function(params) {
   let rawUnbookedAdd = 0;
   for (let i = 0; i < dList.length; i++) {
     const d = dList[i] || {};
-    rawStay += Math.round(Number(d.stay) || 0);
-    rawTravel += Math.round(Number(d.travelBase) || 0);
-    rawFun += Math.round(Number(d.fun) || 0);
-    rawUnbookedAdd += Math.round(Number(d.travelActualAdd) || 0);
+    rawStay += Math.max(0, Math.round(Number(d.stay) || 0));
+    rawTravel += Math.max(0, Math.round(Number(d.travelBase) || 0));
+    rawFun += Math.max(0, Math.round(Number(d.fun) || 0));
+    rawUnbookedAdd += Math.max(0, Math.round(Number(d.travelActualAdd) || 0));
   }
 
   // In per_person mode: travel & fun scale by pax; stay scales by pax unless shareHotelRoom is checked
@@ -138,4 +139,61 @@ window.computeRegionalGroundSpend = function(days, params) {
     entries.push({ label, amount, pct: total > 0 ? Math.round((amount / denom) * 100) : 0 });
   });
   return { entries, total };
+};
+
+/**
+ * Computes daily stacked spend series & budget cap burn metrics for Tab 4 charts.
+ * @param {Array<Object>} days
+ * @param {Object} budgetSummary
+ * @param {number} [budgetTargetJpy]
+ * @returns {Object}
+ */
+window.computeDailyBudgetSeries = function(days, budgetSummary, budgetTargetJpy) {
+  const list = Array.isArray(days) ? days : [];
+  const b = budgetSummary || {};
+  const stayMult = Number(b.stayMult) > 0 ? Number(b.stayMult) : 1;
+  const personMult = Number(b.personMult) > 0 ? Number(b.personMult) : 1;
+
+  let maxDayTotal = 0;
+  let peakDay = null;
+  const items = list.map(d => {
+    const stay = Math.max(0, Math.round(Number(d.stay) || 0)) * stayMult;
+    const travel = Math.max(0, Math.round(Number(d.travelBase) || 0)) * personMult;
+    const fun = Math.max(0, Math.round(Number(d.fun) || 0)) * personMult;
+    const total = stay + travel + fun;
+    const entry = {
+      day: Number(d.day) || 1,
+      date: String(d.date == null ? "" : d.date).trim(),
+      dow: String(d.dow == null ? "" : d.dow).trim(),
+      region: String(d.region == null ? "" : d.region).trim(),
+      stay,
+      travel,
+      fun,
+      total
+    };
+    if (total > maxDayTotal) {
+      maxDayTotal = total;
+      peakDay = entry;
+    }
+    return entry;
+  });
+
+  const grandTotal = Math.max(0, Math.round(Number(b.finalGrandTotalGroup) || 0));
+  const dayCount = Math.max(1, items.length);
+  const dailyAvg = Math.round(grandTotal / dayCount);
+  const capJpy = Math.max(0, Math.round(Number(budgetTargetJpy) || 0));
+  const usedPct = capJpy > 0 ? Math.round((grandTotal / capJpy) * 100) : 0;
+  const remainingJpy = capJpy > 0 ? (capJpy - grandTotal) : 0;
+  const dailyAllowanceJpy = capJpy > 0 ? Math.round(capJpy / dayCount) : 0;
+
+  return {
+    items,
+    maxDayTotal,
+    dailyAvg,
+    peakDay,
+    capJpy,
+    usedPct,
+    remainingJpy,
+    dailyAllowanceJpy
+  };
 };
