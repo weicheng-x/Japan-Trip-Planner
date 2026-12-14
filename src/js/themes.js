@@ -124,7 +124,11 @@
         _heroObserverBound = true;
         try {
           const io = new window.IntersectionObserver(entries => {
-            if (entries && entries[0]) _heroVisible = entries[0].isIntersecting;
+            if (entries && entries[0]) {
+              const nextVis = !!entries[0].isIntersecting;
+              if (nextVis && !_heroVisible) _metricsDirty = true;
+              _heroVisible = nextVis;
+            }
           }, { threshold: 0 });
           io.observe(_heroCanvas.parentElement);
         } catch (e) {
@@ -514,7 +518,64 @@
     for (let i = 0; i < countBody; i++) _bodyParticles.push(createSeasonalParticle(seasonKey, wBody, hBody, true));
   };
 
-  let _bodyTickCount = 0;
+  function updateAndDrawSeasonalList(list, ctx, w, h, sKey, isDark, sprites) {
+    list.forEach(p => {
+      p.swayPhase += 0.022;
+      p.x += p.vx + Math.sin(p.swayPhase) * (p.swayAmp || 0.5);
+      p.y += p.vy;
+      if (p.angle !== undefined) p.angle += p.spin || 0;
+      if (p.flip !== undefined) p.flip += p.flipSpeed || 0.025;
+      if (p.y > h + 24) { p.y = -20; p.x = Math.random() * w; }
+      if (p.x > w + 24) p.x = -18;
+      if (p.x < -24) p.x = w + 18;
+
+      if (sKey === "sakura") {
+        const sp = sprites && sprites.sakura && sprites.sakura[p.palIdx || 0];
+        if (sp) {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+          const sc = p.size / 13;
+          ctx.scale(sc, sc * (0.36 + 0.64 * Math.abs(Math.cos(p.flip))));
+          ctx.globalAlpha = p.alpha;
+          ctx.drawImage(sp, -18, -18);
+          ctx.restore();
+        } else {
+          drawRealisticSakuraPetal(ctx, p);
+        }
+      } else if (sKey === "autumn") {
+        const sp = sprites && sprites.autumn && sprites.autumn[p.palIdx || 0];
+        if (sp) {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+          const sc = (p.size || 14) / 16;
+          ctx.scale(sc * (0.64 + 0.36 * Math.cos(p.flip)), sc * (0.78 + 0.22 * Math.sin(p.flip * 0.7)));
+          ctx.globalAlpha = p.alpha || 0.92;
+          ctx.drawImage(sp, -20, -20);
+          ctx.restore();
+        } else {
+          drawRealisticAutumnLeaf(ctx, p);
+        }
+      } else {
+        const sp = sprites && (isDark
+          ? (p.isCrystal ? sprites.snowDarkCrystal : sprites.snowDarkFlurry)
+          : (p.isCrystal ? sprites.snowLightCrystal : sprites.snowLightFlurry));
+        if (sp) {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          if (p.isCrystal) ctx.rotate(p.angle);
+          const sc = p.size / (p.isCrystal ? 11 : 6);
+          ctx.scale(sc, sc);
+          ctx.globalAlpha = p.alpha;
+          ctx.drawImage(sp, -16, -16);
+          ctx.restore();
+        } else {
+          drawRealisticSnowflake(ctx, p, isDark);
+        }
+      }
+    });
+  }
 
   function stepSeasonAnimation(ts) {
     if ((state && state.animationsPaused) || (typeof document !== "undefined" && document.hidden)) {
@@ -532,13 +593,19 @@
     }
     const heroCanvas = _heroCanvas;
     const bodyCanvas = _bodyCanvas;
-    if (!heroCanvas || !bodyCanvas) return;
+    if (!heroCanvas || !bodyCanvas) {
+      _seasonAnimFrame = null;
+      return;
+    }
 
     const isDark = document.body.classList.contains("dark-mode");
     const heroVisible = _heroVisible;
     const hCtx = heroVisible ? _hCtx : null;
     const bCtx = _bCtx;
-    if (!bCtx) return;
+    if (!bCtx) {
+      _seasonAnimFrame = null;
+      return;
+    }
     const sKey = _activeAnimSeason || "sakura";
     const sprites = ensureSprites();
 
@@ -649,78 +716,12 @@
         bCtx.restore();
       });
     } else {
-      if (heroVisible && hCtx) hCtx.clearRect(0, 0, heroCanvas.width, heroCanvas.height);
-      bCtx.clearRect(0, 0, bodyCanvas.width, bodyCanvas.height);
-
-      const updateAndDrawList = (list, ctx, w, h) => {
-        list.forEach(p => {
-          p.swayPhase += 0.022;
-          p.x += p.vx + Math.sin(p.swayPhase) * (p.swayAmp || 0.5);
-          p.y += p.vy;
-          if (p.angle !== undefined) p.angle += p.spin || 0;
-          if (p.flip !== undefined) p.flip += p.flipSpeed || 0.025;
-          if (p.y > h + 24) { p.y = -20; p.x = Math.random() * w; }
-          if (p.x > w + 24) p.x = -18;
-          if (p.x < -24) p.x = w + 18;
-
-          if (sKey === "sakura") {
-            const sp = sprites && sprites.sakura && sprites.sakura[p.palIdx || 0];
-            if (sp) {
-              ctx.save();
-              ctx.translate(p.x, p.y);
-              ctx.rotate(p.angle);
-              const sc = p.size / 13;
-              ctx.scale(sc, sc * (0.36 + 0.64 * Math.abs(Math.cos(p.flip))));
-              ctx.globalAlpha = p.alpha;
-              ctx.drawImage(sp, -18, -18);
-              ctx.restore();
-            } else {
-              drawRealisticSakuraPetal(ctx, p);
-            }
-          } else if (sKey === "autumn") {
-            const sp = sprites && sprites.autumn && sprites.autumn[p.palIdx || 0];
-            if (sp) {
-              ctx.save();
-              ctx.translate(p.x, p.y);
-              ctx.rotate(p.angle);
-              const sc = (p.size || 14) / 16;
-              ctx.scale(sc * (0.64 + 0.36 * Math.cos(p.flip)), sc * (0.78 + 0.22 * Math.sin(p.flip * 0.7)));
-              ctx.globalAlpha = p.alpha || 0.92;
-              ctx.drawImage(sp, -20, -20);
-              ctx.restore();
-            } else {
-              drawRealisticAutumnLeaf(ctx, p);
-            }
-          } else {
-            const sp = sprites && (isDark
-              ? (p.isCrystal ? sprites.snowDarkCrystal : sprites.snowDarkFlurry)
-              : (p.isCrystal ? sprites.snowLightCrystal : sprites.snowLightFlurry));
-            if (sp) {
-              ctx.save();
-              ctx.translate(p.x, p.y);
-              if (p.isCrystal) ctx.rotate(p.angle);
-              const sc = p.size / (p.isCrystal ? 11 : 6);
-              ctx.scale(sc, sc);
-              ctx.globalAlpha = p.alpha;
-              ctx.drawImage(sp, -16, -16);
-              ctx.restore();
-            } else {
-              drawRealisticSnowflake(ctx, p, isDark);
-            }
-          }
-        });
-      };
-
-      _bodyTickCount++;
-      const drawBody = heroVisible || (_bodyTickCount % 2 === 0);
       if (heroVisible && hCtx) {
         hCtx.clearRect(0, 0, heroCanvas.width, heroCanvas.height);
-        updateAndDrawList(_heroParticles, hCtx, heroCanvas.width, heroCanvas.height);
+        updateAndDrawSeasonalList(_heroParticles, hCtx, heroCanvas.width, heroCanvas.height, sKey, isDark, sprites);
       }
-      if (drawBody) {
-        bCtx.clearRect(0, 0, bodyCanvas.width, bodyCanvas.height);
-        updateAndDrawList(_bodyParticles, bCtx, bodyCanvas.width, bodyCanvas.height);
-      }
+      bCtx.clearRect(0, 0, bodyCanvas.width, bodyCanvas.height);
+      updateAndDrawSeasonalList(_bodyParticles, bCtx, bodyCanvas.width, bodyCanvas.height, sKey, isDark, sprites);
     }
 
     _seasonAnimFrame = requestAnimationFrame(stepSeasonAnimation);
@@ -776,6 +777,7 @@
     if (_activeAnimSeason !== sInfo.key) {
       _activeAnimSeason = sInfo.key;
       const heroCanvas = document.getElementById("heroSeasonalCanvas");
+      if (_hCtx && _heroCanvas) _hCtx.clearRect(0, 0, _heroCanvas.width, _heroCanvas.height);
       const wH = heroCanvas ? (heroCanvas.width || 1200) : 1200;
       const hH = heroCanvas ? (heroCanvas.height || 320) : 320;
       window.initSeasonParticles(sInfo.key, wH, hH, window.innerWidth || 1280, window.innerHeight || 800);

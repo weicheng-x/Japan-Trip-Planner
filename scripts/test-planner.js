@@ -201,7 +201,7 @@ function run() {
   const presetExport = ctx.buildPresetExportPayload();
   assert.strictEqual(presetExport.envelope.schema, "jp-trip-planner-preset-v3");
   assert.strictEqual(presetExport.envelope.appVersion, ctx.APP_VERSION);
-  assert.strictEqual(ctx.APP_VERSION, "3.4.0");
+  assert.strictEqual(ctx.APP_VERSION, "3.4.1");
   const xlsx = ctx.buildExcelWorkbookPayload();
   assert(xlsx.bytes.length > 20000);
   assert.strictEqual(xlsx.bytes[0], 0x50);
@@ -744,7 +744,7 @@ function run() {
   assert.strictEqual(typeof ctx.fetchLiveFxRates, "function", "fetchLiveFxRates must be exposed");
   assert.strictEqual(typeof ctx.getCachedFxEntry, "function", "getCachedFxEntry must be exposed");
   assert.strictEqual(typeof ctx.refreshFxRate, "function", "refreshFxRate must be exposed");
-  assert.strictEqual(ctx.APP_VERSION, "3.4.0", "APP_VERSION must be 3.4.0");
+  assert.strictEqual(ctx.APP_VERSION, "3.4.1", "APP_VERSION must be 3.4.1");
   // Manual override marks mode as manual
   const fxInp = getEl("fxRateInput");
   fxInp.value = "118.50";
@@ -1079,7 +1079,7 @@ function run() {
 
   // 40. v3.1.0 UI Overhaul: Link Resolver, Master-Detail Timeline, Plan Modal, Budget Charts & Linked Presets
   {
-    assert.strictEqual(ctx.APP_VERSION, "3.4.0", "APP_VERSION must be 3.4.0");
+    assert.strictEqual(ctx.APP_VERSION, "3.4.1", "APP_VERSION must be 3.4.1");
     assert(ctx.buildGoogleMapsSearchUrl("Hoto Fudo", "Kawaguchiko").includes("google.com/maps/search/?api=1&query="), "Google Maps URL builder must produce valid search URL");
     assert.strictEqual(ctx.buildGoogleMapsSearchUrl("", ""), "", "Empty Google Maps query must return empty string");
     assert.strictEqual(ctx.computeSlotDurationMinutes({ timeFrom: "11:46", timeTo: "13:30" }), 104, "11:46-13:30 must be 104m");
@@ -1543,6 +1543,80 @@ function run() {
     assert.strictEqual(pureCtx.safeUrl("https://example.jp"), "https://example.jp/");
     assert.strictEqual(pureCtx.safeUrl("javascript:alert(1)"), "");
     assert.strictEqual(typeof pureCtx.resizeTripDays, "function");
+  }
+
+  // v3.4.1: Seasonal Canvas Scroll Regression Test (no blank/blink frames when hero is scrolled off-screen)
+  {
+    const anim = createDomSandbox(srcDir);
+    let bodyClears = 0;
+    let bodyDraws = 0;
+    let heroClears = 0;
+    let heroDraws = 0;
+    const makeTrackedCtx = (onClear, onDraw) => ({
+      clearRect: () => { onClear(); },
+      fillRect: () => {},
+      save: () => {},
+      restore: () => {},
+      translate: () => {},
+      rotate: () => {},
+      scale: () => {},
+      beginPath: () => {},
+      closePath: () => {},
+      moveTo: () => {},
+      lineTo: () => {},
+      bezierCurveTo: () => {},
+      quadraticCurveTo: () => {},
+      arc: () => {},
+      fill: () => { onDraw(); },
+      stroke: () => { onDraw(); },
+      drawImage: () => { onDraw(); },
+      createLinearGradient: () => ({ addColorStop: () => {} }),
+      createRadialGradient: () => ({ addColorStop: () => {} })
+    });
+    const bodyCanvas = anim.getEl("bodySeasonalCanvas");
+    const heroCanvas = anim.getEl("heroSeasonalCanvas");
+    const trackedBodyCtx = makeTrackedCtx(() => { bodyClears++; }, () => { bodyDraws++; });
+    const trackedHeroCtx = makeTrackedCtx(() => { heroClears++; }, () => { heroDraws++; });
+    bodyCanvas.getContext = () => trackedBodyCtx;
+    heroCanvas.getContext = () => trackedHeroCtx;
+    anim.ctx.state.animationsPaused = false;
+
+    const seasons = [
+      { key: "sakura", date: "2027-04-01" },
+      { key: "summer", date: "2027-07-15" },
+      { key: "autumn", date: "2026-10-21" },
+      { key: "winter", date: "2027-01-15" }
+    ];
+    let ts = 100;
+    seasons.forEach(s => {
+      anim.ctx.state.startDate = s.date;
+      anim.ctx.applySeasonThemeFromStartDate();
+
+      // Simulate scrolling midway down (hero off-screen)
+      heroCanvas.parentElement = { getBoundingClientRect: () => ({ width: 1200, height: 320, bottom: -200 }) };
+      anim.dispatchWindowEvent("scroll");
+      for (let f = 0; f < 6; f++) {
+        bodyClears = 0; bodyDraws = 0; heroClears = 0; heroDraws = 0;
+        ts += 40;
+        anim.flushAnimationFrame(ts);
+        assert.strictEqual(bodyClears, 1, `${s.key} scrolled frame ${f}: bodyCanvas must clear exactly once`);
+        assert(bodyDraws > 0, `${s.key} scrolled frame ${f}: bodyCanvas must draw particles immediately after clearing (no blank blink frame)`);
+        assert.strictEqual(heroClears, 0, `${s.key} scrolled frame ${f}: off-screen heroCanvas must not clear`);
+        assert.strictEqual(heroDraws, 0, `${s.key} scrolled frame ${f}: off-screen heroCanvas must not draw`);
+      }
+
+      // Simulate scrolling back to top (hero visible)
+      heroCanvas.parentElement = { getBoundingClientRect: () => ({ width: 1200, height: 320, bottom: 320 }) };
+      anim.dispatchWindowEvent("scroll");
+      for (let f = 0; f < 2; f++) {
+        bodyClears = 0; bodyDraws = 0; heroClears = 0; heroDraws = 0;
+        ts += 40;
+        anim.flushAnimationFrame(ts);
+        assert.strictEqual(bodyClears, 1, `${s.key} top frame ${f}: bodyCanvas must clear exactly once`);
+        assert(bodyDraws > 0, `${s.key} top frame ${f}: bodyCanvas must draw particles`);
+        assert(heroDraws > 0, `${s.key} top frame ${f}: visible heroCanvas must resume drawing`);
+      }
+    });
   }
 
   console.log("ALL_UNIT_AND_AUDIT_TESTS_PASSED");

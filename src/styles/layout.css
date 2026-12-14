@@ -181,6 +181,8 @@ body.dark-mode .preset-notice-box.error {
   pointer-events: none;
   z-index: 0;
   opacity: 0.72;
+  transform: translateZ(0);
+  will-change: transform;
 }
 
 /* Hero Banner (Vivid Artwork Visible in BOTH Light & Dark Modes) */
