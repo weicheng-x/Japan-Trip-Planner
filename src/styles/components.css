@@ -392,7 +392,12 @@ body.dark-mode .info-tip-popover {
     max-width: 100% !important;
   }
   .hero-title-input, .hero-subtitle-input { border: none !important; padding: 0 !important; }
-  .tab-pane { display: block !important; page-break-inside: avoid; margin-bottom: 20px; }
+  .tab-pane { display: block !important; animation: none; margin-bottom: 20px; }
+  .budget-day-link-btn { display: inline !important; }
+  .data-table-wrap { overflow: visible; max-height: none; }
+  .data-table { min-width: 0; font-size: 9px; }
+  .data-table th, .data-table td { padding: 3px; white-space: normal; }
+  .data-table input { min-width: 0 !important; max-width: 100%; font-size: 9px; }
   .day-detail-drawer.open { display: block !important; }
   body { background: #FFFFFF !important; color: #000000 !important; padding: 0 !important; }
   .section-card, .day-card, .hotel-card { box-shadow: none !important; break-inside: avoid; }

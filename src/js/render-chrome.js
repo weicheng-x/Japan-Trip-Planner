@@ -11,12 +11,10 @@ window.syncLocalTransitToBudget = function() {
     return;
   }
   window.pushUndoSnapshot("Merge local transit");
-  [state.dataEn.days, state.dataJa.days].forEach(arr => {
-    arr.forEach(d => {
-      if (d.travelActualAdd > 0) {
-        d.travelBase = (Number(d.travelBase) || 0) + Number(d.travelActualAdd);
-      }
-    });
+  state.dataEn.days.forEach((d, idx) => {
+    Object.assign(d, window.transitAmounts(d, false));
+    d.travelBase = (Number(d.travelBase) || 0) + (Number(d.travelActualAdd) || 0);
+    window.projectDayFacts(d, state.dataJa.days[idx]);
   });
   state.syncedLocalTransit = true;
   window.saveState();
@@ -56,6 +54,20 @@ if (typeof window.addEventListener === "function") {
 
 let _lastModalLang = null;
 
+window.renderEditControls = function() {
+  const en = window.isEn();
+  const saveBtn = document.getElementById("btnSaveCustomPreset");
+  if (saveBtn) {
+    const dirty = typeof window.isActiveTripDirty === "function" && window.isActiveTripDirty();
+    saveBtn.classList.toggle("has-unsaved", dirty);
+    saveBtn.textContent = (en ? "💾 Save" : "💾 保存") + (dirty ? " ●" : "");
+  }
+  const undoBtn = document.getElementById("btnUndo");
+  if (undoBtn) {
+    undoBtn.style.display = window.canUndo() ? "inline-flex" : "none";
+    undoBtn.textContent = en ? "↩ Undo" : "↩ 元に戻す";
+  }
+};
 window.renderStaticChrome = function() {
   const en = window.isEn();
   const d = window.curData();
@@ -125,12 +137,7 @@ window.renderStaticChrome = function() {
 
   const newBtn = document.getElementById("btnNewBlankTrip");
   if (newBtn) newBtn.textContent = en ? "➕ New" : "➕ 新規作成";
-  const saveBtn = document.getElementById("btnSaveCustomPreset");
-  if (saveBtn) {
-    const dirty = typeof window.isActiveTripDirty === "function" && window.isActiveTripDirty();
-    saveBtn.classList.toggle("has-unsaved", dirty);
-    saveBtn.textContent = (en ? "💾 Save" : "💾 保存") + (dirty ? " ●" : "");
-  }
+  window.renderEditControls();
   const shareBtn = document.getElementById("btnHeroShareExport");
   if (shareBtn) shareBtn.textContent = en ? "📤 Share / Export" : "📤 共有・書出";
   const impBtn = document.getElementById("btnHeroImportPreset");
@@ -311,12 +318,6 @@ window.renderStaticChrome = function() {
     }
   }
 
-  const undoBtn = document.getElementById("btnUndo");
-  if (undoBtn) {
-    undoBtn.style.display = window.canUndo() ? "inline-flex" : "none";
-    undoBtn.textContent = en ? "↩ Undo" : "↩ 元に戻す";
-  }
-
   const expBtn = document.getElementById("btnExportJson");
   if (expBtn) expBtn.textContent = en ? "📤 Export / Share" : "📤 共有・書出";
   const impTopBtn = document.getElementById("btnImportJson");
@@ -331,7 +332,7 @@ window.renderStaticChrome = function() {
   }
 };
 
-window.renderKpis = function() {
+window.renderKpis = function(financialOnly = false) {
   const en = window.isEn();
   const d = window.curData();
   const daysLen = (d.days || []).length || 1;
@@ -390,6 +391,7 @@ window.renderKpis = function() {
       : (en ? `Pass ${window.fmtJpy(rail.passPrice)} > Covered ${window.fmtJpy(rail.currentEval.coveredJrSum)} — buy tickets!` : `パス ${window.fmtJpy(rail.passPrice)} ＞ 対象運賃 ${window.fmtJpy(rail.currentEval.coveredJrSum)}`);
   }
 
+  if (financialOnly) return;
   // KPI 4: Stays, Map Stops & Curated Guides
   const hotelsList = typeof window.getDerivedHotelStays === "function" ? window.getDerivedHotelStays(d) : [];
   const totalNights = hotelsList.reduce((s, h) => s + (Number(h.nights) || 0), 0);
@@ -397,9 +399,9 @@ window.renderKpis = function() {
   document.getElementById("kpiTitle4").textContent = en ? "Stays, Map Stops & Guides" : "宿泊拠点・訪問都市＆ガイド";
   document.getElementById("kpiLink4").textContent = en ? "🏨 View Hotels →" : "🏨 ホテル台帳へ →";
   document.getElementById("kpiMain4").textContent = en
-    ? `${hotelsList.length} Bases • ${totalNights} Nights`
+    ? `${hotelsList.length} ${hotelsList.length === 1 ? "Base" : "Bases"} • ${totalNights} ${totalNights === 1 ? "Night" : "Nights"}`
     : `全${hotelsList.length}拠点・${totalNights}泊`;
   document.getElementById("kpiSub4").textContent = en
-    ? `${stopsLen} Map Stops • ${(d.food || []).length} Gourmet • ${(d.access || []).length} Transit • ${(d.guides || []).length} Guides`
+    ? `${stopsLen} Map ${stopsLen === 1 ? "Stop" : "Stops"} • ${(d.food || []).length} Gourmet • ${(d.access || []).length} Transit • ${(d.guides || []).length} ${d.guides?.length === 1 ? "Guide" : "Guides"}`
     : `地図${stopsLen}地点 • グルメ${(d.food || []).length} • 交通${(d.access || []).length} • ガイド${(d.guides || []).length}`;
 };

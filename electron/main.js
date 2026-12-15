@@ -4,6 +4,8 @@ const path = require("path");
 
 const isSmokeTest = process.argv.includes("--smoke-test");
 
+if (isSmokeTest) app.setPath("userData", fs.mkdtempSync(path.join(app.getPath("temp"), "jp-trip-smoke-")));
+
 let mainWindow = null;
 
 function getStateFilePath() {
@@ -115,11 +117,21 @@ function createWindow() {
           app.exit(1);
           return;
         }
-        if (!probe.heroImgComplete || probe.presetCount !== 8 || probe.hasCustomBlankInCatalog || !probe.hasFeb2027 || !probe.hasDesktopAPI || !probe.hasAutoPopulateGuides || !probe.hasTransitLegEditor || probe.prefectureCount !== 47 || probe.prefCatalogCount !== 47 || probe.cityCatalogCount < 75 || probe.prefGeoCount !== 47 || probe.cityGeoCount < 1765 || probe.shiCount !== 792 || probe.muniCount < 1740 || probe.cityHotelsCount !== 80 || probe.prefHotelsCount !== 47 || probe.wizardCityCount !== 12 || !probe.hasReorderDay || !probe.hasReorderWizard || !probe.hasWizardZoom || !probe.hasDisambiguate || !probe.hasDismissPlaceCard || !probe.hasRomanization || probe.appVersion !== "3.4.1" || !probe.hasSharedLod || !probe.hasFxService || !probe.hasLinkResolver || !probe.hasPlanModal || !probe.hasTimelineView || !probe.hasDerivedHotels || !probe.hasAutoSlotInsert || !probe.hasSlotReorder || !probe.hasSchemaV3 || !probe.hasFlushPendingSave || probe.presetsStorageKey !== "jpTripPlanner_v6_presets" || !probe.hasDelegatedEvents || !probe.hasXlsxWriter) {
+        if (!probe.heroImgComplete || probe.presetCount !== 8 || probe.hasCustomBlankInCatalog || !probe.hasFeb2027 || !probe.hasDesktopAPI || !probe.hasAutoPopulateGuides || !probe.hasTransitLegEditor || probe.prefectureCount !== 47 || probe.prefCatalogCount !== 47 || probe.cityCatalogCount < 75 || probe.prefGeoCount !== 47 || probe.cityGeoCount < 1765 || probe.shiCount !== 792 || probe.muniCount < 1740 || probe.cityHotelsCount !== 80 || probe.prefHotelsCount !== 47 || probe.wizardCityCount !== 12 || !probe.hasReorderDay || !probe.hasReorderWizard || !probe.hasWizardZoom || !probe.hasDisambiguate || !probe.hasDismissPlaceCard || !probe.hasRomanization || probe.appVersion !== "3.5.0" || !probe.hasSharedLod || !probe.hasFxService || !probe.hasLinkResolver || !probe.hasPlanModal || !probe.hasTimelineView || !probe.hasDerivedHotels || !probe.hasAutoSlotInsert || !probe.hasSlotReorder || !probe.hasSchemaV3 || !probe.hasFlushPendingSave || probe.presetsStorageKey !== "jpTripPlanner_v6_presets" || !probe.hasDelegatedEvents || !probe.hasXlsxWriter) {
           console.error("SMOKE_FAILED_ASSERTIONS", probe);
           app.exit(1);
           return;
         }
+        // The Windows portable launcher does not reliably forward child stdout.
+        // Verify the real renderer -> main close-time save in this isolated profile.
+        await mainWindow.webContents.executeJavaScript(`(() => {
+          window.debouncedUpdateCustomTitle("Smoke save");
+          window.dispatchEvent(new Event("pagehide"));
+        })()`);
+        const saved = JSON.parse(fs.readFileSync(getStateFilePath(), "utf8"));
+        if (saved.customTitleEn !== "Smoke save") throw new Error("Close-time save did not reach disk");
+        fs.writeFileSync(path.join(app.getPath("userData"), "smoke-result.json"),
+          JSON.stringify({ ok: true, savedOnClose: true, ...probe }), "utf8");
         console.log("SMOKE_TEST_OK");
         app.exit(0);
       } catch (err) {
@@ -246,7 +258,7 @@ ipcMain.handle("load-state", async () => {
   }
 });
 
-ipcMain.handle("save-state", async (_evt, stateObj) => {
+function saveDesktopState(stateObj) {
   try {
     const p = getStateFilePath();
     fs.mkdirSync(path.dirname(p), { recursive: true });
@@ -257,6 +269,10 @@ ipcMain.handle("save-state", async (_evt, stateObj) => {
   } catch (e) {
     return { ok: false, error: e.message };
   }
+}
+ipcMain.handle("save-state", (_evt, stateObj) => saveDesktopState(stateObj));
+ipcMain.on("save-state-sync", (event, stateObj) => {
+  event.returnValue = saveDesktopState(stateObj);
 });
 
 ipcMain.handle("export-json", async (_evt, defaultName, content) => {

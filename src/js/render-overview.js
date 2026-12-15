@@ -142,6 +142,7 @@
 
   window.togglePrepTask = function(taskId) {
     if (!state.prepDone) state.prepDone = {};
+    window.pushUndoSnapshot("Toggle preparation task");
     state.prepDone[taskId] = !state.prepDone[taskId];
     window.saveState();
     window.renderPrepChecklist();

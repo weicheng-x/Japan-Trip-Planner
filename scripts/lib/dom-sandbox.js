@@ -7,7 +7,7 @@ function createDomSandbox(srcDir, opts) {
   const options = (srcDir && typeof srcDir === "object") ? srcDir : (opts || {});
   const resolvedSrc = (typeof srcDir === "string" ? srcDir : options.srcDir) || path.resolve(__dirname, "..", "..", "src");
   const noop = () => {};
-  const storage = new Map();
+  const storage = new Map(options.initialStorage || []);
   const els = new Map();
   const winListeners = new Map();
   const docListeners = new Map();
@@ -133,7 +133,7 @@ function createDomSandbox(srcDir, opts) {
   };
 
   const ctx = {
-    console, Math, Date, Number, String, Array, Object, JSON, RegExp, Set, Map, WeakMap, URL, Blob,
+    console: options.console || console, Math, Date, Number, String, Array, Object, JSON, RegExp, Set, Map, WeakMap, URL, Blob,
     Uint8Array, Uint32Array, DataView, Buffer,
     btoa: (s) => Buffer.from(s, "binary").toString("base64"),
     encodeURIComponent, parseInt, parseFloat, isNaN, isFinite, Infinity,

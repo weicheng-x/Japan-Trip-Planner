@@ -7,6 +7,13 @@ Interactive **Japan Master Trip & Budget Planner** available as a live **Web App
 
 ---
 
+## Version 3.5.0
+
+- Rail and local transit sync now agree in both languages and preserve flights and manually entered fares. Previewing a pass leaves the synced budget intact.
+- Booking references follow their nights when a stay moves or splits. Editing a plan's time preserves its translated description.
+- The schedule opens hourly editors on demand. Budget edits refresh the charts, totals and cap without moving focus.
+- Desktop startup compares the browser and disk saves. Full backup restores ask for confirmation and can be undone. Existing v6 saves and v3 portable presets remain supported.
+
 ## Key Features
 
 - **Interactive All-Japan Offline Route Map (47 Prefectures & 1,747 Municipalities):** Survey-grade MLIT coastlines and boundaries covering every city (`市`), Tokyo special ward (`特別区`), town (`町`), and village (`村`) with 4-tier progressive zoom, city vs. prefecture highlights, forgiving Japanese romanization, ambiguous city disambiguation, one-click map-to-day scheduling, and free Google Maps deep-links.
@@ -26,7 +33,7 @@ Open **https://weicheng-x.github.io/Japan-Trip-Planner/** directly — no instal
 
 ### 2. Portable Windows Desktop App or Offline Single-File HTML
 Download the latest assets from **[GitHub Releases](https://github.com/weicheng-x/Japan-Trip-Planner/releases/latest)**:
-- **`JP Trip Planner 3.4.1.exe`** — Portable Windows Electron desktop app (run directly with no installer required; supports native file dialogs and local desktop persistence).
+- **`JP Trip Planner 3.5.0.exe`** — Portable Windows Electron desktop app (run directly with no installer required; supports native file dialogs and local desktop persistence).
 - **`JP_Trip_Planner.html`** — Standalone single-file offline HTML bundle with embedded styles, scripts, and seasonal hero images.
 
 ### 3. Run or Build from Source
@@ -38,6 +45,9 @@ npm install
 
 # Run automated unit & regression tests
 npm test
+
+# Run the offline Chromium integration test with an isolated profile
+npm run test:ui
 
 # Launch the Electron desktop app in development mode (or double-click run-dev.bat on Windows)
 npm start
@@ -57,7 +67,7 @@ npm run build:win
 ## Automated GitHub Workflows
 
 - **GitHub Pages (`.github/workflows/pages.yml`):** Automatically deploys `src/` to GitHub Pages on pushes to `main`.
-- **Windows Release Builder (`.github/workflows/release.yml`):** Pushing a version tag (`v*`, e.g. `v3.2.3`) or triggering manually builds `dist-web/JP_Trip_Planner.html` and the portable Windows `.exe`, then creates or updates the GitHub Release assets automatically.
+- **Windows Release Builder (`.github/workflows/release.yml`):** Pushing a version tag (`v*`, e.g. `v3.5.0`) or triggering manually builds `dist-web/JP_Trip_Planner.html` and the portable Windows `.exe`, then publishes both builds alongside the February 2027 preset and workbook.
 
 ---
 

@@ -394,6 +394,10 @@
     }
     if (cities.length === 0) cities = ["Tokyo"];
 
+    if (cities.length > daysCount) {
+      window.showToast(en ? "Choose at least one day per stop or remove a stop." : "立ち寄り先の数以上の日数を指定してください。");
+      return;
+    }
     _wizardSelected = [];
     _wizardLastPopularKeys = [];
 
@@ -410,6 +414,9 @@
 
     state.activePreset = "__draft__";
     window.resetTransientViewState(state);
+    window.clearItinerarySearch();
+    state.cleanBlank = costMode !== "estimate";
+    state.emptySlots = emptySlots;
     state.startDate = payload.startDate;
     state.endDate = payload.endDate;
     state.customTitleEn = payload.titleEn;

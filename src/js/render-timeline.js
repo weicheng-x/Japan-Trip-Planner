@@ -22,6 +22,7 @@
   };
 
   window.handleSlotDragStart = function(dayIdx, slotIdx, evt) {
+    evt?.stopPropagation?.();
     _slotDragState = { dayIdx, fromIdx: slotIdx };
     if (evt && evt.dataTransfer) {
       evt.dataTransfer.effectAllowed = "move";
@@ -32,6 +33,7 @@
   };
 
   window.handleSlotDragOver = function(targetIdx, evt) {
+    evt?.stopPropagation?.();
     if (evt) {
       evt.preventDefault();
       if (evt.dataTransfer) evt.dataTransfer.dropEffect = "move";
@@ -46,17 +48,15 @@
   };
 
   window.handleSlotDragLeave = function(evt) {
+    evt?.stopPropagation?.();
     const el = evt && evt.currentTarget;
     if (el && el.classList) el.classList.remove("slot-drag-over-top", "slot-drag-over-bottom");
   };
 
   window.handleSlotDrop = function(dayIdx, targetIdx, evt) {
+    evt?.stopPropagation?.();
     if (evt) evt.preventDefault();
-    let fromIdx = _slotDragState.fromIdx;
-    if ((fromIdx === null || isNaN(fromIdx)) && evt && evt.dataTransfer) {
-      const parsed = parseInt(evt.dataTransfer.getData("text/plain"), 10);
-      if (!isNaN(parsed)) fromIdx = parsed;
-    }
+    const fromIdx = _slotDragState.dayIdx === dayIdx ? _slotDragState.fromIdx : null;
     clearSlotDragVisuals();
     _slotDragState = { dayIdx: null, fromIdx: null };
     if (fromIdx === null || isNaN(fromIdx) || fromIdx === targetIdx) return;
@@ -104,11 +104,10 @@
     state.scheduleViewMode = "day";
     state.selectedScheduleDay = n;
     _dayEditOpen = false;
-    if (state.activeTab !== "itinerary") {
-      window.switchTab("itinerary", null, { skipScroll: true });
-    }
-    window.saveState({ skipRevBump: true });
-    window.renderItineraryCards();
+    state.activeRegionKey = "ALL";
+    window.clearItinerarySearch();
+    window._dirtyTabs.add("itinerary");
+    window.switchTab("itinerary", null, { skipScroll: true });
     if (typeof window.scrollTo === "function") window.scrollTo({ top: 180, behavior: "smooth" });
   };
 

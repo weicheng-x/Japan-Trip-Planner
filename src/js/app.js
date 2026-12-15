@@ -44,6 +44,21 @@
     });
   };
 
+  const affectedTabs = {
+    financial: ["budget", "hotels", "itinerary", "rail", "shopping"],
+    slots: ["itinerary", "hotels", "gourmet", "access", "guides"]
+  };
+
+  window.refreshAfterEdit = function(kind, keepFocus = false) {
+    const affected = affectedTabs[kind];
+    for (const tab of affected) if (tab !== state.activeTab) window._dirtyTabs.add(tab);
+    if (kind === "financial") {
+      window.renderStaticChrome();
+      window.renderKpis(!keepFocus);
+    }
+    if (!keepFocus && affected.includes(state.activeTab)) window.renderTabById(state.activeTab);
+  };
+
   window.renderAll = function() {
     if (window._dirtyTabs) window._dirtyTabs.clear();
     window.renderStaticChrome();
@@ -58,6 +73,29 @@
     window.renderAccessTable();
     window.renderGuidesTable();
   };
+
+  let printView;
+  window.preparePrint = function() {
+    if (printView) return;
+    const keys = ["activeRegionKey", "activeFoodKey", "activeGuideKey", "activeAccessKey", "selectedScheduleDay", "scheduleViewMode"];
+    const search = document.getElementById("itinerarySearch");
+    printView = { fields: Object.fromEntries(keys.map(key => [key, state[key]])), search: search?.value };
+    window.clearItinerarySearch();
+    state.activeRegionKey = state.activeFoodKey = state.activeGuideKey = state.activeAccessKey = "ALL";
+    state.scheduleViewMode = "timeline";
+    try { window.renderAll(); }
+    finally {
+      Object.assign(state, printView.fields);
+      if (search) search.value = printView.search || "";
+    }
+  };
+  window.finishPrint = function() {
+    if (!printView) return;
+    printView = null;
+    window.renderActiveViews();
+  };
+  window.addEventListener?.("beforeprint", window.preparePrint);
+  window.addEventListener?.("afterprint", window.finishPrint);
 })();
 
 (async function bootPlanner() {
@@ -83,21 +121,13 @@
       console.warn("[JP Trip Planner] Reduced-motion check failed:", e);
     }
 
-    let hydratedFromDesktop = false;
-    if (window.jpDesktopAPI && typeof window.jpDesktopAPI.loadState === "function") {
-      try {
-        const diskState = await window.jpDesktopAPI.loadState();
-        if (diskState && window.applyStateFromParsed(diskState)) {
-          hydratedFromDesktop = true;
-        }
-      } catch (e) {
-        console.warn("[JP Trip Planner] Desktop state load failed:", e);
-      }
+    let diskState;
+    try {
+      if (window.jpDesktopAPI?.loadState) diskState = await window.jpDesktopAPI.loadState();
+    } catch (error) {
+      console.warn("[JP Trip Planner] Desktop state load failed:", error);
     }
-
-    if (!hydratedFromDesktop) {
-      window.loadStateSync();
-    }
+    window.loadStateSync(diskState);
 
     if (state.activeTab) {
       window.switchTab(state.activeTab, null, { skipSave: true });

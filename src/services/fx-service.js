@@ -9,9 +9,9 @@
   const FX_FALLBACK_URL = "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/jpy.json";
   let _inflightFetchPromise = null;
 
-  function roundFx2(val) {
+  function roundFxRate(val) {
     if (typeof val !== "number" || !isFinite(val) || val <= 0) return null;
-    const rounded = Math.round(val * 100) / 100;
+    const rounded = Math.round(val * 1e6) / 1e6;
     if (rounded <= 0 || rounded > 9999) return null;
     return rounded;
   }
@@ -55,7 +55,7 @@
       const code = FX_SUPPORTED_CODES[i];
       const rawVal = Number(rawMap[lowercaseKeys ? code.toLowerCase() : code]);
       if (isFinite(rawVal) && rawVal > 0) {
-        const jpyPerUnit = roundFx2(1 / rawVal);
+        const jpyPerUnit = roundFxRate(1 / rawVal);
         if (jpyPerUnit !== null) {
           rates[code] = jpyPerUnit;
           count++;
@@ -190,6 +190,8 @@
       return { applied: false, reason: "manual_override" };
     }
 
+    const trip = st?.dataEn;
+    const rateAtRequest = st?.fxRate;
     let res;
     try {
       res = await window.fetchLiveFxRates({ force: !!options.force, silent: !!options.silent });
@@ -197,6 +199,9 @@
       res = { ok: false, error: "unexpected_error", rates: null };
     }
 
+    if (trip !== st?.dataEn || (st?.fxManualOverride && rateAtRequest !== st.fxRate)) {
+      return { applied: false, reason: "superseded" };
+    }
     if (!res || !res.ok || !res.rates || typeof res.rates[targetCode] !== "number") {
       if (st && !st.fxManualOverride && st.fxSource !== "live" && st.fxSource !== "cached") {
         st.fxSource = "offline";
@@ -231,7 +236,7 @@
     }
     if (!unchanged) {
       if (typeof window.saveState === "function") window.saveState({ debounce: true });
-      if (typeof window.refreshActiveViews === "function") window.refreshActiveViews();
+      window.refreshAfterEdit("financial");
     }
 
     return {

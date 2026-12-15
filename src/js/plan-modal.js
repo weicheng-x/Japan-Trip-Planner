@@ -30,8 +30,8 @@
     if (tabId === "guides" && state.activeGuideKey !== "ALL") state.activeGuideKey = "ALL";
     if (tabId === "access" && state.activeAccessKey !== "ALL") state.activeAccessKey = "ALL";
 
+    window._dirtyTabs.add(tabId);
     window.switchTab(tabId, null, { skipScroll: true });
-    if (typeof window.renderTabById === "function") window.renderTabById(tabId);
 
     if (typeof document === "undefined") return;
     let targetEl = null;
@@ -74,9 +74,8 @@
       state.focusedPrefId = pref.id;
       state.selectedMapStopId = null;
     }
-    window.saveState({ skipRevBump: true });
+    window._dirtyTabs.add("overview");
     window.switchTab("overview", null, { skipScroll: true });
-    if (typeof window.renderOverviewTab === "function") window.renderOverviewTab();
     const mapCard = typeof document !== "undefined" ? document.getElementById("overviewMapCard") : null;
     if (mapCard) flashHighlightEl(mapCard);
   };
@@ -292,7 +291,37 @@
 
     window.pushUndoSnapshot("Edit plan details");
     const prevTimeFrom = slot.timeFrom;
-    Object.assign(slot, { timeFrom, timeTo, category, desc: desc || slot.desc, placeName, mapUrl, tabelogUrl, refUrl, linkType, linkId });
+    const old = { ...slot };
+    const oldLink = old.linkType && old.linkId != null && old.linkId !== "" ? old.linkType + ":" + old.linkId : "";
+    const changedLink = oldLink !== linkVal || category !== old.category;
+    if (category !== old.category && oldLink === linkVal) linkType = linkId = "";
+    const selectedHotel = linkType === "hotel" && window.getDerivedHotelStays(window.curData())[Number(linkId)];
+    const apply = (target, translated) => {
+      Object.assign(target, { timeFrom, timeTo, category });
+      for (const [field, value] of Object.entries({ desc, placeName, mapUrl })) {
+        if (value === (old[field] || "")) continue;
+        if (!translated || !target[field] || target[field] === old[field]) target[field] = value;
+      }
+      if (rawRef !== (old.tabelogUrl || old.refUrl || "")) {
+        Object.assign(target, { tabelogUrl, refUrl });
+      }
+      if (changedLink) {
+        delete target.manualHotel;
+        Object.assign(target, { linkType, linkId });
+        if (selectedHotel) {
+          const ds = translated ? (window.isEn() ? state.dataJa : state.dataEn) : window.curData();
+          const stays = window.getDerivedHotelStays(ds);
+          const index = stays.findIndex(h => h.dayNums.includes(selectedHotel.dayNums[0]));
+          const h = stays[index];
+          if (h) {
+            target.manualHotel = h.hotelKey;
+            target.linkId = String(index);
+            if (placeName === old.placeName) target.placeName = h.name;
+          }
+        }
+      }
+    };
+    apply(slot, false);
     if (timeFrom !== prevTimeFrom && typeof window.insertTimeSlotByStartTime === "function") {
       const sIdx = day.timeSlots.indexOf(slot);
       if (sIdx >= 0) {
@@ -307,12 +336,7 @@
       : null;
     if (otherSlot) {
       const prevOtherFrom = otherSlot.timeFrom;
-      const mirror = typeof window.shouldMirrorCustomText === "function" && window.shouldMirrorCustomText();
-      Object.assign(otherSlot, { timeFrom, timeTo, category, mapUrl, tabelogUrl, refUrl, linkType, linkId });
-      if (mirror) {
-        otherSlot.desc = slot.desc;
-        otherSlot.placeName = placeName;
-      }
+      apply(otherSlot, true);
       if (timeFrom !== prevOtherFrom && typeof window.insertTimeSlotByStartTime === "function") {
         const oIdx = otherDay.timeSlots.indexOf(otherSlot);
         if (oIdx >= 0) {
@@ -323,11 +347,8 @@
     }
 
     window.saveState();
-    if (window._dirtyTabs) {
-      ["gourmet", "access", "guides", "hotels"].forEach(t => window._dirtyTabs.add(t));
-    }
     window.closeAllModals();
-    window.renderItineraryCards();
+    window.refreshAfterEdit("slots");
     window.showToast(window.isEn() ? "✅ Updated plan & links" : "✅ 予定とリンクを更新しました");
   };
 

@@ -28,12 +28,17 @@ window.updateStayBookingNote = function(stayKey, val) {
   const key = String(stayKey || "").trim();
   if (!key) return;
   const cleanVal = String(val == null ? "" : val).trim();
-  [state.dataEn, state.dataJa].forEach(ds => {
-    if (!ds || typeof ds !== "object") return;
-    if (!ds.stayBookingRefs || typeof ds.stayBookingRefs !== "object") ds.stayBookingRefs = {};
-    if (cleanVal) ds.stayBookingRefs[key] = cleanVal;
-    else delete ds.stayBookingRefs[key];
-  });
+  const stay = window.getDerivedHotelStays(window.curData()).find(st => st.stayKey === key);
+  if (!stay) return;
+  for (const n of stay.dayNums) {
+    for (const ds of [state.dataEn, state.dataJa]) {
+      const d = ds.days[n - 1];
+      if (!d) continue;
+      if (cleanVal) d.bookingRef = cleanVal;
+      else delete d.bookingRef;
+    }
+  }
+  window.indexNightBookings(state.dataEn, state.dataJa);
   window.saveState({ debounce: true });
 };
 

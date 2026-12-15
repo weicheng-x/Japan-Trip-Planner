@@ -24,6 +24,7 @@ window.createTripDay = function(opts) {
     stay,
     travelBase,
     travelActualAdd,
+    ...(o.airfareJpy != null ? { airfareJpy: Math.max(0, Math.round(Number(o.airfareJpy) || 0)) } : {}),
     fun,
     hotel: String(o.hotel || ""),
     hotelUrl: String(o.hotelUrl || ""),
@@ -346,7 +347,7 @@ window.resizeTripDays = function(dataEn, dataJa, opts) {
   const isDraft = !!o.isDraft;
 
   const isDepartureDayObj = (d) => d && (Number(d.stay) === 0 || (window.DEPARTURE_HOTEL_RE && window.DEPARTURE_HOTEL_RE.test(String(d.hotel || ""))));
-  const isCleanBlank = isDraft && daysEn.length > 0 && daysEn.every(d => (Number(d.stay) || 0) === 0 && (Number(d.fun) || 0) === 0);
+  const isCleanBlank = o.cleanBlank ?? (isDraft && daysEn.length > 0 && daysEn.every(d => (Number(d.stay) || 0) === 0 && (Number(d.fun) || 0) === 0));
 
   while (daysEn.length < targetDayCount) {
     const nextNum = daysEn.length + 1;
@@ -367,7 +368,7 @@ window.resizeTripDays = function(dataEn, dataJa, opts) {
       totalAllLegs: isCleanBlank ? 0 : 1500,
       legs: isCleanBlank ? [] : ["Local JR / Subway transit (¥1,500)"],
       tip: "Click any field to customize this day's route, hotel, or costs.",
-      timeSlots: isCleanBlank ? [] : undefined
+      timeSlots: (o.emptySlots ?? isCleanBlank) ? [] : undefined
     }));
     daysJa.push(window.createTripDay({
       day: nextNum, dow: "月", date: startStr,
@@ -383,7 +384,7 @@ window.resizeTripDays = function(dataEn, dataJa, opts) {
       totalAllLegs: isCleanBlank ? 0 : 1500,
       legs: isCleanBlank ? [] : ["JR・地下鉄・現地移動（¥1,500）"],
       tip: "日程・ホテル・予算を自由にカスタマイズできます。",
-      timeSlots: isCleanBlank ? [] : undefined
+      timeSlots: (o.emptySlots ?? isCleanBlank) ? [] : undefined
     }));
   }
 

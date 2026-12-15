@@ -12,6 +12,15 @@
     ["tokyo", "Tokyo"], ["shinjuku", "Tokyo"], ["asakusa", "Tokyo"], ["haneda", "Tokyo"], ["narita", "Tokyo"], ["東京", "Tokyo"], ["新宿", "Tokyo"], ["成田", "Tokyo"], ["羽田", "Tokyo"]
   ];
 
+  const regionPatterns = REGION_TEXT_MAP.map(([key, region]) => [
+    /[a-z]/i.test(key) ? new RegExp("\\b" + key + "\\b", "i") : new RegExp(key), region
+  ]);
+
+  function addRegionHints(text, out) {
+    const clean = text.replace(/東京都/g, "東京");
+    for (const [pattern, region] of regionPatterns) if (pattern.test(clean)) out.add(region);
+  }
+
   function resolveDeps(deps) {
     const d = deps || {};
     return {
@@ -44,10 +53,7 @@
     addStopsRegions(regStops, out, rDeps.getPrefectureById);
 
     if (d._regionOverridden && regStops.length > 0) {
-      const regLower = regText.toLowerCase();
-      REGION_TEXT_MAP.forEach(([kw, reg]) => {
-        if (regLower.includes(kw)) out.add(reg);
-      });
+      if (!out.size) addRegionHints(regText, out);
       return out;
     }
 
@@ -58,10 +64,7 @@
     if (typeof rDeps.findMatchingGazetteerStops === "function") {
       addStopsRegions(rDeps.findMatchingGazetteerStops(cleaned), out, rDeps.getPrefectureById);
     }
-    const raw = cleaned.toLowerCase();
-    REGION_TEXT_MAP.forEach(([kw, reg]) => {
-      if (raw.includes(kw)) out.add(reg);
-    });
+    addRegionHints(cleaned, out);
     return out;
   }
 
@@ -110,7 +113,7 @@
     let outOfPocketNonJr = nonJr;
     if (passObj && passObj.nonJr) {
       if (scopeOk && nonJr > 0) {
-        coveredNonJr = Math.min(nonJr, passObj.maxDailyCovered || nonJr);
+        coveredNonJr = window.coveredLocalFare(d, passObj, nonJr);
         outOfPocketNonJr = nonJr - coveredNonJr;
       }
     } else if (scopeOk) {
@@ -189,19 +192,22 @@
     const dailyCovered = pre.dayInfos.map((info, i) => {
       if (!scopeFlags[i]) return 0;
       if (passObj && passObj.nonJr) {
-        return info.nonJr > 0 ? Math.min(info.nonJr, passObj.maxDailyCovered || info.nonJr) : 0;
+        return info.nonJr > 0 ? window.coveredLocalFare(info.d, passObj, info.nonJr) : 0;
       }
       return info.jr;
     });
     if (!passObj || !passObj.days || pre.dayInfos.length === 0) {
       return evaluatePassFromDailyCovered(pre, passObj || { days: 0, price: 0 }, 0, 1, dailyCovered);
     }
-    let best = null;
-    for (let s = 1; s <= pre.dayInfos.length; s++) {
-      const ev = evaluatePassFromDailyCovered(pre, passObj, passPrice, s, dailyCovered);
-      if (!best || ev.netSavings > best.netSavings) best = ev;
+    let sum = 0, best = -1, start = 1;
+    for (let i = dailyCovered.length - 1; i >= 0; i--) {
+      sum += dailyCovered[i] - (dailyCovered[i + passObj.days] || 0);
+      if (sum >= best) {
+        best = sum;
+        start = i + 1;
+      }
     }
-    return best;
+    return evaluatePassFromDailyCovered(pre, passObj, passPrice, start, dailyCovered);
   }
 
   let _railMetricsCache = null;
@@ -226,10 +232,10 @@
       ? p.catalog
       : [{ id: "none", days: 0, price: 0, nameEn: "No Pass", nameJa: "パスなし" }];
     const daysSig = daysList.map(d =>
-      `${d.day}|${d._regionOverridden ? 1 : 0}|${d.region || ""}|${d.routeJp || ""}|${d.routeEn || ""}|${d.hotel || ""}|${(d.legs || []).join(",")}|${Number(d.jrOnly) || 0}|${Number(d.totalAllLegs) || 0}`
+      `${d.day}|${d._regionOverridden ? 1 : 0}|${d.region || ""}|${d.routeJp || ""}|${d.routeEn || ""}|${d.hotel || ""}|${JSON.stringify(d.legs)}|${JSON.stringify(d.transitLegs)}|${Number(d.jrOnly) || 0}|${Number(d.totalAllLegs) || 0}`
     ).join(";");
     const customPriceStr = (p.customPassPrice !== null && p.customPassPrice !== undefined) ? String(p.customPassPrice) : "";
-    const cacheKey = `${p.lang || "en"}|${p.selectedPassId || "none"}|${p.passStartDay || 1}|${customPriceStr}|${catalog.length}|${daysSig}`;
+    const cacheKey = `${JSON.stringify(catalog)}|${p.lang || "en"}|${p.selectedPassId || "none"}|${p.passStartDay || 1}|${customPriceStr}|${catalog.length}|${daysSig}`;
     if (!p.deps && _railMetricsCache && _railMetricsCache.key === cacheKey) {
       return _railMetricsCache.val;
     }
@@ -247,7 +253,7 @@
     const curDailyCovered = pre.dayInfos.map((info, i) => {
       if (!curFlags[i]) return 0;
       if (passObj && passObj.nonJr) {
-        return info.nonJr > 0 ? Math.min(info.nonJr, passObj.maxDailyCovered || info.nonJr) : 0;
+        return info.nonJr > 0 ? window.coveredLocalFare(info.d, passObj, info.nonJr) : 0;
       }
       return info.jr;
     });
@@ -288,18 +294,12 @@
    * @param {number} startDay
    * @returns {{ travelBase: number, passCovered: boolean, _syncedPassCost: number, _syncedRailYouPay: number }}
    */
-  window.computeSyncedDayTravel = function(d, ev, passObj, passPrice, startDay) {
+  window.computeSyncedDayTravel = function(d, ev, passObj, passPrice, startDay, merged) {
     const hasPass = !!(passObj && passObj.days > 0);
-    const prevPassCost = Math.max(0, Math.round(Number(d._syncedPassCost) || 0));
-    const curTravelExPass = Math.max(0, Math.round(Number(d.travelBase) || 0) - prevPassCost);
-    const hasFlightNote = /flight|airfare|航空券|✈️/i.test(`${d.routeJp || ""} ${d.routeEn || ""} ${(d.legs || []).join(" ")}`);
-    let existingFlightBuffer = 0;
-    if (hasFlightNote) {
-      const baseRef = d._syncedRailYouPay !== undefined ? Math.max(0, Math.round(Number(d._syncedRailYouPay) || 0)) : ev.all;
-      existingFlightBuffer = curTravelExPass > baseRef ? (curTravelExPass - baseRef) : 0;
-    }
+    const amounts = window.transitAmounts(d, !!merged);
     return {
-      travelBase: Math.round(ev.youPay + existingFlightBuffer),
+      ...amounts,
+      travelBase: ev.youPay + amounts.airfareJpy + amounts.extraTransitJpy,
       passCovered: hasPass ? (ev.inWindow && ev.scopeOk) : false,
       _syncedPassCost: 0,
       _syncedRailYouPay: Math.round(ev.youPay)
@@ -315,7 +315,7 @@
   window.parseTransitLegMeta = function(legText, explicitKind) {
     const raw = String(legText || "");
     let fare = 0;
-    const yenMatch = raw.match(/(?:¥|￥)\s*([0-9][0-9,]*)/) || raw.match(/([0-9][0-9,]*)\s*(?:円|jpy\b)/i);
+    const yenMatch = raw.match(/=\s*[¥￥]\s*([0-9][0-9,]*)/) || raw.match(/(?:¥|￥)\s*([0-9][0-9,]*)/) || raw.match(/([0-9][0-9,]*)\s*(?:円|jpy\b)/i);
     if (yenMatch && yenMatch[1]) {
       const parsed = parseInt(yenMatch[1].replace(/,/g, ""), 10);
       if (Number.isFinite(parsed) && parsed > 0) fare = parsed;

@@ -6,7 +6,7 @@ window.buildPresetExportPayload = function() {
   const envelope = {
     schema: window.PRESET_SCHEMA_ID || "jp-trip-planner-preset-v3",
     exportedAt: new Date().toISOString(),
-    appVersion: window.APP_VERSION || "3.4.1",
+    appVersion: window.APP_VERSION || "3.5.0",
     preset: snap
   };
   const cleanName = window.sanitizeTripDescriptor(en ? snap.customTitleEn : snap.customTitleJa) || "Japan_Trip_Preset";
@@ -127,7 +127,7 @@ window.applyImportedPresetText = function(text, opts) {
       });
 
       const finalizeImport = (overwriteExisting) => {
-        window.pushUndoSnapshot("Import Preset");
+        window.pushUndoSnapshot("Import Preset", true);
         let targetId;
         if (overwriteExisting && conflictIdx >= 0) {
           targetId = state.savedCustomPresets[conflictIdx].id;
@@ -179,15 +179,27 @@ window.applyImportedPresetText = function(text, opts) {
       window.showToast(en ? "⚠️ Invalid preset or trip JSON file" : "⚠️ 無効なプリセットまたはJSONファイルです");
       return null;
     }
-    window.pushUndoSnapshot("Import JSON");
-    if (!window.applyStateFromParsed(parsed)) {
-      window.showToast(en ? "⚠️ Invalid preset or trip JSON file" : "⚠️ 無効なプリセットまたはJSONファイルです");
+    const backup = window.normalizeAppState(parsed, window.CURRENCY_META);
+    if (!backup || (parsed.savedCustomPresets != null && !Array.isArray(parsed.savedCustomPresets)) ||
+        (Array.isArray(parsed.savedCustomPresets) && parsed.savedCustomPresets.length !== backup.savedCustomPresets.length)) {
+      window.showToast(en ? "Invalid backup. Your trips are unchanged." : "バックアップが無効です。");
       return null;
     }
-    window.saveState({ immediate: true, syncPresets: true });
-    window.refreshActiveViews();
-    window.showToast(en ? "📂 Loaded full planner backup from JSON file!" : "📂 旅程バックアップJSONを読み込みました！");
-    return { mode: "fullBackup" };
+    const current = state.savedCustomPresets.length;
+    const incoming = backup.savedCustomPresets.length;
+    window.showConfirmModal(
+      en ? "Restore full backup?" : "バックアップを復元しますか？",
+      en ? `Replace this trip and all ${current} saved presets with the backup and its ${incoming} presets? You can undo this after restoring.`
+         : `現在の旅行と保存済みの${current}件を、バックアップの旅行と${incoming}件に置き換えます。復元後に元に戻せます。`,
+      () => {
+        window.pushUndoSnapshot("Restore backup", true);
+        window.applyStateFromParsed(backup);
+        window.restoreVisibleTrip();
+        window.saveState({ immediate: true, syncPresets: true });
+        window.showToast(en ? "Backup restored." : "復元しました。");
+      }, en ? "Restore" : "復元"
+    );
+    return { mode: "fullBackup", confirmationRequired: true };
   } catch (e) {
     console.warn("[JP Trip Planner] Failed to parse preset/JSON file:", e);
     window.showToast(en ? "⚠️ Could not parse preset / JSON file" : "⚠️ ファイルの読み込みに失敗しました");
@@ -196,6 +208,12 @@ window.applyImportedPresetText = function(text, opts) {
 };
 
 window.printOrPdf = async function() {
+  window.preparePrint();
+  try { await printCurrentTrip(); }
+  finally { window.finishPrint(); }
+};
+
+async function printCurrentTrip() {
   if (window.jpDesktopAPI && typeof window.jpDesktopAPI.printToPdf === "function") {
     const res = await window.jpDesktopAPI.printToPdf();
     if (res && res.ok) {
@@ -209,5 +227,5 @@ window.printOrPdf = async function() {
     if (res && res.canceled) return;
   }
   window.print();
-};
+}
 

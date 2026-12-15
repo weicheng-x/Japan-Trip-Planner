@@ -66,6 +66,8 @@ function buildSnapshotFromActiveState(descEn, descJa, existingId) {
     id: existingId || (typeof window.makeUid === "function" ? window.makeUid("userpreset") : ("userpreset_" + Date.now() + "_" + Math.floor(Math.random() * 1000))),
     labelEn,
     labelJa,
+    cleanBlank: state.cleanBlank,
+    emptySlots: state.emptySlots,
     startDate: state.startDate || "",
     endDate: state.endDate || "",
     customTitleEn: cleanEn,
@@ -83,6 +85,7 @@ function buildSnapshotFromActiveState(descEn, descJa, existingId) {
     passStartDay: state.passStartDay || 1,
     customPassPrice: state.customPassPrice != null ? state.customPassPrice : null,
     syncedLocalTransit: !!state.syncedLocalTransit,
+    syncedPass: window.deepCloneData(state.syncedPass),
     syncedRailPassCost: Number(state.syncedRailPassCost) || 0,
     syncedRailPassNameEn: state.syncedRailPassNameEn || null,
     syncedRailPassNameJa: state.syncedRailPassNameJa || null,
@@ -96,82 +99,6 @@ function buildSnapshotFromActiveState(descEn, descJa, existingId) {
     _activeLangHint: en ? "en" : "ja"
   };
 }
-
-const _savedFingerprintCache = typeof WeakMap === "function" ? new WeakMap() : null;
-let _dirtyCheckCache = null;
-let _activeFpCache = { rev: -1, fp: "" };
-
-function buildRawPresetFingerprint(obj) {
-  return JSON.stringify({
-    startDate: obj.startDate || "",
-    endDate: obj.endDate || "",
-    currencyCode: obj.currencyCode || "SGD",
-    fxRate: Number(obj.fxRate) || 122,
-    paxCount: parseInt(obj.paxCount, 10) || 1,
-    budgetMode: obj.budgetMode || "group",
-    shareHotelRoom: !!obj.shareHotelRoom,
-    budgetTargetJpy: Number(obj.budgetTargetJpy) || 0,
-    taxFreeEnabled: !!obj.taxFreeEnabled,
-    selectedPassId: obj.selectedPassId || "none",
-    passStartDay: parseInt(obj.passStartDay, 10) || 1,
-    customPassPrice: obj.customPassPrice != null ? Number(obj.customPassPrice) : null,
-    syncedLocalTransit: !!obj.syncedLocalTransit,
-    syncedRailPassCost: Number(obj.syncedRailPassCost) || 0,
-    customSubtitleEn: obj.customSubtitleEn || "",
-    customSubtitleJa: obj.customSubtitleJa || "",
-    dataEn: obj.dataEn,
-    dataJa: obj.dataJa,
-    shoppingList: obj.shoppingList || []
-  });
-}
-
-function computePresetFingerprint(obj) {
-  if (!obj) return "";
-  const isSavedObj = _savedFingerprintCache && obj.id && String(obj.id).startsWith("userpreset_") && typeof obj.updatedAt === "string";
-  if (isSavedObj) {
-    const cached = _savedFingerprintCache.get(obj);
-    if (cached && cached.updatedAt === obj.updatedAt) return cached.fp;
-    const fp = buildRawPresetFingerprint(obj);
-    _savedFingerprintCache.set(obj, { updatedAt: obj.updatedAt, fp });
-    return fp;
-  }
-  if (obj === window.state) {
-    const rev = Number(obj._rev) || 0;
-    if (_activeFpCache.rev === rev && _activeFpCache.fp) return _activeFpCache.fp;
-    const fp = buildRawPresetFingerprint(obj);
-    _activeFpCache = { rev, fp };
-    return fp;
-  }
-  return buildRawPresetFingerprint(obj);
-}
-
-window.isActiveTripDirty = function() {
-  if (!state || !state.dataEn) return false;
-  const activeId = String(state.activePreset || "");
-  if (activeId === "__draft__") return true;
-  if (!activeId.startsWith("userpreset_")) return false;
-  const saved = (state.savedCustomPresets || []).find(p => p.id === activeId);
-  if (!saved) return true;
-
-  const daysLen = Array.isArray(state.dataEn.days) ? state.dataEn.days.length : 0;
-  const cacheKey = `${state._rev || 0}|${activeId}|${saved.updatedAt || ""}|${state.customTitleEn || ""}|${state.customTitleJa || ""}|${daysLen}`;
-  if (_dirtyCheckCache && _dirtyCheckCache.key === cacheKey) {
-    return _dirtyCheckCache.dirty;
-  }
-
-  let dirty = false;
-  if (computePresetFingerprint(saved) !== computePresetFingerprint(state)) {
-    dirty = true;
-  } else {
-    const curEn = String(state.customTitleEn || "").trim();
-    const curJa = String(state.customTitleJa || "").trim();
-    const savEn = String(saved.customTitleEn || window.sanitizeTripDescriptor(saved.labelEn || "")).trim();
-    const savJa = String(saved.customTitleJa || window.sanitizeTripDescriptor(saved.labelJa || "")).trim();
-    dirty = (curEn !== savEn) || (curJa !== savJa);
-  }
-  _dirtyCheckCache = { key: cacheKey, dirty };
-  return dirty;
-};
 
 window.resolveSavePresetContext = function(rawInput) {
   const en = window.isEn();
@@ -195,7 +122,7 @@ window.resolveSavePresetContext = function(rawInput) {
   }) || null;
 
   const overwriteTarget = activeSaved || matchingByName;
-  const unchanged = !!(overwriteTarget && computePresetFingerprint(overwriteTarget) === computePresetFingerprint(state));
+  const unchanged = window.matchesActivePreset(overwriteTarget);
 
   return { effectiveClean, formattedPreview, activeSaved, matchingByName, overwriteTarget, unchanged };
 };
@@ -282,6 +209,7 @@ window.confirmOverwritePreset = function() {
   const nextEn = en ? ctx.effectiveClean : (String(target.customTitleEn || "").trim() || ctx.effectiveClean);
   const nextJa = !en ? ctx.effectiveClean : (String(target.customTitleJa || "").trim() || ctx.effectiveClean);
   const updated = buildSnapshotFromActiveState(nextEn, nextJa, target.id);
+  window.pushUndoSnapshot("Overwrite preset", true);
   const idx = state.savedCustomPresets.findIndex(p => p.id === target.id);
   if (idx >= 0) state.savedCustomPresets[idx] = updated;
   else state.savedCustomPresets.push(updated);
@@ -341,8 +269,9 @@ window.confirmDeleteCustomPreset = function() {
     en ? "Delete Custom Preset?" : "カスタムプリセットを削除しますか？",
     en ? `Remove saved preset "${name}" permanently?` : `保存済みプリセット「${name}」を削除しますか？`,
     function() {
+      window.pushUndoSnapshot("Delete preset", true);
       state.savedCustomPresets = (state.savedCustomPresets || []).filter(p => p.id !== id);
-      window.loadTripPreset("tohoku22", { silent: true, force: true });
+      window.loadTripPreset("tohoku22", { silent: true, force: true, skipUndo: true });
       window.saveState({ skipRevBump: true, immediate: true, syncPresets: true });
       window.showToast(en ? "🗑️ Deleted custom preset" : "🗑️ カスタムプリセットを削除しました");
     },
@@ -354,14 +283,14 @@ window.loadTripPreset = function(presetKey, opts) {
   if (presetKey === "__draft__") return;
   const options = opts || {};
 
-  if (state.activePreset === "__draft__" && presetKey !== "__draft__" && !options.force && !options.silent && typeof document !== "undefined") {
+  if (!options.skipUndo && window.isActiveTripDirty() && !options.force && !options.silent && typeof document !== "undefined") {
     const sel = document.getElementById("tripPresetSelect");
-    if (sel) sel.value = "__draft__";
+    if (sel) sel.value = state.activePreset;
     const en = window.isEn();
     window.showConfirmModal(
-      en ? "Leave Unsaved Draft?" : "未保存の新規プランを切り替えますか？",
+      en ? "Leave unsaved changes?" : "未保存の新規プランを切り替えますか？",
       en
-        ? "Switching presets replaces your current unsaved draft (you can Save first or Undo afterward)."
+        ? "Switching presets replaces your unsaved changes (you can Save first or Undo afterward)."
         : "プリセットを切り替えると現在の未保存プランが置き換わります（先に保存するか、後から元に戻すことも可能です）。",
       function() {
         window.loadTripPreset(presetKey, Object.assign({}, options, { force: true }));
@@ -377,10 +306,13 @@ window.loadTripPreset = function(presetKey, opts) {
 
   state.activePreset = presetKey;
   window.resetTransientViewState(state);
+  window.clearItinerarySearch();
 
   if (presetKey && presetKey.startsWith("userpreset_") && Array.isArray(state.savedCustomPresets)) {
     const found = state.savedCustomPresets.find(p => p.id === presetKey);
     if (found) {
+      state.cleanBlank = found.cleanBlank ?? null;
+      state.emptySlots = found.emptySlots ?? null;
       state.startDate = found.startDate;
       state.endDate = found.endDate;
       state.customTitleEn = window.sanitizeTripDescriptor(found.customTitleEn || found.labelEn);
@@ -398,6 +330,7 @@ window.loadTripPreset = function(presetKey, opts) {
       state.passStartDay = found.passStartDay || 1;
       state.customPassPrice = found.customPassPrice != null ? found.customPassPrice : null;
       state.syncedLocalTransit = !!found.syncedLocalTransit;
+      state.syncedPass = window.deepCloneData(found.syncedPass || null);
       state.syncedRailPassCost = Math.max(0, Math.round(Number(found.syncedRailPassCost) || 0));
       state.syncedRailPassNameEn = found.syncedRailPassNameEn || null;
       state.syncedRailPassNameJa = found.syncedRailPassNameJa || null;

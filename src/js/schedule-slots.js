@@ -151,7 +151,7 @@
     days.forEach((d, idx) => {
       if (!Array.isArray(d.timeSlots)) {
         d.timeSlots = window.buildDefaultTimeSlotsForDay(d, isJa, idx, days.length, dataset, usedTracker);
-        return;
+        // Resolve generated slots in this pass so a reload cannot change the saved snapshot.
       }
       if (d.timeSlots.length === 0 || typeof window.resolveSlotLinks !== "function") return;
       d.timeSlots.forEach(s => {
@@ -170,8 +170,13 @@
     }
   };
 
+  const preparedPairs = new WeakMap();
   window.ensureAllDaysHaveTimeSlots = function() {
     if (!state.expandedDays || typeof state.expandedDays !== "object") state.expandedDays = { 1: true };
+    if (state.dataEn && state.dataJa && preparedPairs.get(state.dataEn) !== state.dataJa) {
+      window.reconcileTripDays(state.dataEn, state.dataJa);
+      preparedPairs.set(state.dataEn, state.dataJa);
+    }
     if (state.dataEn) window.hydrateDatasetSlotLinks(state.dataEn, false);
     if (state.dataJa) window.hydrateDatasetSlotLinks(state.dataJa, true);
   };
@@ -180,14 +185,23 @@
     window.ensureAllDaysHaveTimeSlots();
     const activeDays = window.curData().days;
     const otherDays = window.isEn() ? state.dataJa.days : state.dataEn.days;
-    const mirrorText = typeof window.shouldMirrorCustomText === "function" && window.shouldMirrorCustomText();
+    let previous;
+    const update = slot => {
+      if (field === "category" && slot.category !== val) {
+        for (const k of ["linkType", "linkId", "manualHotel", "tabelogUrl"]) delete slot[k];
+      }
+      slot[field] = val;
+    };
     if (activeDays[dayIdx] && Array.isArray(activeDays[dayIdx].timeSlots)) {
       const slotsArr = activeDays[dayIdx].timeSlots;
       const sIdx = slotsArr.findIndex(x => x.id === slotId);
       const s = sIdx >= 0 ? slotsArr[sIdx] : null;
       if (s) {
         const prevTimeFrom = s.timeFrom;
-        s[field] = val;
+        previous = s[field];
+        if (val === previous) return;
+        window.pushUndoSnapshot("Edit hourly plan");
+        update(s);
         if (field === "timeFrom" && val !== prevTimeFrom && typeof window.insertTimeSlotByStartTime === "function") {
           slotsArr.splice(sIdx, 1);
           window.insertTimeSlotByStartTime(slotsArr, s);
@@ -203,17 +217,17 @@
       const otherSlots = otherDays[dayIdx].timeSlots;
       const oIdx = otherSlots.findIndex(x => x.id === slotId);
       const sOther = oIdx >= 0 ? otherSlots[oIdx] : null;
-      if (sOther && (mirrorText || field === "timeFrom" || field === "timeTo" || field === "category")) {
+      if (sOther && (field === "timeFrom" || field === "timeTo" || field === "category" || sOther[field] === previous || !sOther[field])) {
         const prevOtherFrom = sOther.timeFrom;
-        sOther[field] = val;
+        update(sOther);
         if (field === "timeFrom" && val !== prevOtherFrom && typeof window.insertTimeSlotByStartTime === "function") {
           otherSlots.splice(oIdx, 1);
           window.insertTimeSlotByStartTime(otherSlots, sOther);
         }
       }
     }
-    window.saveState();
-    if (field === "category" || field === "timeFrom" || field === "timeTo") window.renderItineraryCards();
+    window.saveState({ debounce: true });
+    window.refreshAfterEdit("slots", !["category", "timeFrom", "timeTo"].includes(field));
   };
 
   window.fillStarterTimeSlots = function(dayIdx, evt) {
@@ -228,7 +242,7 @@
     }
     state.expandedDays[enDays[dayIdx].day] = true;
     window.saveState();
-    window.renderItineraryCards();
+    window.refreshAfterEdit("slots");
     window.showToast(window.isEn() ? `✨ Generated starter hourly slots for Day ${dayIdx + 1}` : `✨ Day ${dayIdx + 1} の基本時間帯プランを生成しました`);
   };
 
@@ -275,7 +289,7 @@
     });
     state.expandedDays[dayNum] = true;
     window.saveState();
-    window.renderItineraryCards();
+    window.refreshAfterEdit("slots");
     const catMeta = window.SLOT_CATEGORIES.find(c => c.key === category) || window.SLOT_CATEGORIES[1];
     if (isReversedTime) {
       window.showToast(en
@@ -298,7 +312,7 @@
       }
     });
     window.saveState();
-    window.renderItineraryCards();
+    window.refreshAfterEdit("slots");
     window.showToast(window.isEn() ? "🗑️ Removed time slot" : "🗑️ 時間枠を削除しました");
   };
 
@@ -318,7 +332,7 @@
       target.timeSlots.splice(toSlotIdx, 0, moved);
     });
     window.saveState();
-    window.renderItineraryCards();
+    window.refreshAfterEdit("slots");
     window.showToast(window.isEn() ? "↕ Reordered plan (timings preserved)" : "↕ 予定の順序を変更しました（時刻は保持）");
     return true;
   };
@@ -332,7 +346,7 @@
       }
     });
     window.saveState();
-    window.renderItineraryCards();
+    window.refreshAfterEdit("slots");
     window.showToast(window.isEn() ? "⇅ Sorted time slots chronologically" : "⇅ 時間順に整列しました");
   };
 })();

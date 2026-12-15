@@ -30,6 +30,7 @@ window.PRESET_CATALOG_META = [
         stay: s.stay || 0,
         travelBase: s.travelBase || 0,
         travelActualAdd: s.travelActualAdd || 0,
+        ...(s.airfareJpy != null ? { airfareJpy: s.airfareJpy } : {}),
         fun: s.fun || 0,
         hotelUrl: s.hotelUrl || "",
         passCovered: !!s.passCovered,
@@ -167,8 +168,7 @@ window.PRESET_CATALOG_META = [
     };
 
     const rawCities = Array.isArray(o.cities) && o.cities.length > 0 ? o.cities : ["Tokyo"];
-    const maxCityBlocks = daysCount > 1 ? Math.min(rawCities.length, daysCount - 1) : 1;
-    const selectedCities = rawCities.slice(0, maxCityBlocks).map(resolveCityMeta);
+    const selectedCities = rawCities.slice(0, daysCount).map(resolveCityMeta);
 
     const nightsTotal = Math.max(0, daysCount - 1);
     const dayCityList = [];
@@ -177,10 +177,12 @@ window.PRESET_CATALOG_META = [
     if (daysCount === 1) {
       dayCityList.push({ city: selectedCities[0], isBlockStart: false, prevCity: null });
     } else {
-      const baseN = Math.floor(nightsTotal / selectedCities.length);
-      const remN = nightsTotal % selectedCities.length;
+      const overnight = selectedCities.slice(0, nightsTotal);
+      const baseN = Math.floor(nightsTotal / overnight.length);
+      const remN = nightsTotal % overnight.length;
+
       let cursorDay = 1;
-      selectedCities.forEach((city, idx) => {
+      overnight.forEach((city, idx) => {
         const n = baseN + (idx < remN ? 1 : 0);
         const prev = idx > 0 ? selectedCities[idx - 1] : null;
         const defH = typeof window.resolveDefaultHotelForLocation === "function"
@@ -206,7 +208,8 @@ window.PRESET_CATALOG_META = [
         cursorDay += n;
       });
       const lastCity = selectedCities[selectedCities.length - 1];
-      dayCityList.push({ city: lastCity, isBlockStart: false, prevCity: null });
+      const prevCity = overnight[overnight.length - 1];
+      dayCityList.push({ city: lastCity, isBlockStart: prevCity !== lastCity, prevCity });
     }
 
     const specs = [];
@@ -225,8 +228,8 @@ window.PRESET_CATALOG_META = [
         titleEn = `Arrive Japan → ${city.regEn} Check-In & Exploration`;
         titleJa = `到着 → ${city.regJa} チェックイン＆散策`;
       } else if (isLast) {
-        titleEn = `${city.regEn}: Final Morning → Airport Departure`;
-        titleJa = `${city.regJa}：最終ショッピング → 空港出発帰国`;
+        titleEn = (isTransfer ? entry.prevCity.regEn + " → " : "") + `${city.regEn}: Final Morning → Airport Departure`;
+        titleJa = (isTransfer ? entry.prevCity.regJa + " → " : "") + `${city.regJa}：最終ショッピング → 空港出発帰国`;
       } else if (isTransfer) {
         titleEn = `${entry.prevCity.regEn} → ${city.regEn} Transit & Sightseeing`;
         titleJa = `${entry.prevCity.regJa} → ${city.regJa} 移動＆観光`;
@@ -270,6 +273,7 @@ window.PRESET_CATALOG_META = [
         stay,
         travelBase,
         travelActualAdd: 0,
+        airfareJpy: (isFirst || isLast) ? Math.max(0, travelBase - totalAllLegs) : 0,
         fun,
         hotelEn: isLast ? "Departure Day" : ((cityDefH && cityDefH.nameEn) || city.hotelEn),
         hotelJa: isLast ? "帰国・出発日" : ((cityDefH && cityDefH.nameJa) || city.hotelJa),

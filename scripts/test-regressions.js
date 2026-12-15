@@ -1,0 +1,252 @@
+// Scenario tests share the exact script order used by the browser and exported HTML.
+const assert = require("node:assert/strict");
+const { createDomSandbox } = require("./lib/dom-sandbox");
+const create = initialStorage => createDomSandbox({ fakeTimers: true, initialStorage });
+const clone = value => JSON.parse(JSON.stringify(value));
+const load = (ctx, id) => ctx.loadTripPreset(id, { force: true, silent: true, skipUndo: true });
+const kyushu = "userpreset_kyushu_unique_feb2027_v2";
+
+function checkCatalog() {
+  const { ctx: c } = create();
+  const s = c.state;
+  const ids = [...c.PRESET_CATALOG_META, ...s.savedCustomPresets].map(p => p.id);
+  const total = () => c.computeBudgetSummary().finalGrandTotalGroup;
+  let sheets;
+  c.buildXlsxFromSheets = rows => { sheets = rows; return {}; };
+  for (const id of ids) {
+    load(c, id);
+    assert.equal(c.isActiveTripDirty(), false, id);
+    const p = c.buildSnapshotFromActiveState("Copy " + id, "旅 " + id);
+    const saved = c.validatePresetEnvelopeV3({ schema: c.PRESET_SCHEMA_ID, preset: clone(p) });
+    assert.ok(saved.ok);
+    s.savedCustomPresets.push(saved.preset);
+    load(c, p.id);
+    assert.equal(c.isActiveTripDirty(), false, "Reloaded " + id);
+    const original = JSON.stringify(saved.preset);
+    s.dataEn.days[0].legs.push("test");
+    assert.equal(JSON.stringify(saved.preset), original, "Mutable snapshot " + id);
+
+    const outcomes = new Set();
+    for (const lang of ["en", "ja"]) {
+      for (const mergeFirst of [true, false]) {
+        s.lang = lang;
+        load(c, id);
+        if (mergeFirst) c.syncLocalTransitToBudget();
+        c.syncRailFaresToBudget({ force: true });
+        const first = total();
+        c.syncLocalTransitToBudget();
+        c.syncRailFaresToBudget({ force: true });
+        outcomes.add(total());
+        assert.equal(total(), first, "Unstable sync " + id);
+        assert.equal(c.computeBudgetSummary().unmergedTransitGroup, 0);
+        c.buildExcelWorkbookPayload();
+        assert.equal(sheets[1].rows.at(-1)[13].v, 0, "Excel unmerged column " + id);
+        assert.equal(sheets[1].rows.length, s.dataEn.days.length + 2);
+      }
+    }
+    assert.equal(outcomes.size, 1, "Sync order or language affected " + id);
+    if (id === "tohoku22") assert.equal(total(), 718517);
+  }
+}
+
+function checkTransit() {
+  const { ctx: c, getEl } = create();
+  const s = c.state;
+  c.removeDayTransitLeg(12, 0);
+  assert.equal(s.dataEn.days[12].travelActualAdd, 0);
+  assert.equal(s.dataJa.days[12].totalAllLegs, 0);
+  assert.equal(s.dataJa.days[12].legs.length, 0);
+  c.updateDayField(12, "travelBase", 800);
+  c.updateDayField(12, "travelBase", 1700);
+  assert.equal(s.dataEn.days[12].totalAllLegs, 1700);
+  c.updateRailDayFare(12, "jr", 700.75);
+  assert.equal(s.dataJa.days[12].jrOnly, 701);
+
+  const fare = c.transitAmounts(s.dataEn.days[0], false);
+  assert.equal(fare.airfareJpy, 56059);
+  getEl("newLegInput_1").value = "Subway ¥330 plus taxi";
+  getEl("newLegKind_1").value = "nonJr";
+  getEl("newLegFare_1").value = "825";
+  c.addDayTransitLeg(0);
+  assert.equal(s.dataJa.days[0].travelBase, 56059 + 825);
+  c.removeDayTransitLeg(0, 1);
+  assert.equal(s.dataEn.days[0].travelBase, 56059);
+  assert.equal(s.dataJa.days[0].totalAllLegs, 0);
+  const subway = c.JR_PASS_CATALOG.find(p => p.id === "tokyosub3");
+  const mixed = { day: 1, region: "Tokyo", legs: ["Tokyo Metro ¥310", "Taxi ¥900"], jrOnly: 0, totalAllLegs: 1210 };
+  assert.equal(c.evaluateRailDay(mixed, subway, 1, 3, new Set(["Tokyo"])).youPay, 900);
+
+  load(c, kyushu);
+  s.selectedPassId = "kyushu7";
+  s.passStartDay = 1;
+  for (const lang of ["ja", "en"]) {
+    s.lang = lang;
+    assert.equal(c.computeRailPassMetrics().currentEval.totalWithPass, 75320);
+  }
+  assert.deepEqual(Array.from(c.findMatchingGazetteerStops("鹿児島"), g => g.nameEn), ["Kagoshima"]);
+  assert.deepEqual(Array.from(c.findMatchingGazetteerStops("東京都"), g => g.nameEn), ["Tokyo Central"]);
+  c.syncRailFaresToBudget({ force: true });
+  const price = s.syncedRailPassCost;
+  s.selectedPassId = "none";
+  c.reorderItineraryDay(5, 9);
+  assert.equal(s.syncedRailPassCost, price, "Pass preview silently applied");
+  assert.equal(s.dataEn.days[9].passCovered, false);
+  assert.equal(s.dataJa.days[9].passCovered, false);
+
+  const estimate = c.buildBlankTripPayload({ cities: ["Tokyo", "Hakone", "Kyoto", "Osaka"], daysCount: 6, costMode: "estimate" });
+  c.resetTransientViewState(s);
+  Object.assign(s, { dataEn: estimate.dataEn, dataJa: estimate.dataJa });
+  const before = c.computeBudgetSummary().finalGrandTotalGroup;
+  assert.equal(before, 263500);
+  c.syncRailFaresToBudget({ force: true });
+  assert.equal(c.computeBudgetSummary().finalGrandTotalGroup, before);
+}
+
+function checkSchedule() {
+  const { ctx: c, getEl } = create();
+  const s = c.state;
+  const stays = () => c.getDerivedHotelStays(c.curData());
+  c.updateStayBookingNote(stays()[0].stayKey, "BOOK-A");
+  s.lang = "ja";
+  assert.equal(stays()[0].bookingNote, "BOOK-A");
+  c.reorderItineraryDay(2, 1);
+  assert.equal(stays()[2].bookingNote, "BOOK-A");
+  c.updateStayBookingNote(stays()[2].stayKey, "BOOK-B");
+  c.reorderItineraryDay(1, 2);
+  assert.equal(stays()[0].bookingNote, "BOOK-A / BOOK-B");
+  s.lang = "en";
+  c.updateTripDates("2027-01-01", null);
+  assert.equal(stays()[0].bookingNote, "BOOK-A / BOOK-B");
+  c.updateStayBookingNote(stays()[0].stayKey, "");
+  assert.equal(Object.keys(s.dataJa.stayBookingRefs).length, 0);
+  c.updateDayField(0, "hotel", "Booked Hotel");
+  c.updateDayField(0, "stay", 13000);
+  c.updateDayRegionAndMap(0, "Kyoto");
+  assert.equal(s.dataEn.days[0].stay, 13000);
+  assert.equal(s.dataEn.days[0].hotel, "Booked Hotel");
+  c.undoLastChange();
+  assert.notEqual(s.dataEn.days[0].region, "Kyoto");
+  load(c, kyushu);
+  c.duplicateDay(0);
+  const slot = s.dataEn.days[1].timeSlots[0];
+  const pair = s.dataJa.days[1].timeSlots[0];
+  const original = pair.desc;
+  assert.notEqual(slot.id, s.dataEn.days[0].timeSlots[0].id);
+  assert.equal(slot.id, pair.id);
+  c.updateDayTimeSlotField(1, slot.id, "timeTo", "13:32");
+  assert.equal(pair.timeTo, "13:32");
+  Object.assign(getEl("pmDesc"), { value: slot.desc });
+  getEl("pmTimeTo").value = "13:48";
+  c.savePlanModalEdit(1, slot.id);
+  assert.equal(pair.desc, original);
+  assert.equal(pair.timeTo, "13:48");
+  const old = JSON.stringify(s.dataEn.days[0].timeSlots);
+  c.handleSlotDragStart(1, 0);
+  c.handleSlotDrop(0, 1);
+  assert.equal(JSON.stringify(s.dataEn.days[0].timeSlots), old);
+  for (const tab of ["gourmet", "access", "guides", "hotels"]) assert.ok(c._dirtyTabs.has(tab));
+}
+
+function checkCreationAndReset() {
+  const { ctx: c, getEl } = create();
+  const s = c.state;
+  const short = c.buildBlankTripPayload({ cities: ["Tokyo", "Kyoto", "Osaka"], daysCount: 3 });
+  assert.deepEqual(Array.from(short.dataEn.days, d => d.region), ["Tokyo", "Kyoto", "Osaka"]);
+  assert.equal(short.dataEn.days[2].stay, 0);
+  s.budgetTargetJpy = 350000;
+  s.taxFreeEnabled = true;
+  s.shoppingList = [{ name: "Old" }];
+  getEl("itinerarySearch").value = "stale";
+  load(c, "kyushu8");
+  assert.equal(getEl("itinerarySearch").value, "");
+  assert.equal(s.budgetTargetJpy, 0);
+  assert.equal(s.shoppingList.length, 0);
+  assert.equal(s.taxFreeEnabled, false);
+  for (const mode of ["blank", "estimate"]) {
+    c.openNewTripModal();
+    getEl("newTripDaysInput").value = "3";
+    getEl("newTripCostMode").value = mode;
+    getEl("newTripEmptySlots").checked = true;
+    c.submitNewBlankTrip();
+    c.updateDayField(0, "fun", 6300);
+    getEl("savePresetNameInput").value = "Saved " + mode;
+    const created = c.confirmSaveAsNewPreset();
+    load(c, created.id);
+    c.insertDayAfter(0);
+    c.appendDayFromMapStop("Osaka");
+    c.addItineraryDay();
+    for (const n of [1, 4, 5]) {
+      const day = s.dataEn.days[n];
+      assert.equal(day.timeSlots.length, 0);
+      assert.equal(day.fun === 0, mode === "blank");
+    }
+  }
+  const full = c.buildBlankTripPayload({ daysCount: 60 });
+  Object.assign(s, { dataEn: full.dataEn, dataJa: full.dataJa });
+  c.addItineraryDay();
+  c.insertDayAfter(2);
+  c.duplicateDay(1);
+  c.appendDayFromMapStop("Osaka");
+  assert.equal(s.dataEn.days.length, 60);
+  assert.equal(s.dataJa.days.length, 60);
+}
+
+function checkRecovery() {
+  const { ctx: c, getEl, dispatchWindowEvent, storage } = create();
+  const s = c.state;
+  load(c, kyushu);
+  c.togglePrepTask("check");
+  assert.ok(c.isActiveTripDirty());
+  assert.match(getEl("btnSaveCustomPreset").textContent, /●/);
+  c.loadTripPreset("tohoku22");
+  assert.equal(s.activePreset, kyushu);
+  c.closeConfirmModal();
+  load(c, kyushu);
+  s.customMapLocations = ["Hakone"];
+  c.saveState();
+  assert.ok(c.isActiveTripDirty());
+  c.debouncedUpdateCustomTitle("Immediately saved");
+  c.debouncedUpdateCustomSubtitle("Custom details");
+  let disk;
+  c.jpDesktopAPI = { saveState() {}, saveStateSync: data => { disk = clone(data); return { ok: true }; } };
+  c.saveState({ debounce: true });
+  dispatchWindowEvent("beforeunload");
+  assert.equal(disk.customTitleEn, "Immediately saved");
+  assert.equal(disk.customSubtitleEn, "Custom details");
+  c.loadStateSync({ ...disk, _rev: 1, customTitleEn: "Outdated" });
+  assert.equal(s.customTitleEn, "Immediately saved");
+  const copy = clone(s.savedCustomPresets);
+  copy.find(p => p.id === kyushu).customTitleEn = "Keep my changes";
+  for (const raw of [null, "{", '{"version":6,"dataEn":{},"dataJa":{}}']) {
+    const initial = [[c.PRESETS_STORAGE_KEY, JSON.stringify(copy)]];
+    if (raw) initial.push([c.STORAGE_KEY, raw]);
+    const warnings = [];
+    const recovered = createDomSandbox({
+      fakeTimers: true, initialStorage: initial,
+      console: { ...console, warn: (...args) => warnings.push(args) }
+    }).ctx.state;
+    assert.equal(warnings.length, raw === "{" ? 1 : 0);
+    assert.equal(recovered.savedCustomPresets.find(p => p.id === kyushu).customTitleEn, "Keep my changes");
+  }
+  assert.equal(c.validatePresetEnvelopeV3({ schema: c.PRESET_SCHEMA_ID, preset: { dataEn: { days: [] } } }).ok, false);
+  assert.equal(c.normalizeAppState({ ...s, dataJa: { days: [] } }, c.CURRENCY_META), null);
+  const count = s.savedCustomPresets.length;
+  const backup = { ...disk, activeTab: "budget", savedCustomPresets: [], customTitleEn: "Restore" };
+  assert.ok(c.applyImportedPresetText(JSON.stringify(backup)).confirmationRequired);
+  assert.equal(s.savedCustomPresets.length, count);
+  getEl("confirmModalOk").onclick();
+  assert.equal(s.customTitleEn, "Restore");
+  assert.equal(s.activeTab, "budget");
+  assert.equal(s.savedCustomPresets.length, 0);
+  c.undoLastChange();
+  assert.equal(s.savedCustomPresets.length, count);
+  assert.equal(JSON.parse(storage.get(c.PRESETS_STORAGE_KEY)).length, count);
+  assert.equal(s.customTitleEn, "Immediately saved");
+}
+
+checkCatalog();
+checkTransit();
+checkSchedule();
+checkCreationAndReset();
+checkRecovery();
+console.log("PLANNER_REGRESSIONS_PASSED");

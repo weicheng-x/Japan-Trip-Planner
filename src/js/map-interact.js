@@ -32,7 +32,7 @@
     state.focusedPrefId = null;
     state.manualMapZoom = null;
     state.mapScopeMode = "schedule";
-    window.saveState({ skipRevBump: true, debounce: true });
+    window.saveState({ debounce: true });
     if (typeof window.renderOverviewMapOnly === "function") window.renderOverviewMapOnly();
     else window.renderActiveViews();
   };
@@ -59,6 +59,7 @@
 
     if (typeof window.appendDayFromMapStop === "function") {
       const addedInfo = window.appendDayFromMapStop(val);
+      if (!addedInfo) return;
       state.mapScopeMode = "schedule";
       state.customMapLocations = [];
       state.manualMapZoom = null;

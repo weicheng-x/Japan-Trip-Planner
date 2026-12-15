@@ -98,6 +98,7 @@
     window._liveMapViewBox = null;
     state.mapPopupDismissed = false;
     const added = window.appendDayFromMapStop(label);
+    if (!added) return;
     state.mapScopeMode = "schedule";
     state.customMapLocations = [];
     state.manualMapZoom = null;

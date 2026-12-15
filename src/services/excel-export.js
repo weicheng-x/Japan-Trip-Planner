@@ -87,7 +87,7 @@
       const fun = Number(dayObj.fun) || 0;
       const tot = stay + travel + fun;
       const jr = Number(dayObj.jrOnly) || 0;
-      const add = Number(dayObj.travelActualAdd) || 0;
+      const add = state.syncedLocalTransit ? 0 : Number(dayObj.travelActualAdd) || 0;
       sStay += stay; sTravel += travel; sFun += fun; sJr += jr; sUnbooked += add;
       schedRows.push([
         intCell(dayObj.day),

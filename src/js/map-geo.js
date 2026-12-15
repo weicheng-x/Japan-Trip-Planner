@@ -38,6 +38,24 @@
       return hitPrep.slice();
     }
 
+    // Prefer the longest overlapping place name (鹿児島 contains 児島, 東京都 contains 京都).
+    const cjkKeys = [];
+    if (prep.hasNonAscii) {
+      const text = prep.rawLower.replace(/東京都/g, "東京");
+      for (const entry of window.JAPAN_GAZETTEER || []) {
+        for (const key of getGazMatcher(entry)?.cjkKeys || []) {
+          if (key && text.includes(key)) cjkKeys.push(key);
+        }
+      }
+      cjkKeys.sort((a, b) => b.length - a.length);
+    }
+    const accepted = new Set();
+    let remainder = prep.rawLower.replace(/東京都/g, "東京");
+    for (const key of cjkKeys) {
+      if (!remainder.includes(key)) continue;
+      accepted.add(key);
+      remainder = remainder.split(key).join(" ");
+    }
     const matches = [];
     (window.JAPAN_GAZETTEER || []).forEach(g => {
       if (g.id === prep.rawLower) {
@@ -46,7 +64,7 @@
       }
       const matcher = getGazMatcher(g);
       if (matcher) {
-        const hitCjk = prep.hasNonAscii && matcher.cjkKeys.some(k => prep.rawLower.includes(k));
+        const hitCjk = prep.hasNonAscii && matcher.cjkKeys.some(k => accepted.has(k));
         const hitAscii = !hitCjk && prep.hasAscii && matcher.asciiRx && matcher.asciiRx.test(prep.normText);
         if (hitCjk || hitAscii) matches.push(g);
       } else if (g.keys.some(k => window.gazetteerKeyMatches(prep, k))) {

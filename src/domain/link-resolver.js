@@ -94,6 +94,12 @@
 
   function findHotelMatch(slot, day, hotels) {
     if (!Array.isArray(hotels) || hotels.length === 0) return null;
+    if (slot.manualHotel) {
+      const idx = Number(slot.linkId);
+      if (hotels[idx]?.hotelKey === slot.manualHotel) return { item: hotels[idx], idx };
+      const match = hotels.findIndex(h => h.hotelKey === slot.manualHotel);
+      if (match >= 0) return { item: hotels[match], idx: match };
+    }
     const dayNum = Number(day && day.day) || 0;
     if (dayNum > 0) {
       const byDay = hotels.findIndex(h => Array.isArray(h.dayNums) && h.dayNums.includes(dayNum));
@@ -304,7 +310,7 @@
       for (let j = 0; j < slots.length; j++) {
         const s = slots[j];
         if (!s) continue;
-        sig += `\x02${s.id || ""}:${s.category || ""}:${s.linkType || ""}:${s.linkId || ""}:${s.placeName || ""}:${s.locTo || ""}:${s.desc || ""}`;
+        sig += `\x02${s.id || ""}:${s.category || ""}:${s.linkType || ""}:${s.linkId || ""}:${s.manualHotel || ""}:${s.placeName || ""}:${s.locTo || ""}:${s.desc || ""}`;
       }
     }
     return sig;

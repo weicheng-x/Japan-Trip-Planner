@@ -1,5 +1,5 @@
 // Builds a fast single-bundle GitHub Pages artifact in dist-pages/ (zero external dependencies)
-// Cuts 52 separate CSS/JS HTTP requests down to 2 content-hashed cacheable assets while keeping src/ zero-bundler.
+// Cuts separate CSS/JS HTTP requests down to 2 content-hashed cacheable assets while keeping src/ zero-bundler.
 const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
@@ -14,18 +14,8 @@ function shortHash(content) {
   return crypto.createHash("sha256").update(content, "utf8").digest("hex").slice(0, 8);
 }
 
-function cleanStaleBundles(dir) {
-  if (!fs.existsSync(dir)) return;
-  for (const name of fs.readdirSync(dir)) {
-    if (/^app\.bundle(?:\.[a-f0-9]+)?\.(?:js|css)$/i.test(name)) {
-      fs.rmSync(path.join(dir, name), { force: true });
-    }
-  }
-}
-
 fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outAssetsDir, { recursive: true });
-cleanStaleBundles(outAssetsDir);
 
 let html = fs.readFileSync(path.join(srcDir, "index.html"), "utf8");
 
