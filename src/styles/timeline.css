@@ -606,15 +606,15 @@ body.dark-mode .tl-today-badge { color: #FDE68A; }
   width: 100%;
   padding: 11px 16px;
   border-radius: 999px;
-  background: var(--accent);
-  color: #FFF !important;
+  background: var(--primary);
+  color: var(--primary-text) !important;
   font-size: 13.5px;
   font-weight: 800;
   text-decoration: none;
   border: none;
   cursor: pointer;
 }
-.plan-cta-primary:hover { background: var(--accent-dark); }
+.plan-cta-primary:hover { filter: brightness(1.08); }
 .plan-cta-secondary {
   display: flex;
   align-items: center;
@@ -647,28 +647,6 @@ body.dark-mode .tl-today-badge { color: #FDE68A; }
   display: grid;
   gap: 9px;
 }
-
-/* Reverse Day Jump Chips (Tabs 3, 6, 7, 8) */
-.rev-day-chips {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  align-items: center;
-}
-.rev-day-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 2px 7px;
-  border-radius: 999px;
-  font-size: 10.5px;
-  font-weight: 800;
-  background: var(--indigo-soft);
-  color: var(--indigo);
-  border: 1px solid transparent;
-  cursor: pointer;
-}
-.rev-day-chip:hover { border-color: var(--indigo); }
 
 /* Cross-Tab Highlight Flash */
 @keyframes crossTabPulse {
@@ -721,118 +699,4 @@ body.dark-mode .hourly-overlap-badge {
   background: rgba(245, 158, 11, 0.18);
   color: #FCD34D;
   border-color: rgba(245, 158, 11, 0.45);
-}
-
-/* Tab 3 Live Chronological Hotel Timeline */
-.hotel-flow-banner {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  padding: 10px 14px;
-  margin-bottom: 16px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--ink-muted);
-}
-.hotel-tl-rail {
-  gap: 14px;
-}
-.hotel-tl-node {
-  border-color: var(--indigo);
-}
-.hotel-tl-node.luxury {
-  border-color: var(--gold);
-}
-.hotel-tl-card {
-  padding: 16px 18px;
-}
-.hotel-tl-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 4px;
-}
-.hotel-tl-dates {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--ink-muted);
-  font-variant-numeric: tabular-nums;
-}
-.hotel-tl-name {
-  font-size: 16.5px;
-  font-weight: 800;
-  color: var(--ink);
-  margin: 2px 0 8px;
-}
-.hotel-return-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 10.5px;
-  font-weight: 800;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--gold-soft);
-  color: #92400E;
-  border: 1px solid rgba(217, 119, 6, 0.35);
-}
-body.dark-mode .hotel-return-pill {
-  color: #FDE68A;
-}
-.hotel-meta-box {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  padding: 9px 11px;
-  font-size: 12px;
-  margin-bottom: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.hotel-meta-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.hotel-meta-divider {
-  padding-top: 6px;
-  border-top: 1px dashed var(--border);
-}
-.hotel-meta-lbl {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--ink-muted);
-  white-space: nowrap;
-}
-.hotel-meta-input {
-  font-size: 11.5px !important;
-  padding: 2px 6px !important;
-  border: 1px solid var(--border) !important;
-  background: var(--surface) !important;
-}
-.hotel-tl-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-top: 9px;
-  border-top: 1px solid var(--border);
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-@media (max-width: 720px) {
-  .tl-rail { padding-left: 24px; }
-  .tl-rail::before { left: 9px; }
-  .tl-node-circle { left: -21px; }
-  .tl-node-transit { left: -26px; }
-  .hourly-row { grid-template-columns: 56px 16px 1fr; gap: 4px; }
-  .hourly-time-start { font-size: 12px; }
 }

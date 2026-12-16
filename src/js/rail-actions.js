@@ -86,7 +86,7 @@
     window.pushUndoSnapshot("Apply pass dates");
     const m = window.computeRailPassMetrics();
     const s = m.currentEval.startDay;
-    const e = m.currentEval.endDay;
+    const e = Math.min(m.currentEval.endDay, state.dataEn.days.length);
     const hasPass = m.passObj.days > 0;
     window.refreshPassCoverage(m);
     window.saveState();

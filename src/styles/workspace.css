@@ -45,12 +45,12 @@ body[data-season=winter] :is(.hero-scene-img,.day-scene>img) {object-position:50
 .cost-panel dd {font-weight:600}
 .cost-panel .fare-note {padding-top:13px;margin-top:14px;border-top:1px solid var(--border);font-size:13px}
 .stay-preview strong {display:block;margin:14px 0 5px;font-weight:600}
-.budget-tools,.stay-tools,.night-prices,.stay-quote {flex-wrap:wrap;gap:9px;margin:15px 0}
+.night-prices,.stay-quote {flex-wrap:wrap;gap:9px;margin:15px 0}
 .stay-editor summary {font-size:14px;font-weight:600;color:var(--indigo);padding:8px 0}
 .stay-quote label {font-size:14px}
 .stay-quote input {width:124px;margin-left:6px}
 .stay-quote p {width:100%;color:var(--ink-muted);font-size:13px}
-body .hotel-card,body .gourmet-card,body .day-card,body .budget-hero-card,body .budget-chart-card {box-shadow:none;border-color:var(--border);border-radius:12px}
+body .day-card {box-shadow:none;border-color:var(--border);border-radius:12px}
 body .data-table-wrap {overscroll-behavior-inline:contain;max-width:100%;overflow:auto}
 body .data-table :is(td,th) {padding:12px;font-size:13px}
 body .data-table th {font-weight:650;letter-spacing:0;text-transform:none}
@@ -59,26 +59,6 @@ body .data-table tbody tr:hover {background:var(--surface-alt)}
 body .pill-group {row-gap:6px}
 body .filter-bar {position:static;box-shadow:none}
 body .day-jump-strip {position:static}
-#tab-budget .budget-hero-card {border-top:1px solid var(--border)}
-#budgetHeroDashboard .budget-hero-val {font-size:clamp(18px,1.6vw,25px);overflow-wrap:anywhere}
-#passSimLabel {display:flex;gap:9px;flex-wrap:wrap;align-items:center;max-width:100%}
-#passSimLabel select,#passStartSelect {min-width:0!important;max-width:100%;margin-left:0!important}
-#tab-rail .section-card>div>div>div {min-width:0;max-width:100%}
-#railStrategyCards {margin:18px 0 22px;border-block:1px solid var(--border)}
-.pass-row {display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto 124px 88px;gap:18px;padding:16px 6px;font-size:15px}
-.pass-row+.pass-row,#railStrategyCards details {border-top:1px solid var(--border)}
-#railStrategyCards summary {color:var(--indigo);font-size:14px;padding:12px 6px}
-.pass-row small {display:block;color:var(--ink-muted);font-size:13px;margin-top:4px}
-.pass-total,.pass-diff {text-align:right;white-space:nowrap}
-.pass-total {font-size:18px}
-.pass-diff,.pass-selected {color:var(--ink-muted);font-size:14px}
-.pass-selected {text-align:center;font-weight:600}
-.pass-diff.saving {color:var(--forest);font-weight:600}
-#passSimSummary {color:var(--ink-muted)!important;font-weight:400!important}
-#tab-rail table {min-width:1080px}
-#tab-rail .data-table td:nth-child(3) {min-width:160px}
-#tab-rail .data-table td:nth-child(4) {min-width:145px}
-#tab-rail .data-table th {white-space:nowrap}
 .start-options {display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px 0 12px}
 .start-options strong {margin-right:auto}
 #newTripModalBackdrop .modal-card {max-width:680px}
@@ -92,38 +72,19 @@ body .day-jump-strip {position:static}
 #wizardExtras[open] summary {margin-bottom:14px}
 #newTripModalBackdrop .search-input {max-width:100%;height:40px}
 @media(max-width:720px) {
-  .pass-row {grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:14px 0}
-  .pass-total {font-size:16px}
-  .pass-diff {text-align:left}
   .start-options strong {width:100%}
 }
 body .tab-pane :is(h2,h3,td,.btn,.lead) {overflow-wrap:anywhere}
 body .tab-pane>div {min-width:0}
 
-#tab-rail td:first-child button {white-space:nowrap;padding:6px 9px}
-#budgetTable {min-width:1150px}
-#budgetTable td:nth-child(4),#budgetTable td:nth-child(5) {min-width:154px}
-#budgetTable .budget-day-link-btn {white-space:nowrap}
 
-.entry-form {margin-bottom:17px}
-.entry-form summary {display:list-item;width:fit-content;color:var(--indigo);font-size:14px;font-weight:600;padding:6px 0;cursor:pointer}
-.entry-form[open] summary {margin-bottom:8px}
 .view-day .day-order {display:none}
 #tab-itinerary>.filter-bar {border:none;background:none;padding:0;margin-bottom:6px}
 #itinerarySearch {flex:1;min-width:152px}
 #regionFilters .btn {font-size:13px!important}
 #tab-itinerary .tl-header-bar {background:none;border:none;padding:10px 0;box-shadow:none}
 #tab-itinerary .tl-header-title {font-family:inherit;font-size:21px;font-weight:600}
-.gourmet-grid .food-title {font-size:18px}
-#tab-gourmet .tabelog-badge {background:var(--surface-alt);border-color:var(--border);color:var(--ink)}
-#tab-gourmet .food-card {border-radius:12px;box-shadow:none}
-#tab-gourmet .food-card .bar-track {display:none}
-#tab-gourmet .transit-badge {background:none;border:none;padding:0}
-#tab-gourmet .food-card p {font-size:14px}
-#tab-gourmet .gourmet-grid {grid-template-columns:repeat(auto-fit,minmax(min(335px,100%),1fr))}
 @media(max-width:620px) {
-  .entry-form .search-input,#shoppingFormBar input {min-width:0!important;flex:1 1 100%!important}
-  #shoppingFormBar input[type=number] {flex:1 1 33%!important}
   .day-scene h2 {font-size:23px;line-height:1.12}
   .day-scene {min-height:158px;padding-top:58px}
 }

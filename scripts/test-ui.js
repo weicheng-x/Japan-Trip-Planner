@@ -6,6 +6,95 @@ const assert = require("node:assert/strict");
 const temp = fs.mkdtempSync(path.join(app.getPath("temp"), "jp-trip-ui-"));
 app.setPath("userData", temp);
 
+async function checkTools() {
+  const el = id => document.getElementById(id);
+  const one = selector => document.querySelector(selector);
+  const change = (node, value, type="change") => {
+    node.value = value;
+    node.dispatchEvent(new Event(type, {bubbles:true}));
+  };
+  const check = (flag, msg) => { if (!flag) throw Error(msg); };
+  const switchTrip = id => loadTripPreset(id, {skipUndo:true, force:true});
+  const total = () => computeBudgetSummary().finalGrandTotalGroup;
+  const go = tab => switchTab(tab,null,{skipScroll:true});
+  switchTrip("userpreset_feb2027_16d");
+  go("budget");
+  const start = total();
+  openTripSettings();
+  const end = el("tripEndDate");
+  const originalEnd = state.endDate;
+  end.focus();
+  change(end,"");
+  check(end.value === originalEnd && state.endDate === originalEnd,"End date disappeared on clear");
+  closeAllModals();
+  check(!one(".kpi-strip, #kpiPassSavingsJpy") && !el("tab-budget").textContent.includes("Trip totals & pass"),"Old pass comparison returned");
+  check(el("amount-2-1").textContent === fmtJpy(dayEstimate(curData().days[1],computeBudgetSummary()).travel),"Missing local fares");
+  one("#tab-budget .regional").open = true;
+  go("rail");
+  const pass = one('#railStrategyCards [data-pass-id]:not([data-pass-id="none"])');
+  pass.click();
+  check(total() === start && state.selectedPassId === pass.dataset.passId,"Preview modified trip costs");
+  one("#passStartSelect button").click();
+  change(el("passPrice"),"17890");
+  check(total() === start && state.customPassPrice===17890,"Preview leaked into budget");
+  syncRailFaresToBudget({force:true});
+  go("budget");
+  check(computeBudgetSummary().railPassGroup>0 && el("budgetRailPassJpy"),"Missing applied pass");
+  one("#tab-budget .regional").open = true;
+  switchTrip("goldenRoute");
+  go("budget");
+  check(!state.syncedPass && !state.syncedRailPassCost && !state.syncedRailPassNameEn && state.customPassPrice == null && !el("budgetRailPassJpy"),"Pass leaked across presets");
+  check(!one("#tab-budget .regional").open && el("budgetFinalGrandTotalJpy").textContent === fmtJpy(total()),"Old budget disclosure or ledger");
+  switchTrip("userpreset_feb2027_16d");
+  check(start === total(),"Trip price changed after revisiting");
+  go("hotels");
+  const stay = getDerivedHotelStays(curData())[1];
+  jumpToLinkedEntity("hotels",{entityId:stay.stayIndex});
+  check(one("#hotelGrid .tool-inner h2").textContent === stay.name,"Stay selection not linked");
+  one("#hotelGrid .stay-editor").open=true;
+  change(one("[data-change-action=stay-booking]"),"F-1");
+  check(getDerivedHotelStays(curData())[1].bookingNote === "F-1","Booking not mirrored");
+  go("gourmet");
+  const count = curData().food.length;
+  change(el("gourmetQuery"),"zzzz-no-match","input");
+  check(!one("#gourmetGrid .resource-row"),"Search left stale results");
+  switchTrip("goldenRoute");
+  check(!el("gourmetQuery").value && one(".resource-row"),"Search leaked across trips");
+  switchTrip("userpreset_feb2027_16d");
+  go("gourmet");
+  check(curData().food.length===count,"Filter damaged catalogue");
+  one("[data-action=toggle-food-tried]").click();
+  check(curData().food.some(f=>f.tried),"Mark tried");
+  for (const [tab,prefix] of [["access","Access"],["guides","Guide"]]) {
+    go(tab);
+    const field = tab==="guides"?"Location":"Place";
+    el("new"+prefix+field).value="Test resource";
+    el("new"+prefix+"Url").value="https://example.org/guide";
+    one("#tab-"+tab+" .tool-form button").click();
+    check(one("#tab-"+tab+" .tool-inner h2").textContent==="Test resource","Resource selection "+tab);
+    one("#tab-"+tab+" .tool-inner [data-action^=delete]").click();
+    check(!curData()[tab].some(x=>x.url==="https://example.org/guide"),"Delete "+tab);
+  }
+  go("shopping");
+  el("newShopName").value="Tea";
+  el("newShopQty").value="2";
+  el("newShopPrice").value="5500";
+  el("btnAddShoppingItem").click();
+  check(total()===start+11000,"Shopping not added");
+  one("#shoppingView input[data-field=bought]").click();
+  check(state.shoppingList[0].bought && total()===start+11000,"Bought double counted");
+  el("chkTaxFreeToggle").click();
+  check(total()===start+10000,"Tax estimate mismatch");
+  go("budget");
+  check(el("budgetFinalGrandTotalJpy").textContent===fmtJpy(total()),"Budget stale after shopping");
+  go("itinerary");
+  setScheduleViewMode("compact");
+  const food = one('#itineraryList input[onchange*="fun"]');
+  change(food, "-100");
+  check(food.value === "0" && curData().days[0].fun === 0, "Compact editor retained a negative value");
+  return "PASS";
+}
+
 async function exercisePlanner() {
   const byId = id => document.getElementById(id);
   const expect = (ok, message) => { if (!ok) throw Error(message); };
@@ -19,7 +108,7 @@ async function exercisePlanner() {
     const original = window[fn];
     window[fn] = (...args) => { events[tab]++; return original(...args); };
   }
-  expect(window.APP_VERSION === "4.0.0", "Unexpected version");
+  expect(window.APP_VERSION === "4.1.0", "Unexpected version");
   expect(state.darkMode && document.body.classList.contains("dark-mode"), "Fresh install must start in dark mode");
   click("openSettings");
   expect(byId("tripSettingsBackdrop").classList.contains("open"), "Trip settings");
@@ -47,8 +136,10 @@ async function exercisePlanner() {
   const cell = byId("budgetTableBody").querySelector("input[type=number]");
   const before = byId("budgetHeroDashboard").textContent;
   const oldLead = byId("budgetAnalyticsLead").textContent;
+  const dateButton=document.querySelector("#dateIndex button");
   cell.focus();
   input(cell, "98765");
+  expect(document.querySelector("#dateIndex button")===dateButton,"Ledger edit rebuilt the day picker");
   expect(document.activeElement === cell && cell.isConnected, "Lost active ledger cell");
   expect(before !== byId("budgetHeroDashboard").textContent && oldLead !== byId("budgetAnalyticsLead").textContent, "Stale analytics");
   expect(byId("budgetFinalGrandTotalJpy").textContent === fmtJpy(computeBudgetSummary().finalGrandTotalGroup), "Stale footer");
@@ -182,6 +273,7 @@ app.whenReady().then(async () => {
     fs.writeFileSync(name, shot.toPNG());
     console.log(name);
   }
+  assert.equal(await run("(" + checkTools.toString() + ")()"), "PASS");
   assert.deepEqual(errors, []);
   console.log("UI_TESTS_PASSED", JSON.stringify(result));
   app.exit(0);

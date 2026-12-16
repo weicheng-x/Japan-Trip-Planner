@@ -89,6 +89,26 @@
     return true;
   }
 
+  // Regional passes can exclude a specific line even when both stations are in scope.
+  // For mixed days only use itemized, reconciled JR fares. Unknown splits get no credit.
+  const tokaido = /t[oō]kaid[oō][\s-]*shinkansen|東海道新幹線/i;
+  function excludedJrFare(d, pass, jr) {
+    if (!jr || !pass?.excludeTokaidoShinkansen) return 0;
+    const labels = d.legs || [];
+    const excluded = labels.map((text,i) => tokaido.test(text + " " + (d.transitLegs?.[i]?.operator || "")));
+    if (!excluded.some(Boolean)) return tokaido.test(d.routeJp + " " + d.routeEn) ? jr : 0;
+    const records = window.transitLegRecords(d);
+    let known = 0, uncovered = 0;
+    for (const [i,leg] of records.entries()) {
+      if (leg.kind === "jr") known += leg.fare;
+      if (excluded[i]) {
+        if (!leg.fare || leg.kind !== "jr") return jr;
+        uncovered += leg.fare;
+      }
+    }
+    return known === jr ? uncovered : jr;
+  }
+
   /**
    * Evaluates a single trip day against a rail pass window and regional scope.
    * @param {Object} d
@@ -105,7 +125,8 @@
     const nonJr = Math.max(0, all - jr);
     const inWindow = passDays > 0 && d.day >= startDay && d.day <= endDay;
     const dayRegs = precomputedRegs || getDayRegions(d, deps);
-    const scopeOk = inWindow && dayMatchesPassScope(d, dayRegs, passObj);
+    const excludedJr = inWindow ? excludedJrFare(d,passObj,jr) : 0;
+    const scopeOk = inWindow && (!jr || excludedJr < jr) && dayMatchesPassScope(d, dayRegs, passObj);
 
     let coveredJr = 0;
     let coveredNonJr = 0;
@@ -117,11 +138,11 @@
         outOfPocketNonJr = nonJr - coveredNonJr;
       }
     } else if (scopeOk) {
-      coveredJr = jr;
-      outOfPocketJr = 0;
+      coveredJr = jr - excludedJr;
+      outOfPocketJr = excludedJr;
     }
     const youPay = outOfPocketJr + outOfPocketNonJr;
-    return { jr, nonJr, all, inWindow, scopeOk, coveredJr, coveredNonJr, outOfPocketJr, outOfPocketNonJr, youPay };
+    return { jr, nonJr, all, inWindow, scopeOk, excludedJr, coveredJr, coveredNonJr, outOfPocketJr, outOfPocketNonJr, youPay };
   };
 
   function buildPrecomputedDays(daysList, deps) {
@@ -143,20 +164,18 @@
     return { dayInfos, tripRegs, jrSum, nonJrSum, allSum };
   }
 
-  function computePassScopeFlags(dayInfos, passObj) {
-    return dayInfos.map(info => dayMatchesPassScope(info.d, info.regs, passObj));
+  // Ranking, best dates, the coverage table and synchronization must agree per day.
+  function dailyCoverage(pre, passObj) {
+    return pre.dayInfos.map(({d, regs}) => {
+      const ev = window.evaluateRailDay(d, passObj, 1, Infinity, regs);
+      return ev.coveredJr + ev.coveredNonJr;
+    });
   }
 
-  function isPassEligibleForTrip(passObj, pre, scopeFlags) {
-    if (!passObj || passObj.id === "none") return true;
-    if (Array.isArray(passObj.requiresRegions) && passObj.requiresRegions.length > 0) {
-      if (!passObj.requiresRegions.some(r => pre.tripRegs.has(r))) return false;
-    }
-    if (passObj.nonJr) {
-      return pre.dayInfos.some((info, i) => info.nonJr > 0 && scopeFlags[i]);
-    }
-    if (pre.jrSum <= 0) return false;
-    return pre.dayInfos.some((info, i) => info.jr > 0 && scopeFlags[i]);
+  function isPassEligibleForTrip(passObj, pre, covered) {
+    const required = passObj.requiresRegions;
+    if (required?.length && !required.some(r => pre.tripRegs.has(r))) return false;
+    return covered.some(fare => fare > 0);
   }
 
   function evaluatePassFromDailyCovered(pre, passObj, passPrice, startDay, dailyCovered) {
@@ -188,14 +207,7 @@
     };
   }
 
-  function findBestStartDayForPass(pre, passObj, passPrice, scopeFlags) {
-    const dailyCovered = pre.dayInfos.map((info, i) => {
-      if (!scopeFlags[i]) return 0;
-      if (passObj && passObj.nonJr) {
-        return info.nonJr > 0 ? window.coveredLocalFare(info.d, passObj, info.nonJr) : 0;
-      }
-      return info.jr;
-    });
+  function findBestStartDayForPass(pre, passObj, passPrice, dailyCovered) {
     if (!passObj || !passObj.days || pre.dayInfos.length === 0) {
       return evaluatePassFromDailyCovered(pre, passObj || { days: 0, price: 0 }, 0, 1, dailyCovered);
     }
@@ -249,25 +261,18 @@
     const maxDay = Math.max(1, daysList.length);
     const startDay = Math.max(1, Math.min(maxDay, parseInt(p.passStartDay, 10) || 1));
 
-    const curFlags = computePassScopeFlags(pre.dayInfos, passObj);
-    const curDailyCovered = pre.dayInfos.map((info, i) => {
-      if (!curFlags[i]) return 0;
-      if (passObj && passObj.nonJr) {
-        return info.nonJr > 0 ? window.coveredLocalFare(info.d, passObj, info.nonJr) : 0;
-      }
-      return info.jr;
-    });
+    const curDailyCovered = dailyCoverage(pre,passObj);
     const currentEval = evaluatePassFromDailyCovered(pre, passObj, passPrice, startDay, curDailyCovered);
     const noPassEval = evaluatePassFromDailyCovered(pre, catalog[0], 0, 1, pre.dayInfos.map(() => 0));
 
     const alternatives = [];
-    const bestWindow = passObj.days ? findBestStartDayForPass(pre, passObj, passPrice, curFlags) : null;
+    const bestWindow = passObj.days ? findBestStartDayForPass(pre, passObj, passPrice, curDailyCovered) : null;
     let bestAlt = null;
     catalog.forEach(cand => {
       if (cand.id === "none" || cand.id === passObj.id) return;
-      const flags = computePassScopeFlags(pre.dayInfos, cand);
-      if (!isPassEligibleForTrip(cand, pre, flags)) return;
-      const ev = findBestStartDayForPass(pre, cand, cand.price, flags);
+      const covered = dailyCoverage(pre, cand);
+      if (!isPassEligibleForTrip(cand, pre, covered)) return;
+      const ev = findBestStartDayForPass(pre, cand, cand.price, covered);
       alternatives.push({ pass: cand, eval: ev });
       if (!bestAlt || ev.netSavings > bestAlt.eval.netSavings) {
         bestAlt = { pass: cand, eval: ev };

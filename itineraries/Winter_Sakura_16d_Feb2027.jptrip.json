@@ -1,9 +1,9 @@
 {
   "schema": "jp-trip-planner-preset-v3",
-  "exportedAt": "2026-12-16T00:13:08.532Z",
-  "appVersion": "4.0.0",
+  "exportedAt": "2026-12-16T04:31:38.015Z",
+  "appVersion": "4.1.0",
   "preset": {
-    "id": "userpreset_1797379988531_1",
+    "id": "userpreset_1797395498014_1",
     "labelEn": "[Winter] Tokyo, Kawazu Sakura, Fujikawa SA, Kyoto, Kanazawa, Takayama & Kusatsu (16 days)",
     "labelJa": "[冬] 東京・河津桜・富士川SA・京都・金沢・飛騨高山＆草津温泉 (16日間)",
     "cleanBlank": null,
@@ -65,9 +65,8 @@
               "locTo": "Shinjuku",
               "category": "travel",
               "desc": "Airport train/monorail transfer to JR Shinjuku Station (Suica/PASMO)",
-              "placeName": "Tokyo Metro & Toei Subway Route Map PDF (24/48/72h Pass)",
-              "linkType": "access",
-              "linkId": "acc_cat_1"
+              "placeName": "Shinjuku",
+              "linkType": "rail"
             },
             {
               "id": "f1_2",
@@ -89,9 +88,7 @@
               "locTo": "Omoide Yokocho",
               "category": "meal",
               "desc": "Evening view at Tokyo Metropolitan Gov't Bldg South Deck & yakitori dinner",
-              "placeName": "Rokurinsha / Ramen Hayashi / Chukasoba Tomita (KITTE)",
-              "linkType": "food",
-              "linkId": "1"
+              "placeName": "Omoide Yokocho"
             }
           ]
         },
@@ -138,9 +135,7 @@
               "locTo": "Oishi Park",
               "category": "sightseeing",
               "desc": "Red Line Bus to Oishi Park northern shore & Mt. Fuji Panoramic Ropeway",
-              "placeName": "Hakone Navi Official Sightseeing & Fuji Visibility Guide",
-              "linkType": "guide",
-              "linkId": "gd_cat_2"
+              "placeName": "Oishi Park"
             },
             {
               "id": "f2_3",
@@ -195,9 +190,7 @@
               "locTo": "Asakusa",
               "category": "sightseeing",
               "desc": "Asakusa Senso-ji Kaminarimon, Nakamise Street & early Sumida riverside blooms",
-              "placeName": "Atami Tourism Association (Early Atami-zakura & Sea Fireworks)",
-              "linkType": "guide",
-              "linkId": "gd_cat_4"
+              "placeName": "Asakusa"
             },
             {
               "id": "f3_2",
@@ -207,9 +200,7 @@
               "locTo": "Ueno Park",
               "category": "meal",
               "desc": "Asakusa Unagi lunch (★3.72), then Ueno Toshogu plum trees & kanzakura",
-              "placeName": "Rokurinsha / Ramen Hayashi / Chukasoba Tomita (KITTE)",
-              "linkType": "food",
-              "linkId": "1"
+              "placeName": "Ueno Park"
             },
             {
               "id": "f3_3",
@@ -219,9 +210,7 @@
               "locTo": "Shibuya Sky",
               "category": "sightseeing",
               "desc": "Sunset panorama from Shibuya Sky 46F rooftop over Tokyo & Mt. Fuji twilight",
-              "placeName": "GO TOKYO Official Tokyo Tourism Portal (Real-time Seasonal Events)",
-              "linkType": "guide",
-              "linkId": "gd_cat_1"
+              "placeName": "Shibuya Sky"
             }
           ]
         },
@@ -255,9 +244,8 @@
               "locTo": "Atami",
               "category": "travel",
               "desc": "Drop bags at Atami coin lockers after morning Tokaido train; bus to Atami Baien",
-              "placeName": "Tokaido Shinkansen Kodama (Tokyo 45m) & Atami Yu-Yu Loop Bus",
-              "linkType": "access",
-              "linkId": "acc_cat_5"
+              "placeName": "Atami",
+              "linkType": "rail"
             },
             {
               "id": "f4_2",
@@ -267,9 +255,7 @@
               "locTo": "Atami Ginza",
               "category": "meal",
               "desc": "Atami Plum Garden late-Feb blooms & seafood bowl lunch at Atami Ginza Osakana Shokudo (★3.50)",
-              "placeName": "Atami Purin 1st Shop / Tokuichi / Osaikana Shokudo",
-              "linkType": "food",
-              "linkId": "8"
+              "placeName": "Atami Ginza"
             },
             {
               "id": "f4_3",
@@ -279,9 +265,7 @@
               "locTo": "Kawazu River",
               "category": "sightseeing",
               "desc": "JR Odoriko/Izukyu down to Kawazu Cherry Blossom Festival (4km vibrant pink river tunnel)",
-              "placeName": "Izu Peninsula Official Guide (Kawazu Cherry Blossoms, Shuzenji & Jogasaki)",
-              "linkType": "guide",
-              "linkId": "gd_cat_5"
+              "placeName": "Kawazu River"
             },
             {
               "id": "f4_4",
@@ -329,9 +313,7 @@
               "locTo": "EXPASA Fujikawa SA",
               "category": "sightseeing",
               "desc": "JR train to Fujikawa + 5-min uphill taxi for crisp 07:30 AM coffee & Mt. Fuji view at Starbucks terrace (local bus/25-min downhill walk back)",
-              "placeName": "Hakone Navi Official Sightseeing & Fuji Visibility Guide",
-              "linkType": "guide",
-              "linkId": "gd_cat_2"
+              "placeName": "EXPASA Fujikawa SA"
             },
             {
               "id": "f5_2",
@@ -341,9 +323,7 @@
               "locTo": "Miho-no-Matsubara",
               "category": "sightseeing",
               "desc": "Nihondaira Yume Terrace, Kunozan Ropeway & UNESCO Miho Pine Grove overlooking Suruga Bay",
-              "placeName": "Shizuoka City Guide (Nihondaira Terrace, Miho Pine Grove & Sengen)",
-              "linkType": "guide",
-              "linkId": "gd_cat_6"
+              "placeName": "Miho-no-Matsubara"
             },
             {
               "id": "f5_3",
@@ -353,9 +333,7 @@
               "locTo": "Aoba Oden Alley",
               "category": "meal",
               "desc": "Shizuoka dark-broth oden skewers & grilled black hanpen at Aoba Oden Alley (★3.56)",
-              "placeName": "Tokuzo Honten (Inatori) / Kinme-dokoro Nakaya",
-              "linkType": "food",
-              "linkId": "11"
+              "placeName": "Aoba Oden Alley"
             }
           ]
         },
@@ -390,9 +368,8 @@
               "locTo": "Kyoto Stn",
               "category": "travel",
               "desc": "Direct Tokaido Shinkansen Hikari from Shizuoka to JR Kyoto Station",
-              "placeName": "Kyoto City Bus & Subway Official Navi Route Map PDF",
-              "linkType": "access",
-              "linkId": "acc_cat_8"
+              "placeName": "Kyoto Stn",
+              "linkType": "rail"
             },
             {
               "id": "f6_2",
@@ -414,9 +391,7 @@
               "locTo": "Kyoto Station",
               "category": "meal",
               "desc": "Golden-hour Fushimi Inari Taisha climb, then crispy tonkatsu at Katsukura (★3.64)",
-              "placeName": "Junsei (Nanzenji) / Okutan Kiyomizu / Roan Kikunoi",
-              "linkType": "food",
-              "linkId": "17"
+              "placeName": "Kyoto Station"
             }
           ]
         },
@@ -450,9 +425,7 @@
               "locTo": "Kiyomizu-dera",
               "category": "sightseeing",
               "desc": "Early taxi/bus up to Kiyomizu-dera -> Sannenzaka -> Ninenzaka -> Yasaka Shrine",
-              "placeName": "Atami Tourism Association (Early Atami-zakura & Sea Fireworks)",
-              "linkType": "guide",
-              "linkId": "gd_cat_4"
+              "placeName": "Kiyomizu-dera"
             },
             {
               "id": "f7_2",
@@ -462,9 +435,9 @@
               "locTo": "Nishiki Market",
               "category": "meal",
               "desc": "Kyoto Obanzai tasting & fresh yuba skewers at 400-year-old Nishiki Market",
-              "placeName": "Junsei (Nanzenji) / Okutan Kiyomizu / Roan Kikunoi",
+              "placeName": "Nishiki Market",
               "linkType": "food",
-              "linkId": "17"
+              "linkId": "20"
             },
             {
               "id": "f7_3",
@@ -474,9 +447,7 @@
               "locTo": "Kitano Tenmangu",
               "category": "sightseeing",
               "desc": "Subway/bus to Kitano Tenmangu Shrine's blooming 1,500-tree Plum Blossom Grove",
-              "placeName": "Shizuoka City Guide (Nihondaira Terrace, Miho Pine Grove & Sengen)",
-              "linkType": "guide",
-              "linkId": "gd_cat_6"
+              "placeName": "Kitano Tenmangu"
             },
             {
               "id": "f7_4",
@@ -486,9 +457,7 @@
               "locTo": "Gion",
               "category": "meal",
               "desc": "Lantern-lit Gion Hanamikoji stroll & Pontocho alley dinner (duck ramen ★3.70)",
-              "placeName": "Junsei (Nanzenji) / Okutan Kiyomizu / Roan Kikunoi",
-              "linkType": "food",
-              "linkId": "17"
+              "placeName": "Gion"
             }
           ]
         },
@@ -523,9 +492,7 @@
               "locTo": "Arashiyama",
               "category": "sightseeing",
               "desc": "JR Sagano Line 16 min to Saga-Arashiyama: Bamboo Grove, Tenryu-ji Garden & Togetsukyo",
-              "placeName": "Shizuoka City Guide (Nihondaira Terrace, Miho Pine Grove & Sengen)",
-              "linkType": "guide",
-              "linkId": "gd_cat_6"
+              "placeName": "Arashiyama"
             },
             {
               "id": "f8_2",
@@ -535,9 +502,7 @@
               "locTo": "Yudofu Sagano",
               "category": "meal",
               "desc": "Simmered Kyoto Yudofu tofu lunch in Arashiyama (Tabelog ★3.68)",
-              "placeName": "Junsei (Nanzenji) / Okutan Kiyomizu / Roan Kikunoi",
-              "linkType": "food",
-              "linkId": "17"
+              "placeName": "Yudofu Sagano"
             },
             {
               "id": "f8_3",
@@ -547,9 +512,7 @@
               "locTo": "Kinkaku-ji",
               "category": "sightseeing",
               "desc": "Scenic Randen tram + bus to Kinkaku-ji Golden Pavilion & return to Kyoto Stn for Nakamura Tokichi matcha (★3.75)",
-              "placeName": "Kyoto Official Travel Guide (Real-Time Crowd & Sakura/Momiji Forecast)",
-              "linkType": "guide",
-              "linkId": "gd_cat_7"
+              "placeName": "Kinkaku-ji"
             }
           ]
         },
@@ -584,9 +547,8 @@
               "locTo": "JR Kanazawa",
               "category": "travel",
               "desc": "Thunderbird Limited Express to Tsuruga + easy cross-platform Hokuriku Shinkansen to Kanazawa",
-              "placeName": "Hokutetsu Kanazawa Right/Left Loop Bus & ¥800 1-Day Pass",
-              "linkType": "access",
-              "linkId": "acc_cat_12"
+              "placeName": "JR Kanazawa",
+              "linkType": "rail"
             },
             {
               "id": "f9_2",
@@ -596,9 +558,7 @@
               "locTo": "Omicho Market",
               "category": "meal",
               "desc": "Drop bags at APA Hotel Kanazawa Ekimae, then winter snow crab & nodoguro kaisen-don at Omicho Market (★3.64)",
-              "placeName": "Ikiiki-tei / Mori Mori Sushi (Omicho & Forus)",
-              "linkType": "food",
-              "linkId": "21"
+              "placeName": "Omicho Market"
             },
             {
               "id": "f9_3",
@@ -608,9 +568,7 @@
               "locTo": "Higashi Chaya",
               "category": "sightseeing",
               "desc": "Walk Kenrokuen Garden under iconic winter yukitsuri pine ropes + Kanazawa Castle & Higashi Chaya gold-leaf soft serve (★3.55)",
-              "placeName": "Shizuoka City Guide (Nihondaira Terrace, Miho Pine Grove & Sengen)",
-              "linkType": "guide",
-              "linkId": "gd_cat_6"
+              "placeName": "Higashi Chaya"
             }
           ]
         },
@@ -656,9 +614,7 @@
               "locTo": "Shiroyama Deck",
               "category": "sightseeing",
               "desc": "Walk Gassho-zukuri thatched farmhouses, Shiroyama snowy viewpoint & hearth irori tofu lunch (★3.52)",
-              "placeName": "Visit Hida Takayama Official Travel Guide (Old Town & Morning Markets)",
-              "linkType": "guide",
-              "linkId": "gd_cat_9"
+              "placeName": "Shiroyama Deck"
             },
             {
               "id": "f10_3",
@@ -679,9 +635,7 @@
               "locTo": "Hidagyu Maruaki",
               "category": "meal",
               "desc": "Butcher-direct A5 Hida Wagyu grill & Hoba Miso dinner at Hidagyu Maruaki (Tabelog ★3.69)",
-              "placeName": "Hida Kotte Ushi / Sakuraya / Maruaki Honten",
-              "linkType": "food",
-              "linkId": "24"
+              "placeName": "Hidagyu Maruaki"
             }
           ]
         },
@@ -726,9 +680,7 @@
               "locTo": "2,156m Summit",
               "category": "sightseeing",
               "desc": "Double-decker alpine gondola, Northern Alps 360° snow peaks & snow wall walk",
-              "placeName": "Shizuoka City Guide (Nihondaira Terrace, Miho Pine Grove & Sengen)",
-              "linkType": "guide",
-              "linkId": "gd_cat_6"
+              "placeName": "2,156m Summit"
             },
             {
               "id": "f11_3",
@@ -738,9 +690,9 @@
               "locTo": "Menya Shirakawa",
               "category": "meal",
               "desc": "Return to Takayama for historic merchant streets, Takayama Jinya & Chuka Soba dinner (★3.74)",
-              "placeName": "Hida Kotte Ushi / Sakuraya / Maruaki Honten",
+              "placeName": "Menya Shirakawa",
               "linkType": "food",
-              "linkId": "24"
+              "linkId": "25"
             }
           ]
         },
@@ -776,9 +728,8 @@
               "locTo": "Matsumoto Stn",
               "category": "travel",
               "desc": "Stroll Takayama Miyagawa Morning Market, then 07:50 Alpico/Nohi Bus through Northern Alps to Matsumoto",
-              "placeName": "Matsumoto 'Town Sneaker' Castle Bus & Alpico Kamikochi Train/Bus",
-              "linkType": "access",
-              "linkId": "acc_cat_13"
+              "placeName": "Matsumoto Stn",
+              "linkType": "rail"
             },
             {
               "id": "f12_2",
@@ -788,9 +739,7 @@
               "locTo": "Nomugi Soba",
               "category": "meal",
               "desc": "Store luggage at Matsumoto Stn; photograph Black Crow Castle against snow peaks + Nomugi soba lunch (★3.72) & Nawate Street",
-              "placeName": "Soba Nomugi / Kobayashi Main (Nawate-dori)",
-              "linkType": "food",
-              "linkId": "27"
+              "placeName": "Nomugi Soba"
             },
             {
               "id": "f12_3",
@@ -800,9 +749,8 @@
               "locTo": "APA Takasaki",
               "category": "travel",
               "desc": "JR Shinano to Nagano + Hokuriku Shinkansen to Takasaki & check in APA Hotel Takasaki Ekimae (Gunma Torimeshi dinner ★3.54)",
-              "placeName": "Matsumoto 'Town Sneaker' Castle Bus & Alpico Kamikochi Train/Bus",
-              "linkType": "access",
-              "linkId": "acc_cat_13"
+              "placeName": "APA Takasaki",
+              "linkType": "rail"
             }
           ]
         },
@@ -837,9 +785,8 @@
               "locTo": "Kusatsu Bus Term",
               "category": "travel",
               "desc": "JR Agatsuma Line mountain train + seamless JR Bus transfer up into snowy Kusatsu",
-              "placeName": "JR Bus Kanto (JR Naganohara-Kusatsuguchi ↔ Kusatsu 25m) & Shinjuku Express",
-              "linkType": "access",
-              "linkId": "acc_cat_14"
+              "placeName": "Kusatsu Bus Term",
+              "linkType": "rail"
             },
             {
               "id": "f13_2",
@@ -849,7 +796,7 @@
               "locTo": "Mikuniya Soba",
               "category": "meal",
               "desc": "Steaming Yubatake sulfur field, Netsunoyu Yumomi stirring show & stone-milled soba at Mikuniya (★3.49)",
-              "placeName": "Mikuniya / Kashiwaya Soba (Yubatake)",
+              "placeName": "Mikuniya Soba",
               "linkType": "food",
               "linkId": "30"
             },
@@ -861,9 +808,7 @@
               "locTo": "JR Bus / Takasaki",
               "category": "sightseeing",
               "desc": "Huge open-air Sainokawara snow hot spring soak, Yubatake dusk lights & return to Takasaki APA",
-              "placeName": "Kusatsu Onsen Official Portal (Yubatake & Yumomi Shows)",
-              "linkType": "guide",
-              "linkId": "gd_cat_11"
+              "placeName": "JR Bus / Takasaki"
             }
           ]
         },
@@ -898,9 +843,8 @@
               "locTo": "JR Tokyo",
               "category": "travel",
               "desc": "Morning Shinkansen Takasaki → Tokyo; hop Oedo Line to APA Nishishinjuku Gochome to drop bags",
-              "placeName": "Tokyo Metro & Toei Subway Route Map PDF (24/48/72h Pass)",
-              "linkType": "access",
-              "linkId": "acc_cat_1"
+              "placeName": "JR Tokyo",
+              "linkType": "rail"
             },
             {
               "id": "f14_2",
@@ -910,9 +854,7 @@
               "locTo": "Omotesando",
               "category": "sightseeing",
               "desc": "Meiji Jingu Shrine, Yoyogi Park plum blossoms, Omotesando architecture & Tonkatsu Maisen (★3.68)",
-              "placeName": "Izu Peninsula Official Guide (Kawazu Cherry Blossoms, Shuzenji & Jogasaki)",
-              "linkType": "guide",
-              "linkId": "gd_cat_5"
+              "placeName": "Omotesando"
             },
             {
               "id": "f14_3",
@@ -922,9 +864,7 @@
               "locTo": "Shinjuku",
               "category": "meal",
               "desc": "Shibuya / Nakameguro evening stroll & Shinjuku Fuunji tsukemen dinner (★3.86)",
-              "placeName": "Rokurinsha / Ramen Hayashi / Chukasoba Tomita (KITTE)",
-              "linkType": "food",
-              "linkId": "1"
+              "placeName": "Shinjuku"
             }
           ]
         },
@@ -958,9 +898,7 @@
               "locTo": "Toyosu Market",
               "category": "meal",
               "desc": "Early sushi breakfast at Toyosu Market / Tsukiji Outer Market (Tabelog ★3.78)",
-              "placeName": "Rokurinsha / Ramen Hayashi / Chukasoba Tomita (KITTE)",
-              "linkType": "food",
-              "linkId": "1"
+              "placeName": "Toyosu Market"
             },
             {
               "id": "f15_2",
@@ -970,9 +908,7 @@
               "locTo": "Ginza",
               "category": "sightseeing",
               "desc": "Imperial Palace East Gardens winter plum blossoms + Ginza Sunday pedestrian avenue",
-              "placeName": "Izu Peninsula Official Guide (Kawazu Cherry Blossoms, Shuzenji & Jogasaki)",
-              "linkType": "guide",
-              "linkId": "gd_cat_5"
+              "placeName": "Ginza"
             },
             {
               "id": "f15_3",
@@ -1028,9 +964,8 @@
               "locTo": "HND / NRT Airport",
               "category": "travel",
               "desc": "Airport express train transfer & international flight home",
-              "placeName": "Tokyo Metro & Toei Subway Route Map PDF (24/48/72h Pass)",
-              "linkType": "access",
-              "linkId": "acc_cat_1"
+              "placeName": "HND / NRT Airport",
+              "linkType": "rail"
             }
           ]
         }
@@ -1977,9 +1912,8 @@
               "locTo": "新宿駅",
               "category": "travel",
               "desc": "モノレール・京急・JR乗り継ぎで新宿駅へ移動",
-              "placeName": "東京メトロ・都営地下鉄 路線図PDF（Tokyo Subway Ticket案内）",
-              "linkType": "access",
-              "linkId": "acc_cat_1"
+              "placeName": "新宿駅",
+              "linkType": "rail"
             },
             {
               "id": "f1_2",
@@ -2001,9 +1935,7 @@
               "locTo": "思い出横丁",
               "category": "meal",
               "desc": "東京都庁展望室から無料夜景鑑賞＆新宿思い出横丁で初日ディナー",
-              "placeName": "六厘舎（東京駅）／松戸富田麺絆（KITTE）／らぁ麺はやし田",
-              "linkType": "food",
-              "linkId": "1"
+              "placeName": "思い出横丁"
             }
           ]
         },
@@ -2039,9 +1971,8 @@
               "locTo": "河口湖駅",
               "category": "travel",
               "desc": "JR直通特急「富士回遊」で河口湖駅へ",
-              "placeName": "河口湖・西湖周遊バス「レッドライン」＆富士急行線（下吉田・河口湖）案内",
-              "linkType": "access",
-              "linkId": "acc_cat_4"
+              "placeName": "河口湖駅",
+              "linkType": "rail"
             },
             {
               "id": "f2_2",
@@ -2051,9 +1982,7 @@
               "locTo": "大石公園",
               "category": "sightseeing",
               "desc": "周遊バスで大石公園の富士山撮影＆富士山パノラマロープウェイ",
-              "placeName": "富士河口湖町 観光情報公式サイト",
-              "linkType": "guide",
-              "linkId": "gd_cat_3"
+              "placeName": "大石公園"
             },
             {
               "id": "f2_3",
@@ -2073,9 +2002,8 @@
               "locTo": "JR新宿駅",
               "category": "travel",
               "desc": "夕方の富士回遊で新宿アパホテルへ帰着",
-              "placeName": "河口湖・西湖周遊バス「レッドライン」＆富士急行線（下吉田・河口湖）案内",
-              "linkType": "access",
-              "linkId": "acc_cat_4"
+              "placeName": "JR新宿駅",
+              "linkType": "rail"
             }
           ]
         },
@@ -2109,9 +2037,7 @@
               "locTo": "浅草寺",
               "category": "sightseeing",
               "desc": "朝の浅草寺・仲見世通り＆隅田公園散策",
-              "placeName": "GO TOKYO 東京観光公式サイト",
-              "linkType": "guide",
-              "linkId": "gd_cat_1"
+              "placeName": "浅草寺"
             },
             {
               "id": "f3_2",
@@ -2121,9 +2047,7 @@
               "locTo": "上野公園",
               "category": "meal",
               "desc": "浅草老舗うなぎランチ（★3.72）後、上野公園の梅・寒桜鑑賞",
-              "placeName": "六厘舎（東京駅）／松戸富田麺絆（KITTE）／らぁ麺はやし田",
-              "linkType": "food",
-              "linkId": "1"
+              "placeName": "上野公園"
             },
             {
               "id": "f3_3",
@@ -2133,9 +2057,7 @@
               "locTo": "渋谷スカイ",
               "category": "sightseeing",
               "desc": "渋谷スカイ展望台から富士山のシルエットと東京夕景・夜景鑑賞",
-              "placeName": "GO TOKYO 東京観光公式サイト",
-              "linkType": "guide",
-              "linkId": "gd_cat_1"
+              "placeName": "渋谷スカイ"
             }
           ]
         },
@@ -2169,9 +2091,8 @@
               "locTo": "熱海駅",
               "category": "travel",
               "desc": "熱海到着後コインロッカーに荷物を預け、バスで熱海梅園へ",
-              "placeName": "JR東海道新幹線『こだま』＆熱海市内観光周遊バス「湯～遊～バス」",
-              "linkType": "access",
-              "linkId": "acc_cat_5"
+              "placeName": "熱海駅",
+              "linkType": "rail"
             },
             {
               "id": "f4_2",
@@ -2181,9 +2102,7 @@
               "locTo": "熱海銀座",
               "category": "meal",
               "desc": "熱海梅園梅まつり散策＆熱海銀座おさかな食堂（食べログ★3.50）で海鮮ランチ",
-              "placeName": "熱海プリン（仲見世すぐ）／熱海銀座 おさかな食堂",
-              "linkType": "food",
-              "linkId": "8"
+              "placeName": "熱海銀座"
             },
             {
               "id": "f4_3",
@@ -2193,9 +2112,7 @@
               "locTo": "河津桜並木",
               "category": "sightseeing",
               "desc": "伊豆急行・踊り子で河津へ！満開の河津桜川沿い遊歩道＆わさび丼散策",
-              "placeName": "熱海市観光協会公式サイト「あたみニュース」",
-              "linkType": "guide",
-              "linkId": "gd_cat_4"
+              "placeName": "河津桜並木"
             },
             {
               "id": "f4_4",
@@ -2298,9 +2215,8 @@
               "locTo": "京都駅",
               "category": "travel",
               "desc": "東海道新幹線ひかりで京都駅へ直通移動",
-              "placeName": "京都市バス・地下鉄 公式路線図マップPDF",
-              "linkType": "access",
-              "linkId": "acc_cat_8"
+              "placeName": "京都駅",
+              "linkType": "rail"
             },
             {
               "id": "f6_2",
@@ -2322,9 +2238,7 @@
               "locTo": "かつくら京都駅店",
               "category": "meal",
               "desc": "夕方の伏見稲荷大社・千本鳥居参拝後、名代とんかつ「かつくら（★3.64）」夕食",
-              "placeName": "南禅寺 順正（ゆどうふ）／ろあん 菊乃井",
-              "linkType": "food",
-              "linkId": "17"
+              "placeName": "かつくら京都駅店"
             }
           ]
         },
@@ -2358,9 +2272,7 @@
               "locTo": "清水寺・産寧坂",
               "category": "sightseeing",
               "desc": "開門直後の清水寺〜産寧坂・二年坂〜八坂神社を静かな時間帯に散策",
-              "placeName": "京都観光Navi（京都市観光協会 公式ガイド）",
-              "linkType": "guide",
-              "linkId": "gd_cat_7"
+              "placeName": "清水寺・産寧坂"
             },
             {
               "id": "f7_2",
@@ -2370,9 +2282,7 @@
               "locTo": "錦市場",
               "category": "meal",
               "desc": "京の台所・錦市場でおばんざいや生湯葉グルメ食べ歩き",
-              "placeName": "南禅寺 順正（ゆどうふ）／ろあん 菊乃井",
-              "linkType": "food",
-              "linkId": "17"
+              "placeName": "錦市場"
             },
             {
               "id": "f7_3",
@@ -2382,9 +2292,7 @@
               "locTo": "北野天満宮梅苑",
               "category": "sightseeing",
               "desc": "市バスで北野天満宮へ。見頃の紅白1,500本の梅苑鑑賞＆梅茶屋一服",
-              "placeName": "京都観光Navi（京都市観光協会 公式ガイド）",
-              "linkType": "guide",
-              "linkId": "gd_cat_7"
+              "placeName": "北野天満宮梅苑"
             },
             {
               "id": "f7_4",
@@ -2394,9 +2302,7 @@
               "locTo": "祇園花見小路",
               "category": "meal",
               "desc": "先斗町・花見小路の京情緒ある夜散歩＆祇園ダックヌードル等（★3.70）",
-              "placeName": "南禅寺 順正（ゆどうふ）／ろあん 菊乃井",
-              "linkType": "food",
-              "linkId": "17"
+              "placeName": "祇園花見小路"
             }
           ]
         },
@@ -2431,9 +2337,7 @@
               "locTo": "嵐山・竹林",
               "category": "sightseeing",
               "desc": "JR嵯峨野線16分で朝イチの嵐山竹林の小径・天龍寺・渡月橋をゆったり鑑賞",
-              "placeName": "京都観光Navi（京都市観光協会 公式ガイド）",
-              "linkType": "guide",
-              "linkId": "gd_cat_7"
+              "placeName": "嵐山・竹林"
             },
             {
               "id": "f8_2",
@@ -2443,9 +2347,7 @@
               "locTo": "湯豆腐 嵯峨野",
               "category": "meal",
               "desc": "京都名物 伝統湯豆腐コースランチ（食べログ★3.68）",
-              "placeName": "南禅寺 順正（ゆどうふ）／ろあん 菊乃井",
-              "linkType": "food",
-              "linkId": "17"
+              "placeName": "湯豆腐 嵯峨野"
             },
             {
               "id": "f8_3",
@@ -2455,9 +2357,7 @@
               "locTo": "金閣寺・京都駅",
               "category": "sightseeing",
               "desc": "嵐電＆バスで金閣寺（鹿苑寺）拝観後、京都駅伊勢丹3F・中村藤吉本店（★3.75）で抹茶パフェ",
-              "placeName": "京都観光Navi（京都市観光協会 公式ガイド）",
-              "linkType": "guide",
-              "linkId": "gd_cat_7"
+              "placeName": "金閣寺・京都駅"
             }
           ]
         },
@@ -2492,9 +2392,8 @@
               "locTo": "JR金沢駅",
               "category": "travel",
               "desc": "サンダーバードで敦賀駅へ、北陸新幹線に乗換えて金沢駅到着",
-              "placeName": "北鉄金沢周遊バス（右回り・左回り）＆金沢市内1日フリー乗車券",
-              "linkType": "access",
-              "linkId": "acc_cat_12"
+              "placeName": "JR金沢駅",
+              "linkType": "rail"
             },
             {
               "id": "f9_2",
@@ -2504,9 +2403,7 @@
               "locTo": "近江町市場",
               "category": "meal",
               "desc": "アパホテル金沢駅前に荷物預け後、近江町市場で冬の香箱・加能ガニ＆のどぐろ海鮮丼（★3.64）",
-              "placeName": "いきいき亭／もりもり寿し 近江町市場店",
-              "linkType": "food",
-              "linkId": "21"
+              "placeName": "近江町市場"
             },
             {
               "id": "f9_3",
@@ -2516,9 +2413,7 @@
               "locTo": "ひがし茶屋街",
               "category": "sightseeing",
               "desc": "冬名物「雪吊り」の兼六園・金沢城公園＆ひがし茶屋街で金箔ソフト＆金沢おでん夕食（★3.71）",
-              "placeName": "金沢旅物語（金沢市観光協会 公式ガイド）",
-              "linkType": "guide",
-              "linkId": "gd_cat_8"
+              "placeName": "ひがし茶屋街"
             }
           ]
         },
@@ -2564,9 +2459,7 @@
               "locTo": "城山展望台",
               "category": "sightseeing",
               "desc": "雪化粧の合掌造り集落＆城山展望台絶景と囲炉裏グルメランチ（★3.52）",
-              "placeName": "飛騨高山旅ガイド（高山市公式観光サイト）",
-              "linkType": "guide",
-              "linkId": "gd_cat_9"
+              "placeName": "城山展望台"
             },
             {
               "id": "f10_3",
@@ -2587,9 +2480,7 @@
               "locTo": "飛騨牛 丸明",
               "category": "meal",
               "desc": "飛騨牛専門店「丸明 飛騨高山店」（★3.69）でA5飛騨牛焼肉＆朴葉味噌ディナー",
-              "placeName": "飛騨 こって牛／味の与平／飛騨牛焼肉 丸明",
-              "linkType": "food",
-              "linkId": "24"
+              "placeName": "飛騨牛 丸明"
             }
           ]
         },
@@ -2634,9 +2525,7 @@
               "locTo": "西穂高口展望台",
               "category": "sightseeing",
               "desc": "2階建てゴンドラで標高2,156mへ！白銀の笠ヶ岳・穂高連峰と雪の回廊散策",
-              "placeName": "飛騨高山旅ガイド（高山市公式観光サイト）",
-              "linkType": "guide",
-              "linkId": "gd_cat_9"
+              "placeName": "西穂高口展望台"
             },
             {
               "id": "f11_3",
@@ -2646,9 +2535,9 @@
               "locTo": "麺屋しらかわ",
               "category": "meal",
               "desc": "高山に戻り古い町並散策・地酒試飲と「麺屋しらかわ」（★3.74）高山ラーメン",
-              "placeName": "飛騨 こって牛／味の与平／飛騨牛焼肉 丸明",
+              "placeName": "麺屋しらかわ",
               "linkType": "food",
-              "linkId": "24"
+              "linkId": "25"
             }
           ]
         },
@@ -2684,9 +2573,8 @@
               "locTo": "松本駅",
               "category": "travel",
               "desc": "高山・宮川朝市散策後、安房トンネル直通の特急バスで松本バスターミナルへ",
-              "placeName": "松本周遊バス「タウンスニーカー」＆アルピコ交通（上高地・白馬・高山）",
-              "linkType": "access",
-              "linkId": "acc_cat_13"
+              "placeName": "松本駅",
+              "linkType": "rail"
             },
             {
               "id": "f12_2",
@@ -2696,9 +2584,7 @@
               "locTo": "野麦（手打ち蕎麦）",
               "category": "meal",
               "desc": "松本駅コインロッカー利用後、雪アルプス背景の松本城＆名店「御そば打処 野麦（★3.72）」ランチ",
-              "placeName": "そば処 野麦／手打そば こばやし 本店",
-              "linkType": "food",
-              "linkId": "27"
+              "placeName": "野麦（手打ち蕎麦）"
             },
             {
               "id": "f12_3",
@@ -2708,9 +2594,8 @@
               "locTo": "アパ高崎駅前",
               "category": "travel",
               "desc": "JR特急しなの＋北陸新幹線で高崎へ移動しアパホテル高崎駅前泊（登利平 鳥めし等 ★3.54）",
-              "placeName": "松本周遊バス「タウンスニーカー」＆アルピコ交通（上高地・白馬・高山）",
-              "linkType": "access",
-              "linkId": "acc_cat_13"
+              "placeName": "アパ高崎駅前",
+              "linkType": "rail"
             }
           ]
         },
@@ -2745,9 +2630,8 @@
               "locTo": "草津温泉",
               "category": "travel",
               "desc": "JR吾妻線〜長野原草津口駅乗換・JRバスで雪の草津温泉へ",
-              "placeName": "JRバス関東（長野原草津口〜草津温泉25分）＆バスタ新宿直通バス",
-              "linkType": "access",
-              "linkId": "acc_cat_14"
+              "placeName": "草津温泉",
+              "linkType": "rail"
             },
             {
               "id": "f13_2",
@@ -2757,9 +2641,7 @@
               "locTo": "三国家そば",
               "category": "meal",
               "desc": "湯畑散策＆熱乃湯湯もみ見学、「石臼挽蕎麦 三国家」（★3.49）ランチと湯畑温泉卵",
-              "placeName": "三国屋／柏香亭（湯畑すぐ）",
-              "linkType": "food",
-              "linkId": "30"
+              "placeName": "三国家そば"
             },
             {
               "id": "f13_3",
@@ -2769,9 +2651,7 @@
               "locTo": "高崎駅",
               "category": "sightseeing",
               "desc": "開放感抜群の西の河原雪見露天風呂を堪能し夕方の列車・バスで高崎へ",
-              "placeName": "湯Love草津（草津温泉観光協会 公式ガイド）",
-              "linkType": "guide",
-              "linkId": "gd_cat_11"
+              "placeName": "高崎駅"
             }
           ]
         },
@@ -2806,9 +2686,8 @@
               "locTo": "西新宿五丁目APA",
               "category": "travel",
               "desc": "新幹線で東京着、大江戸線でアパホテル西新宿五丁目駅タワーへ荷物預け",
-              "placeName": "東京メトロ・都営地下鉄 路線図PDF（Tokyo Subway Ticket案内）",
-              "linkType": "access",
-              "linkId": "acc_cat_1"
+              "placeName": "西新宿五丁目APA",
+              "linkType": "rail"
             },
             {
               "id": "f14_2",
@@ -2818,9 +2697,7 @@
               "locTo": "表参道",
               "category": "sightseeing",
               "desc": "明治神宮参拝・代々木公園・表参道ショッピング＆とんかつまい泉青山（★3.68）",
-              "placeName": "GO TOKYO 東京観光公式サイト",
-              "linkType": "guide",
-              "linkId": "gd_cat_1"
+              "placeName": "表参道"
             },
             {
               "id": "f14_3",
@@ -2830,9 +2707,7 @@
               "locTo": "新宿駅",
               "category": "meal",
               "desc": "中目黒〜渋谷の夜散歩＆新宿の名店「風雲児」（★3.86）濃厚つけ麺",
-              "placeName": "六厘舎（東京駅）／松戸富田麺絆（KITTE）／らぁ麺はやし田",
-              "linkType": "food",
-              "linkId": "1"
+              "placeName": "新宿駅"
             }
           ]
         },
@@ -2866,9 +2741,7 @@
               "locTo": "豊洲・築地",
               "category": "meal",
               "desc": "豊洲市場・築地場外で贅沢モーニング江戸前寿司（★3.78）",
-              "placeName": "六厘舎（東京駅）／松戸富田麺絆（KITTE）／らぁ麺はやし田",
-              "linkType": "food",
-              "linkId": "1"
+              "placeName": "豊洲・築地"
             },
             {
               "id": "f15_2",
@@ -2878,9 +2751,7 @@
               "locTo": "銀座歩行者天国",
               "category": "sightseeing",
               "desc": "皇居東御苑の冬花散策後、日曜の銀座中央通り歩行者天国を散歩",
-              "placeName": "GO TOKYO 東京観光公式サイト",
-              "linkType": "guide",
-              "linkId": "gd_cat_1"
+              "placeName": "銀座歩行者天国"
             },
             {
               "id": "f15_3",
@@ -2936,9 +2807,8 @@
               "locTo": "羽田/成田空港",
               "category": "travel",
               "desc": "空港アクセス特急で空港へ移動・チェックイン後帰国",
-              "placeName": "東京メトロ・都営地下鉄 路線図PDF（Tokyo Subway Ticket案内）",
-              "linkType": "access",
-              "linkId": "acc_cat_1"
+              "placeName": "羽田/成田空港",
+              "linkType": "rail"
             }
           ]
         }
@@ -3853,7 +3723,7 @@
       ]
     },
     "shoppingList": [],
-    "updatedAt": "2026-12-16T00:13:08.532Z",
+    "updatedAt": "2026-12-16T04:31:38.015Z",
     "_activeLangHint": "en"
   }
 }

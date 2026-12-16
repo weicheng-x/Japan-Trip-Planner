@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#11263c"/><stop offset="1" stop-color="#28576c"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#ff6149"/><stop offset="1" stop-color="#ffb366"/>
+    </linearGradient>
+    <clipPath id="frame"><rect x="3" y="3" width="122" height="122" rx="32"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <path fill="url(#sky)" d="M0 0h128v128H0z"/>
+    <circle cx="80" cy="49" r="32" fill="url(#sun)"/>
+    <path fill="#fff4d6" d="m29 17 2.7 8.3L40 28l-8.3 2.7L29 39l-2.7-8.3L18 28l8.3-2.7z"/>
+    <path fill="#17354a" d="M-4 84Q28 74 48 43h16q18 27 65 45v44H-4z"/>
+    <path fill="#477f91" d="M-4 84Q28 74 48 43h16L45 81 10 94z"/>
+    <path fill="#fff9ef" d="M23 71Q39 59 48 43h16q10 16 29 28L66 60l-3 6-8-10-12 15 2-10z"/>
+    <path fill="#56bcad" d="M-5 83Q35 72 86 92L-5 122z"/>
+    <path fill="#0c263d" d="M0 105Q81 88 128 65v66H0z"/>
+    <path fill="#fff5d9" d="M38 130c3-18 36-21 41-26 7-7-61-16-8-26-29 10 36 14 27 28-4 7-28 11-33 24Z"/>
+  </g>
+  <rect x="3" y="3" width="122" height="122" rx="32" fill="none" stroke="#a5d3da" stroke-opacity=".4" stroke-width="2"/>
+</svg>

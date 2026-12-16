@@ -357,21 +357,21 @@
             <div class="meta-item">
               <strong>🛏️ ${en ? "Stay (¥)" : "宿泊費 (¥)"}</strong>
               <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-                <input type="number" class="editable-num day-meta-num" min="0" step="100" value="${Number(d.stay) || 0}" onchange="updateDayField(${idx}, 'stay', this.value)">
+                <input type="number" class="editable-num day-meta-num" min="0" step="100" value="${Number(d.stay) || 0}" onchange="updateDayField(${idx}, 'stay', this.value, this)">
                 <small id="day-stay-fx-${d.day}" style="color:var(--ink-muted);">(${window.fmtSgd(d.stay)})</small>
               </div>
             </div>
             <div class="meta-item">
               <strong>🚆 ${en ? "Travel (¥)" : "交通費 (¥)"}</strong>
               <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-                <input type="number" class="editable-num day-meta-num" min="0" step="100" value="${Number(d.travelBase) || 0}" onchange="updateDayField(${idx}, 'travelBase', this.value)">
+                <input type="number" class="editable-num day-meta-num" min="0" step="100" value="${Number(d.travelBase) || 0}" onchange="updateDayField(${idx}, 'travelBase', this.value, this)">
                 <small id="day-travel-fx-${d.day}" style="color:var(--ink-muted);">(${window.fmtSgd(d.travelBase)})</small>
               </div>
             </div>
             <div class="meta-item">
               <strong>🍱 ${en ? "Dining & Fun (¥)" : "食・遊 (¥)"}</strong>
               <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-                <input type="number" class="editable-num day-meta-num" min="0" step="100" value="${Number(d.fun) || 0}" onchange="updateDayField(${idx}, 'fun', this.value)">
+                <input type="number" class="editable-num day-meta-num" min="0" step="100" value="${Number(d.fun) || 0}" onchange="updateDayField(${idx}, 'fun', this.value, this)">
                 <small id="day-fun-fx-${d.day}" style="color:var(--ink-muted);">(${window.fmtSgd(d.fun)})</small>
               </div>
             </div>

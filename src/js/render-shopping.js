@@ -22,6 +22,7 @@
     }
     window.pushUndoSnapshot("Add shopping item");
     const newShopId = typeof window.makeUid === "function" ? window.makeUid("shop") : ("shop_" + Date.now());
+    window.tripTools.view("shopping").filter = "all";
     state.shoppingList.push({ id: newShopId, name, url, store, price, qty, bought: false });
     window.saveState();
     window.refreshActiveViews();
@@ -30,8 +31,10 @@
 
   window.updateShoppingItem = function(id, field, val) {
     if (!["name", "store", "url", "price", "qty", "bought"].includes(field)) return;
-    const item = (state.shoppingList || []).find(x => x.id === id);
+    const item = (state.shoppingList || []).find(x => String(x.id) === String(id));
     if (!item) return;
+    window.tripTools.view("shopping").editing = field==="bought"?"":String(id);
+    window.pushUndoSnapshot("Edit shopping item");
     if (field === "price") item.price = Math.round(Math.max(0, parseFloat(val) || 0));
     else if (field === "qty") item.qty = Math.max(1, parseInt(val, 10) || 1);
     else if (field === "bought") item.bought = !!val;
@@ -42,7 +45,7 @@
 
   window.deleteShoppingItem = function(id) {
     window.pushUndoSnapshot("Delete shopping item");
-    state.shoppingList = (state.shoppingList || []).filter(x => x.id !== id);
+    state.shoppingList = (state.shoppingList || []).filter(x => String(x.id) !== String(id));
     window.saveState();
     window.refreshActiveViews();
     window.showToast(window.isEn() ? "🗑️ Deleted item from Shopping List" : "🗑️ 買い物リストから削除しました");
@@ -59,100 +62,44 @@
     });
   }
 
+  const {t,by,attr,esc,view,head,icon,chips,line,link} = window.tripTools;
+  const yen=window.fmtJpy;
+  function fields(item) {
+    const input=(field,label,key,type="text")=>`<label>${label}<input type="${type}" ${item?
+      `data-change-action="update-shopping-item" data-id="${attr(item.id)}" data-field="${field}"`:`id="newShop${key}"`}
+      value="${attr(item?.[field]??(field==="qty"?1:""))}" ${type==="number"?`min="${field==="qty"?1:0}" step="1"`:""}></label>`;
+    return input("name",t("Item","商品"),"Name")+input("store",t("Store or area","店舗・エリア"),"Store")+
+      input("url",t("Product URL","商品URL"),"Url","url")+input("price",t("Price (¥)","単価（円）"),"Price","number")+
+      input("qty",t("Quantity","数量"),"Qty","number")+(item?
+      `${link(item.url,t("Product page","商品ページ"))}<button class="text-btn" data-action="delete-shopping-item" data-id="${attr(item.id)}">${icon("trash")} ${t("Remove","削除")}</button>`:
+      `<button class="btn btn-primary" id="btnAddShoppingItem" data-action="add-shopping-item">${t("Add item","追加")}</button>`);
+  }
+  const subtotal=x=>Math.round(x.price)*x.qty;
+  function itemRow(x) {
+    return `<div class="shop-item ${x.bought?"bought":""}">
+      <input type="checkbox" aria-label="${attr(x.name)}" data-change-action="update-shopping-item" data-field="bought" data-id="${attr(x.id)}" ${x.bought?"checked":""}>
+      <details ${view("shopping").editing===String(x.id)?"open":""}><summary class="tool-row">
+        <span class="tool-subject"><b>${esc(x.name)}</b><small>${esc(x.store)}</small></span>
+        <span class="tool-tail"><b>${yen(subtotal(x))}</b><small>${x.qty} × ${yen(x.price)}</small></span>${icon("edit")}</summary>
+        <div class="tool-form">${fields(x)}<b>${window.fmtSgd(subtotal(x))}</b></div></details></div>`;
+  }
   window.renderShoppingTab = function() {
-    const en = window.isEn();
-    if (!Array.isArray(state.shoppingList)) state.shoppingList = [];
-    const items = state.shoppingList;
-    const b = window.computeBudgetSummary();
-    const totalQty = items.reduce((s, x) => s + Math.max(1, parseInt(x.qty, 10) || 1), 0);
-    const cCode = state.currencyCode || "SGD";
-
-    document.getElementById("shoppingTabTitle").textContent = en ? "Shopping list" : "買い物＆お土産リスト";
-    document.getElementById("lblTaxFreeToggle").textContent = en ? "Est. 10% Tax-Free (≥¥5,000)" : "観光客免税 10%適用目安 (¥5,000以上)";
-    const chkTf = document.getElementById("chkTaxFreeToggle");
-    if (chkTf) chkTf.checked = !!state.taxFreeEnabled;
-
-    document.getElementById("shoppingTotalHeaderBadge").textContent = en
-      ? `Net Total: ${window.fmtJpy(b.shoppingNet)} (${window.fmtSgd(b.shoppingNet)})`
-      : `実質合計：${window.fmtJpy(b.shoppingNet)} (${window.fmtSgd(b.shoppingNet)})`;
-
-    document.getElementById("shoppingTabLead").textContent = en
-      ? "Items count towards your trip budget as soon as you add them."
-      : "追加したアイテムは自動的に予算に反映されます。";
-
-    document.getElementById("shoppingFormBar").innerHTML = `
-      <input type="text" id="newShopName" class="search-input" placeholder="${en ? "Item Name (e.g., Shiseido, Matcha, Royce)" : "商品名（例：ロイズ生チョコ、資生堂、抹茶菓子）"}" style="min-width:190px;flex:1;">
-      <input type="text" id="newShopStore" class="search-input" placeholder="${en ? "Store / Area (e.g., Ginza / Donki)" : "購入店舗・エリア（例：銀座・ドンキ）"}" style="min-width:150px;">
-      <input type="url" id="newShopUrl" class="search-input" placeholder="${en ? "Product URL (https://...)" : "商品URL (https://...)"}" style="min-width:170px;flex:1;">
-      <input type="number" id="newShopPrice" class="editable-num" placeholder="${en ? "Price (¥)" : "単価 (¥)"}" min="0" step="100" style="width:95px;">
-      <input type="number" id="newShopQty" class="editable-num" value="1" min="1" max="999" style="width:65px;">
-      <button type="button" class="btn btn-primary" id="btnAddShoppingItem" data-action="add-shopping-item">${en ? "+ Add Item" : "+ アイテム追加"}</button>
-    `;
-
-    document.getElementById("shoppingTableHead").innerHTML = en ? `
-      <tr>
-        <th>Bought</th><th>Item Name</th><th>Store / Area</th><th>Link</th>
-        <th class="num-col">Unit (¥)</th><th class="num-col">Qty</th>
-        <th class="num-col">Subtotal (¥)</th><th class="num-col">Subtotal (${window.escapeHtml(cCode)})</th><th style="width:70px;">Del</th>
-      </tr>
-    ` : `
-      <tr>
-        <th>購入済</th><th>商品名</th><th>購入場所</th><th>リンク</th>
-        <th class="num-col">単価 (¥)</th><th class="num-col">数量</th>
-        <th class="num-col">小計 (¥)</th><th class="num-col">小計 (${window.escapeHtml(cCode)})</th><th style="width:70px;">削除</th>
-      </tr>
-    `;
-
-    const tbody = document.getElementById("shoppingTableBody");
-    if (items.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:20px;color:var(--ink-muted);font-weight:700;">${en ? "No shopping items added yet." : "買い物アイテムはまだありません。"}</td></tr>`;
-    } else {
-      tbody.innerHTML = items.map(it => {
-        const p = Math.max(0, Number(it.price) || 0);
-        const q = Math.max(1, parseInt(it.qty, 10) || 1);
-        const sub = p * q;
-        const cleanUrl = window.safeUrl(it.url);
-        const safeId = window.escapeAttr(it.id);
-        return `
-          <tr style="${it.bought ? "opacity:0.65;" : ""}">
-            <td style="text-align:center;"><input type="checkbox" ${it.bought ? "checked" : ""} data-id="${safeId}" data-field="bought" data-change-action="update-shopping-item"></td>
-            <td><input type="text" class="editable-text" style="font-weight:700;${it.bought ? "text-decoration:line-through;" : ""}" value="${window.escapeAttr(it.name || "")}" data-id="${safeId}" data-field="name" data-change-action="update-shopping-item"></td>
-            <td><input type="text" class="editable-text" style="font-size:12px;" value="${window.escapeAttr(it.store || "")}" placeholder="${en ? "Store..." : "店舗..."}" data-id="${safeId}" data-field="store" data-change-action="update-shopping-item"></td>
-            <td>${cleanUrl ? `<a href="${window.escapeAttr(cleanUrl)}" target="_blank" rel="noopener noreferrer" class="btn" style="font-size:11.5px;">🔗 ${en ? "Open ↗" : "開く ↗"}</a>` : `<span class="no-site-badge">—</span>`}</td>
-            <td class="num-col"><input type="number" class="editable-num" value="${p}" min="0" step="100" data-id="${safeId}" data-field="price" data-change-action="update-shopping-item"></td>
-            <td class="num-col"><input type="number" class="editable-num" style="width:62px;" value="${q}" min="1" max="999" data-id="${safeId}" data-field="qty" data-change-action="update-shopping-item"></td>
-            <td class="num-col"><strong>${window.fmtJpy(sub)}</strong></td>
-            <td class="num-col" style="color:var(--ink-muted);">${window.fmtSgd(sub)}</td>
-            <td><button type="button" class="btn btn-danger" style="padding:3px 7px;font-size:11px;" data-action="delete-shopping-item" data-id="${safeId}">🗑️</button></td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    const tfRow = b.taxFreeDiscount > 0 ? `
-      <tr style="background:var(--forest-soft);color:var(--forest);font-weight:800;">
-        <td colspan="6">${en ? "Estimated Japan Tax-Free Savings (~9.1% off gross ≥¥5,000)" : "免税割引見込（税込¥5,000以上対象・約9.1%OFF）"}</td>
-        <td class="num-col">−${window.fmtJpy(b.taxFreeDiscount)}</td>
-        <td class="num-col">−${window.fmtSgd(b.taxFreeDiscount)}</td>
-        <td></td>
-      </tr>
-    ` : "";
-
-    document.getElementById("shoppingTableFoot").innerHTML = `
-      <tr style="background:var(--surface-alt);font-weight:800;">
-        <td colspan="5">${en ? `Gross Shopping Total (${items.length} items)` : `買い物小計（${items.length}品目）`}</td>
-        <td class="num-col">${totalQty}</td>
-        <td class="num-col">${window.fmtJpy(b.shoppingGross)}</td>
-        <td class="num-col">${window.fmtSgd(b.shoppingGross)}</td>
-        <td></td>
-      </tr>
-      ${tfRow}
-      <tr style="background:var(--accent-soft);font-weight:800;">
-        <td colspan="6">${en ? "Shopping total" : "実質買い物合計（予算へ自動連動）"}</td>
-        <td class="num-col" style="color:var(--accent);">${window.fmtJpy(b.shoppingNet)}</td>
-        <td class="num-col" style="color:var(--accent);">${window.fmtSgd(b.shoppingNet)}</td>
-        <td></td>
-      </tr>
-    `;
+    const items=state.shoppingList || [], bought=items.filter(x=>x.bought);
+    const b=window.computeBudgetSummary(),paid=bought.reduce((a,x)=>a+subtotal(x),0);
+    const v=view("shopping");
+    head("shopping",t(bought.length+" of "+items.length+" items bought",items.length+"件中 "+bought.length+"件を購入"),
+      `<details class="tool-add"><summary class="btn btn-primary">${icon("plus")} ${t("Add item","追加")}</summary><div class="tool-form" id="shoppingFormBar">${fields()}</div></details>`);
+    const rows=items.filter(x=>v.filter==="all"||!!x.bought===(v.filter==="done")).map(itemRow).join("");
+    by("shoppingView").innerHTML=`<div class="tool-pair shopping-pair"><div>
+      ${chips("shopping",[["all",t("All items","すべて")],["need",t("To buy","未購入")],["done",t("Bought","購入済")]])}
+      ${rows || `<p class="tool-empty">${t("No items here yet.","商品がありません。")}</p>`}</div>
+      <div class="tool-panel tool-inner receipt">
+        <div class="tool-bar"><small>${t("Shopping estimate","買い物の見積り")}</small>${icon("bag")}</div>
+        <div class="tool-big">${yen(b.shoppingNet)}</div><p>${window.fmtSgd(b.shoppingNet)}</p>
+        <div class="tool-note">${line(t("Bought","購入済"),yen(paid))}${line(t("Still to buy","未購入"),yen(b.shoppingGross-paid))}</div>
+        ${line(`<label><input id="chkTaxFreeToggle" type="checkbox" onchange="toggleTaxFreeShopping(this.checked)" ${state.taxFreeEnabled?"checked":""}> ${t("Estimate tax savings","免税額の目安")}</label>`, "−"+yen(b.taxFreeDiscount),"tool-sum")}
+        <p>${t("The budget includes every item. This estimate assumes 10% tax is included on purchases totalling ¥5,000 or more.","全商品を予算に含みます。免税の目安は合計5,000円以上、税込10%を想定。")}</p>
+        <button class="btn tool-wide" data-action="switch-tab" data-tab="budget">${t("View budget","予算")} ${icon("right")}</button>
+      </div></div>`;
   };
 })();

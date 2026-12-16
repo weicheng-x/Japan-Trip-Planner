@@ -6,7 +6,7 @@ window.applyStayTotal = function(stayKey, total) {
   if (!rates.length) return false;
   window.pushUndoSnapshot("Allocate hotel total");
   stay.dayNums.forEach((n, i) => {
-    for (const dataset of [state.dataEn, state.dataJa]) dataset.days[n - 1].stay = rates[i];
+    for (const dataset of [state.dataEn, state.dataJa]) Object.assign(dataset.days[n - 1], {stay:rates[i], _hotelManual:true});
   });
   window.saveState();
   window.refreshActiveViews();
@@ -24,7 +24,7 @@ window.updateHotelMetaField = function(hotelKey, field, val) {
   targets.forEach(ds => {
     if (!ds || typeof ds !== "object") return;
     if (!ds.hotelMeta || typeof ds.hotelMeta !== "object") ds.hotelMeta = {};
-    if (!ds.hotelMeta[key]) ds.hotelMeta[key] = { url: "", access: "", highlights: "" };
+    if (!Object.hasOwn(ds.hotelMeta,key)) Object.defineProperty(ds.hotelMeta,key,{ value:{url:"",access:"",highlights:""}, writable:true,enumerable:true,configurable:true });
     ds.hotelMeta[key][field] = cleanVal;
     if (field === "url" && Array.isArray(ds.days)) {
       ds.days.forEach(d => {
@@ -56,158 +56,105 @@ window.updateStayBookingNote = function(stayKey, val) {
   window.saveState({ debounce: true });
 };
 
-function _bindHotelsDelegation() {
-  if (typeof window.registerDelegatedEvents !== "function") return;
-  window.registerDelegatedEvents("hotelGrid", {
-    click: {
-      "split-stay": el => {
-        const input = el.closest(".stay-quote").querySelector("input");
-        if (input.reportValidity()) window.applyStayTotal(el.dataset.stay, input.value);
-      },
-      "switch-tab": (el) => { if (el.dataset.tab) window.switchTabById(el.dataset.tab); },
-      "open-day": (el) => window.openScheduleDayDetail(Number(el.dataset.day)),
-      "jump-budget": (el) => window.jumpToLinkedEntity("budget", { dayNum: Number(el.dataset.day) })
-    },
-    change: {
-      "hotel-meta": (el) => window.updateHotelMetaField(el.dataset.hkey, el.dataset.field, el.value),
-      "stay-booking": (el) => window.updateStayBookingNote(el.dataset.skey, el.value)
-    }
+(function() {
+  const { t, by, view, head, chips, pair, attr, esc, icon, date, link, line, dayLinks } = window.tripTools;
+  const yen = window.fmtJpy;
+  const nights = n => t(n + (n === 1 ? " night" : " nights"), n+"泊");
+  const label = h => window.formatRegionLabel(h.region,window.isEn()) || t("Japan","日本");
+  function record(h,v) {
+    const n = h.dayNums[0], saved = !!h.bookingNote;
+    const badge = h.checkIn ? `<small>${date(h.checkIn,n,{month:"short"})}</small>${date(h.checkIn,n,{day:"numeric"})}` : "D"+n;
+    return `<button class="tool-row ${String(h.stayIndex)===v.selected?"picked":""}" id="hotel-card-${h.stayIndex}" data-action="tool-select" data-id="${h.stayIndex}">
+      <span class="tool-date">${badge}</span>
+      <span class="tool-subject"><b>${esc(label(h))} <span class="${saved?"ok":"pending"}" title="${saved?t("Reference saved","予約番号あり"):t("No reference","予約番号なし")}">${icon(saved?"check":"clock")}</span></b>
+      <small>${h.occurrenceNum>1?t("Return · ","再訪 · "):""}${esc(h.name)}</small></span>
+      <span class="tool-tail"><b>${yen(h.totalJpy)}</b><small>${nights(h.nights)}</small></span>${icon("right")}</button>`;
+  }
+  function details(h,ds,expanded) {
+    const n = h.dayNums[0], key = attr(h.stayKey);
+    const dates = [[t("Check-in","チェックイン"),h.checkIn,n],[t("Check-out","チェックアウト"),h.checkOut,n+h.nights]];
+    const fields = [["access",t("Getting there","アクセス")],["highlights",t("Notes","メモ")],["url",t("Hotel website","公式サイト")]];
+    return `${window.tripLandscape(label(h))}<div class="tool-inner">
+      <div class="tool-bar"><small>${esc(label(h))}</small><button class="text-btn" data-action="edit-stay">${icon("edit")} ${t("Edit","編集")}</button></div>
+      <h2>${esc(h.name)}</h2>
+      <div class="tool-links">${link(window.buildGoogleMapsSearchUrl(h.name,h.region),t("Map","地図"))}${link(h.url,t("Hotel website","公式サイト"))}</div>
+      <div class="tool-dates">${dates.map(([title,iso,day])=>`<div><small>${title}</small>${date(iso,day,{day:"numeric",month:"short",weekday:"short"})}</div>`).join(icon("right"))}</div>
+      ${line(t("Booking reference","予約番号"),`<button class="text-btn" data-action="edit-stay">${esc(h.bookingNote || t("Add reference","追加"))}</button>`)}
+      ${line(nights(h.nights)+" · "+t("Avg ","平均 ")+yen(h.perNightJpy),yen(h.totalJpy))}
+      <div class="tool-links">${dayLinks(h.dayNums)}<button class="day-tag" data-action="jump-budget-day" data-day-num="${n}">${t("Budget","予算")}</button></div>
+      ${h.access ? `<div class="tool-note"><b>${icon("train")} ${t("Getting there","アクセス")}</b><p>${esc(h.access)}</p></div>` : ""}
+      <details class="stay-editor" data-key="${key}" ${expanded?"open":""}><summary>${t("Booking & nightly rates","予約情報と宿泊費")}</summary>
+      ${h.highlights?`<p>${esc(h.highlights)}</p>`:""}
+      <div class="stay-quote"><label>${t("Total","合計")} (¥)<input type="number" min="0" required step="1" value="${h.totalJpy}"></label>
+        <button class="btn" data-action="split-stay" data-stay="${key}">${t("Split","分配")}</button></div>
+      <div class="night-prices">${h.dayNums.map(day=>`<button class="day-tag" data-action="jump-budget-day" data-day-num="${day}">D${day} · ${yen(ds.days[day-1].stay)}</button>`).join("")}</div>
+      <label>${t("Booking reference","予約番号")}<input data-change-action="stay-booking" data-skey="${key}" value="${attr(h.bookingNote)}"></label>
+      ${fields.map(([field,title])=>`<label>${title}<input value="${attr(h[field])}" data-hkey="${attr(h.hotelKey)}" data-field="${field}" data-change-action="hotel-meta"></label>`).join("")}
+      <button class="text-btn" data-action="open-day-detail" data-day-num="${n}">${t("Edit hotel in itinerary","日程でホテルを編集")} ${icon("right")}</button></details>
+      </div>`;
+  }
+  function addStay(days,first) {
+    if (days.length<2) return "";
+    const select = (start) => days.map((d,i)=>i<(start?0:1)||i>=days.length-(start?1:0)?"":`<option value="${i}" ${i===first+(start?0:1)?"selected":""}>D${i+1} · ${date(d.date,i+1)}</option>`).join("");
+    return `<details class="tool-add"><summary class="text-btn">${icon("plus")} ${t("Add stay","宿泊追加")}</summary>
+      <div class="tool-form" id="stayForm"><label>${t("Hotel","ホテル")}<input name="hotel" required></label>
+      <label>${t("Total","合計")} (¥)<input name="cost" type="number" value="0" min="0" required></label>
+      <label>${t("Check-in","到着")}<select name="from">${select(true)}</select></label>
+      <label>${t("Check-out","出発")}<select name="to">${select(false)}</select></label>
+      <button class="btn btn-primary" data-action="assign-stay">${t("Assign nights","宿泊日を設定")}</button></div></details>`;
+  }
+  window.registerDelegatedClick("assign-stay",()=>{
+    const get = key=>by("stayForm").querySelector('[name="'+key+'"]');
+    const hotel=get("hotel").value.trim(), from=+get("from").value, to=+get("to").value;
+    const rates=window.splitStayTotal(get("cost").value,to-from);
+    if (!hotel || !rates.length || !get("cost").reportValidity()) return window.showToast(t("Enter a hotel, total and a later check-out.","ホテル、料金、正しい日程を入力してください。"));
+    const assign=()=>{
+      window.pushUndoSnapshot("Assign nights");
+      for (const ds of [state.dataEn,state.dataJa]) rates.forEach((stay,i)=>{
+        const d=ds.days[from+i];
+        Object.assign(d,{stay,hotel,hotelUrl:"",_hotelManual:true});
+        delete d.bookingRef;
+      });
+      window.indexNightBookings(state.dataEn,state.dataJa);
+      const h=window.getDerivedHotelStays(window.curData()).find(x=>x.dayNums.includes(from+1));
+      window.tripTools.follow("hotels",h?.stayIndex);
+      window.saveState();
+      window.refreshActiveViews();
+    };
+    if (state.dataEn.days.slice(from,to).some(d=>d.hotel||d.stay||d.bookingRef))
+      window.showConfirmModal(t("Replace these nights?","宿泊を変更しますか？"),t("This replaces the hotel, rates and booking references for the selected nights.","選択した宿泊日のホテル、金額、予約番号を置き換えます。"),assign);
+    else assign();
   });
-}
+  window.registerDelegatedClick("edit-stay",()=>{
+    const el = by("hotelGrid").querySelector(".stay-editor");
+    el.open = true;
+    el.querySelector("[data-change-action=stay-booking]").focus();
+  });
+  window.registerDelegatedClick("split-stay",el=>{
+    const input=el.closest(".stay-quote").querySelector("input");
+    if (input.reportValidity()) window.applyStayTotal(el.dataset.stay,input.value);
+  });
+  window.registerDelegatedChange("stay-booking",el=>{
+    window.updateStayBookingNote(el.dataset.skey,el.value);
+    window.renderHotelsTab();
+  });
+  window.registerDelegatedChange("hotel-meta",el=>window.updateHotelMetaField(el.dataset.hkey,el.dataset.field,el.value));
 
-window.renderHotelsTab = function() {
-  const en = window.isEn();
-  const ds = window.curData() || {};
-  const staysList = typeof window.getDerivedHotelStays === "function" ? window.getDerivedHotelStays(ds) : [];
-  const daysLen = (ds.days || []).length;
-  const neededNights = Math.max(0, daysLen - 1);
-  const totalStay = staysList.reduce((acc, h) => acc + (Number(h.totalJpy) || 0), 0);
-  const totalNights = staysList.reduce((acc, h) => acc + (Number(h.nights) || 0), 0);
-
-  document.getElementById("hotelsTabTitle").textContent = en
-    ? `Stays`
-    : `宿泊先`;
-  document.getElementById("hotelSummaryHeader").textContent = en
-    ? `Total ${totalNights} Nights: ${window.fmtJpy(totalStay)} (${window.fmtSgd(totalStay)})`
-    : `全${totalNights}泊 合計：${window.fmtJpy(totalStay)} (${window.fmtSgd(totalStay)})`;
-
-  const covEl = document.getElementById("hotelCoverageBadge");
-  if (covEl) {
-    const ok = totalNights >= neededNights;
-    covEl.style.background = ok ? "var(--forest-soft)" : "#FEF3C7";
-    covEl.style.color = ok ? "var(--forest)" : "#B45309";
-    covEl.textContent = ok
-      ? (en ? `✓ ${totalNights} / ${neededNights} nights covered` : `✓ ${totalNights} / ${neededNights}泊 カバー済`)
-      : (en ? `⚠️ ${totalNights} / ${neededNights} trip nights covered` : `⚠️ ${totalNights} / ${neededNights}泊（未達）`);
-  }
-
-  document.getElementById("hotelsTabLead").textContent = en
-    ? "Consecutive nights at the same hotel are grouped together. Enter a booking total or edit individual nights in Budget."
-    : "同じホテルの連泊をまとめて表示します。予約総額を入力するか、予算で各日の料金を編集できます。";
-  const infoBarHtml = `<div class="stay-tools">
-    <button class="btn" data-action="switch-tab" data-tab="itinerary">${en ? "Edit itinerary" : "日程編集"}</button>
-    <button class="btn" data-action="switch-tab" data-tab="budget">${en ? "Nightly rates" : "泊別料金"}</button>
-  </div>`;
-  _bindHotelsDelegation();
-
-  const grid = document.getElementById("hotelGrid");
-  if (!grid) return;
-
-  if (staysList.length === 0) {
-    grid.innerHTML = `<div style="grid-column: 1 / -1;">${infoBarHtml}<div class="section-card" style="text-align:center;padding:24px;"><p class="lead" style="margin:0;">${en ? "No overnight hotel stays yet. Add a hotel in Itinerary or Budget." : "宿泊予定がまだありません。日程または予算で各日のホテルを設定してください。"}</p></div></div>`;
-    return;
-  }
-
-  const expanded = new Set(Array.from(grid.querySelectorAll?.(".stay-editor[open]") || [], el => el.dataset.key));
-  const timelineItemsHtml = staysList.map(h => {
-    const cleanUrl = window.safeUrl(h.url);
-    const mapsUrl = typeof window.buildGoogleMapsSearchUrl === "function" ? window.buildGoogleMapsSearchUrl(h.name, h.region) : "";
-    const safeHKey = window.escapeAttr(h.hotelKey);
-    const safeSKey = window.escapeAttr(h.stayKey);
-    const dayChipsHtml = (h.dayNums || []).map(dn =>
-      `<button type="button" class="rev-day-chip" data-action="open-day" data-day="${dn}">D${dn}</button>`
-    ).join("");
-    const firstDayNum = (h.dayNums && h.dayNums[0]) || 1;
-    const returnBadgeHtml = h.occurrenceTotal > 1 && h.occurrenceNum > 1
-      ? `<span class="hotel-return-pill">↩ ${en ? `Return Stay (${h.occurrenceNum}/${h.occurrenceTotal})` : `再滞在 (${h.occurrenceNum}/${h.occurrenceTotal})`}</span>`
-      : "";
-    const rateLabel = h.hasVariableRates
-      ? (en ? `Avg ${window.fmtJpy(h.perNightJpy)}/night` : `平均 ${window.fmtJpy(h.perNightJpy)}/泊`)
-      : (en ? `${window.fmtJpy(h.perNightJpy)}/night` : `${window.fmtJpy(h.perNightJpy)}/泊`);
-
-    return `
-      <div class="tl-item-wrap">
-        <span class="tl-node-circle hotel-tl-node ${h.luxury ? "luxury" : ""}" aria-hidden="true"></span>
-        <div class="hotel-card hotel-tl-card ${h.luxury ? "luxury" : ""}" id="hotel-card-${h.stayIndex}">
-          <div class="hotel-tl-header">
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span class="region-tag">${window.escapeHtml(h.region || (en ? "Japan" : "日本"))}</span>
-              <span class="hotel-tl-dates">${h.checkIn ? window.escapeHtml(h.checkIn + " → " + h.checkOut) : ""}</span>
-              <span class="tl-day-pill">${h.nights}${en ? "N" : "泊"}</span>
-              ${returnBadgeHtml}
-            </div>
-            <div class="rev-day-chips">
-              ${dayChipsHtml}
-              <button type="button" class="rev-day-chip" data-action="jump-budget" data-day="${firstDayNum}" title="${en ? "View in Budget" : "予算を見る"}">${en ? "Budget" : "予算"}</button>
-            </div>
-          </div>
-
-          <h3 class="hotel-tl-name">${window.escapeHtml(h.name)}</h3>
-
-          <details class="stay-editor" data-key="${safeSKey}" ${expanded.has(h.stayKey) ? "open" : ""}>
-          <summary>${en ? "Booking details & rates" : "予約情報と料金"}</summary>
-          <div class="stay-quote">
-            <label>${en ? "Booking total (¥)" : "宿泊総額（円）"}
-              <input type="number" class="search-input" min="0" step="1" required value="${h.totalJpy}">
-            </label>
-            <button class="btn btn-primary" data-action="split-stay" data-stay="${safeSKey}">${en ? "Apply total" : "総額を配分"}</button>
-            <p>${en ? "Replaces nightly rates. Any remaining yen go to the last night." : "各泊の料金を更新し、端数は最終泊に加えます。"}</p>
-          </div>
-          <div class="night-prices">${h.dayNums.map(n => `<button class="btn" data-action="jump-budget" data-day="${n}">D${n} · ${window.fmtJpy(ds.days[n - 1].stay)}</button>`).join("")}</div>
-          <div class="hotel-meta-box">
-            <div class="hotel-meta-row">
-              <strong>🚉</strong>
-              <input type="text" class="editable-text" style="font-size:12px;" data-hkey="${safeHKey}" data-field="access" data-change-action="hotel-meta"
-                value="${window.escapeAttr(h.access || "")}"
-                placeholder="${en ? "Station access note (shared across stays at this hotel)..." : "最寄り駅・アクセス（同ホテルで共有）..."}">
-            </div>
-            <div class="hotel-meta-row">
-              <strong>✨</strong>
-              <input type="text" class="editable-text" style="font-size:12px;color:var(--ink-muted);" data-hkey="${safeHKey}" data-field="highlights" data-change-action="hotel-meta"
-                value="${window.escapeAttr(h.highlights || "")}"
-                placeholder="${en ? "Highlights / room notes..." : "特徴・設備メモ..."}">
-            </div>
-            <div class="hotel-meta-row hotel-meta-divider">
-              <span class="hotel-meta-lbl">🔖 ${en ? "Ref #:" : "予約メモ:"}</span>
-              <input type="text" class="editable-text hotel-meta-input" data-skey="${safeSKey}" data-change-action="stay-booking"
-                value="${window.escapeAttr(h.bookingNote || "")}"
-                placeholder="${en ? "Booking confirmation # / check-in note for this stay..." : "この滞在の予約番号・チェックイン時刻..."}">
-            </div>
-            <div class="hotel-meta-row">
-              <span class="hotel-meta-lbl">🔗 URL:</span>
-              <input type="url" class="editable-text hotel-meta-input" data-hkey="${safeHKey}" data-field="url" data-change-action="hotel-meta"
-                value="${window.escapeAttr(h.url || "")}"
-                placeholder="https://...">
-            </div>
-          </div>
-
-          </details>
-          <div class="hotel-tl-footer">
-            <div>
-              <span style="font-size:11.5px;color:var(--ink-muted);display:block;font-weight:700;">${window.escapeHtml(rateLabel)} · ${h.nights}${en ? "N" : "泊"}</span>
-              <strong style="font-size:15.5px;color:var(--ink);">${en ? "Subtotal" : "小計"} ${window.fmtJpy(h.totalJpy)} <small style="color:var(--ink-muted);">(${window.fmtSgd(h.totalJpy)})</small></strong>
-            </div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-              ${mapsUrl ? `<a href="${window.escapeAttr(mapsUrl)}" target="_blank" rel="noopener noreferrer" class="btn" style="font-size:12px;">📍 ${en ? "Maps" : "地図"}</a>` : ""}
-              ${cleanUrl
-                ? `<a href="${window.escapeAttr(cleanUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="color:#FFF;">🔗 ${en ? "Official Hotel Site" : "ホテル公式サイト"}</a>`
-                : `<span class="no-site-badge">${en ? "No official hotel site" : "公式サイトなし"}</span>`}
-            </div>
-          </div>
-        </div>
-      </div>
-    `;
-  }).join("");
-
-  grid.innerHTML = `<div style="grid-column: 1 / -1;">${infoBarHtml}<div class="tl-rail hotel-tl-rail">${timelineItemsHtml}</div></div>`;
-};
+  window.renderHotelsTab = function() {
+    const ds = window.curData(), stays = window.getDerivedHotelStays(ds), v = view("hotels");
+    const covered = new Set(stays.flatMap(h=>h.dayNums)), needed = Math.max(0,ds.days.length-1);
+    const pending = stays.filter(h=>!h.bookingNote), list = v.filter==="all"?stays:pending;
+    const h = list.find(x=>String(x.stayIndex)===v.selected) || list[0];
+    const open = v.rendered && by("hotelGrid").querySelector?.(".stay-editor[open]")?.dataset.key===h?.stayKey;
+    v.rendered=true;
+    v.selected=String(h?.stayIndex ?? "");
+    const total=stays.reduce((a,s)=>a+s.totalJpy,0);
+    const first=ds.days.slice(0,-1).findIndex(d=>!covered.has(d.day));
+    head("hotels",t(stays.length+" stays","宿泊 "+stays.length+"件")+" · "+t(covered.size+" of "+needed+" nights",needed+"泊中 "+covered.size+"泊")+
+      (first<0?"":` · <button class="text-btn" data-action="open-day-detail" data-day-num="${first+1}">${t("Missing stay","未設定")} D${first+1}</button>`),
+      `<button class="tool-amount" data-action="switch-tab" data-tab="budget">${yen(total)}<small>${window.fmtSgd(total)}</small></button>`);
+    const toolbar=`<div class="tool-bar">${chips("hotels",[["all",t("All stays","すべて")],["missing",t("No reference","番号なし")+" "+pending.length]])}${addStay(ds.days,Math.max(first,0))}</div>`;
+    const rows=list.map(x=>record(x,v)).join("")||`<p class="tool-empty">${stays.length?t("Every stay has a reference.","全宿泊に予約番号があります。"):t("Add your first stay here or in the itinerary.","ここか日程で宿泊を追加できます。")}</p>`;
+    by("hotelGrid").innerHTML=pair("hotels",toolbar+rows,h?details(h,ds,open):"");
+  };
+})();

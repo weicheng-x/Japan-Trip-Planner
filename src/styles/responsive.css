@@ -85,7 +85,7 @@
 }
 @media print {
   body.dark-mode[data-season],body[data-season] {--bg:white;--surface:white;--surface-alt:#f8f8f8;--ink:black;--ink-muted:#333;--accent:#812613;--indigo:#294967;--forest:#215548;--border:#ccc;color-scheme:light}
-  .planner-bar,.planner-side,.budget-tools,.analysis-details,.howto,.photo-btn,.map-tools,.map-top .btn,.stay-tools,.settings-fields {display:none!important}
+  .planner-bar,.planner-side,.howto,.photo-btn,.map-tools,.map-top .btn,.settings-fields {display:none!important}
   .planner-body,.trip-columns,.trip-context {display:block}
   .trip-cover {color:black;background:white;min-height:auto}
   .trip-cover::after,.trip-cover .hero-seasonal-scene {display:none}

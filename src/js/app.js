@@ -29,10 +29,10 @@
     }
   };
 
-  // Fast active-tab render: updates chrome, KPIs & current visible tab now; defers hidden tabs until clicked
+  // Fast active-tab render: updates chrome, trip estimate & current visible tab now; defers hidden tabs until clicked
   window.renderActiveViews = function(alsoTabs) {
     window.renderStaticChrome();
-    window.renderKpis();
+    window.renderTripEstimate();
     const curTab = (window.state && state.activeTab) || "overview";
     const eagerSet = new Set([curTab].concat(Array.isArray(alsoTabs) ? alsoTabs : []));
     Object.keys(TAB_RENDERERS).forEach(t => {
@@ -54,7 +54,7 @@
     for (const tab of affected) if (tab !== state.activeTab) window._dirtyTabs.add(tab);
     if (kind === "financial") {
       window.renderStaticChrome();
-      window.renderKpis(!keepFocus);
+      window.renderTripEstimate();
     }
     if (!keepFocus && affected.includes(state.activeTab)) window.renderTabById(state.activeTab);
   };
@@ -62,7 +62,7 @@
   window.renderAll = function() {
     if (window._dirtyTabs) window._dirtyTabs.clear();
     window.renderStaticChrome();
-    window.renderKpis();
+    window.renderTripEstimate();
     window.renderOverviewTab();
     window.renderItineraryCards();
     window.renderHotelsTab();
@@ -83,8 +83,10 @@
     window.clearItinerarySearch();
     state.activeRegionKey = state.activeFoodKey = state.activeGuideKey = state.activeAccessKey = "ALL";
     state.scheduleViewMode = "timeline";
+    window.tripTools.printing(true);
     try { window.renderAll(); }
     finally {
+      window.tripTools.printing(false);
       Object.assign(state, printView.fields);
       if (search) search.value = printView.search || "";
     }

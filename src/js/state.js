@@ -194,6 +194,14 @@ window.updateTripDates = function(newStartStr, newEndStr, opts) {
     return;
   }
 
+  // End is derived from the start date and the number of days. A cleared
+  // focused input would otherwise be skipped by renderStaticChrome.
+  if (newStartStr === null && newEndStr === "" && state.startDate) {
+    const endInput = document.getElementById("tripEndDate");
+    if (endInput) endInput.value = state.endDate || "";
+    return;
+  }
+
   const prevStartDt = window.parseDateLocal(state.startDate || (daysEn[0] && daysEn[0].date) || "2026-10-21");
   const startStr = newStartStr || state.startDate || (daysEn[0] && daysEn[0].date) || "2026-10-21";
   const startDt = window.parseDateLocal(startStr) || new Date(2026, 9, 21);
@@ -270,6 +278,8 @@ window.updateTripDates = function(newStartStr, newEndStr, opts) {
 
   state.startDate = resized.startDate;
   state.endDate = resized.endDate;
+  const endInput = document.getElementById("tripEndDate");
+  if (newEndStr && endInput) endInput.value = state.endDate || "";
   window.refreshAfterDayStructureChange();
 
   if (typeof window.ensureAllDaysHaveTimeSlots === "function") {

@@ -1,0 +1,204 @@
+/* Trip tools use the day index space for section navigation on larger screens. */
+#toolNav,.tools .text-btn.tool-back {display:none}
+@media screen and (min-width:1091px) {
+  .tool-view #dateIndex,.tool-view .trip-sum,.tool-view .tab-list-viewport {display:none}
+  .tool-view #toolNav {display:grid;gap:3px;overflow:auto;padding:4px 16px 22px}
+  .tool-view #toolNav button {display:flex;align-items:center;gap:14px;text-align:left;padding:11px 13px;font-weight:550;color:var(--ink-muted);border-radius:9px}
+  .tool-view #toolNav button:hover,.tool-view #toolNav .current {background:var(--accent-soft);color:var(--accent)}
+  #toolNav small {font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--ink-muted);margin:22px 13px 7px}
+  .tool-view .planner-nav .action-bar {order:4;margin:0 0 0 12px}
+  .tool-view .planner-nav .planner-actions {margin-left:auto}
+  .tool-view #navMoreTabsSection {display:none}
+}
+.tools {--gap:clamp(24px,3vw,46px);font-size:15px;line-height:1.5}
+.tools :is(button,a,summary) {font-weight:550}
+.tools .text-btn,.tools a.text-btn {display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--accent);border:none;font-size:14px;text-decoration:none;min-height:32px}
+.tools .text-btn:hover,.tools a.text-btn:hover {text-decoration:underline;text-underline-offset:4px}
+.tools .text-btn .trip-icon {width:16px;height:16px}
+.tools p,.tools small {color:var(--ink-muted);font-size:14px}
+.tools p {margin:6px 0;line-height:1.6;overflow-wrap:anywhere}
+.tools h1,.tools h2 {font:normal clamp(34px,3vw,44px)/1.14 var(--serif);letter-spacing:-1.5px;color:var(--ink);margin:0 0 9px}
+.tools h2 {font-size:clamp(23px,2vw,29px);letter-spacing:-.8px}
+.tools h3 {font-size:18px;color:var(--ink);font-weight:600;letter-spacing:-.35px;margin:0}
+.tool-head,.tool-actions,.tool-bar,.tool-line,.tool-city,.tool-links,.tool-dates {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tool-head {padding:4px 0 20px;border-bottom:1px solid var(--border);margin-bottom:24px;position:relative;z-index:3}
+.tool-head p {margin:0}
+.tool-actions {margin-left:auto}
+.tool-amount {font-size:25px;text-align:right;letter-spacing:-.6px}
+.tool-amount small {display:block;font-weight:400;letter-spacing:0}
+.tool-pair {display:grid;grid-template-columns:minmax(0,1.56fr) minmax(326px,1fr);gap:var(--gap);align-items:start}
+.tool-pair.empty-pair {grid-template-columns:1fr}
+.tool-pair>* {min-width:0}
+.tool-detail,.receipt {position:sticky;top:calc(var(--bar) + 20px);max-height:calc(100dvh - var(--bar) - 38px);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent;border-radius:16px}
+.tool-panel,.tool-form {background:var(--surface-alt);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.dark-mode .tool-panel {background:#17232d}
+.tool-inner {padding:clamp(18px,1.85vw,28px);overflow-wrap:anywhere}
+.tool-panel .art {display:block;width:100%;max-height:clamp(94px,14vh,148px)}
+.tool-inner .tool-bar {margin-bottom:8px}
+.tool-inner small,.tool-date small,.tool-city {display:block;font-size:11.5px;text-transform:uppercase;font-weight:650;letter-spacing:1px;color:var(--ink-muted)}
+.tool-bar>small {color:var(--accent)}
+.tool-links {justify-content:flex-start;gap:8px 14px;margin:10px 0}
+.tool-dates,.tool-note,.tool-panel details,.tool-sum {padding-top:16px;margin-top:17px;border-top:1px solid var(--border)}
+.tool-dates {font-size:15px;font-weight:600;gap:6px;padding-bottom:16px;margin-bottom:12px;border-bottom:1px solid var(--border)}
+.tool-dates div:last-child {text-align:right}
+.tool-dates small {margin-bottom:6px}
+.tool-line {font-size:14px;min-height:35px;flex-wrap:nowrap}
+.tool-line>span {color:var(--ink-muted)}
+.tool-line>b {text-align:right;overflow-wrap:anywhere;min-width:0}
+.tool-note {font-size:14px}
+.tool-note b {display:flex;align-items:center;gap:8px}
+.tool-panel details summary,.route-note summary,.regional summary {color:var(--ink-muted);font-size:14px}
+.tool-panel details summary:hover {color:var(--accent)}
+.tools .tool-wide {display:flex;width:100%;margin-top:14px}
+.day-tag,.tool-chips button {background:var(--surface-alt);color:var(--indigo);border:1px solid var(--border);font-size:13px;padding:6px 11px;border-radius:7px}
+.day-tag:hover {border-color:var(--accent)}
+.tool-chips {display:flex;flex-wrap:wrap;gap:4px}
+.tool-chips button {padding:9px 13px;border-color:transparent;color:var(--ink-muted);background:none;font-size:14px}
+.tool-chips button:hover,.tool-chips button[aria-pressed=true] {background:var(--surface-alt);color:var(--ink);border-color:var(--border)}
+.tool-list>.tool-bar {margin-bottom:12px;position:relative;z-index:2}
+.tools .tool-row {display:flex;align-items:center;gap:15px;text-align:left;position:relative;width:100%;min-height:75px;padding:13px 15px;border-radius:10px;scroll-margin-top:calc(var(--bar) + 18px);min-width:0}
+.tool-row+.tool-row:before,.resource-row+.resource-row:before,.shop-item+.shop-item:before {
+  content:"";position:absolute;top:0;left:13px;right:13px;border-top:1px solid var(--border)}
+.tool-row:hover {background:var(--surface-alt)}
+.tool-row.picked {background:var(--accent-soft)}
+.tool-row.picked:after {content:"";position:absolute;left:0;width:3px;inset-block:18%;background:var(--accent);border-radius:4px}
+.tool-row>svg:last-child {color:var(--ink-muted);width:15px}
+.tool-subject {min-width:0;flex:1;overflow-wrap:anywhere}
+.tool-subject b,.tool-tail b {font-size:16px;font-weight:600}
+.tool-subject small,.tool-tail small {font-weight:400;display:block;margin-top:4px}
+.tool-subject small {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tool-tail {text-align:right;white-space:nowrap}
+#hotelGrid .tool-row {min-height:clamp(72px,8.2vh,90px)}
+.tool-date {width:45px;flex:none;text-align:center;font:normal 23px/1.15 var(--serif)}
+.tool-date small {font-family:"Segoe UI",sans-serif;margin-bottom:5px}
+.tool-subject .trip-icon {width:15px;margin-left:5px;color:var(--forest)}
+.tool-subject .pending .trip-icon,.tools .pending {color:var(--gold)}
+.tool-empty {padding:36px 6px}
+.tools input:not([type=checkbox]),.tools select {width:100%;min-width:0;padding:9px 11px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
+.tools input:focus,.tools select:focus {outline:2px solid var(--accent);outline-offset:1px}
+.tools input[type=checkbox] {accent-color:var(--forest);height:18px;width:18px;vertical-align:middle;cursor:pointer}
+.tools label {font-size:14px;color:var(--ink-muted)}
+.tools .tool-panel details label {display:block;margin:12px 0}
+.tools .tool-panel details label input {margin:4px 0 0}
+.tools .stay-quote label {flex:1}
+.tools .stay-quote {align-items:flex-end}
+.tools .stay-quote label {margin:0!important}
+.tool-add>summary {list-style:none}
+.tool-form {display:grid;align-items:end;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));padding:20px}
+.tool-form label {display:grid;gap:5px;min-width:0}
+.tool-add[open]>.tool-form {position:absolute;top:100%;right:0;width:min(100%,565px);z-index:3;box-shadow:0 12px 30px #08142624;max-height:60dvh;overflow:auto}
+.tool-search {display:grid;grid-template-columns:minmax(0,2fr) minmax(130px,1fr);gap:12px;margin-bottom:14px}
+.tool-city {display:flex;flex-wrap:nowrap;padding:18px 14px 9px;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+.tool-city span {font-weight:400;letter-spacing:0;font-size:12px;text-align:right}
+.resource-row,.shop-item {position:relative}
+.resource-row:has(.tabelog-badge) .tool-row {padding-right:86px}
+.resource-row .tabelog-badge {position:absolute;right:12px;top:50%;transform:translateY(-50%)}
+.tools .tabelog-badge a {font-size:14px;font-weight:650;color:var(--gold);border:none}
+.route-note {margin:16px 8px}
+.route-note h2 {font-size:18px;margin-top:12px}
+.shop-item {display:flex;align-items:baseline;gap:6px;padding-left:12px}
+.shop-item details {flex:1;min-width:0}
+.shop-item.bought .tool-subject b {color:var(--ink-muted);text-decoration:line-through}
+.shop-item .tool-form {margin-bottom:14px}
+.receipt .tool-sum,.receipt .tool-note {border-top-style:dashed}
+.receipt label {display:flex;align-items:center;gap:10px}
+.rail-verdict {display:flex;gap:14px;align-items:center;padding:16px 19px;background:color-mix(in srgb,var(--forest) 9%,var(--bg));border-radius:12px}
+.rail-verdict svg {color:var(--forest);width:21px;height:21px}
+.rail-verdict p {margin:3px 0 0}
+.tools #passPrice {width:94px;text-align:right}
+.pass-window {margin:18px 0;text-align:center;padding:15px 0;border-block:1px solid var(--border)}
+.pass-window button:not(.text-btn) {font-size:14px;color:var(--ink-muted);background:var(--bg);border-radius:6px;min-width:0;min-height:36px;padding:0 4px}
+.pass-window .tool-bar button {min-width:34px}
+.rail-days {display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:12px 0;max-height:166px;overflow:auto}
+.pass-window .rail-days button.in {background:var(--accent-soft);color:var(--accent)}
+.pass-window .rail-days button.first,.pass-window .rail-days button:hover {color:var(--primary-text);background:var(--primary)}
+.rail-inner .tool-sum {font-size:17px}
+.fare-row {display:grid;align-items:center;gap:16px;grid-template-columns:minmax(0,1fr) 100px 100px minmax(172px,auto);border-top:1px solid var(--border);padding:15px 0}
+.fare-row b {display:block;overflow-wrap:anywhere}
+.fare-row label {font-size:13px}
+.fare-row input {text-align:right}
+
+@media(max-width:1220px) {
+  .tools .tool-row {gap:10px;padding-inline:10px}
+  .tool-pair {grid-template-columns:minmax(0,1.4fr) minmax(312px,1fr)}
+  .tool-date {width:36px}
+}
+@media screen and (max-width:900px) {
+  .tool-pair {display:block}
+  .tool-detail,.inspecting .tool-head,.inspecting .tool-list {display:none}
+  .inspecting .tool-detail {display:block;max-height:none;overflow:visible;position:static;max-width:600px;margin:auto}
+  .tools .text-btn.tool-back {display:flex;margin:0 0 12px}
+  .tool-panel .art {max-height:175px}
+  .tool-row.picked {background:transparent}
+  .tool-row.picked:after {display:none}
+  .receipt {position:static;max-height:none;margin-top:22px}
+}
+@media(max-width:700px) {
+  .tools .tool-row {gap:10px;padding:13px 6px}
+  .tool-head {padding-bottom:16px;margin-bottom:18px}
+  .tools h1 {font-size:33px;margin-bottom:6px}
+  .tool-head p,.tools .tool-head .text-btn,.tool-head .btn {font-size:13px}
+  .tool-actions {gap:10px}
+  .tool-amount {font-size:20px}
+  .tool-amount small {font-size:12px}
+  .tool-row>svg:last-child {display:none}
+  .tool-subject b,.tool-tail b {font-size:15px}
+  .tool-subject small,.tool-tail small {font-size:13px}
+  .tool-chips button,.tools .tool-list>.tool-bar .text-btn {font-size:13px;padding:9px}
+  .tool-chips {gap:0}
+  .tool-bar {gap:8px}
+  .tool-form {padding:14px;gap:12px}
+  .tool-search {gap:8px}
+  .tool-date {width:32px;font-size:21px}
+  .tool-dates {font-size:14px}
+  .tools .tool-row:after {display:none}
+  .fare-row {grid-template-columns:1fr 1fr;gap:10px}
+  .fare-row>div,.fare-row .tool-tail {grid-column:1/-1;text-align:left}
+  .fare-row .tool-tail {display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;white-space:normal;overflow-wrap:anywhere}
+  .fare-row .tool-tail small {margin:0}
+}
+@media(max-width:380px) {
+  .tool-chips button,.tools .tool-list>.tool-bar .text-btn {padding-inline:6px}
+  .tool-head .btn {padding:8px}
+  .tool-inner {padding:15px}
+  .tool-dates {font-size:13px}
+  .tool-dates small {font-size:10px}
+  .tool-form {grid-template-columns:minmax(0,1fr)}
+  .pass-window .rail-days {grid-template-columns:repeat(7,1fr)}
+}
+@media print {
+  .tool-pair,.budget-top {display:block}
+  .tool-detail,.receipt {position:static;max-height:none;overflow:visible}
+  .tool-row,.tool-panel,.fare-row {break-inside:avoid}
+  .tool-add,.tool-actions,.tool-back,.tool-chips,.tool-search,.tool-panel .art {display:none!important}
+  .tools .tool-row {min-height:0!important;padding:6px 0}
+  .tool-subject small {white-space:normal}
+  .budget-top>div+div {border:none;padding:0}
+  .chart-scroll {overflow:visible}
+  .day-chart {width:100%;gap:2px}
+  .day-chart button {flex-basis:0;min-width:0}
+}
+
+@media print {
+  .tools .tool-row,.tools .category-link {display:flex!important}
+  .tools .tool-panel {color:black;background:white}
+  .tools .tool-row>svg,.tools .tool-panel details,.tools .tool-actions,.tools .tool-back,.tools .tool-form {display:none!important}
+  .tools .tool-date,.tools .category-link,.tools button,.tools small {color:black}
+  .tools .day-chart button,.tools .ledger-place,.tools td:first-child .text-btn,.tools .tool-amount {display:block!important}
+  .tools #budgetTable tr {break-inside:avoid}
+  .tools #budgetTable .ledger-value input {display:none!important}
+  .tools #budgetTable .entry {display:table-cell}
+  .tools #budgetTable .entry span {display:none}
+  .tools #budgetTable {font-size:11px}
+  .tools #budgetTable tr {grid-template-columns:50px 1fr repeat(4,70px) 0;gap:4px}
+  .tools #budgetTable tfoot tr {grid-template-columns:1fr auto auto}
+  .tools #budgetTable thead th {display:table-cell}
+  .tools .ledger-place {white-space:normal}
+  .tools .tool-row {background:white}
+  .tools .tool-head {break-after:avoid}
+}
+
+.other-passes {margin-top:15px;padding-top:15px;border-top:1px solid var(--border)}
+.other-passes summary {font-size:14px;color:var(--accent)}
+.tools .tool-inner .tool-row,.tools .tool-inner .tool-bar {min-width:0}
+@media print {.other-passes {display:none}}

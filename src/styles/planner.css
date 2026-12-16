@@ -67,7 +67,7 @@ body .modal-card p {font-size:14px}
 body .modal-card .btn {font-size:14px;min-height:40px}
 body .modal-card label {font-size:14px!important;font-weight:550!important}
 #confirmModalBackdrop {z-index:10500}
-.sheet-head,.map-top,.plan-heading,.context-title,.budget-tools,.stay-tools,.stay-quote,.night-prices,.planner-actions,.planner-nav,.trip-sum,.index-day,.planner-brand,.trip-context,.settings-tools {display:flex;align-items:center;gap:10px}
+.sheet-head,.map-top,.plan-heading,.context-title,.stay-quote,.night-prices,.planner-actions,.planner-nav,.trip-sum,.index-day,.planner-brand,.trip-context,.settings-tools {display:flex;align-items:center;gap:10px}
 .sheet-head,.map-top,.plan-heading,.context-title,.trip-sum {justify-content:space-between}
 .sheet-head h3 {margin:0}
 .icon-btn {width:39px;height:39px;flex-shrink:0;font-size:23px}

@@ -72,8 +72,7 @@ function createWindow() {
             customIds,
             hasFeb2027: customIds.includes("userpreset_feb2027_16d"),
             hasCustomBlankInCatalog: builtInIds.includes("customBlank"),
-            kpiBaseline: document.getElementById("kpiBaselineJpy")?.textContent,
-            kpiAllIn: document.getElementById("kpiReconciledJpy")?.textContent,
+            tripEstimate: document.getElementById("sideTotal")?.textContent,
             heroImgComplete: !!(heroImg && heroImg.complete && heroImg.naturalWidth > 0),
             heroImgSize: heroImg ? [heroImg.naturalWidth, heroImg.naturalHeight] : [0, 0],
             hasDesktopAPI: !!(window.jpDesktopAPI && window.jpDesktopAPI.exportXlsx && window.jpDesktopAPI.exportPreset),
@@ -117,7 +116,7 @@ function createWindow() {
           app.exit(1);
           return;
         }
-        if (!probe.heroImgComplete || probe.presetCount !== 8 || probe.hasCustomBlankInCatalog || !probe.hasFeb2027 || !probe.hasDesktopAPI || !probe.hasAutoPopulateGuides || !probe.hasTransitLegEditor || probe.prefectureCount !== 47 || probe.prefCatalogCount !== 47 || probe.cityCatalogCount < 75 || probe.prefGeoCount !== 47 || probe.cityGeoCount < 1765 || probe.shiCount !== 792 || probe.muniCount < 1740 || probe.cityHotelsCount !== 80 || probe.prefHotelsCount !== 47 || probe.wizardCityCount !== 12 || !probe.hasReorderDay || !probe.hasReorderWizard || !probe.hasWizardZoom || !probe.hasDisambiguate || !probe.hasDismissPlaceCard || !probe.hasRomanization || probe.appVersion !== "4.0.0" || !probe.hasSharedLod || !probe.hasFxService || !probe.hasLinkResolver || !probe.hasPlanModal || !probe.hasTimelineView || !probe.hasDerivedHotels || !probe.hasAutoSlotInsert || !probe.hasSlotReorder || !probe.hasSchemaV3 || !probe.hasFlushPendingSave || probe.presetsStorageKey !== "jpTripPlanner_v6_presets" || !probe.hasDelegatedEvents || !probe.hasXlsxWriter) {
+        if (!probe.heroImgComplete || probe.presetCount !== 8 || probe.hasCustomBlankInCatalog || !probe.hasFeb2027 || !probe.hasDesktopAPI || !probe.hasAutoPopulateGuides || !probe.hasTransitLegEditor || probe.prefectureCount !== 47 || probe.prefCatalogCount !== 47 || probe.cityCatalogCount < 75 || probe.prefGeoCount !== 47 || probe.cityGeoCount < 1765 || probe.shiCount !== 792 || probe.muniCount < 1740 || probe.cityHotelsCount !== 80 || probe.prefHotelsCount !== 47 || probe.wizardCityCount !== 12 || !probe.hasReorderDay || !probe.hasReorderWizard || !probe.hasWizardZoom || !probe.hasDisambiguate || !probe.hasDismissPlaceCard || !probe.hasRomanization || probe.appVersion !== "4.1.0" || !probe.hasSharedLod || !probe.hasFxService || !probe.hasLinkResolver || !probe.hasPlanModal || !probe.hasTimelineView || !probe.hasDerivedHotels || !probe.hasAutoSlotInsert || !probe.hasSlotReorder || !probe.hasSchemaV3 || !probe.hasFlushPendingSave || probe.presetsStorageKey !== "jpTripPlanner_v6_presets" || !probe.hasDelegatedEvents || !probe.hasXlsxWriter) {
           console.error("SMOKE_FAILED_ASSERTIONS", probe);
           app.exit(1);
           return;

@@ -11,6 +11,9 @@ fs.mkdirSync(outDir, { recursive: true });
 
 let html = fs.readFileSync(path.join(srcDir, "index.html"), "utf8");
 
+const mark = fs.readFileSync(path.join(srcDir, "assets/mark.svg")).toString("base64");
+html = html.replaceAll("assets/mark.svg", "data:image/svg+xml;base64," + mark);
+
 // Collect & inline all local <link rel="stylesheet" href="styles/..."> tags in order
 const cssTags = [...html.matchAll(/<link rel="stylesheet" href="(styles\/[^"]+)">/g)];
 if (cssTags.length > 0) {

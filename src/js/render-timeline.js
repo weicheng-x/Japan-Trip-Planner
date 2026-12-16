@@ -324,15 +324,15 @@
           </div>
           <div>
             <label class="slot-field-lbl">${en ? "Stay (¥)" : "宿泊費 (¥)"}</label>
-            <input type="number" class="editable-num" style="width:100%;" min="0" step="100" value="${Number(d.stay) || 0}" onchange="updateDayField(${idx}, 'stay', this.value)">
+            <input type="number" class="editable-num" style="width:100%;" min="0" step="100" value="${Number(d.stay) || 0}" onchange="updateDayField(${idx}, 'stay', this.value, this)">
           </div>
           <div>
             <label class="slot-field-lbl">${en ? "Travel (¥)" : "交通費 (¥)"}</label>
-            <input type="number" class="editable-num" style="width:100%;" min="0" step="100" value="${Number(d.travelBase) || 0}" onchange="updateDayField(${idx}, 'travelBase', this.value)">
+            <input type="number" class="editable-num" style="width:100%;" min="0" step="100" value="${Number(d.travelBase) || 0}" onchange="updateDayField(${idx}, 'travelBase', this.value, this)">
           </div>
           <div>
             <label class="slot-field-lbl">${en ? "Dining & Fun (¥)" : "食・遊 (¥)"}</label>
-            <input type="number" class="editable-num" style="width:100%;" min="0" step="100" value="${Number(d.fun) || 0}" onchange="updateDayField(${idx}, 'fun', this.value)">
+            <input type="number" class="editable-num" style="width:100%;" min="0" step="100" value="${Number(d.fun) || 0}" onchange="updateDayField(${idx}, 'fun', this.value, this)">
           </div>
         </div>
         <div>

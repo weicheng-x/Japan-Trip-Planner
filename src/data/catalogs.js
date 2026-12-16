@@ -63,7 +63,8 @@ window.JR_PASS_CATALOG = [
     days: 7,
     price: 30000,
     eligibleRegions: ["Tokyo", "Chubu", "Kansai"],
-    requiresRegions: ["Chubu"]
+    requiresRegions: ["Chubu"],
+    excludeTokaidoShinkansen: true
   },
   {
     id: "kansaiHiroshima5",
@@ -73,7 +74,7 @@ window.JR_PASS_CATALOG = [
     price: 17000,
     eligibleRegions: ["Kansai", "Chugoku"],
     requiresRegions: ["Kansai", "Chugoku"],
-    excludeKeywords: ["tokaido shinkansen", "東海道新幹線"]
+    excludeTokaidoShinkansen: true
   },
   {
     id: "kansai5",
@@ -83,7 +84,7 @@ window.JR_PASS_CATALOG = [
     price: 12000,
     eligibleRegions: ["Kansai"],
     requiresRegions: ["Kansai"],
-    excludeKeywords: ["tokaido shinkansen", "東海道新幹線"]
+    excludeTokaidoShinkansen: true
   },
   {
     id: "kyushu7",

@@ -1,4 +1,4 @@
-// Chrome, Sticky Navigation, Reconciled KPI Strip & Dynamic Merge Local Transit Action
+// Chrome, Sticky Navigation, Trip Estimate & Dynamic Merge Local Transit Action
 
 window.syncLocalTransitToBudget = function() {
   const en = window.isEn();
@@ -284,25 +284,7 @@ window.renderStaticChrome = function() {
   }
   window.renderTripShell(curTitleDesc, sInfo);
 
-  // Dynamic Merge Local Transit button: hide when zero unbooked transit exists, disable once merged
-  const unbookedAdd = (d.days || []).reduce((s, x) => s + (Number(x.travelActualAdd) || 0), 0);
-  const mergeBtn = document.getElementById("btnMergeTransit");
-  if (mergeBtn) {
-    if (unbookedAdd <= 0) {
-      mergeBtn.style.display = "none";
-    } else if (state.syncedLocalTransit) {
-      mergeBtn.style.display = "inline-flex";
-      mergeBtn.disabled = true;
-      mergeBtn.textContent = en ? "✓ Local Transit Merged" : "✓ 現地交通費 合算済";
-    } else {
-      mergeBtn.style.display = "inline-flex";
-      mergeBtn.disabled = false;
-      mergeBtn.textContent = en
-        ? `Include local fares (+${window.fmtJpy(unbookedAdd)})`
-        : `⚡ 現地交通費(+${window.fmtJpy(unbookedAdd)})を合算`;
-    }
-  }
-
+  window.renderMergeTransit();
   const expBtn = document.getElementById("btnExportJson");
   if (expBtn) expBtn.textContent = en ? "Export / Share" : "共有・書出";
   const impTopBtn = document.getElementById("btnImportJson");
@@ -317,79 +299,31 @@ window.renderStaticChrome = function() {
   }
 };
 
-window.renderKpis = function(financialOnly = false) {
-  const en = window.isEn();
-  const d = window.curData();
-  const daysLen = (d.days || []).length || 1;
-  const b = window.computeBudgetSummary();
-  const rail = window.computeRailPassMetrics();
+window.renderTripEstimate = function() {
+  const summary = window.computeBudgetSummary();
+  document.getElementById("sideTotal").textContent = window.fmtJpy(summary.finalGrandTotalGroup);
+  document.getElementById("tripBudget").innerHTML = window.costBreakdown(null, summary);
+};
 
-  document.getElementById("sideTotal").textContent = window.fmtJpy(b.finalGrandTotalGroup);
-  document.getElementById("tripBudget").innerHTML = window.costBreakdown(null, b);
-
-  // KPI 1: Itinerary Baseline
-  document.getElementById("kpiTitle1").textContent = en
-    ? `Itinerary Baseline (${b.isPerPersonMode ? `${b.pax} Pax` : "Group Ledger"})`
-    : `旅程基本予算（${b.isPerPersonMode ? `${b.pax}名換算` : "合計"}）`;
-  document.getElementById("kpiLink1").textContent = en ? "💴 View Budget →" : "💴 費用分析へ →";
-  document.getElementById("kpiBaselineJpy").textContent = window.fmtJpy(b.itineraryBaselineGroup);
-  document.getElementById("kpiBaselineSgd").textContent = en
-    ? `${window.fmtSgd(b.itineraryBaselineGroup)} • Stay ${window.fmtJpy(b.stayGroup)} + Travel ${window.fmtJpy(b.travelGroup + b.railPassGroup)} + Fun ${window.fmtJpy(b.funGroup)}`
-    : `${window.fmtSgd(b.itineraryBaselineGroup)} • 宿泊 ${window.fmtJpy(b.stayGroup)} + 交通 ${window.fmtJpy(b.travelGroup + b.railPassGroup)} + 食遊 ${window.fmtJpy(b.funGroup)}`;
-
-  // KPI 2: All-In Final Budget (Exact match with Tab 4 Final Grand Total!)
-  const avgPerDay = Math.round(b.finalGrandTotalGroup / daysLen);
-  const cap = Number(state.budgetTargetJpy) || 0;
-  let capNote = "";
-  if (cap > 0) {
-    const diff = cap - b.finalGrandTotalGroup;
-    capNote = diff >= 0
-      ? (en ? ` • Under cap by ${window.fmtJpy(diff)}` : ` • 予算枠まで残 ${window.fmtJpy(diff)}`)
-      : (en ? ` • ⚠️ Over cap by ${window.fmtJpy(Math.abs(diff))}` : ` • ⚠️ 予算超過 ${window.fmtJpy(Math.abs(diff))}`);
-  }
-  document.getElementById("kpiTitle2").textContent = en
-    ? `All-In Final Budget (Avg ${window.fmtJpy(avgPerDay)}/day)`
-    : `最終総合計予算（1日平均 ${window.fmtJpy(avgPerDay)}）`;
-  document.getElementById("kpiLink2").textContent = en ? "Breakdown →" : "内訳へ →";
-  document.getElementById("kpiReconciledJpy").textContent = window.fmtJpy(b.finalGrandTotalGroup);
-  document.getElementById("kpiReconciledSgd").textContent = b.pax > 1
-    ? (en
-      ? `${window.fmtSgd(b.finalGrandTotalGroup)} Total • ${window.fmtJpy(b.perPaxFinal)} (${window.fmtSgd(b.perPaxFinal)}) / pax${capNote}`
-      : `${window.fmtSgd(b.finalGrandTotalGroup)} 合計 • 1名 ${window.fmtJpy(b.perPaxFinal)} (${window.fmtSgd(b.perPaxFinal)})${capNote}`)
-    : (en
-      ? `${window.fmtSgd(b.finalGrandTotalGroup)} • Shopping ${window.fmtJpy(b.shoppingNet)} + Unmerged ${window.fmtJpy(b.unmergedTransitGroup)}${capNote}`
-      : `${window.fmtSgd(b.finalGrandTotalGroup)} • 買い物 ${window.fmtJpy(b.shoppingNet)} + 未合算交通 ${window.fmtJpy(b.unmergedTransitGroup)}${capNote}`);
-
-  // KPI 3: Synced directly with Tab 5 Rail Pass Simulator!
-  const hasPass = rail.passObj.days > 0;
-  document.getElementById("kpiTitle3").textContent = en ? "Rail / Transit Pass Simulator" : "鉄道パス最適化結果";
-  document.getElementById("kpiLink3").textContent = en ? rail.passObj.nameEn.split("(")[0].trim() : rail.passObj.nameJa.split("（")[0].trim();
-  if (!hasPass) {
-    document.getElementById("kpiPassSavingsJpy").textContent = en ? `Pay-As-You-Go (${window.fmtJpy(rail.noPassEval.allSum)})` : `都度払い (${window.fmtJpy(rail.noPassEval.allSum)})`;
-    document.getElementById("kpiPassSavingsSgd").textContent = rail.bestAlt && rail.bestAlt.eval.netSavings > 0
-      ? (en ? `Tip: ${rail.bestAlt.pass.nameEn.split("(")[0].trim()} saves ${window.fmtJpy(rail.bestAlt.eval.netSavings)}` : `提案：${rail.bestAlt.pass.nameJa.split("（")[0].trim()}で${window.fmtJpy(rail.bestAlt.eval.netSavings)}お得`)
-      : (en ? `No JR Pass needed (${window.fmtJpy(rail.noPassEval.jrSum)} JR / ${window.fmtJpy(rail.noPassEval.nonJrSum)} Local)` : `パス不要（JR ${window.fmtJpy(rail.noPassEval.jrSum)} / 現地 ${window.fmtJpy(rail.noPassEval.nonJrSum)}）`);
-  } else {
-    const sav = rail.currentEval.netSavings;
-    document.getElementById("kpiPassSavingsJpy").textContent = sav >= 0
-      ? (en ? `Save ${window.fmtJpy(sav)}` : `${window.fmtJpy(sav)} お得`)
-      : (en ? `Point-to-Point Wins` : `個別きっぷ推奨`);
-    document.getElementById("kpiPassSavingsSgd").textContent = sav >= 0
-      ? (en ? `${window.fmtSgd(sav)} Saved (Days ${rail.currentEval.startDay}–${Math.min(daysLen, rail.currentEval.endDay)} • Covers ${window.fmtJpy(rail.currentEval.coveredJrSum)})` : `${window.fmtSgd(sav)} 節約（Day ${rail.currentEval.startDay}〜${Math.min(daysLen, rail.currentEval.endDay)} • 対象 ${window.fmtJpy(rail.currentEval.coveredJrSum)}）`)
-      : (en ? `Pass ${window.fmtJpy(rail.passPrice)} > Covered ${window.fmtJpy(rail.currentEval.coveredJrSum)} — buy tickets!` : `パス ${window.fmtJpy(rail.passPrice)} ＞ 対象運賃 ${window.fmtJpy(rail.currentEval.coveredJrSum)}`);
+window.renderMergeTransit = function() {
+  const d=window.curData(), en=window.isEn();
+  // Dynamic Merge Local Transit button: hide when zero unbooked transit exists, disable once merged
+  const unbookedAdd = (d.days || []).reduce((s, x) => s + (Number(x.travelActualAdd) || 0), 0);
+  const mergeBtn = document.getElementById("btnMergeTransit");
+  if (mergeBtn) {
+    if (unbookedAdd <= 0) {
+      mergeBtn.style.display = "none";
+    } else if (state.syncedLocalTransit) {
+      mergeBtn.style.display = "inline-flex";
+      mergeBtn.disabled = true;
+      mergeBtn.textContent = en ? "✓ Local Transit Merged" : "✓ 現地交通費 合算済";
+    } else {
+      mergeBtn.style.display = "inline-flex";
+      mergeBtn.disabled = false;
+      mergeBtn.textContent = en
+        ? `Merge local fares (${window.fmtJpy(unbookedAdd)})`
+        : `⚡ 現地交通費(+${window.fmtJpy(unbookedAdd)})を合算`;
+    }
   }
 
-  if (financialOnly) return;
-  // KPI 4: Stays, Map Stops & Curated Guides
-  const hotelsList = typeof window.getDerivedHotelStays === "function" ? window.getDerivedHotelStays(d) : [];
-  const totalNights = hotelsList.reduce((s, h) => s + (Number(h.nights) || 0), 0);
-  const stopsLen = window.getMatchedJapanLocations().length;
-  document.getElementById("kpiTitle4").textContent = en ? "Stays, Map Stops & Guides" : "宿泊拠点・訪問都市＆ガイド";
-  document.getElementById("kpiLink4").textContent = en ? "🏨 View Hotels →" : "🏨 ホテル台帳へ →";
-  document.getElementById("kpiMain4").textContent = en
-    ? `${hotelsList.length} ${hotelsList.length === 1 ? "Base" : "Bases"} • ${totalNights} ${totalNights === 1 ? "Night" : "Nights"}`
-    : `全${hotelsList.length}拠点・${totalNights}泊`;
-  document.getElementById("kpiSub4").textContent = en
-    ? `${stopsLen} Map ${stopsLen === 1 ? "Stop" : "Stops"} • ${(d.food || []).length} Gourmet • ${(d.access || []).length} Transit • ${(d.guides || []).length} ${d.guides?.length === 1 ? "Guide" : "Guides"}`
-    : `地図${stopsLen}地点 • グルメ${(d.food || []).length} • 交通${(d.access || []).length} • ガイド${(d.guides || []).length}`;
 };

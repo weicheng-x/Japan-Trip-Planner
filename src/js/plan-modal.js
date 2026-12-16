@@ -30,6 +30,7 @@
     if (tabId === "guides" && state.activeGuideKey !== "ALL") state.activeGuideKey = "ALL";
     if (tabId === "access" && state.activeAccessKey !== "ALL") state.activeAccessKey = "ALL";
 
+    window.tripTools.follow(tabId, o.entityId);
     window._dirtyTabs.add(tabId);
     window.switchTab(tabId, null, { skipScroll: true });
 
@@ -46,7 +47,8 @@
     } else if (tabId === "budget" && o.dayNum) {
       targetEl = document.getElementById(`budget-day-row-${o.dayNum}`);
     }
-    if (targetEl) flashHighlightEl(targetEl);
+    if (window.tripTools.isDetail(tabId)) window.scrollTo?.(0,0);
+    else if (targetEl) flashHighlightEl(targetEl);
     else if (typeof window.scrollTo === "function") window.scrollTo({ top: 180, behavior: "smooth" });
   };
 

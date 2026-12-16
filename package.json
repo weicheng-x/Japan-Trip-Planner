@@ -1,6 +1,6 @@
 {
   "name": "jp-trip-planner",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "description": "Japan Master Trip & Budget Planner (EN <-> JP) Desktop Application",
   "main": "electron/main.js",
   "scripts": {
@@ -9,6 +9,7 @@
     "test": "node scripts/test-planner.js && node scripts/test-regressions.js",
     "test:ui": "electron scripts/test-ui.js",
     "smoke": "electron . --smoke-test",
+    "build:icon": "electron scripts/build-icon.js",
     "build:html": "node scripts/build-standalone.js",
     "build:pages": "node scripts/build-pages.js",
     "build:win": "node scripts/build-standalone.js && electron-builder --win portable"
@@ -38,7 +39,6 @@
       "package.json"
     ],
     "win": {
-      "signAndEditExecutable": false,
       "target": [
         "portable"
       ],

@@ -373,7 +373,7 @@
     window.showToast(window.isEn() ? `📍 Updated Day ${idx + 1} route & re-centered Map` : `📍 Day ${idx + 1} のルートを更新し日本地図を再調整しました`);
   };
 
-  window.updateDayField = function(idx, field, val) {
+  window.updateDayField = function(idx, field, val, input) {
     if (!["stay", "travelBase", "fun", "hotel", "routeJp", "routeEn", "region", "tip"].includes(field)) return;
     const enDay = state.dataEn && state.dataEn.days && state.dataEn.days[idx];
     const jaDay = state.dataJa && state.dataJa.days && state.dataJa.days[idx];
@@ -381,7 +381,8 @@
     if (!current || String(current[field] ?? "") === String(val)) return;
     window.pushUndoSnapshot("Edit day " + (idx + 1));
     if (field === "stay" || field === "travelBase" || field === "fun") {
-      const numVal = Math.round(Math.max(0, Number(val) || 0));
+      const numVal = Number.isFinite(Number(val)) ? Math.max(0, Math.round(Number(val))) : 0;
+      if (input) input.value = String(numVal);
       if (!enDay) return;
       if (field === "travelBase") window.applyManualTravel(enDay, numVal, state.syncedLocalTransit);
       else enDay[field] = numVal;

@@ -91,7 +91,7 @@ module.exports = function({ ctx, getEl }) {
 
   // 40. v3.1.0 UI Overhaul: Link Resolver, Master-Detail Timeline, Plan Modal, Budget Charts & Linked Presets
   {
-    assert.strictEqual(ctx.APP_VERSION, "4.0.0", "APP_VERSION must be 4.0.0");
+    assert.strictEqual(ctx.APP_VERSION, "4.1.0", "APP_VERSION must be 4.1.0");
     assert(ctx.buildGoogleMapsSearchUrl("Hoto Fudo", "Kawaguchiko").includes("google.com/maps/search/?api=1&query="), "Google Maps URL builder must produce valid search URL");
     assert.strictEqual(ctx.buildGoogleMapsSearchUrl("", ""), "", "Empty Google Maps query must return empty string");
     assert.strictEqual(ctx.computeSlotDurationMinutes({ timeFrom: "11:46", timeTo: "13:30" }), 104, "11:46-13:30 must be 104m");
@@ -121,6 +121,19 @@ module.exports = function({ ctx, getEl }) {
     assert(mealRes.googleMapsUrl.includes("google.com/maps/search"), "Google Maps URL must resolve");
     assert.strictEqual(mealRes.targetTab, "gourmet");
 
+    const dayInTokyo = { region: "Tokyo", day: 1 };
+    for (const [category, locTo] of [["meal", "Omoide Yokocho"], ["travel", "Odawara"], ["sightseeing", "Meiji Jingu"]]) {
+      const slot = { category, locTo, desc: "Ramen in Tokyo" };
+      const result = ctx.resolveSlotLinks(slot, dayInTokyo, sampleDs, true);
+      assert.strictEqual(result.venueName, locTo);
+      assert(result.googleMapsUrl.includes(encodeURIComponent(locTo)));
+      if (category === "travel") assert.strictEqual(decodeURIComponent(result.googleMapsUrl.split("query=")[1]), "Odawara, Japan");
+      assert(!result.linkedEntityId && !result.officialUrl && !result.tabelogUrl && !result.refUrl);
+    }
+    const withGuide = ctx.resolveSlotLinks({category:"sightseeing", locTo:"Asakusa", linkType:"guide", linkId:"g1"}, dayInTokyo, sampleDs, true);
+    assert.strictEqual(withGuide.refUrl, sampleDs.guides[0].url);
+    assert.strictEqual(withGuide.venueName, "Asakusa");
+
     // Tab 2 Timeline -> Day Detail -> Collapse to Edit List -> Timeline
     ctx.loadTripPreset("tohoku22", { skipUndo: true, force: true });
     ctx.setScheduleViewMode("timeline");
@@ -147,8 +160,8 @@ module.exports = function({ ctx, getEl }) {
     // Tab 4 Budget Dashboard SVG Donut + Velocity Chart + Cap Gauge
     ctx.state.budgetTargetJpy = 500000;
     ctx.renderBudgetTable();
-    assert(getEl("budgetHeroDashboard").innerHTML.includes("budget-cap-track"), "Budget hero must render Budget Cap Gauge");
-    assert(getEl("budgetChartsGrid").innerHTML.includes("budget-donut-svg"), "Budget charts must render SVG Donut");
+    assert(getEl("budgetHeroDashboard").innerHTML.includes("budget-cap-track"), "Budget summary must render category proportions");
+    assert(getEl("regionalBars").innerHTML.includes("budget-donut-svg"), "Budget charts must render SVG Donut");
     assert(getEl("budgetChartsGrid").innerHTML.includes("budget-velocity-svg"), "Budget charts must render Daily Spend Velocity SVG");
     assert(getEl("budgetTableBody").innerHTML.includes("budget-day-row-1"), "Budget ledger must render clickable day rows");
 

@@ -76,15 +76,6 @@
     return typeof window.parseDateLocal === "function" ? window.parseDateLocal(ymd) : null;
   }
 
-  function regionLooseMatch(a, b) {
-    const x = normLower(a);
-    const y = normLower(b);
-    if (!x || !y) return false;
-    if (x === y || x.includes(y) || y.includes(x)) return true;
-    const xTokens = x.split(/[\s\-・,&/()（）]+/).filter(t => t.length >= 2);
-    return xTokens.some(t => y.includes(t));
-  }
-
   function getHotelsForDataset(ds) {
     if (typeof window.getDerivedHotelStays === "function") {
       return window.getDerivedHotelStays(ds);
@@ -127,59 +118,26 @@
     return null;
   }
 
-  function findFoodMatch(slot, day, foods) {
-    if (!Array.isArray(foods) || foods.length === 0) return null;
-    if (slot.linkType === "food" && slot.linkId != null && slot.linkId !== "") {
-      const byId = foods.find(f => String(f.id) === String(slot.linkId));
-      if (byId) return byId;
+  // Seeded and manually selected links have stable IDs. A shared city or dish
+  // alone is insufficient evidence for attaching a venue, website or reviews.
+  function findCatalogMatch(slot, type, items, nameOf) {
+    if (!Array.isArray(items) || !items.length) return null;
+    if (slot.linkType === type && slot.linkId != null && slot.linkId !== "") {
+      return items.find(item => String(item.id) === String(slot.linkId)) || null;
     }
-    const hay = normLower(`${slot.placeName || ""} ${slot.locTo || ""} ${slot.desc || ""}`);
-    const byName = foods.find(f => {
-      const p = normLower(f.place);
-      const d = normLower(f.dish);
-      return (p.length >= 3 && hay.includes(p)) || (d.length >= 4 && hay.includes(d));
-    });
-    if (byName) return byName;
-    const reg = normStr(day && day.region);
-    if (reg) {
-      const byReg = foods.find(f => regionLooseMatch(f.region, reg));
-      if (byReg) return byReg;
-    }
-    return null;
-  }
-
-  function findGuideMatch(slot, day, guides) {
-    if (!Array.isArray(guides) || guides.length === 0) return null;
-    if (slot.linkType === "guide" && slot.linkId != null && slot.linkId !== "") {
-      const byId = guides.find(g => String(g.id) === String(slot.linkId));
-      if (byId) return byId;
-    }
-    const hay = normLower(`${slot.placeName || ""} ${slot.locTo || ""} ${slot.desc || ""}`);
-    const byLoc = guides.find(g => {
-      const loc = normLower(g.location || g.loc);
-      return loc.length >= 3 && (hay.includes(loc) || loc.split(/[\s・,&/()（）]+/).some(tok => tok.length >= 4 && hay.includes(tok)));
-    });
-    if (byLoc) return byLoc;
-    const reg = normStr(day && day.region);
-    if (reg) {
-      const byReg = guides.find(g => regionLooseMatch(g.area, reg));
-      if (byReg) return byReg;
-    }
-    return null;
-  }
-
-  function findAccessMatch(slot, day, accessList) {
-    if (!Array.isArray(accessList) || accessList.length === 0) return null;
-    if (slot.linkType === "access" && slot.linkId != null && slot.linkId !== "") {
-      const byId = accessList.find(a => String(a.id) === String(slot.linkId));
-      if (byId) return byId;
-    }
-    const reg = normStr(day && day.region);
-    if (reg) {
-      const byReg = accessList.find(a => regionLooseMatch(a.area, reg));
-      if (byReg) return byReg;
-    }
-    return null;
+    const destination = normLower(slot.placeName) || normLower(slot.locTo);
+    const description = normLower(slot.desc);
+    return items.find(item => {
+      const name = normLower(nameOf(item));
+      if (!name) return false;
+      if (destination === name) return true;
+      // A dining entry may list multiple venues with branch notes in parentheses.
+      const names = type === "food" ? name.replace(/[(（][^）)]*[)）]/g, "").split(/[/／]/) : [name];
+      return names.some(part => {
+        const venue = part.trim();
+        return venue.length >= 3 && (destination || description).includes(venue);
+      });
+    }) || null;
   }
 
   /**
@@ -221,7 +179,7 @@
       linkedEntityName = (hm && hm.item.name) || normStr(d.hotel);
       targetTab = "hotels";
     } else if (linkType === "food" || (!linkType && cat === "meal")) {
-      const fm = findFoodMatch(s, d, ds.food);
+      const fm = findCatalogMatch(s, "food", ds.food, item => item.place);
       if (fm) {
         const rawHome = cleanSafeUrl(fm.url);
         if (rawHome && !TABELOG_HOST_RE.test(rawHome)) officialUrl = rawHome;
@@ -235,7 +193,7 @@
         targetTab = "gourmet";
       }
     } else if (linkType === "guide" || (!linkType && cat === "sightseeing")) {
-      const gm = findGuideMatch(s, d, ds.guides);
+      const gm = findCatalogMatch(s, "guide", ds.guides, item => item.location || item.loc);
       if (gm) {
         if (!refUrl) refUrl = cleanSafeUrl(gm.url);
         refLabel = normStr(gm.location || gm.loc);
@@ -245,7 +203,7 @@
         targetTab = "guides";
       }
     } else if (linkType === "access" || linkType === "rail" || (!linkType && cat === "travel")) {
-      const am = findAccessMatch(s, d, ds.access);
+      const am = findCatalogMatch(s, "access", ds.access, item => item.place);
       if (am && linkType !== "rail") {
         if (!refUrl) refUrl = cleanSafeUrl(am.url);
         refLabel = normStr(am.place);
@@ -268,8 +226,12 @@
       officialUrl = "";
     }
 
-    const venueName = normStr(s.placeName) || linkedEntityName || normStr(s.locTo) || normStr(s.locFrom) || normStr(d.region);
-    const googleMapsUrl = cleanSafeUrl(s.mapUrl) || window.buildGoogleMapsSearchUrl(venueName, d.region);
+    const destination = normStr(s.locTo);
+    const venueName = normStr(s.placeName) || (linkedEntityType === "hotel" && linkedEntityName)
+      || destination || linkedEntityName || normStr(s.locFrom) || normStr(d.region);
+    // A transfer can end outside the day's home region.
+    const mapRegion = cat === "travel" && (destination || normStr(s.placeName)) ? "" : d.region;
+    const googleMapsUrl = cleanSafeUrl(s.mapUrl) || window.buildGoogleMapsSearchUrl(venueName, mapRegion);
 
     const dayStay = Math.max(0, Math.round(Number(d.stay) || 0));
     const dayTravel = Math.max(0, Math.round(Number(d.travelBase) || 0));

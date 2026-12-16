@@ -303,6 +303,38 @@ function checkPlannerV4() {
   assert.equal(s.dataEn.days[0].timeSlots.length,0);
 }
 
+function checkExcludedLine() {
+  const {ctx:c} = create();
+  const catalog = c.JR_PASS_CATALOG;
+  const pass = catalog.find(x=>x.id==="hokuriku7");
+  const day = {day:1,region:"Kyoto",routeJp:"Hakone to Kyoto",jrOnly:11500,totalAllLegs:12200,
+    legs:["Odawara to Kyoto, Tokaido Shinkansen ¥11,500", "Bus ¥700"]};
+  const evalDay = () => c.evaluateRailDay(day,pass,1,7,new Set(["Kansai"]));
+  assert.equal(evalDay().coveredJr,0);
+  assert.equal(evalDay().youPay,12200);
+  day.legs.push("JR Nara Line ¥300");
+  day.jrOnly += 300;
+  day.totalAllLegs += 300;
+  for(const label of ["Tokaido Shinkansen ¥11,500","Tōkaidō Shinkansen ¥11,500","東海道新幹線 11,500円"]) {
+    day.legs[0]=label;
+    const ev=evalDay();
+    assert.equal(ev.coveredJr,300);
+    assert.equal(ev.youPay,12200);
+    assert.equal(c.computeSyncedDayTravel(day,ev,pass,pass.price,1,false).travelBase,12200);
+    const opts={days:[day],catalog,selectedPassId:pass.id};
+    const m=c.computeRailPassMetricsPure(opts);
+    assert.equal(m.currentEval.coveredJrSum,300);
+    assert.equal(m.bestWindow.totalWithPass,pass.price+12200);
+    const choices=c.computeRailPassMetricsPure({...opts,selectedPassId:"none"}).alternatives;
+    assert.equal(choices.find(x=>x.pass.id===pass.id).eval.coveredJrSum,300);
+  }
+  day.jrOnly=12000;
+  assert.equal(evalDay().coveredJr,0,"Ambiguous mixed day must not overstate coverage");
+  day.legs=["Hokuriku Shinkansen ¥12,000"];
+  assert.equal(evalDay().coveredJr,12000);
+}
+
+checkExcludedLine();
 checkPlannerV4();
 checkCatalog();
 checkTransit();

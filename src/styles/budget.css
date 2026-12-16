@@ -1,162 +1,83 @@
-/* Tab 4: TravelSpend + Wanderlog Budget Analytics Dashboard (Pure Zero-Dependency SVG & CSS) */
-
-.budget-hero-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 12px;
-  margin-bottom: 16px;
+/* Group totals and per-day values share the domain budget summary. */
+.budget-top,#regionalBars {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);padding-bottom:25px;border-bottom:1px solid var(--border)}
+.budget-top>div+div {padding-left:var(--gap);border-left:1px solid var(--border)}
+.tool-big {margin:14px 0 5px;font-size:clamp(27px,2.6vw,39px);line-height:1.25;font-weight:600;letter-spacing:-1px;overflow-wrap:anywhere}
+.tool-big span {font-size:15px;color:var(--ink-muted);font-weight:400;letter-spacing:0}
+.budget-cap-track {height:9px;display:flex;gap:3px;border-radius:5px;overflow:hidden;background:var(--surface-alt);margin:16px 0 10px}
+.limit-note {font-size:14px;color:var(--ink-muted);margin-bottom:12px}
+.category-link {width:100%;display:flex;align-items:center;gap:10px;text-align:left;font-size:14px;min-height:37px}
+.category-link i {width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.category-link b {margin-left:auto}
+.category-link svg {color:var(--ink-muted);width:14px}
+.category-link:hover,.ledger-place:hover,.day-chart button:hover {color:var(--accent)}
+.budget-donut-svg {width:138px;height:138px;fill:none;stroke-width:16;cursor:pointer;transform:rotate(-90deg);display:block;margin:auto}
+#regionalBars {margin-block:18px}
+.chart-scroll {overflow-x:auto;margin:22px 0 12px;scrollbar-width:thin}
+.day-chart {display:flex;position:relative;justify-content:space-around;gap:clamp(4px,.5vw,9px);width:max-content;min-width:100%;font-size:12px}
+.day-chart button {width:13px;flex:1 0 13px;max-width:40px;color:var(--ink-muted);font-weight:400}
+.day-chart:after {content:"";position:absolute;width:100%;bottom:calc(var(--avg) + 25px);border-top:1px dashed var(--ink-muted);opacity:.7;pointer-events:none}
+.budget-velocity-svg {display:block;width:100%;height:140px;margin-bottom:7px;border-radius:5px;background:var(--surface-alt)}
+.day-chart button:hover svg {outline:2px solid var(--accent);outline-offset:-2px}
+#budgetChartsGrid .tool-bar {font-size:14px}
+#budgetChartsGrid h3 {line-height:32px}
+.ledger-head {margin:22px 0 6px}
+.regional {margin:10px 0}
+#budgetTable,#budgetTable :is(tbody,tfoot,thead) {display:block;width:100%;border-collapse:collapse}
+#budgetTable {margin-top:16px;font-size:14px}
+#budgetTable tr {display:grid;align-items:center;grid-template-columns:76px minmax(105px,1fr) repeat(3,minmax(90px,.56fr)) minmax(105px,.65fr) 28px;gap:9px;padding:9px 11px;border-bottom:1px solid var(--border);scroll-margin-top:calc(var(--bar) + 10px)}
+#budgetTable :is(td,th) {min-width:0;text-align:right}
+#budgetTable :is(td,th):nth-child(-n+2) {text-align:left}
+#budgetTable th {text-transform:uppercase;letter-spacing:.7px;color:var(--ink-muted);font-size:11px}
+#budgetTable th:nth-child(n+3):nth-child(-n+5) {padding-right:7px}
+#budgetTable thead tr {background:var(--surface-alt);border-radius:8px;border:0;padding-block:13px}
+#budgetTable .entry input {text-align:right;background:transparent;padding:6px;appearance:textfield;border-color:transparent}
+#budgetTable .entry input::-webkit-inner-spin-button {appearance:none}
+#budgetTable .entry input:hover {border-color:var(--border-strong)}
+#budgetTable .entry span,#budgetTable .ledger-extra {display:none}
+#budgetTable tr.expanded .ledger-extra {display:flex;align-items:end;gap:12px;grid-column:1/-1;text-align:left;flex-wrap:wrap;padding:10px 0 12px}
+.ledger-extra label {flex:1 1 175px}
+.ledger-place {text-align:left;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#budgetTable small {font-size:12px;display:block}
+#budgetTable tfoot tr {grid-template-columns:1fr auto auto;gap:20px;padding:15px 12px;background:var(--surface-alt);font-weight:600}
+#budgetTable tfoot tr td+td {text-align:right}
+@media(max-width:1000px) {
+  .budget-top,#regionalBars {grid-template-columns:1fr}
+  .budget-top>div+div {padding:22px 0 0;border:0;border-top:1px solid var(--border)}
 }
-.budget-hero-card {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 13px 15px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 4px;
+@media(max-width:790px) {
+  #budgetTable tr {grid-template-columns:58px minmax(0,1fr) minmax(76px,auto) 22px;gap:7px;padding:10px 4px}
+  #budgetTable .entry,#budgetTable th:nth-child(n+3):nth-child(-n+5) {display:none}
+  #budgetTable tr.expanded .entry {order:2;display:block;text-align:left}
+  #budgetTable tr.expanded .entry span {display:block;color:var(--ink-muted);font-size:12px}
+  #budgetTable tr.expanded .entry input {border-color:var(--border-strong);text-align:left}
+  #budgetTable .ledger-extra {order:3}
+  #budgetTable tfoot tr {font-size:13px;grid-template-columns:1fr auto;gap:4px}
+  #budgetTable tfoot td:first-child {grid-row:span 2}
+  #budgetTable .text-btn {font-size:13px}
+  .day-chart {gap:4px}
 }
-.budget-hero-card.clickable { cursor: pointer; }
-.budget-hero-card.clickable:hover { border-color: var(--accent); }
-.budget-hero-lbl {
-  font-size: 11px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  color: var(--ink-muted);
-}
-.budget-hero-val {
-  font-size: 20px;
-  font-weight: 800;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-  line-height: 1.2;
-}
-.budget-hero-sub {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink-muted);
-}
-
-/* Budget Cap Burn-Rate Gauge */
-.budget-cap-track {
-  height: 9px;
-  background: var(--surface-alt);
-  border-radius: 999px;
-  overflow: hidden;
-  margin: 6px 0 4px;
-}
-.budget-cap-fill {
-  height: 100%;
-  border-radius: 999px;
-  transition: width 0.25s ease;
-}
-.budget-cap-fill.ok { background: linear-gradient(90deg, var(--forest), #34D399); }
-.budget-cap-fill.warn { background: linear-gradient(90deg, #D97706, #FBBF24); }
-.budget-cap-fill.over { background: linear-gradient(90deg, #DC2626, #F87171); }
-
-/* Charts Grid (Donut + Daily Velocity) */
-.budget-charts-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
-  gap: 16px;
-  margin-bottom: 18px;
-}
-.budget-chart-card {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 15px 17px;
-}
-.budget-chart-card h3 {
-  font-size: 14px;
-  font-weight: 800;
-  color: var(--ink);
-  margin: 0 0 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
+@media(max-width:375px) {
+  .category-link {font-size:13px;gap:7px}
+  .category-link small {display:none}
 }
 
-/* Interactive SVG Donut Chart */
-.budget-donut-layout {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  flex-wrap: wrap;
-}
-.budget-donut-svg {
-  width: 156px;
-  height: 156px;
-  flex-shrink: 0;
-}
-.budget-donut-legend {
-  flex: 1;
-  min-width: 170px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.budget-legend-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 6px 9px;
-  border-radius: 8px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--ink);
-  transition: border-color 0.14s ease;
-}
-.budget-legend-item:hover { border-color: var(--accent); }
-.budget-legend-left {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-.budget-legend-swatch {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  flex-shrink: 0;
+.ledger-value {position:relative;padding:6px 7px;text-align:right}
+.ledger-value b {font-weight:400}
+#budgetTable .ledger-value input {position:absolute;inset:0;height:100%;opacity:0}
+#budgetTable .ledger-value input:focus {opacity:1;background:var(--surface)}
+#budgetTable .ledger-value:hover {background:var(--surface-alt);border-radius:7px}
+#budgetTable .entry small {margin-right:6px}
+@media(max-width:790px) {
+  .ledger-value {padding-inline:0;text-align:left}
 }
 
-/* Daily Spend Velocity Stacked Bar Chart */
-.budget-velocity-wrap {
-  width: 100%;
-  overflow-x: auto;
+@media (max-width:490px) {
+  #budgetTable .ledger-place {white-space:normal;overflow-wrap:anywhere;font-size:13px}
+  #budgetTable tr.expanded .entry input {min-width:0;padding-inline:3px;font-size:13px}
 }
-.budget-velocity-svg {
-  width: 100%;
-  min-width: 300px;
-  height: 185px;
-  display: block;
+
+@media screen and (max-width:790px) {
+  #budgetTable .ledger-place,#budgetTable td>.text-btn {min-height:42px}
+  #budgetTable td>.text-btn {min-width:32px}
+  #budgetTable tr {grid-template-columns:58px minmax(0,1fr) minmax(76px,auto) 32px;padding-block:6px}
 }
-.budget-bar-col { cursor: pointer; }
-.budget-bar-col:hover rect { opacity: 0.85; }
-.budget-velocity-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 8px;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--ink-muted);
-}
-.budget-day-link-btn {
-  background: var(--indigo-soft);
-  color: var(--indigo);
-  border: 1px solid transparent;
-  border-radius: 6px;
-  padding: 2px 8px;
-  font-size: 12px;
-  font-weight: 800;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.budget-day-link-btn:hover { border-color: var(--indigo); }

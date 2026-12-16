@@ -3,6 +3,11 @@
   const byId = id => document.getElementById(id);
   const esc = window.escapeHtml;
   const icons = {
+    "book": "M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14",
+    "bag": "M4 7h16l1 14H3L4 7Zm5 2V6a3 3 0 0 1 6 0v3",
+    "bus": "M5 18h14V5Q12 2 5 5v13Zm0-11h14M5 13h14M8 15h.2m7.6 0h.2M6 18v3m12-3v3",
+    "check": "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Zm-13 0 3 3 5-6",
+    "trash": "M4 6h16M9 6V3h6v3m-9 0 1 15h10l1-15M10 10v7m4-7v7",
     "down": "M6 9l6 6 6-6",
     "right": "M9 6l6 6-6 6",
     "left": "M15 6l-6 6 6 6",
@@ -34,6 +39,7 @@
     box.classList.add("open");
   };
 
+  let dateIndexKey;
   window.renderTripShell = function(title, season) {
     const en = window.isEn();
     const days = window.curData().days;
@@ -49,7 +55,6 @@
     byId("settingsRoom").checked = state.shareHotelRoom;
     byId("roomOption").hidden = state.budgetMode !== "per_person";
     if (document.activeElement !== byId("settingsCap")) byId("settingsCap").value = state.budgetTargetJpy || 0;
-    byId("budgetFx").textContent = `1 ${state.currencyCode} = ¥${Number(state.fxRate).toFixed(2)} · ${pick("Edit FX","為替設定")}`;
     byId("btnNavMoreActions").innerHTML = pick("More", "その他") + icon("down");
     byId("btnHeroShareExport").innerHTML = icon("share") + `<span>${pick("Share / Export","共有・書出")}</span>`;
     byId("btnHeroShareExport").setAttribute("aria-label",pick("Share / Export","共有・書出"));
@@ -63,6 +68,16 @@
     const party = en ? `${state.paxCount} traveller${state.paxCount === 1 ? "" : "s"}` : `${state.paxCount}名`;
     byId("tripIntro").innerHTML = `<div class="eyebrow">${pick(season.titlePrefixEn,season.titlePrefixJa)} · ${days.length}${pick(" days","日間")}</div>
       <h1>${esc(title)}</h1><p>${esc(range)} · ${party}</p>`;
+    const indexKey=JSON.stringify([state.lang,state.startDate,days.map(d=>[d.day,d.date,d.dow,d.region,d.routeJp])]);
+    if (indexKey !== dateIndexKey) {
+      renderDateIndex(days,en,pick);
+      dateIndexKey=indexKey;
+    }
+    window.tripTools.navigation();
+    window.updatePlannerView();
+  };
+
+  function renderDateIndex(days,en,pick) {
     const prev = byId("dateIndex").scrollTop;
     let lastMonth;
     byId("dateIndex").innerHTML = days.map(d => {
@@ -75,12 +90,13 @@
         <small>${dt ? esc(d.dow) : "D"}</small><b>${dt ? dt.getDate() : d.day}</b><span>${esc(label)}</span>${icon("right")}</button>`;
     }).join("");
     byId("dateIndex").scrollTop = prev;
-    window.updatePlannerView();
-  };
+  }
 
   window.updatePlannerView = function() {
     const detail = state.activeTab === "itinerary" && state.scheduleViewMode === "day";
     document.body.dataset.tab = state.activeTab;
+    document.body.classList.toggle("tool-view", !["overview","itinerary"].includes(state.activeTab));
+    document.querySelectorAll("#toolNav button").forEach(el => el.classList.toggle("current", el.dataset.tab === state.activeTab));
     document.body.classList.toggle("view-day", detail);
     document.querySelectorAll(".index-day").forEach(btn => {
       const current = detail && Number(btn.dataset.dayNum) === state.selectedScheduleDay;
@@ -131,7 +147,6 @@
     </section>`;
   };
   window.registerDelegatedClick("view-stay", el => {
-    window.switchTab("hotels",null,{skipScroll:true});
-    byId("hotel-card-"+el.dataset.index)?.scrollIntoView({block:"center"});
+    window.jumpToLinkedEntity("hotels",{entityId:el.dataset.index});
   });
 })();
