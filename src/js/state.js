@@ -26,8 +26,8 @@ window.state = {
   shareHotelRoom: true,
   budgetTargetJpy: 0,
   taxFreeEnabled: false,
-  darkMode: false,
-  animationsPaused: false,
+  darkMode: true,
+  animationsPaused: true,
   heroPeek: false,
   activeTab: "overview",
   activePreset: "tohoku22",
@@ -135,6 +135,8 @@ window.switchTab = function(tabId, btnEl, opts) {
       activeBtn = matchBtn;
     }
   }
+  window.updatePlannerView();
+  window.mountPlannerMap();
   const tabList = typeof document !== "undefined" ? document.getElementById("navTabList") : null;
   if (activeBtn && tabList && (Number(tabList.scrollWidth) || 0) > (Number(tabList.clientWidth) || 0) + 2) {
     const btnLeft = Number(activeBtn.offsetLeft) || 0;
@@ -149,7 +151,7 @@ window.switchTab = function(tabId, btnEl, opts) {
       else tabList.scrollLeft = nextLeft;
     }
   }
-  if (!(opts && opts.skipScroll) && typeof window.scrollTo === "function" && (window.scrollY || 0) > 220) {
+  if (!(opts && opts.skipScroll) && typeof window.scrollTo === "function" && (window.scrollY || 0) > 0) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   if (!(opts && opts.skipSave)) {
@@ -159,7 +161,7 @@ window.switchTab = function(tabId, btnEl, opts) {
 
 window.switchTabById = function(tabId) {
   window.switchTab(tabId, null);
-  window.scrollTo({ top: 180, behavior: "smooth" });
+  window.scrollTo({ top: 0, behavior: "smooth" });
 };
 
 window.jumpToRegionSchedule = function(regKey) {
@@ -168,6 +170,7 @@ window.jumpToRegionSchedule = function(regKey) {
     const pref = window.getPrimaryPrefectureForDay({ region: targetKey, route: "", title: "", hotel: "", highlights: [] });
     if (pref && pref.id) targetKey = `PREF:${pref.id}`;
   }
+  state.scheduleViewMode = "timeline";
   state.activeRegionKey = targetKey;
   window.clearItinerarySearch();
   window._dirtyTabs.add("itinerary");
@@ -181,7 +184,8 @@ window.updateTripDates = function(newStartStr, newEndStr, opts) {
 
   // Allow blanking start date cleanly -> falls back to Spring Sakura backdrop
   const startInp = document.getElementById("tripStartDate");
-  if (newStartStr === "" || (newStartStr === null && startInp && startInp.value === "" && !newEndStr)) {
+  if (!options.keepUndated && (newStartStr === "" || (newStartStr === null && startInp && startInp.value === "" && !newEndStr))) {
+    window.resizeTripDays(state.dataEn, state.dataJa, {targetDayCount: daysEn.length, startStr: ""});
     state.startDate = "";
     state.endDate = "";
     window.applySeasonThemeFromStartDate();
@@ -248,7 +252,7 @@ window.updateTripDates = function(newStartStr, newEndStr, opts) {
     : 0;
   const resized = window.resizeTripDays(state.dataEn, state.dataJa, {
     targetDayCount,
-    startStr: window.formatDateYMD(startDt),
+    startStr: options.keepUndated ? "" : window.formatDateYMD(startDt),
     isDraft: state.activePreset === "__draft__",
     cleanBlank: state.cleanBlank, emptySlots: state.emptySlots,
     allowShrink: !!newEndStr,

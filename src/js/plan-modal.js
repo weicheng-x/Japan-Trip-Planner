@@ -87,7 +87,7 @@
 
     const derivedHotels = typeof window.getDerivedHotelStays === "function" ? window.getDerivedHotelStays(ds) : [];
     if (derivedHotels.length > 0) {
-      html += `<optgroup label="${en ? "🏨 Hotels (Tab 3)" : "🏨 ホテル（タブ3）"}">` +
+      html += `<optgroup label="${en ? "🏨 Hotels" : "🏨 ホテル"}">` +
         derivedHotels.map((h, i) => {
           const v = `hotel:${i}`;
           const dRange = h.dayNums && h.dayNums.length > 0
@@ -97,21 +97,21 @@
         }).join("") + `</optgroup>`;
     }
     if (Array.isArray(ds.food) && ds.food.length > 0) {
-      html += `<optgroup label="${en ? "🍜 Gourmet (Tab 6)" : "🍜 グルメ（タブ6）"}">` +
+      html += `<optgroup label="${en ? "🍜 Gourmet" : "🍜 グルメ"}">` +
         ds.food.map(f => {
           const v = `food:${f.id}`;
           return `<option value="${window.escapeAttr(v)}" ${curVal === v ? "selected" : ""}>${window.escapeHtml(`${f.place} — ${f.dish}`)}</option>`;
         }).join("") + `</optgroup>`;
     }
     if (Array.isArray(ds.guides) && ds.guides.length > 0) {
-      html += `<optgroup label="${en ? "📖 Sightseeing Guides (Tab 8)" : "📖 観光ガイド（タブ8）"}">` +
+      html += `<optgroup label="${en ? "📖 Sightseeing Guides" : "📖 観光ガイド"}">` +
         ds.guides.map(g => {
           const v = `guide:${g.id}`;
           return `<option value="${window.escapeAttr(v)}" ${curVal === v ? "selected" : ""}>${window.escapeHtml(g.location)}</option>`;
         }).join("") + `</optgroup>`;
     }
     if (Array.isArray(ds.access) && ds.access.length > 0) {
-      html += `<optgroup label="${en ? "🚌 Metro PDFs & Bus (Tab 7)" : "🚌 路線図・バス（タブ7）"}">` +
+      html += `<optgroup label="${en ? "🚌 Metro PDFs & Bus" : "🚌 路線図・バス"}">` +
         ds.access.map(a => {
           const v = `access:${a.id}`;
           return `<option value="${window.escapeAttr(v)}" ${curVal === v ? "selected" : ""}>${window.escapeHtml(a.place)}</option>`;

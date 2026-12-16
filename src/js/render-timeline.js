@@ -1,6 +1,35 @@
 // Tab 2: Master-Detail Timeline Renderer (Picture 1 Day-by-Day Rail & Picture 2 Hourly Day Detail)
 
 (function() {
+  let dayLayout = "list";
+  window.registerDelegatedClick("day-layout", el => {
+    dayLayout = el.dataset.layout;
+    window.renderItineraryCards();
+  });
+  window.registerDelegatedClick("new-plan", el => {
+    const panel = document.getElementById("newPlanSheet");
+    if (!panel) return;
+    const day = state.selectedScheduleDay;
+    if (el.dataset.from) {
+      document.getElementById("newSlotTimeFrom_"+day).value = el.dataset.from;
+      document.getElementById("newSlotTimeTo_"+day).value = el.dataset.to;
+      document.getElementById("newSlotLocFrom_"+day).value = el.dataset.place || "";
+    }
+    panel.classList.add("open");
+    document.getElementById("newSlotDesc_"+day).focus();
+  });
+  function gapBefore(slots, i, issues, en) {
+    if (!i || issues.outOfOrder || issues.reversedIds?.size) return "";
+    const previous = slots.slice(0,i).reduce((a,b) => (a.timeTo || "") >= (b.timeTo || "") ? a : b);
+    const from = window.parseTimeMinutes(previous.timeTo);
+    const until = window.parseTimeMinutes(slots[i].timeFrom);
+    if (from == null || until == null || until - from < 45) return "";
+    const end = Math.min(until,from+60);
+    const to = String(Math.floor(end/60)).padStart(2,"0")+":"+String(end%60).padStart(2,"0");
+    return `<li class="time-gap"><button data-action="new-plan" data-from="${window.escapeAttr(previous.timeTo)}" data-to="${to}" data-place="${window.escapeAttr(previous.locTo || "")}">
+      ${window.tripIcon("clock")} ${window.formatDurationLabel(until-from,en)} ${en ? "free" : "空き"} <span>${window.escapeHtml(previous.timeTo)} – ${window.escapeHtml(slots[i].timeFrom)}</span> ${window.tripIcon("plus")}</button></li>`;
+  }
+
   let _dayEditOpen = false;
   let _slotDragState = { dayIdx: null, fromIdx: null };
 
@@ -108,7 +137,7 @@
     window.clearItinerarySearch();
     window._dirtyTabs.add("itinerary");
     window.switchTab("itinerary", null, { skipScroll: true });
-    if (typeof window.scrollTo === "function") window.scrollTo({ top: 180, behavior: "smooth" });
+    if (typeof window.scrollTo === "function") window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   window.closeScheduleDayDetail = function() {
@@ -152,13 +181,7 @@
       ? window.computeTripCountdown(state.startDate, state.endDate)
       : { status: "none", labelEn: "", labelJa: "", todayLabelEn: "", todayLabelJa: "" };
 
-    const uniqueRegions = [];
-    daysList.forEach(d => {
-      const r = window.formatRegionLabel(d.region || "", en);
-      if (r && !uniqueRegions.includes(r)) uniqueRegions.push(r);
-    });
-    const regionSummary = uniqueRegions.slice(0, 5).join(" · ") + (uniqueRegions.length > 5 ? " …" : "");
-
+    const budget = window.computeBudgetSummary();
     const legendHtml = (window.SLOT_CATEGORIES || []).map(c =>
       `<li><span class="tl-legend-dot tl-seg-${c.key}"></span>${window.escapeHtml(en ? c.labelEn : c.labelJa)}</li>`
     ).join("");
@@ -169,7 +192,6 @@
           <h2 class="tl-header-title">${en ? "Day by day" : "日別タイムライン"}</h2>
           <div class="tl-meta-pills">
             ${countdown.status !== "none" ? `<span class="tl-countdown-pill">⏳ ${window.escapeHtml(en ? countdown.labelEn : countdown.labelJa)}</span>` : ""}
-            <span class="tl-summary-pill">${daysList.length} ${en ? "days" : "日間"}${regionSummary ? ` · ${window.escapeHtml(regionSummary)}` : ""}</span>
           </div>
         </div>
         <ul class="tl-cat-legend" aria-label="Category legend">${legendHtml}</ul>
@@ -204,7 +226,7 @@
       }
 
       const slots = Array.isArray(d.timeSlots) ? d.timeSlots : [];
-      const dayTotal = (Number(d.stay) || 0) + (Number(d.travelBase) || 0) + (Number(d.fun) || 0);
+      const dayTotal = window.dayEstimate(d,budget).total;
       const timeSpan = getDayTimeSpan(slots, en);
       const unrecInfo = locMeta.dayUnrecognizedByDayNum && locMeta.dayUnrecognizedByDayNum[d.day];
       const isUnrec = !!(unrecInfo && unrecInfo.unrecognized);
@@ -237,10 +259,10 @@
               </div>
               <div class="tl-day-right">
                 <span class="day-cost-pill" style="font-size:12px;padding:3px 9px;">${window.fmtJpy(dayTotal)}</span>
-                <span class="tl-day-pill">Day ${d.day}</span>
+                <button class="tl-day-pill" data-action="open-day-detail" data-day-num="${Number(d.day)}">Day ${Number(d.day)}</button>
               </div>
             </div>
-            <h3 class="tl-day-title">${window.escapeHtml(d.routeJp || `Day ${d.day}`)}</h3>
+            <h3 class="tl-day-title">${window.escapeHtml(d.routeJp || d.region || (en ? "Open day" : "未定"))}</h3>
             ${d.routeEn ? `<p class="tl-day-summary">${window.escapeHtml(d.routeEn)}</p>` : ""}
             ${buildProportionalBarHtml(slots)}
             <div class="tl-day-footer">
@@ -271,7 +293,6 @@
     const idx = d.day - 1;
     const ds = window.curData() || {};
     const slots = Array.isArray(d.timeSlots) ? d.timeSlots : [];
-    const dayTotal = (Number(d.stay) || 0) + (Number(d.travelBase) || 0) + (Number(d.fun) || 0);
     const weatherTip = window.getSeasonWeatherTip(d.region, state.startDate || d.date, en);
     const timeSpan = getDayTimeSpan(slots, en);
     const nextSlotDef = window.computeNextSlotDefaults(d, en);
@@ -283,8 +304,8 @@
         <button type="button" class="btn" style="font-size:12px;padding:6px 11px;flex-shrink:0;" onclick="closeScheduleDayDetail()">← ${en ? "All Days" : "全日程"}</button>
         ${daysList.map(x => `
           <button type="button" class="day-picker-pill ${x.day === d.day ? "active" : ""}" onclick="openScheduleDayDetail(${x.day})" title="${window.escapeAttr(`Day ${x.day}: ${x.routeJp || ""}`)}">
-            <span class="day-picker-dow">${window.escapeHtml(x.dow || `D${x.day}`)}</span>
-            <span class="day-picker-num">${window.escapeHtml(formatDayNumOnly(x.date, x.day))}</span>
+            <span class="day-picker-dow">${window.escapeHtml(x.dow || (en ? "Day" : "日"))}</span>
+            <span class="day-picker-num">${window.escapeHtml(formatDayNumOnly(state.startDate && x.date, x.day))}</span>
           </button>
         `).join("")}
       </div>
@@ -325,40 +346,29 @@
       </div>
     ` : "";
 
+    const icon = window.tripIcon;
+    const title = d.routeJp || d.region || (en ? "Open day" : "予定未定");
+    const date = state.startDate ? formatPrettyDate(d.date, d.dow, en) : "";
     const heroHtml = `
-      <div class="day-detail-hero" id="day-card-${d.day}">
-        <div class="day-detail-hero-top">
-          <div>
-            <div class="day-detail-kicker">Day ${d.day} · ${window.escapeHtml(formatPrettyDate(d.date, d.dow, en))}</div>
-            <h2 class="day-detail-h2">${window.escapeHtml(d.routeJp || `Day ${d.day}`)}</h2>
-            ${d.routeEn ? `<p class="lead" style="margin:0 0 6px;">${window.escapeHtml(d.routeEn)}</p>` : ""}
-            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-              <span class="tl-summary-pill">${window.escapeHtml(weatherTip)}</span>
-              ${d.passCovered ? `<span class="pass-badge">🚄 ${en ? "Pass Active" : "パス適用"}</span>` : ""}
-            </div>
-          </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="btn" style="font-size:12px;" onclick="focusDayOnOverviewMap(${idx})">🗺️ ${en ? "Show on Map" : "地図で表示"}</button>
-            <button type="button" class="btn ${_dayEditOpen ? "btn-primary" : ""}" style="font-size:12px;" onclick="toggleDayDetailInlineEdit()">✏️ ${en ? (_dayEditOpen ? "Done Editing" : "Edit Day") : (_dayEditOpen ? "編集終了" : "日程を編集")}</button>
-          </div>
+      <div class="day-top">
+        <button class="day-all" onclick="closeScheduleDayDetail()">${icon("left")}${en ? "All days" : "全日程"}</button>
+        <div class="day-layout">
+          ${["list","split","map"].map((mode,i) => `<button data-action="day-layout" data-layout="${mode}" aria-pressed="${mode === dayLayout}">${(en ? ["Timeline","Split","Map"] : ["日程","分割","地図"])[i]}</button>`).join("")}
         </div>
-        <div class="day-detail-stats">
-          <div class="day-stat-chip">
-            <span class="day-stat-lbl">${en ? "Plans" : "予定数"}</span>
-            <span class="day-stat-val">${slots.length}</span>
-          </div>
-          <div class="day-stat-chip">
-            <span class="day-stat-lbl">${en ? "Hours" : "時間帯"}</span>
-            <span class="day-stat-val">${window.escapeHtml(timeSpan)}</span>
-          </div>
-          <div class="day-stat-chip clickable" onclick="jumpToLinkedEntity('budget', { dayNum: ${d.day} })" title="${en ? "View in Budget Tab 4" : "タブ4の予算台帳を見る"}">
-            <span class="day-stat-lbl">${en ? "Daily Cost →" : "日計予算 →"}</span>
-            <span class="day-stat-val" id="day-detail-cost-val-${d.day}">${window.fmtJpy(dayTotal)}</span>
-          </div>
-          ${d.hotel ? `<div class="day-stat-chip clickable" onclick="jumpToLinkedEntity('hotels', {})" title="${en ? "View in Hotels Tab 3" : "タブ3のホテル台帳を見る"}"><span class="day-stat-lbl">🏨 ${en ? "Hotel →" : "宿泊 →"}</span><span class="day-stat-val" style="font-size:12.5px;">${window.escapeHtml(d.hotel)}</span></div>` : ""}
+        <div class="date-arrows">
+          <button class="btn" aria-label="${en?"Previous day":"前日"}" data-action="open-day-detail" data-day-num="${idx}" ${prevDay?"":"disabled"}>${icon("left")}</button>
+          <button class="btn" aria-label="${en?"Next day":"翌日"}" data-action="open-day-detail" data-day-num="${idx+2}" ${nextDay?"":"disabled"}>${icon("right")}</button>
         </div>
-        ${inlineEditHtml}
       </div>
+      <div class="day-scene" id="day-card-${d.day}">
+        <img alt="" src="${window.escapeAttr(window.getSeasonInfoFromDate(state.startDate).asset)}">
+        <div><div class="eyebrow">Day ${d.day} / ${daysList.length} ${date ? " · " + window.escapeHtml(date) : ""}</div>
+          <h2>${window.escapeHtml(title)}</h2>
+          <p>${d.passCovered ? (en ? "Pass active · " : "パス適用中 · ") : ""}${window.escapeHtml(d.region || "")}${d.region ? " · " : ""}${window.escapeHtml(timeSpan)}</p>
+        </div>
+        <button class="photo-btn" onclick="toggleDayDetailInlineEdit()">${icon("edit")} ${en ? (_dayEditOpen ? "Done" : "Edit day") : (_dayEditOpen ? "完了" : "日程編集")}</button>
+      </div>
+      ${inlineEditHtml}
     `;
 
     const slotIssues = typeof window.analyzeTimeSlotIssues === "function"
@@ -381,12 +391,10 @@
       if (isOverlap) {
         chips.push(`<span class="hourly-overlap-badge" title="${window.escapeAttr(en ? "Overlaps with an earlier scheduled activity" : "前の予定と時間帯が重複しています")}">⚠ ${en ? "Overlap" : "重複"}</span>`);
       }
-      if (links.googleMapsUrl) chips.push(`<span class="hourly-link-chip">📍 ${en ? "Maps" : "地図"}</span>`);
-      if (links.tabelogUrl) chips.push(`<span class="hourly-link-chip">🍽️ ${en ? "Tabelog" : "食べログ"}</span>`);
-      if (links.officialUrl) chips.push(`<span class="hourly-link-chip">🌐 ${en ? "Official" : "公式"}</span>`);
-      if (links.linkedEntityType === "guide") chips.push(`<span class="hourly-link-chip">📖 ${en ? "Guide" : "ガイド"}</span>`);
-
+      const slotIcon = {travel:"train", stay:"bed",meal:"meal",sightseeing:"view",shopping:"wallet"};
+      const route = [s.locFrom,s.locTo].filter(Boolean).join(" → ") || links.venueName || "";
       return `
+        ${gapBefore(slots,sIdx,slotIssues,en)}
         <li class="hourly-row" data-slot-idx="${sIdx}" draggable="false"
           ondragstart="handleSlotDragStart(${idx}, ${sIdx}, event)"
           ondragover="handleSlotDragOver(${sIdx}, event)"
@@ -397,7 +405,7 @@
             <div class="hourly-time-start">${window.escapeHtml(s.timeFrom || "")}</div>
             <div class="hourly-time-end">${window.escapeHtml(s.timeTo || "")}</div>
           </div>
-          <div class="hourly-track-col"><span class="hourly-node"></span></div>
+          <div class="hourly-track-col"><span class="stop-symbol symbol-${catMeta.key}" title="${window.escapeAttr(en ? catMeta.labelEn : catMeta.labelJa)}">${icon(slotIcon[catMeta.key] || "pin")}</span></div>
           <div class="hourly-slot-card" role="button" tabindex="0" data-slot-id="${window.escapeAttr(s.id)}"
             onclick="if(!event.target.closest('.hourly-drag-handle'))openPlanDetailModal(${idx}, this.dataset.slotId)"
             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPlanDetailModal(${idx}, this.dataset.slotId);}">
@@ -407,13 +415,10 @@
                 <span class="hourly-slot-title">${window.escapeHtml(s.desc || s.placeName || s.locTo || "")}</span>
                 ${durStr ? `<span class="hourly-slot-dur">· ${window.escapeHtml(durStr)}</span>` : ""}
               </div>
-              <span class="slot-cat-badge slot-cat-${catMeta.key}">${catMeta.icon} ${window.escapeHtml(en ? catMeta.labelEn : catMeta.labelJa)}</span>
+              ${icon("right")}
             </div>
-            ${links.venueName ? `<div class="hourly-slot-loc"><span>📍</span><span>${window.escapeHtml(links.venueName)}</span></div>` : ""}
-            <div class="hourly-slot-footer">
-              <div class="hourly-slot-chips">${chips.join("")}</div>
-              <span class="tl-chevron" aria-hidden="true">›</span>
-            </div>
+            ${route ? `<div class="hourly-slot-loc">${window.escapeHtml(route)}</div>` : ""}
+            ${chips.join("")}
           </div>
         </li>
       `;
@@ -455,11 +460,32 @@
 
     const navFooterHtml = `
       <div class="day-detail-nav-footer">
-        ${prevDay ? `<button type="button" class="btn" onclick="openScheduleDayDetail(${prevDay.day})">← Day ${prevDay.day}: ${window.escapeHtml(String(prevDay.routeJp || "").slice(0, 32))}</button>` : `<span></span>`}
-        ${nextDay ? `<button type="button" class="btn" onclick="openScheduleDayDetail(${nextDay.day})">Day ${nextDay.day}: ${window.escapeHtml(String(nextDay.routeJp || "").slice(0, 32))} →</button>` : `<span></span>`}
+        ${prevDay ? `<button type="button" class="btn" onclick="openScheduleDayDetail(${prevDay.day})">← Day ${prevDay.day}</button>` : `<span></span>`}
+        ${nextDay ? `<button type="button" class="btn" onclick="openScheduleDayDetail(${nextDay.day})">Day ${nextDay.day} →</button>` : `<span></span>`}
       </div>
     `;
 
-    container.innerHTML = `${pickerHtml}${heroHtml}${hourlyHtml}${addBarHtml}${navFooterHtml}`;
+    container.innerHTML = `${pickerHtml}${heroHtml}
+      <div class="day-columns layout-${dayLayout}">
+        <div class="day-plans">
+          <div class="plan-heading"><h2>${en?"Day plan":"予定"}</h2><button class="btn btn-primary" data-action="new-plan">${icon("plus")} ${en?"Add plan":"予定追加"}</button></div>
+          ${hourlyHtml}
+          <details class="day-notes"><summary>${en ? "Notes & seasonal tips" : "メモと季節のヒント"}</summary>
+            ${[d.routeEn,d.tip,weatherTip].filter(Boolean).map(line => `<p>${window.escapeHtml(line)}</p>`).join("")}
+            <button class="btn" data-action="switch-tab" data-tab="rail">${en?"Rail & transit":"鉄道・交通"}</button>
+            <button class="btn" data-action="switch-tab" data-tab="access">${en?"Local transport":"地下鉄・バス"}</button>
+          </details>
+        </div>
+        <div class="trip-context" id="dayCosts">${window.costBreakdown(d)}${window.stayPreview(d)}</div>
+        ${dayLayout !== "list" ? '<div id="dayMapHost"></div>' : ""}
+      </div>
+      ${navFooterHtml}
+      <div id="newPlanSheet" class="modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this)closeAllModals()">
+        <div class="modal-card"><div class="sheet-head"><h3>${en ? "Add a plan" : "予定を追加"}</h3><button class="icon-btn" aria-label="Close" onclick="closeAllModals()">×</button></div>
+        ${addBarHtml}</div>
+      </div>`;
+    window.mountPlannerMap();
+    const active = container.querySelector(".day-picker-pill.active");
+    if (active?.parentElement) active.parentElement.scrollLeft = active.offsetLeft - active.parentElement.clientWidth / 2 + 24;
   };
 })();

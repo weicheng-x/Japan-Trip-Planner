@@ -46,7 +46,7 @@
       [{ v: en ? "Travel Dates" : "日程", s: 3 }, `${startStr} -> ${endStr} (${daysList.length} ${en ? "Days" : "日間"} / ${Math.max(0, daysList.length - 1)} ${en ? "Nights" : "泊"})`],
       [{ v: en ? "Travelers (Pax)" : "人数", s: 3 }, intCell(b.pax)],
       [{ v: en ? "Ledger Mode" : "集計モード", s: 3 }, b.isPerPersonMode ? (en ? "Per-Person Rates x Pax" : "1名単価 x 人数") : (en ? "Group Total Ledger" : "グループ合計基準")],
-      [{ v: en ? "Home Currency & FX Rate" : "基準通貨・為替", s: 3 }, `1 ${cCode} = ${rate} JPY`],
+      [{ v: en ? "Home Currency & FX Rate" : "基準通貨・為替", s: 3 }, `1 ${cCode} = ${rate.toFixed(2)} JPY`],
       [{ v: en ? "Stay Total (JPY)" : "宿泊費合計 (円)", s: 3 }, num(b.stayGroup, 4)],
       [{ v: en ? "Transport Baseline (JPY)" : "交通費基本計 (円)", s: 3 }, num(b.travelGroup, 4)],
       ...(b.railPassGroup > 0 ? [[{ v: en ? "Synced Rail Pass (JPY)" : "適用済み鉄道パス (円)", s: 3 }, num(b.railPassGroup, 4)]] : []),

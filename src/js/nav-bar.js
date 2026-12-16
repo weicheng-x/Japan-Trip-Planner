@@ -33,7 +33,7 @@ window.updateNavBarLayout = function() {
   if (!navBar || !tabList || !navBar.classList) return;
 
   const barWidth = Number(navBar.clientWidth) || 0;
-  const shouldCompactByWidth = barWidth > 0 && barWidth < 1580;
+  const shouldCompactByWidth = barWidth > 0 && barWidth < 1580 || navBar.classList.contains('planner-nav');
   navBar.classList.toggle("compact-actions", shouldCompactByWidth);
 
   let hasOverflow = (Number(tabList.scrollWidth) || 0) > (Number(tabList.clientWidth) || 0) + 2;
@@ -62,7 +62,7 @@ window.renderNavMoreTabs = function() {
   const sl = Number(tabList.scrollLeft) || 0;
   const hasOverflow = sw > cw + 2;
 
-  if (!hasOverflow || btns.length === 0) {
+  if (btns.length === 0) {
     sec.innerHTML = "";
     if (sec.classList) sec.classList.remove("has-items");
     return;
@@ -74,17 +74,17 @@ window.renderNavMoreTabs = function() {
     const tabId = (b.dataset && b.dataset.tab) || (typeof b.getAttribute === "function" ? b.getAttribute("data-tab") : "") || "";
     const left = Number(b.offsetLeft) || 0;
     const width = Number(b.offsetWidth) || 0;
-    const isHidden = cw > 0 && (left < sl + 2 || (left + width) > (sl + cw - 2));
+    const isHidden = width === 0 || cw > 0 && (left < sl - 2 || (left + width) > (sl + cw + 2));
     return { tabId, label: (b.textContent || "").trim(), isHidden, isActive: tabId === activeTab };
-  }).filter(it => it.tabId);
+  }).filter(it => it.tabId && it.isHidden);
 
   items.sort((a, b) => (b.isHidden ? 1 : 0) - (a.isHidden ? 1 : 0));
 
-  sec.innerHTML = `<div class="nav-more-section-lbl">${en ? "Jump to Tab" : "タブへ移動"}</div>` + items.map(it => `
+  sec.innerHTML = `<div class="nav-more-section-lbl">${en ? "More tools" : "その他"}</div>` + items.map(it => `
     <button type="button" class="nav-more-tab-item ${it.isActive ? "active" : ""}" data-tab="${window.escapeAttr(it.tabId)}"
       onclick="closeNavMoreMenu();switchTab(this.dataset.tab, null)">
       <span>${window.escapeHtml(it.label)}</span>
-      ${it.isActive ? `<span>✓</span>` : (it.isHidden ? `<span class="nav-more-hidden-pill">${en ? "More" : "表示外"}</span>` : "")}
+      ${it.isActive ? `<span>✓</span>` : ""}
     </button>
   `).join("");
   if (sec.classList) sec.classList.add("has-items");

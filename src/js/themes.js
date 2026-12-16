@@ -58,6 +58,8 @@
     const imgEl = document.getElementById("heroSceneImg");
     if (imgEl && imgEl.getAttribute("data-season-src") !== sInfo.key) {
       imgEl.src = sInfo.asset;
+      const preview = document.querySelector?.("#scenePreview img");
+      if (preview) preview.src = imgEl.src;
       imgEl.setAttribute("data-season-src", sInfo.key);
     }
 

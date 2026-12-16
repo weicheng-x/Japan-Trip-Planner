@@ -51,7 +51,7 @@
     const entryEn = {
       id: newId, region: regVal, dish, place: resolvedPlace, url: rawHomeUrl,
       tabelogScore: rating ? `★ ${rating}` : "★ 3.55", tabelogUrl: tbEn,
-      transitLevel: "easy", transitText: access ? `🟢 ${access}` : "🟢 Public Transit Accessible",
+      transitLevel: "easy", transitText: access ? `${access}` : "Public Transit Accessible",
       sourceTag: "Custom Added", note: "User-added gourmet spot.", tried: false
     };
     const entryJa = Object.assign({}, entryEn, {
@@ -63,7 +63,7 @@
     state.dataJa.food.unshift(entryJa);
     window.saveState();
     window.refreshActiveViews();
-    window.showToast(en ? "🍜 Added new gourmet spot!" : "🍜 グルメ候補を追加しました！");
+    window.showToast(en ? "Added new gourmet spot!" : "グルメ候補を追加しました！");
   };
 
   if (typeof window.registerDelegatedClick === "function") {
@@ -79,8 +79,8 @@
     const tabelogRe = window.TABELOG_HOST_RE || /^https?:\/\/(?:[a-z0-9-]+\.)?tabelog\.com\//i;
 
     document.getElementById("gourmetTabTitle").textContent = en
-      ? `🍜 Regional Gourmet Guide (${foodList.length} Curated Spots)`
-      : `🍜 ご当地グルメガイド（全${foodList.length}選）`;
+      ? `Food & dining · ${foodList.length}`
+      : `ご当地グルメガイド（全${foodList.length}選）`;
     document.getElementById("gourmetTabLead").textContent = en
       ? "Curated regional specialties — click the restaurant name for its official homepage, or click the Rating badge for Tabelog reviews."
       : "訪問エリアごとの必食グルメを厳選（店名クリックで公式HP、評価バッジクリックで食べログへ遷移）。";
@@ -95,12 +95,12 @@
     }
     const dynamicPills = [{ key: "ALL", label: en ? `All Spots (${foodList.length})` : `すべて (${foodList.length})` }];
     Object.entries(regCounts).forEach(([rName, cnt]) => { dynamicPills.push({ key: rName, label: `${rName} (${cnt})` }); });
-    dynamicPills.push({ key: "EASY_ONLY", label: en ? "🟢 Station Walkable" : "🟢 駅チカ徒歩圏" });
+    dynamicPills.push({ key: "EASY_ONLY", label: en ? "Station Walkable" : "駅チカ徒歩圏" });
 
     const tipHtml = typeof window.buildCatalogDisclaimerIconHtml === "function" ? window.buildCatalogDisclaimerIconHtml(en) : "";
     document.getElementById("foodRegionPills").innerHTML = dynamicPills.map(rk => `
       <button type="button" class="pill ${state.activeFoodKey === rk.key ? "active" : ""}" data-action="filter-food" data-key="${window.escapeAttr(rk.key)}">${window.escapeHtml(rk.label)}</button>
-    `).join("") + `<span style="display:inline-flex;align-items:center;gap:4px;margin-left:4px;"><button type="button" class="btn" style="padding:4px 10px;font-size:11.5px;" data-action="sync-catalogs">✨ ${en ? "Sync from Schedule" : "日程から自動追加"}</button>${tipHtml}</span>`;
+    `).join("") + `<span style="display:inline-flex;align-items:center;gap:4px;margin-left:4px;"><button type="button" class="btn" style="padding:4px 10px;font-size:11.5px;" data-action="sync-catalogs">${en ? "Sync from itinerary" : "日程から自動追加"}</button>${tipHtml}</span>`;
 
     const regionOptions = Object.keys(regCounts).length > 0 ? Object.keys(regCounts) : [en ? "Tokyo" : "東京"];
     document.getElementById("foodFormBar").innerHTML = `
@@ -112,7 +112,7 @@
       <input type="text" id="newFoodAccess" class="search-input" placeholder="${en ? "Transit Access" : "駅アクセス"}" style="min-width:140px;">
       <input type="url" id="newFoodUrl" class="search-input" placeholder="${en ? "Restaurant URL (optional)" : "公式サイトURL（任意）"}" style="min-width:160px;">
       <input type="url" id="newFoodTabelogUrl" class="search-input" placeholder="${en ? "Tabelog URL (optional)" : "食べログURL（任意）"}" style="min-width:160px;">
-      <button type="button" class="btn btn-primary" data-action="add-custom-food">${en ? "+ Add Gourmet" : "+ グルメ追加"}</button>
+      <button type="button" class="btn btn-primary" data-action="add-custom-food">${en ? "+ Add restaurant" : "+ グルメ追加"}</button>
     `;
 
     const list = foodList.filter(f => {
@@ -135,7 +135,7 @@
       const safeFid = window.escapeAttr(String(f.id));
       const linkedDays = (revIdx.foodDays && revIdx.foodDays[String(f.id)]) || [];
       const dayChipsHtml = linkedDays.length > 0
-        ? `<div class="rev-day-chips" style="margin-top:6px;">${linkedDays.slice(0, 5).map(dn => `<button type="button" class="rev-day-chip" data-action="open-day-detail" data-day-num="${dn}">🗓️ D${dn}</button>`).join("")}</div>`
+        ? `<div class="rev-day-chips" style="margin-top:6px;">${linkedDays.slice(0, 5).map(dn => `<button type="button" class="rev-day-chip" data-action="open-day-detail" data-day-num="${dn}">D${dn}</button>`).join("")}</div>`
         : "";
 
       return `
@@ -143,7 +143,7 @@
           <div>
             <div class="food-header">
               <span class="region-tag">${window.escapeHtml(f.region)}</span>
-              <span class="tabelog-badge">🍽️ ${en ? "Tabelog" : "食べログ"} ${tUrl ? `<a href="${window.escapeAttr(tUrl)}" target="_blank" rel="noopener noreferrer" title="${window.escapeAttr(en ? "View ratings & reviews on Tabelog" : "食べログで評価・口コミを見る")}">${window.escapeHtml(f.tabelogScore)} ↗</a>` : window.escapeHtml(f.tabelogScore)}</span>
+              <span class="tabelog-badge">${en ? "Tabelog" : "食べログ"} ${tUrl ? `<a href="${window.escapeAttr(tUrl)}" target="_blank" rel="noopener noreferrer" title="${window.escapeAttr(en ? "View ratings & reviews on Tabelog" : "食べログで評価・口コミを見る")}">${window.escapeHtml(f.tabelogScore)} ↗</a>` : window.escapeHtml(f.tabelogScore)}</span>
             </div>
             <div class="score-bar-track"><div class="score-bar-fill" style="width:${barPct}%;"></div></div>
             <div class="food-title" style="margin-top:9px;">${window.escapeHtml(f.dish)}</div>

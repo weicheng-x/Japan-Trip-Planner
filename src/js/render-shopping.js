@@ -25,7 +25,7 @@
     state.shoppingList.push({ id: newShopId, name, url, store, price, qty, bought: false });
     window.saveState();
     window.refreshActiveViews();
-    window.showToast(en ? `🛍️ Added "${name}" to Shopping List` : `🛍️ 「${name}」を買い物リストに追加しました`);
+    window.showToast(en ? `Added "${name}" to Shopping List` : `「${name}」を買い物リストに追加しました`);
   };
 
   window.updateShoppingItem = function(id, field, val) {
@@ -67,8 +67,8 @@
     const totalQty = items.reduce((s, x) => s + Math.max(1, parseInt(x.qty, 10) || 1), 0);
     const cCode = state.currencyCode || "SGD";
 
-    document.getElementById("shoppingTabTitle").textContent = en ? "🛍️ Japan Shopping & Souvenir List" : "🛍️ 買い物＆お土産リスト";
-    document.getElementById("lblTaxFreeToggle").textContent = en ? "🇯🇵 Est. 10% Tax-Free (≥¥5,000)" : "🇯🇵 観光客免税 10%適用目安 (¥5,000以上)";
+    document.getElementById("shoppingTabTitle").textContent = en ? "Shopping list" : "買い物＆お土産リスト";
+    document.getElementById("lblTaxFreeToggle").textContent = en ? "Est. 10% Tax-Free (≥¥5,000)" : "観光客免税 10%適用目安 (¥5,000以上)";
     const chkTf = document.getElementById("chkTaxFreeToggle");
     if (chkTf) chkTf.checked = !!state.taxFreeEnabled;
 
@@ -77,8 +77,8 @@
       : `実質合計：${window.fmtJpy(b.shoppingNet)} (${window.fmtSgd(b.shoppingNet)})`;
 
     document.getElementById("shoppingTabLead").textContent = en
-      ? "Track souvenirs, cosmetics, electronics, or snacks to buy in Japan. Items automatically flow into Tab 4's Final Grand Total (toggle Tax-Free above if shopping ≥¥5,000 at tax-free counters)."
-      : "日本で購入したいお土産・コスメ・家電・お菓子を管理できます。合計額はタブ4の最終総合計に自動反映されます（¥5,000以上で免税チェック可）。";
+      ? "Items count towards your trip budget as soon as you add them."
+      : "追加したアイテムは自動的に予算に反映されます。";
 
     document.getElementById("shoppingFormBar").innerHTML = `
       <input type="text" id="newShopName" class="search-input" placeholder="${en ? "Item Name (e.g., Shiseido, Matcha, Royce)" : "商品名（例：ロイズ生チョコ、資生堂、抹茶菓子）"}" style="min-width:190px;flex:1;">
@@ -131,7 +131,7 @@
 
     const tfRow = b.taxFreeDiscount > 0 ? `
       <tr style="background:var(--forest-soft);color:var(--forest);font-weight:800;">
-        <td colspan="6">🇯🇵 ${en ? "Estimated Japan Tax-Free Savings (~9.1% off gross ≥¥5,000)" : "免税割引見込（税込¥5,000以上対象・約9.1%OFF）"}</td>
+        <td colspan="6">${en ? "Estimated Japan Tax-Free Savings (~9.1% off gross ≥¥5,000)" : "免税割引見込（税込¥5,000以上対象・約9.1%OFF）"}</td>
         <td class="num-col">−${window.fmtJpy(b.taxFreeDiscount)}</td>
         <td class="num-col">−${window.fmtSgd(b.taxFreeDiscount)}</td>
         <td></td>
@@ -148,7 +148,7 @@
       </tr>
       ${tfRow}
       <tr style="background:var(--accent-soft);font-weight:800;">
-        <td colspan="6">🛍️ ${en ? "Net Shopping Total (Synced to Tab 4)" : "実質買い物合計（タブ4へ自動連動）"}</td>
+        <td colspan="6">${en ? "Shopping total" : "実質買い物合計（予算へ自動連動）"}</td>
         <td class="num-col" style="color:var(--accent);">${window.fmtJpy(b.shoppingNet)}</td>
         <td class="num-col" style="color:var(--accent);">${window.fmtSgd(b.shoppingNet)}</td>
         <td></td>

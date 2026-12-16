@@ -87,6 +87,10 @@
     return result.slice();
   };
 
+  function planLocations(d) {
+    return (d.timeSlots || []).flatMap(s => [s.locFrom,s.locTo]).filter(Boolean).join(" ");
+  }
+
   function getStopsForDayStrict(d) {
     const regText = String((d && d.region) || "").trim();
     const regStops = (regText && typeof window.resolveLocationInputStops === "function")
@@ -121,7 +125,7 @@
     }
 
     if (routeStops.length > 0) return routeStops;
-    return window.findMatchingGazetteerStops((d && d.routeEn) || "");
+    return window.findMatchingGazetteerStops(d?.routeEn || (d && planLocations(d)) || "");
   }
 
   window.resolveMatchedJapanLocations = function(daysArg, customLocsArg, scopeModeArg, langArg) {
@@ -136,7 +140,7 @@
       lang,
       scopeMode,
       customLocs.join("\x01"),
-      days.map(d => `${d.day}\x01${d._regionOverridden ? "1" : "0"}\x01${d.region || ""}\x01${d.routeJp || ""}\x01${d.hotel || ""}\x01${d.routeEn || ""}`).join("\x02")
+      days.map(d => `${d.day}\x01${d._regionOverridden ? "1" : "0"}\x01${d.region || ""}\x01${d.routeJp || ""}\x01${d.hotel || ""}\x01${d.routeEn || planLocations(d)}`).join("\x02")
     ].join("\x03");
 
     if (_locCache.sig === sig && Array.isArray(_locCache.result)) {
@@ -184,7 +188,8 @@
           dayUnrecognizedByDayNum[d.day] = { unrecognized: false, raw: "" };
           dayMatches.forEach(g => addStop(g));
         } else {
-          const labelRaw = (d.region && d.region.trim()) ? d.region.trim() : (d.routeJp || `Day ${d.day}`);
+          const labelRaw = (d.region && d.region.trim()) ? d.region.trim() : (d.routeJp || "").trim();
+          if (!labelRaw) return;
           dayUnrecognizedByDayNum[d.day] = { unrecognized: true, raw: labelRaw };
           const unrecDayId = "unrec_day_" + d.day;
           matchedMap.set(unrecDayId, {
@@ -198,7 +203,6 @@
       });
     }
 
-    if (matchedMap.size === 0) addStop(tokyoStop);
     const rawList = Array.from(matchedMap.values());
     const prefsWithSpecificCity = new Set(rawList.filter(s => !s.isPrefFallback && !s.unrecognized && s.prefId).map(s => s.prefId));
     const baseList = rawList.filter(s => !s.isPrefFallback || !prefsWithSpecificCity.has(s.prefId));
@@ -288,7 +292,7 @@
       }
     }
 
-    if (state.manualMapZoom === "allJapan") {
+    if (!stops.length || state.manualMapZoom === "allJapan") {
       return { vx: 26, vy: 28, vw: 895, vh: 922, modeLabelEn: "Nationwide Japan (Hokkaido to Okinawa)", modeLabelJa: "日本全域（北海道〜沖縄）" };
     }
     if (state.manualMapZoom === "tokyoOnly") {
@@ -384,7 +388,7 @@
           }
         }
       }
-      if (!foundClean) placed.push(makeRect(bestCandidate.tx, bestCandidate.ty, bestCandidate.anchor, estW));
+      bestCandidate.crowded = !foundClean;
       return bestCandidate;
     });
   }

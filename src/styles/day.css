@@ -1,0 +1,86 @@
+/* Day inspector and optional map */
+.view-day #tab-itinerary>.filter-bar,.view-day #dayJumpStrip {display:none}
+.day-top,.date-arrows,.day-all,.day-layout,.time-gap button {display:flex;align-items:center;gap:7px}
+.day-top {justify-content:space-between;margin-bottom:15px}
+.day-top button {font-size:14px;font-weight:550}
+.day-all:hover,.time-gap button:hover {color:var(--accent)}
+.day-layout {gap:3px;background:var(--surface-alt);border-radius:9px;padding:4px}
+.day-layout button {border-radius:6px;padding:6px 13px;color:var(--ink-muted)}
+.day-layout button[aria-pressed=true] {background:var(--surface);box-shadow:0 1px 4px #0002;color:var(--accent)}
+.date-arrows .btn {width:38px;padding:8px}
+.view-day .day-list {display:block}
+.day-list .day-picker-bar {display:none}
+.day-scene {min-height:clamp(140px,18vh,205px)}
+.day-columns .plan-heading {padding-bottom:14px;border-bottom:1px solid var(--border)}
+.plan-heading .btn {min-height:40px}
+.day-columns.layout-split {grid-template-columns:minmax(0,1fr) minmax(320px,44%)}
+.layout-map,.layout-split {align-items:start}
+.layout-map {display:block}
+.layout-map .day-plans,.layout-map .trip-context,.layout-split .trip-context {display:none}
+#dayMapHost .map-note {margin:0 18px 12px;font-size:13px;color:var(--ink-muted)}
+#dayMapHost #overviewMapCard .gmaps-svg {height:clamp(360px,56vh,620px)}
+.day-plans .hourly-rail {padding:0;margin:0;gap:0;list-style:none;position:relative}
+.day-plans .hourly-rail::before,.day-plans .hourly-track-col::before,.day-plans .hourly-track-col::after {display:none}
+.day-plans .hourly-row {display:grid;grid-template-columns:52px 38px minmax(0,1fr);align-items:start;gap:13px;margin:0;padding:0;position:relative}
+.day-plans .hourly-time-col {padding:19px 0;text-align:left}
+.day-plans .hourly-time-start {font-size:16px;font-weight:650;color:var(--ink)}
+.day-plans .hourly-time-end {font-size:13px;font-weight:400;color:var(--ink-muted);margin-top:3px}
+.day-plans .hourly-track-col {padding:20px 0 0;width:auto}
+.day-plans .hourly-row:not(:last-child)::before {content:"";position:absolute;width:2px;left:83px;background:var(--border);top:41px;bottom:-40px}
+.day-plans .hourly-row:has(+.time-gap)::before {bottom:-88px}
+.stop-symbol {display:grid;place-items:center;height:38px;width:38px;background:var(--indigo-soft);color:var(--indigo);border-radius:50%;position:relative}
+.symbol-meal,.symbol-shopping {background:var(--gold-soft);color:var(--gold)}
+.symbol-sightseeing,.symbol-stay {background:var(--forest-soft);color:var(--forest)}
+.stop-symbol .trip-icon {width:21px;height:21px}
+.day-plans .hourly-slot-card {border:0;border-bottom:1px solid var(--border);border-radius:0;padding:18px 0;margin:0;box-shadow:none;background:none;transform:none;min-height:80px;min-width:0}
+.day-plans .hourly-slot-card:hover .hourly-slot-title {color:var(--accent)}
+.day-plans .hourly-slot-title {font-size:16px;letter-spacing:-.24px;line-height:1.4;font-weight:600;overflow-wrap:anywhere}
+.day-plans .hourly-slot-top {align-items:center;flex-wrap:nowrap;justify-content:space-between;gap:8px}
+.day-plans .hourly-slot-top>div {min-width:0;gap:5px}
+.day-plans .hourly-slot-loc {font-size:14px;color:var(--ink-muted);font-weight:400;overflow-wrap:anywhere;margin-top:5px}
+.day-plans .hourly-slot-dur {font-size:13px;color:var(--ink-muted);margin:0;font-weight:400}
+.hourly-slot-card .trip-icon {color:var(--ink-muted)}
+.day-plans .hourly-drag-handle {position:absolute;right:0;bottom:10px;opacity:.6}
+.day-plans .hourly-slot-loc {padding-right:24px}
+.time-gap {margin-left:115px;list-style:none}
+.time-gap button {width:100%;height:48px;color:var(--ink-muted);font-size:13px}
+.time-gap button::after {content:"";flex:1;border-top:1px dashed var(--border-strong)}
+.day-notes {margin:19px 0 6px;color:var(--ink-muted);font-size:14px}
+.day-notes p {margin:10px 0}
+.day-notes summary {font-weight:600}
+body .day-detail-nav-footer {gap:9px;justify-content:space-between}
+body .day-detail-nav-footer .btn {max-width:49%;overflow-wrap:anywhere;text-align:left}
+#newPlanSheet .slot-add-bar {display:flex;flex-direction:column;align-items:stretch;gap:14px;border:none;background:none;padding:0}
+#newPlanSheet .slot-add-bar>div:nth-child(4) {order:-1}
+#newPlanSheet .slot-add-bar input,#newPlanSheet .slot-cat-select {min-width:0;font-size:15px;border:1px solid var(--border-strong);background:var(--surface-alt);border-radius:8px;height:42px;color:var(--ink);padding:8px}
+#newPlanSheet .slot-time-wrap input,#newPlanSheet .slot-loc-wrap input {width:44%;flex:1}
+#newPlanSheet .btn,#newPlanSheet .slot-cat-select,#newPlanSheet .slot-desc-input {width:100%}
+#newPlanSheet .btn {font-size:15px!important}
+@media(max-width:1090px){
+ .day-list .day-picker-bar {display:flex;position:relative;top:0;border:none;box-shadow:none;padding:5px;margin-bottom:14px;background:var(--surface);border-radius:10px;gap:3px}
+ .day-picker-bar>.btn {display:none}
+ .day-list .day-picker-bar .day-picker-pill.active {background:var(--accent-soft);color:var(--accent);border-color:transparent}
+}
+@media(max-width:845px){
+ .day-columns.layout-split {display:flex}
+ .day-columns.layout-split #dayMapHost {order:-1}
+ #dayMapHost #overviewMapCard .gmaps-svg {height:320px}
+}
+@media(max-width:620px){
+ .day-top {gap:3px}
+ .day-top button {font-size:13px}
+ .day-all {gap:2px}
+ .day-layout button {padding:7px}
+ .date-arrows {gap:4px}
+ .date-arrows .btn {width:32px;padding:5px}
+ .day-plans .hourly-row {grid-template-columns:46px 30px minmax(0,1fr);gap:8px}
+ .stop-symbol {height:30px;width:30px}
+ .stop-symbol .trip-icon {width:17px;height:17px}
+ .day-plans .hourly-row:not(:last-child)::before {left:68px}
+ .day-plans .hourly-slot-title,.day-plans .hourly-time-start {font-size:15px}
+ .day-plans .hourly-slot-dur,.day-plans .hourly-slot-card .trip-icon {display:none}
+ .day-plans .hourly-slot-loc {font-size:13px}
+ .time-gap {margin-left:92px}
+ .time-gap button {font-size:12px;gap:4px}
+}
+@media(max-width:365px){.day-top .day-all svg,.time-gap span {display:none}}

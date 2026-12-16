@@ -18,7 +18,7 @@ window.createTripDay = function(opts) {
     day: Math.max(1, parseInt(o.day, 10) || 1),
     dow: String(o.dow || "Mon"),
     date: String(o.date || ""),
-    region: String(o.region || "Tokyo"),
+    region: String(o.region ?? "Tokyo"),
     routeJp: String(o.routeJp || ""),
     routeEn: String(o.routeEn || ""),
     stay,
@@ -343,7 +343,8 @@ window.resizeTripDays = function(dataEn, dataJa, opts) {
   const daysEn = (dataEn && Array.isArray(dataEn.days)) ? dataEn.days : [];
   const daysJa = (dataJa && Array.isArray(dataJa.days)) ? dataJa.days : [];
   const targetDayCount = Math.max(1, Math.min(60, parseInt(o.targetDayCount, 10) || daysEn.length || 1));
-  const startStr = o.startStr || "2026-10-21";
+  const startStr = o.startStr ?? "2026-10-21";
+  const dateKeys = daysEn.map(d => d.date || "d" + d.day);
   const isDraft = !!o.isDraft;
 
   const isDepartureDayObj = (d) => d && (Number(d.stay) === 0 || (window.DEPARTURE_HOTEL_RE && window.DEPARTURE_HOTEL_RE.test(String(d.hotel || ""))));
@@ -354,6 +355,10 @@ window.resizeTripDays = function(dataEn, dataJa, opts) {
     const refEn = [...daysEn].reverse().find(d => !isDepartureDayObj(d)) || daysEn[daysEn.length - 1] || { region: "Tokyo", hotel: "Tokyo Hotel", stay: 0 };
     const refJa = [...daysJa].reverse().find(d => !isDepartureDayObj(d)) || daysJa[daysJa.length - 1] || { region: "東京", hotel: "東京ホテル", stay: 0 };
 
+    if (isCleanBlank && !refEn.region && !refEn.hotel) {
+      [daysEn, daysJa].forEach(days => days.push(window.createTripDay({day: nextNum, region: "", timeSlots: []})));
+      continue;
+    }
     daysEn.push(window.createTripDay({
       day: nextNum, dow: "Mon", date: startStr,
       region: refEn.region || "Tokyo",
@@ -398,7 +403,9 @@ window.resizeTripDays = function(dataEn, dataJa, opts) {
   const range = window.reindexDayDates(daysEn, daysJa, startStr);
 
   const deltaDays = Number(o.deltaDays) || 0;
-  if (deltaDays !== 0 && typeof window.shiftDateStringPreservingNote === "function") {
+  // Undated stays use the existing dN fallback until the user sets the trip date.
+  const dateChanged = daysEn[0] && dateKeys[0] !== (daysEn[0].date || "d1");
+  if (dateChanged || deltaDays !== 0) {
     [dataEn, dataJa].forEach(ds => {
       if (!ds || !ds.stayBookingRefs || typeof ds.stayBookingRefs !== "object") return;
       const shifted = {};
@@ -407,7 +414,9 @@ window.resizeTripDays = function(dataEn, dataJa, opts) {
         if (sep > 0) {
           const oldDate = k.slice(0, sep);
           const rest = k.slice(sep);
-          const nextDate = window.shiftDateStringPreservingNote(oldDate, deltaDays) || oldDate;
+          const day = daysEn[dateKeys.indexOf(oldDate)];
+          const nextDate = day ? (day.date || "d" + day.day)
+            : (window.shiftDateStringPreservingNote(oldDate, deltaDays) || oldDate);
           shifted[nextDate + rest] = ds.stayBookingRefs[k];
         } else {
           shifted[k] = ds.stayBookingRefs[k];

@@ -31,7 +31,7 @@
   }
 
   window.reindexDatesKeepingStart = function() {
-    const range = window.reindexDayDates(state.dataEn.days || [], state.dataJa.days || [], state.startDate || "2026-10-21");
+    const range = window.reindexDayDates(state.dataEn.days || [], state.dataJa.days || [], state.startDate);
     state.startDate = range.startDate;
     state.endDate = range.endDate;
     window.refreshAfterDayStructureChange();
@@ -47,7 +47,7 @@
     const curLen = (state.dataEn.days || []).length;
     const startDt = window.parseDateLocal(state.startDate || "2026-10-21") || new Date(2026, 9, 21);
     const newEnd = new Date(startDt.getFullYear(), startDt.getMonth(), startDt.getDate() + curLen);
-    window.updateTripDates(state.startDate, window.formatDateYMD(newEnd));
+    window.updateTripDates(state.startDate, window.formatDateYMD(newEnd), { keepUndated: !state.startDate });
     window.showToast(window.isEn() ? `➕ Added Day ${curLen + 1} to schedule!` : `➕ Day ${curLen + 1} を追加しました！`);
   };
 
@@ -148,7 +148,7 @@
     }
     const startDt = window.parseDateLocal(state.startDate || "2026-10-21") || new Date(2026, 9, 21);
     const newEnd = new Date(startDt.getFullYear(), startDt.getMonth(), startDt.getDate() + curLen - 2);
-    window.updateTripDates(state.startDate, window.formatDateYMD(newEnd));
+    window.updateTripDates(state.startDate, window.formatDateYMD(newEnd), { keepUndated: !state.startDate });
   };
 
   window.insertDayAfter = function(idx, evt) {
@@ -406,7 +406,13 @@
     const curDay = window.curData().days && window.curData().days[idx];
     const inPlaceFields = ["stay", "travelBase", "fun", "hotel", "routeEn", "tip"];
     if (curDay && inPlaceFields.includes(field) && typeof document !== "undefined") {
-      const dayTotal = (Number(curDay.stay) || 0) + (Number(curDay.travelBase) || 0) + (Number(curDay.fun) || 0);
+      const dayTotal = window.dayEstimate(curDay, window.computeBudgetSummary()).total;
+      if (state.activeTab === "itinerary" && state.scheduleViewMode === "day" && document.getElementById("dayCosts")) {
+        if (field === "hotel") window._dirtyTabs.add("overview");
+        document.getElementById("dayCosts").innerHTML = window.costBreakdown(curDay) + window.stayPreview(curDay);
+        window.refreshAfterEdit("financial", true);
+        return;
+      }
       if (state.activeTab === "itinerary" && (document.getElementById(`day-cost-pill-${curDay.day}`) || document.getElementById(`day-detail-cost-val-${curDay.day}`))) {
         const pillEl = document.getElementById(`day-cost-pill-${curDay.day}`);
         if (pillEl) pillEl.innerHTML = `${window.fmtJpy(dayTotal)} <small>(${window.fmtSgd(dayTotal)})</small>`;

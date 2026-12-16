@@ -8,17 +8,20 @@
     const en = window.isEn();
     const days = (window.curData().days) || [];
     if (days.length === 0) return "";
+    if (days.every(d => !d.region && !d.routeJp && !d.hotel)) {
+      return `<button class="btn" data-action="open-day-detail" data-day-num="1">${en ? "Plan Day 1" : "1日目を計画"}</button>`;
+    }
     const phases = [];
     days.forEach(d => {
       const last = phases[phases.length - 1];
-      if (last && last.region === d.region) {
+      if (last && last.region === (d.region || "")) {
         last.endDay = d.day;
         last.endDate = d.date;
         last.routes.push(d.routeJp);
         if (d.hotel && !last.hotels.includes(d.hotel)) last.hotels.push(d.hotel);
       } else {
         phases.push({
-          region: d.region || "Japan",
+          region: d.region || "",
           startDay: d.day,
           endDay: d.day,
           startDate: d.date,
@@ -42,12 +45,12 @@
       const prefMatch = typeof window.getPrimaryPrefectureForDay === "function"
         ? window.getPrimaryPrefectureForDay({ region: p.region, routeJp: p.routes.join(" "), title: "", hotel: p.hotels.join(" "), highlights: [] })
         : null;
-      const jumpKey = window.escapeAttr(prefMatch ? `PREF:${prefMatch.id}` : p.region);
+      const jumpKey = window.escapeAttr(prefMatch ? `PREF:${prefMatch.id}` : p.region || "ALL");
       return `
         <div class="phase-card" style="border-left-color:${col};" data-region="${safeReg}" data-jump-key="${jumpKey}" onclick="jumpToRegionSchedule(this.dataset.jumpKey || this.dataset.region)">
           <div class="phase-days">${daySpan}<br><small>${window.escapeHtml(dateSpan)} (${dayCnt}${en ? "d" : "日"})</small></div>
           <div class="phase-info">
-            <h4>${idx + 1}. ${window.escapeHtml(window.formatRegionLabel(p.region, en))} ${p.hotels[0] ? `— ${window.escapeHtml(p.hotels[0])}` : ""}</h4>
+            <h4>${idx + 1}. ${window.escapeHtml(window.formatRegionLabel(p.region, en) || (en ? "Open day" : "未定"))} ${p.hotels[0] ? `— ${window.escapeHtml(p.hotels[0])}` : ""}</h4>
             <p>${summaryRoutes}</p>
           </div>
           <span class="btn" style="font-size:11.5px;">${en ? "View →" : "詳細 →"}</span>
@@ -72,7 +75,7 @@
         <div class="logic-flow-grid">
           <div class="logic-step-box">
             <strong>1. Dates & Scenic Seasons</strong>
-            Change <em>Start / End Date</em> above to resize days, shift hotel check-ins, and switch seasonal Japan scenery (defaults to Spring Sakura if blank).
+            Change the dates in Trip settings to resize days, shift hotel check-ins, and switch seasonal Japan scenery (defaults to Spring Sakura if blank).
           </div>
           <div class="logic-step-box">
             <strong>2. Smart Map & ❗ Fallback</strong>
@@ -80,11 +83,11 @@
           </div>
           <div class="logic-step-box">
             <strong>3. Pass Optimizer & Hotels</strong>
-            Tab 5 compares your active Rail Pass against point-to-point fares and syncs directly to KPI Card #3. Tab 3 derives chronological hotel stays live from Tab 2 &amp; Tab 4.
+            Compare tickets and passes in Rail passes. Sync fares when you’re ready. Stays groups consecutive nights at the same hotel.
           </div>
           <div class="logic-step-box">
             <strong>4. Group / Pax & Shopping</strong>
-            Switch Group vs Per-Person mode in Tab 4, track purchases & 10% Tax-Free savings in Tab 9, and save/open portable JSON backups anytime.
+            Choose group or per-person costs in Budget. Shopping updates your trip total automatically. Back up your trip in Share / Export.
           </div>
         </div>
       </div>
@@ -105,30 +108,30 @@
           </div>
           <div class="logic-step-box">
             <strong>③ 鉄道パス最適化＆ホテル連動</strong>
-            タブ5でJRパス vs 個別運賃を試算でき、上部のKPIカードとも完全一致。タブ3の宿泊タイムラインはタブ2・タブ4から自動生成されます。
+            鉄道パスと個別運賃を比較して予算に反映できます。宿泊先は日程・予算から自動でまとめます。
           </div>
           <div class="logic-step-box">
             <strong>④ 買い物免税＆JSON保存</strong>
-            タブ9の買い物（¥5,000以上免税トグル対応）はタブ4最終総合計に合算。JSON保存/読込・BOM付CSV出力にも対応しています。
+            買い物リストは予算に合算されます。共有・書出から旅程を保存できます。
           </div>
         </div>
       </div>
     `;
 
-    leftCol.innerHTML = howToCardHtml + `
+    leftCol.innerHTML = `
       <div class="section-card">
         <h2>
-          <span>🧭 ${en ? `${daysLen}-Day Route Masterplan` : `${daysLen}日間 ルート全体像（フェーズ一覧）`}</span>
+          <span>${en ? `${daysLen}-day route` : `${daysLen}日間 ルート全体像（フェーズ一覧）`}</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <span style="display:inline-flex;align-items:center;gap:4px;"><button type="button" class="btn" style="font-size:11.5px;padding:5px 10px;" onclick="syncRegionalCatalogsFromSchedule()">✨ ${en ? "Sync Guides & Gourmet" : "グルメ・ガイド自動追加"}</button>${typeof window.buildCatalogDisclaimerIconHtml === "function" ? window.buildCatalogDisclaimerIconHtml(en) : ""}</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;"><button type="button" class="btn" style="font-size:11.5px;padding:5px 10px;" onclick="syncRegionalCatalogsFromSchedule()">${en ? "Sync food & guides" : "グルメ・ガイド自動追加"}</button>${typeof window.buildCatalogDisclaimerIconHtml === "function" ? window.buildCatalogDisclaimerIconHtml(en) : ""}</span>
             <button type="button" class="btn btn-primary" style="font-size:11.5px;padding:5px 10px;" onclick="addItineraryDay()">${en ? "+ Add Day" : "+ 日程追加"}</button>
             <button type="button" class="btn" style="font-size:11.5px;padding:5px 10px;" onclick="removeLastItineraryDay()">${en ? "− Remove Last" : "− 最終日削除"}</button>
           </div>
         </h2>
         <p class="lead">
           ${en
-            ? "Click any phase card to filter Tab 2 (Schedule), or add/reorder/edit days in Tab 2 to update phases automatically."
-            : "フェーズカードをクリックするとタブ2（日別スケジュール）の該当エリアへ移動します。"}
+            ? "Choose a region to see its days."
+            : "エリアを選ぶと該当する日程に移動します。"}
         </p>
         <div class="phase-timeline">
           ${buildDynamicPhasesHtml()}
@@ -136,7 +139,8 @@
       </div>
     `;
 
-    mapCard.innerHTML = window.buildInteractiveJapanMapHtml();
+    leftCol.innerHTML += `<details class="howto"><summary>${en ? "Using the planner" : "使い方"}</summary>${howToCardHtml}</details>`;
+    if (!window.routeMapDay) mapCard.innerHTML = window.buildInteractiveJapanMapHtml();
     window.renderPrepChecklist();
   };
 
@@ -221,10 +225,10 @@
     const tasks = (window.curData().prep) || [];
 
     document.getElementById("prepCardTitle").textContent = en
-      ? "🎒 Pre-Trip & Reservation Checklist"
-      : "🎒 出発前＆現地手配チェックリスト";
+      ? "Trip checklist"
+      : "旅行チェックリスト";
     document.getElementById("prepCardLead").textContent = en
-      ? "Click any item to mark complete, add custom reminders, or delete items."
+      ? "Select a task to mark it complete."
       : "項目をクリックして完了チェック、または「新しい項目を追加」・削除ができます。";
 
     const addBtn = document.getElementById("btnAddNewPrepItem");

@@ -60,7 +60,7 @@ window.renderEditControls = function() {
   if (saveBtn) {
     const dirty = typeof window.isActiveTripDirty === "function" && window.isActiveTripDirty();
     saveBtn.classList.toggle("has-unsaved", dirty);
-    saveBtn.textContent = (en ? "💾 Save" : "💾 保存") + (dirty ? " ●" : "");
+    saveBtn.textContent = (en ? "Save" : "保存") + (dirty ? " ●" : "");
   }
   const undoBtn = document.getElementById("btnUndo");
   if (undoBtn) {
@@ -96,8 +96,8 @@ window.renderStaticChrome = function() {
   const peekBtn = document.getElementById("btnHeroPeek");
   if (peekBtn) {
     peekBtn.textContent = state.heroPeek
-      ? (en ? "👁️ Show UI" : "👁️ UI表示")
-      : (en ? "👁️ Scenery" : "👁️ 背景鑑賞");
+      ? (en ? "Show UI" : "UI表示")
+      : (en ? "Scenery" : "背景鑑賞");
   }
 
   const defaultTitleEn = "Japan Autumn Foliage 2026: Tohoku, Nikko & Tokyo";
@@ -127,28 +127,27 @@ window.renderStaticChrome = function() {
   const stInp = document.getElementById("tripStartDate");
   if (stInp && document.activeElement !== stInp) stInp.value = startStr;
   const enInp = document.getElementById("tripEndDate");
-  if (enInp && document.activeElement !== enInp) enInp.value = endStr;
+  if (enInp) {
+    enInp.disabled = !startStr;
+    if (document.activeElement !== enInp) enInp.value = endStr;
+  }
 
-  document.getElementById("lblStartDate").textContent = en ? "📅 Start:" : "📅 出発日:";
-  document.getElementById("lblEndDate").textContent = en ? "→ End:" : "→ 終了日:";
-  document.getElementById("lblPresetSelect").textContent = en ? "🗾 Preset:" : "🗾 旅程プリセット:";
-  document.getElementById("lblPaxSelect").textContent = en ? "👥 Pax:" : "👥 人数:";
-  document.getElementById("lblHomeCurrency").textContent = en ? "💱 Currency:" : "💱 通貨:";
+  document.getElementById("lblStartDate").textContent = en ? "Start" : "出発日";
+  document.getElementById("lblEndDate").textContent = en ? "End" : "終了日";
+  document.getElementById("lblPresetSelect").textContent = en ? "Trip preset" : "旅程プリセット";
+  document.getElementById("lblPaxSelect").textContent = en ? "Travellers" : "人数";
+  document.getElementById("lblHomeCurrency").textContent = en ? "Currency" : "通貨";
 
-  const newBtn = document.getElementById("btnNewBlankTrip");
-  if (newBtn) newBtn.textContent = en ? "➕ New" : "➕ 新規作成";
   window.renderEditControls();
-  const shareBtn = document.getElementById("btnHeroShareExport");
-  if (shareBtn) shareBtn.textContent = en ? "📤 Share / Export" : "📤 共有・書出";
   const impBtn = document.getElementById("btnHeroImportPreset");
-  if (impBtn) impBtn.textContent = en ? "📥 Import" : "📥 読込";
+  if (impBtn) impBtn.textContent = en ? "Import" : "読込";
 
   // Localize Modal labels (memoized by language to avoid 50+ redundant DOM writes per render)
   const modalLangKey = en ? "en" : "ja";
   if (_lastModalLang !== modalLangKey) {
     _lastModalLang = modalLangKey;
     const spTitle = document.getElementById("savePresetModalTitle");
-  if (spTitle) spTitle.textContent = en ? "💾 Save Trip Preset" : "💾 旅程プリセットを保存";
+  if (spTitle) spTitle.textContent = en ? "Save Trip Preset" : "旅程プリセットを保存";
   const spDesc = document.getElementById("savePresetModalDesc");
   if (spDesc) spDesc.textContent = en
     ? "Choose whether to overwrite your existing saved preset or create a separate new preset (Season & Day count tags are added automatically)."
@@ -163,25 +162,25 @@ window.renderStaticChrome = function() {
   if (spNew) spNew.textContent = en ? "Save as New Preset" : "新規プリセットとして保存";
 
   const ntTitle = document.getElementById("newTripModalTitle");
-  if (ntTitle) ntTitle.textContent = en ? "➕ Create New Blank Japan Trip" : "➕ 新規カスタム空白プランを作成";
+  if (ntTitle) ntTitle.textContent = en ? "New trip" : "新しい旅";
   const ntDesc = document.getElementById("newTripModalDesc");
   if (ntDesc) ntDesc.textContent = en
-    ? "Start a fresh itinerary by picking destinations, dates, and clean blank vs estimated starting costs."
-    : "訪問都市・日付・初期費用モード（¥0空白または概算）を選んで新しい旅程を作成します。";
+    ? "Start with empty days and a zero budget. You can add dates and destinations later."
+    : "予定・予算が空の旅程から始めます。日付と訪問地は後で追加できます。";
   const ntLblN = document.getElementById("lblNewTripName");
-  if (ntLblN) ntLblN.textContent = en ? "Trip Description" : "旅行タイトル（説明）";
+  if (ntLblN) ntLblN.textContent = en ? "Trip name" : "旅行タイトル（説明）";
   const ntLblS = document.getElementById("lblNewTripStart");
-  if (ntLblS) ntLblS.textContent = en ? "Start Date" : "出発日";
+  if (ntLblS) ntLblS.textContent = en ? "Start date (optional)" : "出発日（任意）";
   const ntLblD = document.getElementById("lblNewTripDays");
   if (ntLblD) ntLblD.textContent = en ? "Days (1–60)" : "日数（1〜60日）";
   const ntLblC = document.getElementById("lblNewTripCities");
-  if (ntLblC) ntLblC.textContent = en ? "Destinations / Cities (select one or more)" : "訪問都市・エリア（複数選択可）";
+  if (ntLblC) ntLblC.textContent = en ? "Destinations" : "訪問都市・エリア（複数選択可）";
   const wmPop = document.getElementById("btnWizMode_popular");
-  if (wmPop) wmPop.textContent = en ? "⭐ Popular (12)" : "⭐ 主要都市 (12)";
+  if (wmPop) wmPop.textContent = en ? "Popular" : "主要都市";
   const wmSch = document.getElementById("btnWizMode_search");
-  if (wmSch) wmSch.textContent = en ? "🔍 Search All Japan" : "🔍 全市区町村・県を検索";
+  if (wmSch) wmSch.textContent = en ? "Search Japan" : "全国検索";
   const wmMap = document.getElementById("btnWizMode_map");
-  if (wmMap) wmMap.textContent = en ? "🗺️ Pick on Map" : "🗺️ 地図から選択";
+  if (wmMap) wmMap.textContent = en ? "Map" : "地図";
   const wmAdd = document.getElementById("btnWizardQuickAdd");
   if (wmAdd) wmAdd.textContent = en ? "+ Add" : "+ 追加";
   const ntLblM = document.getElementById("lblNewTripCostMode");
@@ -195,10 +194,10 @@ window.renderStaticChrome = function() {
   const ntCancel = document.getElementById("btnCancelNewTrip");
   if (ntCancel) ntCancel.textContent = en ? "Cancel" : "キャンセル";
   const ntOk = document.getElementById("btnConfirmNewTrip");
-  if (ntOk) ntOk.textContent = en ? "Create Blank Trip" : "空白プランを作成";
+  if (ntOk) ntOk.textContent = en ? "Create trip" : "旅程を作成";
 
   const shTitle = document.getElementById("shareExportModalTitle");
-  if (shTitle) shTitle.textContent = en ? "📤 Share or Export Active Itinerary" : "📤 旅程を共有・エクスポート";
+  if (shTitle) shTitle.textContent = en ? "Share or Export Active Itinerary" : "旅程を共有・エクスポート";
   const shDesc = document.getElementById("shareExportModalDesc");
   if (shDesc) shDesc.textContent = en
     ? "Share with fellow JP Trip Planner users or export a complete multi-sheet Excel workbook."
@@ -210,21 +209,21 @@ window.renderStaticChrome = function() {
     ? "Exports this trip preset with exact seasonal backdrop, currency, FX rate, rail pass, hotels, map stops & hourly schedule so recipients view it identically."
     : "季節背景・通貨・為替・鉄道パス・宿泊・マップ・時間帯プランまで完全そのまま他の端末と共有できます。";
   const sm1B1 = document.getElementById("btnShareAppPreset");
-  if (sm1B1) sm1B1.textContent = en ? "📤 Export This Preset (.jptrip.json)" : "📤 このプリセットを書き出す (.jptrip.json)";
+  if (sm1B1) sm1B1.textContent = en ? "Export This Preset (.jptrip.json)" : "このプリセットを書き出す (.jptrip.json)";
   const sm1B2 = document.getElementById("btnShareImportFromModal");
-  if (sm1B2) sm1B2.textContent = en ? "📥 Import Preset File" : "📥 プリセットを読み込む";
+  if (sm1B2) sm1B2.textContent = en ? "Import Preset File" : "プリセットを読み込む";
   const sm2T = document.getElementById("shareModeExcelTitle");
-  if (sm2T) sm2T.textContent = en ? "📊 2. Export as Excel Workbook (.xlsx)" : "📊 2. Excelブック形式 (.xlsx)";
+  if (sm2T) sm2T.textContent = en ? "2. Export as Excel Workbook (.xlsx)" : "2. Excelブック形式 (.xlsx)";
   const sm2D = document.getElementById("shareModeExcelDesc");
   if (sm2D) sm2D.textContent = en
     ? "Generates an 8-sheet Excel workbook (Overview, Schedule, Time Slots, Hotels, Budget & Rail Pass, Gourmet, Guides & Shopping) for anyone without the app."
     : "概要・日別日程・時間帯・宿泊・予算＆鉄道パス・グルメ・観光ガイド・買い物の全8シートExcelブックを生成します。";
   const sm2B1 = document.getElementById("btnShareExcel");
-  if (sm2B1) sm2B1.textContent = en ? "📊 Export Excel (.xlsx)" : "📊 Excel出力 (.xlsx)";
+  if (sm2B1) sm2B1.textContent = en ? "Export Excel (.xlsx)" : "Excel出力 (.xlsx)";
   const sm2B2 = document.getElementById("btnShareCsv");
-  if (sm2B2) sm2B2.textContent = en ? "📄 Export Simple CSV" : "📄 簡易CSV出力";
+  if (sm2B2) sm2B2.textContent = en ? "Export Simple CSV" : "簡易CSV出力";
   const shBk = document.getElementById("btnShareFullBackup");
-  if (shBk) shBk.textContent = en ? "💾 Full All-Presets Backup (.json)" : "💾 全設定バックアップ (.json)";
+  if (shBk) shBk.textContent = en ? "Full All-Presets Backup (.json)" : "全設定バックアップ (.json)";
     const shCl = document.getElementById("btnCloseShareModal");
     if (shCl) shCl.textContent = en ? "Close" : "閉じる";
   }
@@ -235,7 +234,7 @@ window.renderStaticChrome = function() {
   if (curSel) curSel.value = state.currencyCode || "SGD";
 
   const fxInp = document.getElementById("fxRateInput");
-  if (fxInp && document.activeElement !== fxInp && state.fxRate !== undefined) fxInp.value = String(state.fxRate);
+  if (fxInp && document.activeElement !== fxInp && state.fxRate !== undefined) fxInp.value = Number(state.fxRate).toFixed(2);
 
   const cCode = state.currencyCode || "SGD";
   const fxMeta = typeof window.getFxStatusMeta === "function"
@@ -273,31 +272,17 @@ window.renderStaticChrome = function() {
     ? (en ? "☀️ Light Mode" : "☀️ ライト表示")
     : (en ? "🌙 Dark Mode" : "🌙 ダーク表示");
 
-  document.getElementById("tabBtnOverview").innerHTML = en ? "🗾 1. Overview & Map" : "🗾 1. 旅の概要＆全国マップ";
-  document.getElementById("tabBtnItinerary").innerHTML = en
-    ? `🗓️ 2. Schedule <span class="tab-count">${daysLen}d</span>`
-    : `🗓️ 2. 日別スケジュール <span class="tab-count">${daysLen}日</span>`;
-  const hotelsLen = typeof window.getDerivedHotelStays === "function" ? window.getDerivedHotelStays(d).length : 0;
-  document.getElementById("tabBtnHotels").innerHTML = en
-    ? `🏨 3. Hotels & Stays <span class="tab-count">${hotelsLen}</span>`
-    : `🏨 3. 宿泊・ホテル台帳 <span class="tab-count">${hotelsLen}</span>`;
-  document.getElementById("tabBtnBudget").innerHTML = en ? "💴 4. Budget & Analytics" : "💴 4. 費用・予算分析";
-  document.getElementById("tabBtnRail").innerHTML = en ? "🚄 5. Rail Pass & Transit" : "🚄 5. 鉄道パス＆交通費";
-  document.getElementById("tabBtnGourmet").innerHTML = en
-    ? `🍜 6. Gourmet <span class="tab-count" id="foodCountBadge">${(d.food || []).length}</span>`
-    : `🍜 6. ご当地グルメ <span class="tab-count" id="foodCountBadge">${(d.food || []).length}</span>`;
-  document.getElementById("tabBtnAccess").innerHTML = en
-    ? `🚌 7. Metro PDFs & Bus <span class="tab-count" id="accessCountBadge">${(d.access || []).length}</span>`
-    : `🚌 7. 路線図PDF＆バス <span class="tab-count" id="accessCountBadge">${(d.access || []).length}</span>`;
-  document.getElementById("tabBtnGuides").innerHTML = en
-    ? `📖 8. Sightseeing Guides <span class="tab-count" id="guidesCountBadge">${(d.guides || []).length}</span>`
-    : `📖 8. 観光ガイド <span class="tab-count" id="guidesCountBadge">${(d.guides || []).length}</span>`;
-  const shopTabBtn = document.getElementById("tabBtnShopping");
-  if (shopTabBtn) {
-    shopTabBtn.innerHTML = en
-      ? `🛍️ 9. Shopping & Prep <span class="tab-count" id="shoppingCountBadge">${(state.shoppingList || []).length}</span>`
-      : `🛍️ 9. 買い物＆事前準備 <span class="tab-count" id="shoppingCountBadge">${(state.shoppingList || []).length}</span>`;
+  const tabNames = {
+    Overview: ["Overview","概要"], Itinerary: ["Itinerary","日程"], Hotels: ["Stays","宿泊"],
+    Budget: ["Budget","予算"], Rail: ["Rail passes","鉄道パス"],
+    Gourmet: ["Food & dining","グルメ","food",d.food], Access: ["Metro & bus","地下鉄・バス","access",d.access],
+    Guides: ["Travel guides","観光ガイド","guides",d.guides], Shopping: ["Shopping","買い物","shopping",state.shoppingList]
+  };
+  for (const [key, [name, ja, badge, list]] of Object.entries(tabNames)) {
+    document.getElementById("tabBtn" + key).innerHTML = (en ? name : ja) +
+      (badge ? ` <span class="tab-count" id="${badge}CountBadge">${(list || []).length}</span>` : "");
   }
+  window.renderTripShell(curTitleDesc, sInfo);
 
   // Dynamic Merge Local Transit button: hide when zero unbooked transit exists, disable once merged
   const unbookedAdd = (d.days || []).reduce((s, x) => s + (Number(x.travelActualAdd) || 0), 0);
@@ -313,15 +298,15 @@ window.renderStaticChrome = function() {
       mergeBtn.style.display = "inline-flex";
       mergeBtn.disabled = false;
       mergeBtn.textContent = en
-        ? `⚡ Merge Local Transit (+${window.fmtJpy(unbookedAdd)})`
+        ? `Include local fares (+${window.fmtJpy(unbookedAdd)})`
         : `⚡ 現地交通費(+${window.fmtJpy(unbookedAdd)})を合算`;
     }
   }
 
   const expBtn = document.getElementById("btnExportJson");
-  if (expBtn) expBtn.textContent = en ? "📤 Export / Share" : "📤 共有・書出";
+  if (expBtn) expBtn.textContent = en ? "Export / Share" : "共有・書出";
   const impTopBtn = document.getElementById("btnImportJson");
-  if (impTopBtn) impTopBtn.textContent = en ? "📥 Import" : "📥 読込";
+  if (impTopBtn) impTopBtn.textContent = en ? "Import" : "読込";
   document.getElementById("btnResetData").textContent = en ? "↺ Reset" : "↺ 初期値";
   document.getElementById("btnPrint").textContent = en ? "🖨️ Print / PDF" : "🖨️ 印刷・PDF";
 
@@ -338,6 +323,9 @@ window.renderKpis = function(financialOnly = false) {
   const daysLen = (d.days || []).length || 1;
   const b = window.computeBudgetSummary();
   const rail = window.computeRailPassMetrics();
+
+  document.getElementById("sideTotal").textContent = window.fmtJpy(b.finalGrandTotalGroup);
+  document.getElementById("tripBudget").innerHTML = window.costBreakdown(null, b);
 
   // KPI 1: Itinerary Baseline
   document.getElementById("kpiTitle1").textContent = en
@@ -362,7 +350,7 @@ window.renderKpis = function(financialOnly = false) {
   document.getElementById("kpiTitle2").textContent = en
     ? `All-In Final Budget (Avg ${window.fmtJpy(avgPerDay)}/day)`
     : `最終総合計予算（1日平均 ${window.fmtJpy(avgPerDay)}）`;
-  document.getElementById("kpiLink2").textContent = en ? "📊 Breakdown →" : "📊 内訳へ →";
+  document.getElementById("kpiLink2").textContent = en ? "Breakdown →" : "内訳へ →";
   document.getElementById("kpiReconciledJpy").textContent = window.fmtJpy(b.finalGrandTotalGroup);
   document.getElementById("kpiReconciledSgd").textContent = b.pax > 1
     ? (en

@@ -1,0 +1,145 @@
+/* Planner shell. The seasonal accent and illustration follow the trip start month. */
+body[data-season] {
+  --rail-width:clamp(222px,19vw,282px);
+  --pad:clamp(20px,2.65vw,44px);
+  --bar:68px;
+  --side:clamp(268px,22vw,338px);
+  --bg:#fff; --surface:#fff; --surface-alt:#f5f7f6;
+  --ink:#192f3b; --ink-muted:#526674; --ink-light:#667883;
+  --border:#e0e6e6; --border-strong:#cdd6d9;
+  --shadow:none; --shadow-sm:none;
+  --primary:var(--accent-dark); --primary-text:white;
+  --serif:Georgia,"Yu Mincho",serif;
+  --accent-soft:color-mix(in srgb,var(--accent) 9%,var(--surface));
+  background-image:none;
+  font:15px/1.5 "Segoe UI",system-ui,"Yu Gothic",sans-serif;
+  font-variant-numeric:tabular-nums;
+  padding:0;
+}
+body.dark-mode[data-season] {
+  color-scheme:dark;
+  --bg:#10171d; --surface:#151f27; --surface-alt:#1c2832;
+  --ink:#edf2f5; --ink-muted:#b2c2cf; --ink-light:#98aab8;
+  --border:#2c3a45; --border-strong:#405360;
+  --indigo:#98c7eb; --forest:#86d4bb; --gold:#efbc79;
+  --indigo-soft:#20364a; --forest-soft:#193b36; --gold-soft:#403426;
+  --accent-soft:color-mix(in srgb,var(--accent) 13%,var(--surface));
+  --primary:var(--accent); --primary-text:#121a21;
+}
+body.dark-mode[data-season="autumn"] {--accent:#ff9874;--accent-dark:#ffb08e}
+body.dark-mode[data-season="summer"] {--accent:#6bd9cc;--accent-dark:#9beade}
+body.dark-mode[data-season="winter"] {--accent:#8cc9ff;--accent-dark:#b4dfff}
+body.dark-mode[data-season="sakura"] {--accent:#ff9fbf;--accent-dark:#ffbdd3}
+body:not(.dark-mode)[data-season="winter"] {--accent:#086aa2}
+body:not(.dark-mode)[data-season="summer"] {--accent:#097673;--accent-dark:#065f61}
+body:not(.dark-mode)[data-season="autumn"] {--accent:#bc3a28;--accent-dark:#b13625}
+[hidden] {display:none!important}
+body:has(.modal-backdrop.open) {overflow:hidden}
+button,input,textarea,select {font:inherit;color:inherit}
+button {border:none;background:none;cursor:pointer}
+button:disabled {cursor:default;opacity:.55}
+button:focus-visible,summary:focus-visible,a:focus-visible,[role=button]:focus-visible {outline:3px solid var(--accent);outline-offset:2px}
+summary {cursor:pointer}
+.trip-icon {width:18px;height:18px;vertical-align:middle;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+body .btn,body a.btn,.icon-btn,.photo-btn {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:8px 13px;border-radius:9px;font-size:14px;font-weight:600;
+  line-height:1.4;min-height:36px;
+  color:var(--ink);background:var(--surface);border:1px solid var(--border-strong);
+  box-shadow:none;white-space:normal;text-align:center;
+}
+body .btn:hover,body a.btn:hover,.icon-btn:hover {color:var(--accent);border-color:var(--accent);transform:none;box-shadow:none}
+body .btn.btn-primary,body a.btn.btn-primary,.planner-actions #btnSaveCustomPreset {
+  background:var(--primary);border-color:var(--primary);color:var(--primary-text)!important;
+}
+body .btn.btn-primary:hover {filter:brightness(1.08)}
+body .btn.btn-danger {color:var(--accent)}
+body .pill {font-weight:550;border-radius:8px;font-size:13px;min-height:34px;padding:6px 11px}
+body .pill.active,body.dark-mode .pill.active {background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+body .search-input,body .editable-num,body .editable-text {background:var(--surface);color:var(--ink);border-color:var(--border-strong);border-radius:7px;font-size:14px}
+body .search-input {padding:9px 11px}
+body .section-card {border-radius:14px;background:var(--surface);border:1px solid var(--border);padding:clamp(16px,1.8vw,28px);min-width:0;box-shadow:none}
+body .section-card h2,.map-top h2,.plan-heading h2 {font:650 21px/1.3 "Segoe UI",system-ui,sans-serif;letter-spacing:-.55px;color:var(--ink);padding:0;border:none}
+body .lead {font-size:14px;line-height:1.55;color:var(--ink-muted)}
+body .modal-card {padding:26px;border-color:var(--border-strong);border-radius:17px;max-height:91dvh;overscroll-behavior:contain}
+body .modal-card h3 {font-size:23px;letter-spacing:-.55px}
+body .modal-card p {font-size:14px}
+body .modal-card .btn {font-size:14px;min-height:40px}
+body .modal-card label {font-size:14px!important;font-weight:550!important}
+#confirmModalBackdrop {z-index:10500}
+.sheet-head,.map-top,.plan-heading,.context-title,.budget-tools,.stay-tools,.stay-quote,.night-prices,.planner-actions,.planner-nav,.trip-sum,.index-day,.planner-brand,.trip-context,.settings-tools {display:flex;align-items:center;gap:10px}
+.sheet-head,.map-top,.plan-heading,.context-title,.trip-sum {justify-content:space-between}
+.sheet-head h3 {margin:0}
+.icon-btn {width:39px;height:39px;flex-shrink:0;font-size:23px}
+#scenePreview {flex-direction:column;gap:16px}
+#scenePreview img {width:100%;max-height:78vh;object-fit:contain}
+#tripSettingsBackdrop .settings-fields {display:block}
+.settings-main,.settings-options,.settings-budget {margin-top:16px}
+.settings-effects,.settings-main .hero-date-theme-bar,.settings-tools,.settings-budget {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.settings-main .hero-date-theme-bar,.settings-main .hero-title-row,.settings-budget {margin-top:14px}
+.settings-effects {justify-content:space-between;font-size:13px;color:var(--ink-muted)}
+.settings-main .hero-title-row {display:block;margin-bottom:12px}
+.settings-main .hero-title-row>span {display:none}
+.settings-main .hero-date-field,.settings-budget label {flex:1 1 120px;min-width:0;display:block;padding:0;border:0;background:none;color:var(--ink-muted);font-size:13px}
+.settings-main .hero-date-field:last-child:has(button) {display:flex;flex:0 1 auto;align-self:end}
+.settings-main .preset-select-row {flex:1 1 370px!important;display:grid;grid-template-columns:1fr auto}
+.preset-select-row>span {grid-column:1/-1}
+.settings-main :is(input,select,textarea),.settings-budget :is(input:not([type=checkbox]),select) {width:100%!important;min-width:0!important;max-width:none!important;background:var(--surface-alt);border:1px solid var(--border-strong);padding:8px 10px;border-radius:8px;margin:5px 0 0;font:400 14px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--ink);min-height:40px}
+.settings-main .hero-title-input {min-height:54px;resize:vertical}
+.settings-tools {padding:14px 0;border-block:1px solid var(--border)}
+.settings-tools .fx-control-card,.settings-tools .lang-switch-group {background:var(--surface-alt);border-color:var(--border);color:var(--ink)}
+.settings-tools .fx-control-card {flex:1;padding:9px 12px;min-width:220px}
+.settings-tools .fx-label,.settings-tools .fx-input-group,.settings-tools .lang-btn {color:var(--ink);font-size:13px}
+.settings-tools .lang-btn.active {color:var(--primary-text);background:var(--primary)}
+.settings-tools #fxRateInput {width:90px;background:var(--surface);color:var(--ink);font-size:15px}
+.settings-budget #roomOption {display:flex;align-items:center;gap:6px}
+.settings-budget #roomOption input {accent-color:var(--primary)}
+
+.planner-bar {position:sticky;top:0;z-index:90;background:var(--surface);border-bottom:1px solid var(--border)}
+.planner-nav,.planner-body {max-width:1580px;margin:auto}
+.planner-nav {height:var(--bar);padding-right:var(--pad);gap:0}
+.planner-brand {height:100%;padding-left:calc(var(--pad) * .75);width:var(--rail-width);flex:none;font-size:19px;letter-spacing:-.65px;font-weight:700}
+.mark {width:39px}
+.planner-nav .tab-list-viewport {flex:0 1 auto;margin-left:var(--pad);overflow:hidden}
+.planner-nav .tab-list-viewport::before,.planner-nav .tab-list-viewport::after {display:none}
+.planner-nav .tab-list {gap:clamp(13px,1.85vw,29px);justify-content:flex-start;flex-wrap:nowrap;padding:0}
+.planner-nav .tab-btn,#btnNavMoreActions {
+  background:none;border:none;border-radius:0;padding:0;box-shadow:none;min-height:var(--bar);position:relative;color:var(--ink-muted);font:550 15px/1.2 "Segoe UI",system-ui,sans-serif
+}
+.planner-nav .tab-btn:hover,.planner-nav .tab-btn.active,#btnNavMoreActions.current {color:var(--accent);transform:none;background:none}
+.planner-nav .tab-btn.active::after,#btnNavMoreActions.current::after {content:"";height:3px;position:absolute;inset:auto 0 0;background:var(--accent);border-radius:2px}
+.planner-nav .tab-btn:nth-child(n+6) {display:none}
+.planner-nav .action-bar {position:relative;margin:0 clamp(13px,1.85vw,29px)}
+#btnNavMoreActions {display:flex;gap:4px;width:auto}
+#btnNavMoreActions svg {width:14px}
+#navMoreMenu {position:absolute;top:calc(100% - 3px);display:none;right:0;min-width:228px;padding:10px;max-height:75dvh;overflow:auto;background:var(--surface);border-radius:12px;border:1px solid var(--border-strong);box-shadow:0 12px 35px #0003;z-index:100}
+#navMoreMenu.open,#navMoreTabsSection.has-items,#navMoreActionsGroup {display:grid;gap:3px}
+#navMoreMenu button {text-align:left;border:0;justify-content:flex-start;font-size:14px;padding:9px 11px;min-height:38px;font-weight:550;color:var(--ink)}
+#navMoreMenu button:is(.active,:hover) {color:var(--accent);background:var(--accent-soft)}
+#navMoreActionsGroup {padding-top:7px;border-top:1px solid var(--border)}
+.planner-actions {margin-left:auto;gap:8px}
+.planner-actions .btn {font-size:14px!important;min-height:38px;padding:7px 12px!important;white-space:nowrap}
+.planner-actions #btnNewBlankTrip,#btnUndo,#openSettings {border-color:transparent}
+.planner-body {display:grid;grid-template-columns:var(--rail-width) minmax(0,1fr)}
+.planner-side {position:sticky;top:calc(var(--bar) + 1px);height:calc(100dvh - var(--bar) - 1px);background:var(--surface-alt);border-right:1px solid var(--border);display:flex;flex-direction:column;--inset:clamp(17px,1.85vw,30px)}
+body.dark-mode .planner-side {background:var(--surface)}
+.trip-select {display:grid;grid-template-columns:minmax(0,1fr) auto;text-align:left;gap:7px;font-weight:650;font-size:17px;letter-spacing:-.35px;padding:22px var(--inset);line-height:1.35;align-items:center;border-bottom:1px solid var(--border)}
+.trip-select span {display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.trip-select small {grid-column:1/-1;color:var(--ink-muted);font-size:13px;font-weight:400}
+.trip-select:hover,.trip-sum:hover,.context-title:hover,.index-day:hover {color:var(--accent)}
+#dateIndex {flex:1;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent;position:relative;padding:0 10px 16px}
+.index-month,.eyebrow {font:650 11.5px/1.4 "Segoe UI",system-ui,sans-serif;text-transform:uppercase;letter-spacing:1.7px}
+.index-month {margin:21px calc(var(--inset) - 10px) 10px;color:var(--ink-muted)}
+.index-day {width:100%;height:43px;padding:0 9px 0 calc(var(--inset) - 10px);border-radius:8px;gap:5px;font-size:14px;font-weight:500;text-align:left}
+.index-day small {font-size:13px;color:var(--ink-muted);width:26px}
+.index-day b {width:19px;text-align:right;font-weight:600}
+.index-day span {margin-left:10px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.index-day .trip-icon {visibility:hidden;width:15px}
+.index-day.selected {color:var(--accent);background:var(--accent-soft);font-weight:650}
+.index-day.selected small {color:inherit}
+.index-day.selected .trip-icon {visibility:visible}
+.trip-sum {padding:21px var(--inset);border-top:1px solid var(--border);font-size:14px;gap:6px}
+.trip-sum span {color:var(--ink-muted)}
+.trip-sum b {margin-left:auto;font-size:16px}
+.planner-body>.container {min-width:0;width:100%;padding:26px var(--pad) 48px;max-width:none}
+.tab-pane {min-width:0}

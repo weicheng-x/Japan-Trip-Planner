@@ -9,13 +9,6 @@
   const FX_FALLBACK_URL = "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/jpy.json";
   let _inflightFetchPromise = null;
 
-  function roundFxRate(val) {
-    if (typeof val !== "number" || !isFinite(val) || val <= 0) return null;
-    const rounded = Math.round(val * 1e6) / 1e6;
-    if (rounded <= 0 || rounded > 9999) return null;
-    return rounded;
-  }
-
   function readFxCache() {
     try {
       if (typeof localStorage === "undefined") return null;
@@ -25,7 +18,12 @@
       if (!parsed || typeof parsed !== "object" || !parsed.rates || typeof parsed.rates !== "object") {
         return null;
       }
-      return parsed;
+      const rates = {};
+      for (const code of FX_SUPPORTED_CODES) {
+        const rate = window.roundFxRate(parsed.rates[code]);
+        if (rate) rates[code] = rate;
+      }
+      return Object.keys(rates).length ? { ...parsed, rates } : null;
     } catch (e) {
       return null;
     }
@@ -55,8 +53,8 @@
       const code = FX_SUPPORTED_CODES[i];
       const rawVal = Number(rawMap[lowercaseKeys ? code.toLowerCase() : code]);
       if (isFinite(rawVal) && rawVal > 0) {
-        const jpyPerUnit = roundFxRate(1 / rawVal);
-        if (jpyPerUnit !== null) {
+        const jpyPerUnit = window.roundFxRate(1 / rawVal);
+        if (jpyPerUnit > 0) {
           rates[code] = jpyPerUnit;
           count++;
         }
@@ -219,7 +217,8 @@
       return { applied: false, reason: "manual_override" };
     }
 
-    const nextRate = res.rates[targetCode];
+    const nextRate = window.roundFxRate(res.rates[targetCode]);
+    if (!nextRate) return { applied: false, reason: "invalid_rate" };
     const nextSource = res.fromCache ? "cached" : "live";
     const unchanged = !!(st && st.fxRate === nextRate && st.fxSource === nextSource && st.fxLastUpdated === res.fetchedAt && (!options.force || !st.fxManualOverride));
 
@@ -232,7 +231,7 @@
 
     const fxInp = typeof document !== "undefined" ? document.getElementById("fxRateInput") : null;
     if (fxInp && document.activeElement !== fxInp && st) {
-      fxInp.value = String(st.fxRate);
+      fxInp.value = st.fxRate.toFixed(2);
     }
     if (!unchanged) {
       if (typeof window.saveState === "function") window.saveState({ debounce: true });
@@ -256,8 +255,8 @@
     if (typeof window.showToast === "function") {
       if (res && res.applied) {
         window.showToast(en
-          ? `🔄 Live FX updated: 1 ${code} = ¥${res.rate}`
-          : `🔄 最新為替を取得しました（1 ${code} = ${res.rate}円）`);
+          ? `🔄 Live FX updated: 1 ${code} = ¥${res.rate.toFixed(2)}`
+          : `🔄 最新為替を取得しました（1 ${code} = ${res.rate.toFixed(2)}円）`);
       } else {
         window.showToast(en
           ? "⚠️ Unable to fetch live FX rate (offline or API unavailable)"

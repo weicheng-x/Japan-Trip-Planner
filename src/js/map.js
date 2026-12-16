@@ -1,6 +1,52 @@
 // Interactive Japan Route Map UI, Selection Actions & Place Card
 
 (function() {
+  function stopsOnDay(day) {
+    const matches = new Map();
+    for (const plan of day.timeSlots || []) {
+      // Linked guide titles can mention an entirely different part of Japan.
+      const names = [plan.locFrom, plan.locTo].filter(Boolean);
+      if (!names.length && !plan.linkType && plan.placeName) names.push(plan.placeName);
+      for (const name of names) {
+        for (const stop of window.findMatchingGazetteerStops(name)) matches.set(stop.id,stop);
+      }
+    }
+    for (const stop of window._mapGeo.getStopsForDayStrict(day)) {
+      if (!Array.from(matches.values()).some(m => m.prefId === stop.prefId)) matches.set(stop.id, stop);
+    }
+    return Array.from(matches.values());
+  }
+
+  // Move the one live SVG, including its zoom listeners, between two views.
+  window.parkPlannerMap = function() {
+    if (!window.routeMapDay) return;
+    document.getElementById("mapHome").appendChild(document.getElementById("overviewMapCard"));
+    window.routeMapDay = null;
+    state.focusedPrefId = state.selectedMapStopId = state.manualMapZoom = null;
+    window._preserveLiveViewBox = false;
+    window._liveMapViewBox = null;
+    window._dirtyTabs.add("overview");
+  };
+
+  window.mountPlannerMap = function() {
+    const host = document.getElementById("dayMapHost");
+    const day = state.activeTab === "itinerary" && state.scheduleViewMode === "day" &&
+      window.curData()?.days?.[state.selectedScheduleDay-1];
+    if (!day || !host?.appendChild) {
+      const wasDayMap = !!window.routeMapDay;
+      window.parkPlannerMap();
+      if (wasDayMap && state.activeTab === "overview") window.renderOverviewMapOnly();
+      return;
+    }
+    if (window.routeMapDay === day) return;
+    window._liveMapViewBox = null;
+    window.routeMapDay = day;
+    state.focusedPrefId = state.selectedMapStopId = state.manualMapZoom = null;
+    window._preserveLiveViewBox = false;
+    host.appendChild(document.getElementById("overviewMapCard"));
+    window.renderOverviewMapOnly();
+  };
+
   function findDaysMatchingStop(stop) {
     const days = (window.curData && window.curData().days) || [];
     if (!stop) return [];
@@ -246,7 +292,8 @@
 
   window.buildInteractiveJapanMapHtml = function() {
     const en = window.isEn();
-    const rawStops = window.getMatchedJapanLocations();
+    const day = window.routeMapDay;
+    const rawStops = day ? stopsOnDay(day) : window.getMatchedJapanLocations();
     const stops = rawStops.map((s, i) => Object.assign({}, s, { _routeIdx: i }));
 
     const prefPaths = window.JAPAN_PREF_PATHS || {};
@@ -273,10 +320,10 @@
     window._preserveLiveViewBox = false;
     const unrecStops = stops.filter(s => s.unrecognized);
 
-    const scale = Math.max(0.05, box.vw / 380);
+    const scale = Math.max(0.05, box.vw / 440, box.vh / 310);
     const pinScale = Math.max(0.35, Math.min(3.8, 2.35 * scale));
     const rHub = Math.max(1.0, Math.min(8.5, 6.2 * scale));
-    const fontSz = Math.max(1.5, Math.min(11.2, 8.8 * scale));
+    const fontSz = Math.max(1.5, Math.min(36, 10.6 * scale));
     const lineW = Math.max(0.45, Math.min(3.2, 2.3 * scale));
     const borderW = Math.max(0.18, Math.min(1.1, 0.55 * scale)).toFixed(2);
 
@@ -327,7 +374,9 @@
     }
 
     const labelTargetStops = activePrefId ? focusedStops : stops;
-    const labelPositions = window._mapGeo.layoutMapLabels(labelTargetStops, box, rHub, fontSz, en);
+    const width = Math.max(box.vw, box.vh * (window.innerWidth < 700 ? 0.96 : 1.45));
+    const labelBox = { ...box, vx: box.vx - (width - box.vw)/2, vw:width };
+    const labelPositions = window._mapGeo.layoutMapLabels(labelTargetStops, labelBox, rHub, fontSz, en);
     const labelPosByStopId = new Map();
     labelTargetStops.forEach((s, i) => labelPosByStopId.set(s.id, labelPositions[i]));
 
@@ -348,7 +397,7 @@
             <path d="M0,-2.6 C-1.4,-2.6 -2.5,-1.5 -2.5,-0.15 C-2.5,1.45 0,3.2 0,3.2 C0,3.2 2.5,1.45 2.5,-0.15 C2.5,-1.5 1.4,-2.6 0,-2.6 Z" fill="${pinColor}" stroke="#FFFFFF" stroke-width="0.45"/>
             <circle cx="0" cy="-0.25" r="0.85" fill="#FFFFFF"/>
           </g>
-          ${pos ? `<text class="gmaps-pin-label${isSel ? " is-selected" : ""}" x="${pos.tx.toFixed(1)}" y="${pos.ty.toFixed(1)}" text-anchor="${pos.anchor}" font-size="${fontSz.toFixed(2)}" font-weight="800" ${s.unrecognized ? 'fill="#D93025"' : ""} style="stroke-width:${(fontSz * 0.30).toFixed(2)}px;stroke-linejoin:round;">
+          ${pos && (!pos.crowded || isSel) ? `<text class="gmaps-pin-label${isSel ? " is-selected" : ""}" x="${pos.tx.toFixed(1)}" y="${pos.ty.toFixed(1)}" text-anchor="${pos.anchor}" font-size="${fontSz.toFixed(2)}" font-weight="800" ${s.unrecognized ? 'fill="#D93025"' : ""} style="stroke-width:${(fontSz * 0.30).toFixed(2)}px;stroke-linejoin:round;">
             ${routeNum}. ${label}
           </text>` : ""}
         </g>
@@ -397,16 +446,13 @@
     const placeCardHtml = buildFloatingPlaceCardHtml(activePrefId, selectedStop, stops, en);
 
     return `
-      <h2>
-        <span>🗾 ${en ? "Interactive Japan Route Map" : "日本全国インタラクティブ・ルートマップ"}</span>
-        <span class="pass-badge" style="font-size:11.5px;">${window.escapeHtml(en ? box.modeLabelEn : box.modeLabelJa)}</span>
-      </h2>
-      <p class="lead" style="margin-bottom:10px;">
-        ${en
-          ? "Click any prefecture or pin to zoom & highlight its real boundary (zoom further in to reveal all 1,747 cities, wards, towns & villages); drag to pan & scroll to zoom."
-          : "都道府県・ピンをクリックすると境界をハイライトして拡大（さらに拡大すると全1,747市区町村が表示されます）。ドラッグ移動・ホイール拡大縮小・都市追加に対応。"}
-      </p>
-
+      <div class="map-top"><h2>${day ? (en ? "Day map" : "日程の地図") : (en ? "Route map" : "ルート地図")}</h2>
+        <button class="btn" type="button" aria-expanded="false" onclick="toggleMapTools(this)" ${day ? "hidden" : ""}>${window.tripIcon("filter")} ${en ? "Stops & layers" : "地点・表示"}</button>
+      </div>
+      ${!stops.length ? `<p class="map-note">${en ? "Add a city or a plan with a location to see it here." : "エリアまたは場所のある予定を追加すると地図に表示されます。"}</p>`
+        : day ? `<p class="map-note">${en ? "Matched areas only. Open a plan for its exact Maps search." : "認識されたエリアを表示。各予定から地図検索ができます。"}</p>` : ""}
+      <div class="map-tools" hidden>
+      <p class="lead">${window.escapeHtml(en ? box.modeLabelEn : box.modeLabelJa)}</p>
       <div class="map-control-bar">
         <input type="text" id="mapLocationInput" class="search-input" style="min-width:180px;flex:1;padding:6px 10px;font-size:12px;"
           placeholder="${window.escapeAttr(en ? "Add any city, town, village or pref (e.g. Akiu, Mogami, Achi Village, Fuchu)..." : "日程に市区町村・県を追加（例：秋保、最上町、阿智村、府中、島根）...")}"
@@ -422,8 +468,9 @@
       </div>
 
       ${mapPrefBarHtml}
+      </div>
       ${unrecBannerHtml}
-      ${customTagsHtml ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">${customTagsHtml}</div>` : ""}
+      ${!day && customTagsHtml ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">${customTagsHtml}</div>` : ""}
 
       <div class="route-svg-wrap gmaps-stage" id="gmapsStage">
         ${placeCardHtml}
@@ -442,6 +489,12 @@
         </div>
       </div>
     `;
+  };
+
+  window.toggleMapTools = function(button) {
+    const tools = button.parentElement.nextElementSibling;
+    tools.hidden = !tools.hidden;
+    button.setAttribute("aria-expanded", String(!tools.hidden));
   };
 
   window.jumpToLocationFilter = function(locId, regionKey) {
@@ -468,14 +521,9 @@
       state.activeRegionKey = regionKey;
     }
 
+    if (targetDayNum) return window.openScheduleDayDetail(targetDayNum);
+    state.scheduleViewMode = "timeline";
     window.renderItineraryCards();
-    if (targetDayNum) {
-      const el = document.getElementById("day-card-" + targetDayNum);
-      if (el && el.scrollIntoView) {
-        el.scrollIntoView({ behavior: "smooth", block: "center" });
-        return;
-      }
-    }
     window.scrollTo({ top: 180, behavior: "smooth" });
   };
 })();

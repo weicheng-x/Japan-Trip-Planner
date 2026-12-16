@@ -14,7 +14,7 @@
       startDate: obj.startDate || "",
       endDate: obj.endDate || "",
       currencyCode: obj.currencyCode || "SGD",
-      fxRate: Number(obj.fxRate) || 122,
+      fxRate: window.roundFxRate(obj.fxRate) || 122,
       paxCount: parseInt(obj.paxCount, 10) || 1,
       budgetMode: obj.budgetMode || "group",
       shareHotelRoom: obj.shareHotelRoom !== false,

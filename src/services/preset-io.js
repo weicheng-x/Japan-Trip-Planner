@@ -6,7 +6,7 @@ window.buildPresetExportPayload = function() {
   const envelope = {
     schema: window.PRESET_SCHEMA_ID || "jp-trip-planner-preset-v3",
     exportedAt: new Date().toISOString(),
-    appVersion: window.APP_VERSION || "3.5.0",
+    appVersion: window.APP_VERSION || "4.0.0",
     preset: snap
   };
   const cleanName = window.sanitizeTripDescriptor(en ? snap.customTitleEn : snap.customTitleJa) || "Japan_Trip_Preset";

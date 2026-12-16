@@ -11,17 +11,17 @@ window.updateCurrencyCode = function(code) {
     state.fxLastUpdated = cachedEntry.fetchedAt || null;
     state.fxSource = "cached";
   } else {
-    state.fxRate = meta.defaultRate;
+    state.fxRate = window.roundFxRate(meta.defaultRate);
     state.fxLastUpdated = null;
     state.fxSource = "default";
   }
   const fxInp = document.getElementById("fxRateInput");
-  if (fxInp) fxInp.value = state.fxRate;
+  if (fxInp) fxInp.value = state.fxRate.toFixed(2);
   window.saveState();
   window.refreshAfterEdit("financial");
   window.showToast(window.isEn()
-    ? `💱 Switched currency to ${code} (1 ${code} = ¥${state.fxRate})`
-    : `💱 通貨を ${code}（1 ${code} = ${state.fxRate}円）に切り替えました`);
+    ? `💱 Switched currency to ${code} (1 ${code} = ¥${state.fxRate.toFixed(2)})`
+    : `💱 通貨を ${code}（1 ${code} = ${state.fxRate.toFixed(2)}円）に切り替えました`);
   if (typeof window.applyFxRateForCurrency === "function") {
     Promise.resolve(window.applyFxRateForCurrency(code, { silent: true })).catch(e => {
       console.warn("[JP Trip Planner] Currency switch FX fetch error:", e);
@@ -40,55 +40,25 @@ window.refreshActiveViews = function() {
 
 window.handleFxInput = function(el, isBlurOrChange) {
   if (!el) return;
-  let cleaned = String(el.value || "").replace(/-/g, "").replace(/[^0-9.]/g, "");
-  const firstDot = cleaned.indexOf(".");
-  if (firstDot !== -1) {
-    cleaned = cleaned.slice(0, firstDot) + "." + cleaned.slice(firstDot + 1).replace(/\./g, "").slice(0, 6);
-  }
-  if (cleaned === "" || cleaned === ".") {
-    if (isBlurOrChange) {
-      const code = state.currencyCode || "SGD";
-      const meta = (window.CURRENCY_META && window.CURRENCY_META[code]) || { defaultRate: 122 };
-      const fallback = Number(meta.defaultRate) || 122;
-      el.value = String(fallback);
-      state.fxRate = fallback;
-      state.fxManualOverride = false;
-      state.fxSource = "default";
-      window.saveState();
-      window.refreshAfterEdit("financial");
-      window.showToast(window.isEn()
-        ? `💱 Restored default FX rate (1 ${code} = ¥${fallback})`
-        : `💱 基準為替レートに復元しました（1 ${code} = ${fallback}円）`);
-    } else {
-      el.value = cleaned;
-    }
-    return;
-  }
-  let num = parseFloat(cleaned);
-  if (isNaN(num) || num < 0) num = 0;
-  if (num === 0 && isBlurOrChange) {
+  const raw = String(el.value || "").trim();
+  const cleaned = raw.replace(/[^0-9.]/g, "").replace(/(\..*?)\./g, "$1");
+  let rate = raw.startsWith("-") ? 0 : window.roundFxRate(Math.min(Number(cleaned), 9999));
+  if (!rate) {
+    if (!isBlurOrChange) return;
     const code = state.currencyCode || "SGD";
-    const meta = (window.CURRENCY_META && window.CURRENCY_META[code]) || { defaultRate: 122 };
-    const fallback = Number(meta.defaultRate) || 122;
-    el.value = String(fallback);
-    state.fxRate = fallback;
+    rate = window.roundFxRate(window.CURRENCY_META[code]?.defaultRate) || 122;
+    el.value = rate.toFixed(2);
+    state.fxRate = rate;
     state.fxManualOverride = false;
     state.fxSource = "default";
     window.saveState();
     window.refreshAfterEdit("financial");
-    window.showToast(window.isEn()
-      ? `💱 FX rate must be > 0 — restored default (1 ${code} = ¥${fallback})`
-      : `💱 為替レートは0より大きい値が必要です（基準値 ${fallback}円に復元）`);
+    window.showToast(window.isEn() ? "Restored default exchange rate" : "基準為替レートに復元しました");
     return;
   }
-  if (num === 0) { el.value = cleaned; return; }
-  if (num > 9999) {
-    num = 9999;
-    cleaned = "9999";
-  }
-  if (el.value !== cleaned) el.value = cleaned;
-  if (state.fxRate === num && state.fxManualOverride) return;
-  state.fxRate = num;
+  if (isBlurOrChange) el.value = rate.toFixed(2);
+  if (state.fxRate === rate && (state.fxManualOverride || isBlurOrChange)) return;
+  state.fxRate = rate;
   state.fxManualOverride = true;
   state.fxSource = "manual";
   window.saveState({ debounce: true });

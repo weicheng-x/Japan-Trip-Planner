@@ -1,5 +1,23 @@
 // Pure Budget & Currency Calculation Domain Engine (zero DOM, zero window.state)
 
+// Rates are integer hundredths of a yen per home unit at every boundary.
+window.roundFxRate = function(value) {
+  const rate = Number(value);
+  if (!Number.isFinite(rate) || rate <= 0 || rate > 9999) return 0;
+  return Math.round(rate * 100 + Number.EPSILON * rate * 100) / 100;
+};
+
+// Keep any indivisible yen on the final night, even for very small totals.
+window.splitStayTotal = function(total, nights) {
+  if (!Number.isSafeInteger(nights) || nights < 1 || nights > 60) return [];
+  const yen = Math.round(Number(total));
+  if (!Number.isSafeInteger(yen) || yen < 0) return [];
+  const base = Math.floor(yen / nights);
+  const rates = Array(nights).fill(base);
+  rates[nights - 1] += yen % nights;
+  return rates;
+};
+
 /**
  * Converts integer JPY to home currency using minor-unit rounding (2 decimal places).
  * @param {number} jpyVal
@@ -7,10 +25,10 @@
  * @returns {number}
  */
 window.convertJpyToCurrency = function(jpyVal, fxRate) {
-  const r = Number(fxRate);
+  const r = Math.round(window.roundFxRate(fxRate) * 100);
   if (!Number.isFinite(r) || r <= 0) return 0;
   const yen = Math.round(Number(jpyVal) || 0);
-  return Math.round((yen * 100) / r) / 100;
+  return Math.round((yen * 10000) / r) / 100;
 };
 
 /**
@@ -85,6 +103,7 @@ window.computeBudgetSummaryPure = function(params) {
     railPassGroup,
     funGroup,
     unmergedTransitGroup,
+    syncedLocalTransit: !!p.syncedLocalTransit,
     shoppingGross,
     taxFreeDiscount,
     shoppingNet,
@@ -141,6 +160,17 @@ window.computeRegionalGroundSpend = function(days, params) {
   return { entries, total };
 };
 
+// Keep the timeline, daily breakdown and chart on the same group basis.
+window.dayEstimate = function(day, summary) {
+  const yen = value => Math.max(0, Math.round(Number(value) || 0));
+  const people = summary.personMult || 1;
+  const extra = summary.syncedLocalTransit ? 0 : yen(day.travelActualAdd) * people;
+  const stay = yen(day.stay) * (summary.stayMult || 1);
+  const travel = yen(day.travelBase) * people + extra;
+  const fun = yen(day.fun) * people;
+  return {stay, travel, fun, extra, total:stay+travel+fun};
+};
+
 /**
  * Computes daily stacked spend series & budget cap burn metrics for Tab 4 charts.
  * @param {Array<Object>} days
@@ -151,16 +181,11 @@ window.computeRegionalGroundSpend = function(days, params) {
 window.computeDailyBudgetSeries = function(days, budgetSummary, budgetTargetJpy) {
   const list = Array.isArray(days) ? days : [];
   const b = budgetSummary || {};
-  const stayMult = Number(b.stayMult) > 0 ? Number(b.stayMult) : 1;
-  const personMult = Number(b.personMult) > 0 ? Number(b.personMult) : 1;
 
   let maxDayTotal = 0;
   let peakDay = null;
   const items = list.map(d => {
-    const stay = Math.max(0, Math.round(Number(d.stay) || 0)) * stayMult;
-    const travel = Math.max(0, Math.round(Number(d.travelBase) || 0)) * personMult;
-    const fun = Math.max(0, Math.round(Number(d.fun) || 0)) * personMult;
-    const total = stay + travel + fun;
+    const { stay, travel, fun, total } = window.dayEstimate(d,b);
     const entry = {
       day: Number(d.day) || 1,
       date: String(d.date == null ? "" : d.date).trim(),

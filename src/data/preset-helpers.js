@@ -134,6 +134,20 @@ window.PRESET_CATALOG_META = [
     const costMode = o.costMode === "estimate" ? "estimate" : "blank";
     const emptySlots = o.emptySlots !== false;
 
+    if (Array.isArray(o.cities) && o.cities.length === 0 && costMode === "blank" && emptySlots) {
+      const blankData = () => ({
+        days: Array.from({ length: daysCount }, (_, i) => window.createTripDay({
+          day: i + 1, region: "", timeSlots: [], airfareJpy: 0
+        })),
+        hotelMeta: {}, stayBookingRefs: {}, food: [], access: [], guides: [], prep: []
+      });
+      const dataEn = blankData(), dataJa = blankData();
+      const range = window.reindexDayDates(dataEn.days, dataJa.days, o.startDate === "" ? "" : start);
+      return {
+        id: "__draft__", ...range, titleEn: descEn, titleJa: descJa, subtitleEn: "", subtitleJa: "",
+        selectedPassId: "none", passStartDay: 1, dataEn, dataJa
+      };
+    }
     const wizardList = Array.isArray(window.WIZARD_CITIES) ? window.WIZARD_CITIES : [];
     const resolveCityMeta = (raw) => {
       const q = String(raw || "").trim();
@@ -288,6 +302,7 @@ window.PRESET_CATALOG_META = [
     }
 
     const { enDays, jaDays } = buildBilingualDays(start, specs);
+    const range = window.reindexDayDates(enDays, jaDays, o.startDate === "" ? "" : start);
     if (emptySlots) {
       enDays.forEach(d => { d.timeSlots = []; });
       jaDays.forEach(d => { d.timeSlots = []; });
@@ -309,8 +324,7 @@ window.PRESET_CATALOG_META = [
 
     return {
       id: "__draft__",
-      startDate: start,
-      endDate: addDaysYmd(start, daysCount - 1).ymd,
+      ...range,
       titleEn: descEn,
       titleJa: descJa,
       subtitleEn: `Custom ${daysCount}-day route (${cityTrail}) • Built in New Trip Wizard`,

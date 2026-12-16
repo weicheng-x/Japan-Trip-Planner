@@ -46,7 +46,7 @@
 
   const affectedTabs = {
     financial: ["budget", "hotels", "itinerary", "rail", "shopping"],
-    slots: ["itinerary", "hotels", "gourmet", "access", "guides"]
+    slots: ["overview", "itinerary", "hotels", "gourmet", "access", "guides"]
   };
 
   window.refreshAfterEdit = function(kind, keepFocus = false) {

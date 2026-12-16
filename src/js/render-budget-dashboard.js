@@ -2,17 +2,17 @@
 window.renderBudgetDashboard = function(daysList, b, en) {
   // Budget Mode & Budget Cap Controls Bar
   const cap = Number(state.budgetTargetJpy) || 0;
-  const capPct = cap > 0 ? Math.min(140, Math.round((b.finalGrandTotalGroup / cap) * 100)) : 0;
+  const capPct = cap > 0 ? Math.round((b.finalGrandTotalGroup / cap) * 100) : 0;
   const isOver = cap > 0 && b.finalGrandTotalGroup > cap;
   document.getElementById("budgetModeControlsBar").innerHTML = `
     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:var(--surface-alt);border:1px solid var(--border);padding:10px 14px;border-radius:11px;">
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
-        <span style="font-size:12px;font-weight:800;">${en ? "💡 Ledger Mode:" : "💡 金額入力基準:"}</span>
+        <span style="font-size:12px;font-weight:800;">${en ? "Enter costs for" : "金額入力基準:"}</span>
         <button type="button" class="pill ${!b.isPerPersonMode ? "active" : ""}" onclick="setBudgetMode('group')">
-          ${en ? "Group Total (Divide ÷ Pax)" : "グループ合計入力（÷人数で割る）"}
+          ${en ? "Whole group" : "グループ合計入力（÷人数で割る）"}
         </button>
         <button type="button" class="pill ${b.isPerPersonMode ? "active" : ""}" onclick="setBudgetMode('per_person')">
-          ${en ? "Per-Person Rates (Multiply × Pax)" : "1名あたり入力（×人数で合算）"}
+          ${en ? "One person" : "1名あたり入力（×人数で合算）"}
         </button>
         ${b.isPerPersonMode && b.pax > 1 ? `
           <label style="font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px;cursor:pointer;margin-left:6px;">
@@ -22,7 +22,7 @@ window.renderBudgetDashboard = function(daysList, b, en) {
         ` : ""}
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span style="font-size:12px;font-weight:800;">🎯 ${en ? "Target Budget Cap (¥):" : "目標予算上限 (¥):"}</span>
+        <span style="font-size:12px;font-weight:800;">${en ? "Budget limit (¥)" : "目標予算上限 (¥):"}</span>
         <input type="number" class="editable-num" style="width:110px;" value="${cap || ""}" placeholder="0 = Off" step="10000" min="0" onchange="updateBudgetTarget(this.value)">
         ${cap > 0 ? `<span class="pass-badge" style="background:${isOver ? "#FEE2E2" : "var(--forest-soft)"};color:${isOver ? "#B91C1C" : "var(--forest)"};">${capPct}% ${isOver ? (en ? "⚠️ Over" : "⚠️ 超過") : (en ? "✓ Within Cap" : "✓ 予算内")}</span>` : ""}
       </div>
@@ -30,7 +30,7 @@ window.renderBudgetDashboard = function(daysList, b, en) {
   `;
 
   document.getElementById("budgetAnalyticsLead").innerHTML = en
-    ? `Itinerary Baseline: <strong>${window.fmtJpy(b.itineraryBaselineGroup)}</strong>${b.unmergedTransitGroup > 0 ? ` + Unmerged Local Transit: <strong>${window.fmtJpy(b.unmergedTransitGroup)}</strong>` : ""} + Shopping (Net): <strong>${window.fmtJpy(b.shoppingNet)}</strong> = <strong>Final Grand Total: ${window.fmtJpy(b.finalGrandTotalGroup)} (${window.fmtSgd(b.finalGrandTotalGroup)})</strong>${b.pax > 1 ? ` • <strong>Per Person (${b.pax} Pax): ${window.fmtJpy(b.perPaxFinal)} (${window.fmtSgd(b.perPaxFinal)})</strong>` : ""}.`
+    ? `Itinerary Baseline: <strong>${window.fmtJpy(b.itineraryBaselineGroup)}</strong>${b.unmergedTransitGroup > 0 ? ` + Unmerged Local Transit: <strong>${window.fmtJpy(b.unmergedTransitGroup)}</strong>` : ""} + Shopping (Net): <strong>${window.fmtJpy(b.shoppingNet)}</strong> = <strong>Final Grand Total: ${window.fmtJpy(b.finalGrandTotalGroup)} (${window.fmtSgd(b.finalGrandTotalGroup)})</strong>${b.pax > 1 ? ` • <strong>Per person · ${b.pax} travellers: ${window.fmtJpy(b.perPaxFinal)} (${window.fmtSgd(b.perPaxFinal)})</strong>` : ""}.`
     : `旅程基本予算：<strong>${window.fmtJpy(b.itineraryBaselineGroup)}</strong>${b.unmergedTransitGroup > 0 ? ` ＋ 未合算現地交通：<strong>${window.fmtJpy(b.unmergedTransitGroup)}</strong>` : ""} ＋ 買い物合計：<strong>${window.fmtJpy(b.shoppingNet)}</strong> ＝ <strong>最終総合計：${window.fmtJpy(b.finalGrandTotalGroup)} (${window.fmtSgd(b.finalGrandTotalGroup)})</strong>${b.pax > 1 ? ` • <strong>1名あたり（${b.pax}名）：${window.fmtJpy(b.perPaxFinal)} (${window.fmtSgd(b.perPaxFinal)})</strong>` : ""}。`;
 
   const series = typeof window.computeDailyBudgetSeries === "function"
@@ -44,7 +44,7 @@ window.renderBudgetDashboard = function(daysList, b, en) {
     const capCardHtml = cap > 0
       ? `
         <div class="budget-hero-card">
-          <div class="budget-hero-lbl">🎯 ${en ? "Budget Cap Burn-Rate" : "目標予算 消化率"}</div>
+          <div class="budget-hero-lbl">${en ? "Budget used" : "目標予算 消化率"}</div>
           <div class="budget-hero-val">${series.usedPct}% <small style="font-size:12px;font-weight:700;color:${series.remainingJpy < 0 ? "#DC2626" : "var(--forest)"};">${series.remainingJpy < 0 ? (en ? `Over by ${window.fmtJpy(-series.remainingJpy)}` : `${window.fmtJpy(-series.remainingJpy)} 超過`) : (en ? `${window.fmtJpy(series.remainingJpy)} left` : `残 ${window.fmtJpy(series.remainingJpy)}`)}</small></div>
           <div class="budget-cap-track"><div class="budget-cap-fill ${capStateClass}" style="width:${capWidth}%;"></div></div>
           <div class="budget-hero-sub">${en ? `Daily Allowance: ${window.fmtJpy(series.dailyAllowanceJpy)}/d` : `1日あたり目安: ${window.fmtJpy(series.dailyAllowanceJpy)}/日`}</div>
@@ -52,31 +52,31 @@ window.renderBudgetDashboard = function(daysList, b, en) {
       `
       : `
         <div class="budget-hero-card">
-          <div class="budget-hero-lbl">🎯 ${en ? "Target Budget Cap" : "目標予算上限"}</div>
+          <div class="budget-hero-lbl">${en ? "Budget limit" : "目標予算上限"}</div>
           <div class="budget-hero-val" style="font-size:16px;color:var(--ink-muted);">${en ? "Not Set" : "未設定"}</div>
-          <div class="budget-hero-sub">${en ? "Enter a Target Cap above to track burn-rate & daily allowance." : "上で目標上限を入力すると消化率ゲージが表示されます。"}</div>
+          <div class="budget-hero-sub">${en ? "Set a limit to track your daily allowance." : "上で目標上限を入力すると消化率ゲージが表示されます。"}</div>
         </div>
       `;
 
     const thirdCardHtml = b.pax > 1
       ? `
         <div class="budget-hero-card">
-          <div class="budget-hero-lbl">👥 ${en ? `Per Person (${b.pax} Pax)` : `1名あたり（${b.pax}名）`}</div>
+          <div class="budget-hero-lbl">${en ? `Per Person (${b.pax} Pax)` : `1名あたり（${b.pax}名）`}</div>
           <div class="budget-hero-val">${window.fmtJpy(b.perPaxFinal)}</div>
           <div class="budget-hero-sub">${window.fmtSgd(b.perPaxFinal)} / pax</div>
         </div>
       `
       : (series.peakDay
         ? `
-          <div class="budget-hero-card clickable" onclick="openScheduleDayDetail(${series.peakDay.day})" title="${en ? "Open Peak Spend Day in Schedule" : "最高支出日のタイムラインを開く"}">
-            <div class="budget-hero-lbl">🔥 ${en ? "Peak Spend Day →" : "最高支出日 →"}</div>
+          <div class="budget-hero-card clickable" onclick="openScheduleDayDetail(${series.peakDay.day})" title="${en ? "Open Most expensive day in Schedule" : "最高支出日のタイムラインを開く"}">
+            <div class="budget-hero-lbl">${en ? "Most expensive day →" : "最高支出日 →"}</div>
             <div class="budget-hero-val">Day ${series.peakDay.day} · ${window.fmtJpy(series.peakDay.total)}</div>
             <div class="budget-hero-sub">${window.escapeHtml(window.formatRegionLabel(series.peakDay.region || "", en))} (${window.fmtSgd(series.peakDay.total)})</div>
           </div>
         `
         : `
           <div class="budget-hero-card">
-            <div class="budget-hero-lbl">🔥 ${en ? "Peak Spend Day" : "最高支出日"}</div>
+            <div class="budget-hero-lbl">${en ? "Most expensive day" : "最高支出日"}</div>
             <div class="budget-hero-val">—</div>
             <div class="budget-hero-sub">¥0</div>
           </div>
@@ -85,12 +85,12 @@ window.renderBudgetDashboard = function(daysList, b, en) {
     heroEl.innerHTML = `
       <div class="budget-hero-grid">
         <div class="budget-hero-card">
-          <div class="budget-hero-lbl">💴 ${en ? "All-In Trip Total" : "最終総合計"}</div>
+          <div class="budget-hero-lbl">${en ? "Trip total" : "最終総合計"}</div>
           <div class="budget-hero-val" style="color:var(--accent);">${window.fmtJpy(b.finalGrandTotalGroup)}</div>
           <div class="budget-hero-sub">${window.fmtSgd(b.finalGrandTotalGroup)} · ${daysList.length}${en ? "d" : "日間"}</div>
         </div>
         <div class="budget-hero-card">
-          <div class="budget-hero-lbl">📅 ${en ? "Daily Average" : "1日あたり平均"}</div>
+          <div class="budget-hero-lbl">${en ? "Daily average" : "1日あたり平均"}</div>
           <div class="budget-hero-val">${window.fmtJpy(series.dailyAvg)}</div>
           <div class="budget-hero-sub">${window.fmtSgd(series.dailyAvg)} / ${en ? "day" : "日"}</div>
         </div>
@@ -102,10 +102,10 @@ window.renderBudgetDashboard = function(daysList, b, en) {
 
   const denom = b.finalGrandTotalGroup > 0 ? b.finalGrandTotalGroup : 1;
   const cats = [
-    { label: en ? "🏨 Accommodations (Stay)" : "🏨 宿泊費 (Stay)", val: b.stayGroup, color: "#1E3A5F", tab: "hotels" },
-    { label: en ? "🍱 Dining & Activities (Fun / Food)" : "🍱 食費・レジャー (Fun)", val: b.funGroup, color: "#D97706", tab: "gourmet" },
-    { label: en ? "🚄 Flights, Passes & Transit (Travel)" : "🚄 航空券・鉄道・交通 (Travel)", val: b.travelGroup + b.railPassGroup + b.unmergedTransitGroup, color: "#246347", tab: "rail" },
-    { label: en ? "🛍️ Shopping List (Net)" : "🛍️ 買い物リスト", val: b.shoppingNet, color: "#C83E2B", tab: "shopping" }
+    { label: en ? "Accommodation" : "宿泊費 (Stay)", val: b.stayGroup, color: "#6e9bc3", tab: "hotels" },
+    { label: en ? "Food & activities" : "食費・レジャー (Fun)", val: b.funGroup, color: "#e3af72", tab: "gourmet" },
+    { label: en ? "Transport" : "航空券・鉄道・交通 (Travel)", val: b.travelGroup + b.railPassGroup + b.unmergedTransitGroup, color: "#76ad9d", tab: "rail" },
+    { label: en ? "Shopping" : "買い物リスト", val: b.shoppingNet, color: "#aa91b8", tab: "shopping" }
   ];
 
   const chartsEl = document.getElementById("budgetChartsGrid");
@@ -149,9 +149,9 @@ window.renderBudgetDashboard = function(daysList, b, en) {
       return `
         <g class="budget-bar-col" onclick="jumpToLinkedEntity('budget', { dayNum: ${it.day} })">
           <title>Day ${it.day} (${window.escapeHtml(it.region)}): ${window.fmtJpy(it.total)}</title>
-          ${hStay > 0 ? `<rect x="${x.toFixed(1)}" y="${yStay}" width="${barW}" height="${hStay}" rx="2" fill="#1E3A5F"/>` : ""}
-          ${hTravel > 0 ? `<rect x="${x.toFixed(1)}" y="${yTravel}" width="${barW}" height="${hTravel}" rx="2" fill="#246347"/>` : ""}
-          ${hFun > 0 ? `<rect x="${x.toFixed(1)}" y="${yFun}" width="${barW}" height="${hFun}" rx="2" fill="#D97706"/>` : ""}
+          ${hStay > 0 ? `<rect x="${x.toFixed(1)}" y="${yStay}" width="${barW}" height="${hStay}" rx="2" fill="#6e9bc3"/>` : ""}
+          ${hTravel > 0 ? `<rect x="${x.toFixed(1)}" y="${yTravel}" width="${barW}" height="${hTravel}" rx="2" fill="#76ad9d"/>` : ""}
+          ${hFun > 0 ? `<rect x="${x.toFixed(1)}" y="${yFun}" width="${barW}" height="${hFun}" rx="2" fill="#e3af72"/>` : ""}
           <text x="${(x + barW / 2).toFixed(1)}" y="${chartH + 16}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink-muted)">D${it.day}</text>
         </g>
       `;
@@ -160,7 +160,7 @@ window.renderBudgetDashboard = function(daysList, b, en) {
     chartsEl.innerHTML = `
       <div class="budget-charts-grid">
         <div class="budget-chart-card">
-          <h3><span>🍩 ${en ? "Category Split (Click to Open Tab)" : "カテゴリ別構成（クリックで該当タブへ）"}</span></h3>
+          <h3><span>${en ? "By category" : "カテゴリ別構成"}</span></h3>
           <div class="budget-donut-layout">
             <svg class="budget-donut-svg" viewBox="0 0 156 156" role="img" aria-label="Category budget donut chart">
               <circle cx="78" cy="78" r="${r}" fill="none" stroke="var(--surface-alt)" stroke-width="18"/>
@@ -173,7 +173,7 @@ window.renderBudgetDashboard = function(daysList, b, en) {
         </div>
         <div class="budget-chart-card">
           <h3>
-            <span>📈 ${en ? "Daily Spend Velocity (Click Bar → Ledger)" : "日別支出推移（バークリックで台帳へ）"}</span>
+            <span>${en ? "Daily spending" : "日別支出推移"}</span>
             <span style="font-size:11px;font-weight:700;color:var(--ink-muted);">${en ? `Avg ${window.fmtJpy(series.dailyAvg)}/d` : `平均 ${window.fmtJpy(series.dailyAvg)}/日`}</span>
           </h3>
           <div class="budget-velocity-wrap">
@@ -183,9 +183,9 @@ window.renderBudgetDashboard = function(daysList, b, en) {
             </svg>
           </div>
           <div class="budget-velocity-legend">
-            <span><span class="budget-legend-swatch" style="display:inline-block;background:#1E3A5F;margin-right:4px;"></span>${en ? "Stay" : "宿泊"}</span>
-            <span><span class="budget-legend-swatch" style="display:inline-block;background:#246347;margin-right:4px;"></span>${en ? "Travel" : "交通"}</span>
-            <span><span class="budget-legend-swatch" style="display:inline-block;background:#D97706;margin-right:4px;"></span>${en ? "Dining & Fun" : "食・遊"}</span>
+            <span><span class="budget-legend-swatch" style="display:inline-block;background:#6e9bc3;margin-right:4px;"></span>${en ? "Stay" : "宿泊"}</span>
+            <span><span class="budget-legend-swatch" style="display:inline-block;background:#76ad9d;margin-right:4px;"></span>${en ? "Travel" : "交通"}</span>
+            <span><span class="budget-legend-swatch" style="display:inline-block;background:#e3af72;margin-right:4px;"></span>${en ? "Dining & Fun" : "食・遊"}</span>
             <span style="color:var(--accent);">--- ${en ? "Daily Avg" : "日平均"}</span>
           </div>
         </div>

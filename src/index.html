@@ -12,13 +12,17 @@
 <link rel="stylesheet" href="styles/timeline.css">
 <link rel="stylesheet" href="styles/budget.css">
 <link rel="stylesheet" href="styles/components.css">
+<link rel="stylesheet" href="styles/planner.css">
+<link rel="stylesheet" href="styles/workspace.css">
+<link rel="stylesheet" href="styles/day.css">
+<link rel="stylesheet" href="styles/responsive.css">
 </head>
-<body data-season="autumn">
+<body class="dark-mode" data-season="autumn">
 
-<div id="appLoadingOverlay" style="position:fixed;inset:0;z-index:20000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#FAF7F2;color:#1A2228;font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;transition:opacity 0.22s ease;">
+<div id="appLoadingOverlay" style="position:fixed;inset:0;z-index:20000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#11191f;color:#eef3f5;font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;transition:opacity 0.22s ease;">
   <style>@keyframes jpSpin{to{transform:rotate(360deg)}}@media (prefers-color-scheme:dark){#appLoadingOverlay{background:#0F172A!important;color:#F1F5F9!important;}}</style>
   <div style="width:36px;height:36px;border-radius:50%;border:3px solid rgba(200,62,43,0.22);border-top-color:#C83E2B;animation:jpSpin 0.75s linear infinite;"></div>
-  <div style="font-size:14px;font-weight:800;letter-spacing:0.2px;">🗾 Loading JP Trip Planner…</div>
+  <div style="font-size:14px;font-weight:800;letter-spacing:0.2px;">Loading JP Trip Planner…</div>
 </div>
 
 <div id="toastBox" class="toast-box" role="status" aria-live="polite"></div>
@@ -59,8 +63,13 @@
 <!-- Create New Blank Trip Modal -->
 <div id="newTripModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="newTripModalTitle" onclick="if(event.target===this)closeAllModals()">
   <div class="modal-card wide">
-    <h3 id="newTripModalTitle">➕ Create New Blank Japan Trip</h3>
-    <p id="newTripModalDesc">Start a fresh itinerary by picking destinations, dates, and clean blank vs estimated starting costs.</p>
+    <h3 id="newTripModalTitle">New trip</h3>
+    <div class="start-options">
+      <strong data-copy="Start from scratch|ゼロから作成"></strong>
+      <button class="btn" data-copy="Use a preset|プリセットを選ぶ" onclick="openTripSettings(true)"></button>
+      <button class="btn" data-copy="Import trip|旅程を読み込む" onclick="closeAllModals();triggerImportPresetFile()"></button>
+    </div>
+    <p id="newTripModalDesc"></p>
     <div style="display:grid;gap:12px;margin-bottom:16px;">
       <div>
         <label for="newTripTitleInput" id="lblNewTripName" style="display:block;font-size:12px;font-weight:800;margin-bottom:4px;">Trip Description</label>
@@ -76,6 +85,12 @@
           <input type="number" id="newTripDaysInput" class="search-input" style="width:100%;min-width:0;" min="1" max="60" value="7" oninput="wizardOnDaysInput(this)" onblur="wizardClampDaysInput(this)">
         </div>
       </div>
+      <div class="wizard-pair">
+        <label><span data-copy="Travellers|人数"></span><input class="search-input" type="number" min="1" max="99" id="newTripParty"></label>
+        <label><span data-copy="Home currency|表示通貨"></span><select class="search-input" id="newTripCurrency"></select></label>
+      </div>
+      <details id="wizardExtras">
+        <summary data-copy="Add destinations and estimates (optional)|訪問地・概算費用の追加（任意）"></summary>
       <div>
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
           <span id="lblNewTripCities" style="font-size:12px;font-weight:800;">Destinations / Cities (select one or more)</span>
@@ -101,6 +116,7 @@
           <div id="wizardMapPickerWrap"></div>
         </div>
       </div>
+      <p data-copy="Estimates and starter plans use Tokyo if no city is selected.|概算・初期プランで訪問地未選択の場合は東京を使用します。"></p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end;">
         <div>
           <label for="newTripCostMode" id="lblNewTripCostMode" style="display:block;font-size:12px;font-weight:800;margin-bottom:4px;">Starting Budget Mode</label>
@@ -114,6 +130,7 @@
           <span id="lblNewTripEmptySlots">Start with clean empty hourly time slots</span>
         </label>
       </div>
+      </details>
     </div>
     <div class="modal-actions">
       <button type="button" class="btn" id="btnCancelNewTrip" onclick="closeAllModals()">Cancel</button>
@@ -147,7 +164,7 @@
     </div>
     <div class="modal-actions" style="justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px solid var(--border);flex-wrap:wrap;">
       <button type="button" class="btn" id="btnShareFullBackup" onclick="exportTripJson()" style="font-size:11.5px;">💾 Full All-Presets Backup (.json)</button>
-      <button type="button" class="btn" id="btnCloseShareModal" onclick="closeAllModals()">Close</button>
+      <button type="button" class="btn" onclick="closeAllModals();printOrPdf()" data-copy="Print / PDF|印刷・PDF"></button><button type="button" class="btn" id="btnCloseShareModal" onclick="closeAllModals()">Close</button>
     </div>
   </div>
 </div>
@@ -161,28 +178,25 @@
 
 <canvas id="bodySeasonalCanvas" class="body-seasonal-canvas"></canvas>
 
-<header class="hero">
-  <div class="hero-seasonal-scene" id="heroSeasonalScene">
-    <img id="heroSceneImg" class="hero-scene-img" src="assets/hero-autumn.webp" alt="Seasonal Japan Scenic Backdrop">
-    <canvas id="heroSeasonalCanvas" class="hero-seasonal-canvas"></canvas>
-  </div>
-
-  <div class="hero-top">
-    <div class="hero-left-glass">
-      <div class="hero-badge-row">
+<div id="tripSettingsBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsHeading" onclick="if(event.target===this)closeAllModals()">
+  <div class="modal-card wide">
+    <div class="sheet-head"><h3 id="settingsHeading" data-copy="Trip settings|旅の設定"></h3><button class="icon-btn" onclick="closeAllModals()" aria-label="Close">×</button></div>
+    <div class="settings-fields">
+    <div class="settings-main">
+      <div class="settings-effects">
         <span class="hero-badge" id="heroBadge1">🗾 Japan Master Trip &amp; Budget Planner</span>
         <div style="display:flex;gap:6px;align-items:center;">
           <button type="button" class="btn" id="btnToggleAnim" onclick="toggleSeasonalAnimation()" style="padding:3px 9px;font-size:11px;" title="Pause/Resume seasonal animation">⏸️ Effects</button>
-          <button type="button" class="btn" id="btnHeroPeek" onclick="toggleHeroPeek()" style="padding:3px 9px;font-size:11px;" title="Preview seasonal scenery clearly">👁️ Scenery</button>
+          <button type="button" class="btn" id="btnHeroPeek" onclick="closeAllModals();showScenery()" style="padding:3px 9px;font-size:11px;" title="Preview seasonal scenery clearly">👁️ Scenery</button>
         </div>
       </div>
 
-      <div class="hero-title-row">
+      <div class="hero-title-row"><label for="heroTitleInput" data-copy="Trip name|旅の名前"></label>
         <span class="hero-title-season-tag" id="heroTitleSeasonTag" title="Automatically determined by Start Date">[Autumn]</span>
         <textarea id="heroTitleInput" class="hero-title-input" rows="1" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" oninput="autoResizeHeroTitle(this);debouncedUpdateCustomTitle(this.value)" onblur="normalizeHeroTitleOnBlur(this)" title="Click to edit trip description (season and duration tags update automatically)">Japan Autumn Foliage 2026: Tohoku, Nikko &amp; Tokyo</textarea>
         <span class="hero-title-days-tag" id="heroTitleDaysTag" title="Automatically computed from Start and End dates">(22 days)</span>
       </div>
-      <input type="text" id="heroSubtitleInput" class="hero-subtitle-input" value="Wed, Oct 21 – Wed, Nov 11, 2026 • 7 Base Hotels • Rail Pass Optimizer" oninput="debouncedUpdateCustomSubtitle(this.value)" title="Click to edit planner subtitle">
+      <label for="heroSubtitleInput" data-copy="Trip notes|旅のメモ"></label><input type="text" id="heroSubtitleInput" class="hero-subtitle-input" value="Wed, Oct 21 – Wed, Nov 11, 2026 • 7 Base Hotels • Rail Pass Optimizer" oninput="debouncedUpdateCustomSubtitle(this.value)" title="Click to edit planner subtitle">
 
       <div class="hero-date-theme-bar">
         <label class="hero-date-field">
@@ -220,20 +234,18 @@
       <div class="hero-date-theme-bar">
         <label class="hero-date-field preset-select-row" style="flex:1 1 260px;">
           <span id="lblPresetSelect">🗾 Preset:</span>
-          <select id="tripPresetSelect" onchange="loadTripPreset(this.value)"></select>
+          <select id="tripPresetSelect" onchange="closeAllModals();loadTripPreset(this.value)"></select>
           <button type="button" class="btn btn-danger" id="btnDeleteCustomPreset" onclick="confirmDeleteCustomPreset()" style="display:none;padding:4px 8px;font-size:11px;flex-shrink:0;" title="Delete selected custom preset">🗑️</button>
         </label>
         <div class="hero-date-field" style="gap:5px;">
-          <button type="button" class="btn" id="btnNewBlankTrip" style="padding:5px 10px;font-size:11.5px;" onclick="openNewTripModal()">➕ New</button>
-          <button type="button" class="btn btn-primary" id="btnSaveCustomPreset" style="padding:5px 10px;font-size:11.5px;" onclick="openSavePresetModal()">💾 Save</button>
-          <button type="button" class="btn" id="btnHeroShareExport" style="padding:5px 10px;font-size:11.5px;" onclick="openShareExportModal()">📤 Share / Export</button>
+
           <button type="button" class="btn" id="btnHeroImportPreset" style="padding:5px 10px;font-size:11.5px;" onclick="triggerImportPresetFile()">📥 Import</button>
         </div>
       </div>
     </div>
 
-    <div class="hero-controls">
-      <div class="hero-controls-row">
+    <div class="settings-options">
+      <div class="settings-tools">
         <div class="lang-switch-group" role="group" aria-label="Language Switcher">
           <button type="button" class="lang-btn active" id="heroLangEn" onclick="setLanguage('en')" title="Switch to English">EN</button>
           <button type="button" class="lang-btn" id="heroLangJa" onclick="setLanguage('ja')" title="日本語に切り替え">JP</button>
@@ -259,48 +271,23 @@
       </div>
     </div>
   </div>
-</header>
 
-<section class="kpi-strip">
-  <div class="kpi-card highlight" onclick="switchTabById('budget')" style="cursor:pointer;">
-    <div class="kpi-title">
-      <span id="kpiTitle1">Itinerary Baseline</span>
-      <span style="color:var(--accent);" id="kpiLink1">💴 View Budget →</span>
+    <div class="settings-budget">
+      <label><span data-copy="Budget mode|予算モード"></span><select id="settingsMode" onchange="setBudgetMode(this.value)"><option value="group" data-copy="Group total|グループ合計"></option><option value="per_person" data-copy="Per person|1人あたり"></option></select></label>
+      <label><span data-copy="Budget target (¥)|目標予算（円）"></span><input type="number" min="0" step="1" id="settingsCap" onchange="updateBudgetTarget(this.value)"></label>
+      <label id="roomOption"><input type="checkbox" id="settingsRoom" onchange="toggleShareHotelRoom(this.checked)"><span data-copy="Share a hotel room|客室を共有"></span></label>
     </div>
-    <div class="kpi-main" id="kpiBaselineJpy">¥0</div>
-    <div class="kpi-sub" id="kpiBaselineSgd"></div>
+    <div class="modal-actions"><button class="btn btn-primary" onclick="closeAllModals()" data-copy="Done|完了"></button></div>
   </div>
-
-  <div class="kpi-card warning" onclick="switchTabById('budget')" style="cursor:pointer;">
-    <div class="kpi-title">
-      <span id="kpiTitle2">All-In Final Budget</span>
-      <span style="color:var(--gold);" id="kpiLink2">📊 Breakdown →</span>
-    </div>
-    <div class="kpi-main" id="kpiReconciledJpy">¥0</div>
-    <div class="kpi-sub" id="kpiReconciledSgd"></div>
-  </div>
-
-  <div class="kpi-card savings" onclick="switchTabById('rail')" style="cursor:pointer;">
-    <div class="kpi-title">
-      <span id="kpiTitle3">Rail / Transit Pass Optimizer</span>
-      <span style="color:var(--forest);" id="kpiLink3">🚄 Simulator</span>
-    </div>
-    <div class="kpi-main" id="kpiPassSavingsJpy">¥0</div>
-    <div class="kpi-sub" id="kpiPassSavingsSgd"></div>
-  </div>
-
-  <div class="kpi-card indigo" onclick="switchTabById('hotels')" style="cursor:pointer;">
-    <div class="kpi-title">
-      <span id="kpiTitle4">Stays, Stops & Guides</span>
-      <span style="color:var(--indigo);" id="kpiLink4">🏨 View Hotels →</span>
-    </div>
-    <div class="kpi-main" id="kpiMain4">0 Bases</div>
-    <div class="kpi-sub" id="kpiSub4"></div>
-  </div>
-</section>
-
-<div class="nav-wrapper">
-  <nav class="nav-bar" id="mainNavBar">
+</div>
+<div id="scenePreview" class="modal-backdrop" onclick="closeAllModals()"><img alt=""><button class="btn" data-copy="Close|閉じる"></button></div>
+<header class="planner-bar">
+  <nav class="planner-nav" id="mainNavBar">
+    <button class="planner-brand" onclick="switchTabById('overview')" aria-label="JP Trip Planner"><svg aria-hidden="true" class="mark" viewBox="0 0 44 40">
+<circle cx="22" cy="20" r="19" fill="#cf4533"/>
+<path d="M1 29C9 27 14 20 18 14h8c4 7 9 12 17 15l-1 11H2Z" fill="var(--surface)"/>
+<path d="M2 32C10 29 15 25 19 19l1 3 3-3 2 3 1-2c3 4 8 9 16 12H2Z" fill="currentColor"/>
+<path d="M11 35h22l-5 2H16z" fill="currentColor"/></svg><span>JP Trip Planner</span></button>
     <div class="tab-list-viewport" id="navTabViewport">
       <div class="tab-list" id="navTabList" role="tablist">
         <button type="button" class="tab-btn active" data-tab="overview" onclick="switchTab('overview', this)" id="tabBtnOverview">🗾 1. Overview & Map</button>
@@ -314,9 +301,8 @@
         <button type="button" class="tab-btn" data-tab="shopping" onclick="switchTab('shopping', this)" id="tabBtnShopping">🛍️ 9. Shopping List</button>
       </div>
     </div>
+
     <div class="action-bar">
-      <button type="button" class="btn" id="btnMergeTransit" onclick="syncLocalTransitToBudget()" style="display:none;">⚡ Merge Transit</button>
-      <button type="button" class="btn" id="btnUndo" onclick="undoLastChange()" style="display:none;">↩ Undo</button>
       <button type="button" class="btn nav-more-btn" id="btnNavMoreActions" onclick="toggleNavMoreMenu(event)" aria-haspopup="true" aria-expanded="false" title="More tabs & actions">⋯</button>
       <div class="action-bar-secondary" id="navMoreMenu">
         <div class="nav-more-tabs-section" id="navMoreTabsSection"></div>
@@ -327,18 +313,43 @@
           <button type="button" class="btn btn-danger" id="btnResetData" onclick="closeNavMoreMenu();confirmResetDefaultData()">↺ Reset</button>
         </div>
       </div>
+
+    </div>
+    <div class="planner-actions">
+      <button type="button" class="btn" id="btnUndo" onclick="undoLastChange()" style="display:none;">↩ Undo</button>
+      <button type="button" class="btn" id="btnNewBlankTrip" style="padding:5px 10px;font-size:11.5px;" onclick="openNewTripModal()">➕ New</button>
+      <button type="button" class="btn btn-primary" id="btnSaveCustomPreset" style="padding:5px 10px;font-size:11.5px;" onclick="openSavePresetModal()">💾 Save</button>
+      <button type="button" class="btn" id="btnHeroShareExport" style="padding:5px 10px;font-size:11.5px;" onclick="openShareExportModal()">📤 Share / Export</button>
+      <button class="icon-btn" id="openSettings" onclick="openTripSettings()"></button>
     </div>
   </nav>
-</div>
-
+</header>
+<div class="planner-body">
+  <aside class="planner-side">
+    <button class="trip-select" id="currentTrip" onclick="openTripSettings(true)"></button>
+    <div id="dateIndex"></div>
+    <button class="trip-sum" onclick="switchTabById('budget')"><span data-copy="Trip estimate|旅費の見積り"></span><b id="sideTotal"></b> ›</button>
+  </aside>
 <main class="container">
   <!-- TAB 1: OVERVIEW & MAP -->
   <section id="tab-overview" class="tab-pane active">
-    <div class="overview-grid">
-      <div id="overviewLeftCol"></div>
-      <div>
-        <div id="overviewMapCard" class="section-card"></div>
-        <div class="section-card" style="margin-top:20px;">
+    <div class="trip-cover">
+      <div class="hero-seasonal-scene" id="heroSeasonalScene">
+    <img id="heroSceneImg" class="hero-scene-img" src="assets/hero-autumn.webp" alt="Seasonal Japan Scenic Backdrop">
+    <canvas id="heroSeasonalCanvas" class="hero-seasonal-canvas"></canvas>
+  </div>
+
+      <div id="tripIntro"></div>
+      <button class="photo-btn" onclick="openTripSettings()" data-copy="Trip settings|旅の設定"></button>
+    </div>
+    <div class="trip-columns">
+      <div class="trip-route">
+        <div id="mapHome"><div id="overviewMapCard" class="section-card"></div></div>
+        <div id="overviewLeftCol"></div>
+      </div>
+      <div class="trip-context">
+        <div id="tripBudget"></div>
+        <div class="section-card" id="tripPrep">
           <h2>
             <span id="prepCardTitle">🎒 Pre-Trip & Reservation Checklist</span>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -381,7 +392,7 @@
       <div class="pill-group" id="regionFilters"></div>
       <input type="text" class="search-input" id="itinerarySearch" placeholder="Search places, hotels, slots..." oninput="debouncedRenderItineraryCards()">
     </div>
-    <div class="day-jump-strip" id="dayJumpStrip"></div>
+    <details class="entry-form day-order"><summary data-copy="Jump to a day or reorder days|日程を移動・並べ替え"></summary><div class="day-jump-strip" id="dayJumpStrip"></div></details>
     <div class="day-list" id="itineraryList"></div>
   </section>
 
@@ -408,10 +419,11 @@
         <span style="font-size:12.5px;font-weight:600;color:var(--ink-muted);" id="budgetAnalyticsSub"></span>
       </h2>
       <div id="budgetModeControlsBar" style="margin-bottom:12px;"></div>
+      <div class="budget-tools"><button id="budgetFx" class="btn" onclick="openTripSettings(false,true)"></button><button type="button" class="btn" id="btnMergeTransit" onclick="syncLocalTransitToBudget()" style="display:none;">⚡ Merge Transit</button></div>
       <div id="budgetHeroDashboard"></div>
       <div id="budgetChartsGrid"></div>
       <p class="lead" id="budgetAnalyticsLead"></p>
-      <div class="overview-grid">
+      <details class="analysis-details"><summary data-copy="Category & regional breakdown|カテゴリ・エリア別の内訳"></summary><div class="overview-grid">
         <div>
           <h3 style="font-size:14px;font-weight:800;margin-bottom:10px;" id="catBarsHeading"></h3>
           <div id="categoryBars"></div>
@@ -420,9 +432,48 @@
           <h3 style="font-size:14px;font-weight:800;margin-bottom:10px;" id="regBarsHeading"></h3>
           <div id="regionalBars"></div>
         </div>
-      </div>
+      </div></details>
     </div>
 
+    <details class="analysis-details"><summary data-copy="Trip totals & pass summary|予算とパスの概要"></summary><section class="kpi-strip">
+  <div class="kpi-card highlight" onclick="switchTabById('budget')" style="cursor:pointer;">
+    <div class="kpi-title">
+      <span id="kpiTitle1">Itinerary Baseline</span>
+      <span style="color:var(--accent);" id="kpiLink1">💴 View Budget →</span>
+    </div>
+    <div class="kpi-main" id="kpiBaselineJpy">¥0</div>
+    <div class="kpi-sub" id="kpiBaselineSgd"></div>
+  </div>
+
+  <div class="kpi-card warning" onclick="switchTabById('budget')" style="cursor:pointer;">
+    <div class="kpi-title">
+      <span id="kpiTitle2">All-In Final Budget</span>
+      <span style="color:var(--gold);" id="kpiLink2">📊 Breakdown →</span>
+    </div>
+    <div class="kpi-main" id="kpiReconciledJpy">¥0</div>
+    <div class="kpi-sub" id="kpiReconciledSgd"></div>
+  </div>
+
+  <div class="kpi-card savings" onclick="switchTabById('rail')" style="cursor:pointer;">
+    <div class="kpi-title">
+      <span id="kpiTitle3">Rail / Transit Pass Optimizer</span>
+      <span style="color:var(--forest);" id="kpiLink3">🚄 Simulator</span>
+    </div>
+    <div class="kpi-main" id="kpiPassSavingsJpy">¥0</div>
+    <div class="kpi-sub" id="kpiPassSavingsSgd"></div>
+  </div>
+
+  <div class="kpi-card indigo" onclick="switchTabById('hotels')" style="cursor:pointer;">
+    <div class="kpi-title">
+      <span id="kpiTitle4">Stays, Stops & Guides</span>
+      <span style="color:var(--indigo);" id="kpiLink4">🏨 View Hotels →</span>
+    </div>
+    <div class="kpi-main" id="kpiMain4">0 Bases</div>
+    <div class="kpi-sub" id="kpiSub4"></div>
+  </div>
+</section>
+
+</details>
     <div class="section-card">
       <h2><span id="budgetLedgerTitle">💴 Expense Ledger</span></h2>
       <div class="data-table-wrap">
@@ -440,7 +491,7 @@
     <div class="section-card">
       <h2 id="railTabTitle">🚄 Rail Pass & Ground Transport Optimizer</h2>
       <p class="lead" id="railTabLead"></p>
-      <div class="strategy-grid" id="railStrategyCards"></div>
+      <div id="railStrategyCards"></div>
 
       <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:14px 18px;margin-bottom:18px;">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
@@ -475,7 +526,9 @@
         <div class="pill-group" id="foodRegionPills"></div>
       </h2>
       <p class="lead" id="gourmetTabLead"></p>
+<details class="entry-form"><summary data-copy="Add a restaurant|飲食店を追加"></summary>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;background:var(--surface-alt);padding:12px;border-radius:10px;" id="foodFormBar"></div>
+      </details>
       <div class="gourmet-grid" id="gourmetGrid"></div>
     </div>
   </section>
@@ -488,7 +541,9 @@
         <div class="pill-group" id="accessAreaPills"></div>
       </h2>
       <p class="lead" id="accessTabLead"></p>
+<details class="entry-form"><summary data-copy="Add a transport link|交通情報を追加"></summary>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;background:var(--surface-alt);padding:12px;border-radius:10px;" id="accessFormBar"></div>
+      </details>
       <div class="data-table-wrap">
         <table class="data-table">
           <thead id="accessTableHead"></thead>
@@ -507,7 +562,9 @@
         <div class="pill-group" id="guideAreaPills"></div>
       </h2>
       <p class="lead" id="guidesTabLead"></p>
+<details class="entry-form"><summary data-copy="Add a guide|ガイドを追加"></summary>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;background:var(--surface-alt);padding:12px;border-radius:10px;" id="guideFormBar"></div>
+      </details>
       <div class="data-table-wrap">
         <table class="data-table">
           <thead id="guidesTableHead"></thead>
@@ -542,6 +599,7 @@
     </div>
   </section>
 </main>
+</div>
 
 <script src="data/tohoku22.js"></script>
 <script src="data/romanization.js"></script>
@@ -605,6 +663,7 @@
 <script src="js/render-gourmet.js"></script>
 <script src="js/render-access-guides.js"></script>
 <script src="js/render-shopping.js"></script>
+<script src="js/planner.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

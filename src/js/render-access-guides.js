@@ -49,7 +49,7 @@
     state.dataJa.access.unshift(Object.assign({}, obj));
     window.saveState();
     window.refreshActiveViews();
-    window.showToast(en ? "🚌 Added transit / metro PDF link!" : "🚌 路線図・時刻表リンクを追加しました！");
+    window.showToast(en ? "Added transit / metro PDF link!" : "路線図・時刻表リンクを追加しました！");
   };
 
   window.renderAccessTable = function() {
@@ -57,8 +57,8 @@
     const accessList = (window.curData().access) || [];
 
     document.getElementById("accessTabTitle").textContent = en
-      ? "🚌 Official City Metro PDFs, Ferries & Bus Timetables"
-      : "🚌 主要都市 公式地下鉄路線図PDF＆バス・フェリー時刻表";
+      ? "Metro, bus & ferry"
+      : "主要都市 公式地下鉄路線図PDF＆バス・フェリー時刻表";
     document.getElementById("accessTabLead").textContent = en
       ? "Downloadable official city metro/bus route PDFs, expressway bus timetables, and island ferry schedules."
       : "大都市の公式地下鉄・バス路線図PDFおよび郊外観光バス・離島フェリー時刻表リンク集です。";
@@ -77,7 +77,7 @@
     const tipHtml = typeof window.buildCatalogDisclaimerIconHtml === "function" ? window.buildCatalogDisclaimerIconHtml(en) : "";
     document.getElementById("accessAreaPills").innerHTML = pills.map(ak => `
       <button type="button" class="pill ${state.activeAccessKey === ak.key ? "active" : ""}" data-action="filter-access" data-key="${window.escapeAttr(ak.key)}">${window.escapeHtml(ak.label)}</button>
-    `).join("") + `<span style="display:inline-flex;align-items:center;gap:4px;margin-left:4px;"><button type="button" class="btn" style="padding:4px 10px;font-size:11.5px;" data-action="sync-catalogs">✨ ${en ? "Sync from Schedule" : "日程から自動追加"}</button>${tipHtml}</span>`;
+    `).join("") + `<span style="display:inline-flex;align-items:center;gap:4px;margin-left:4px;"><button type="button" class="btn" style="padding:4px 10px;font-size:11.5px;" data-action="sync-catalogs">${en ? "Sync from itinerary" : "日程から自動追加"}</button>${tipHtml}</span>`;
 
     const defaultArea = Object.keys(areaCounts)[0] || (en ? "Tokyo" : "東京");
     document.getElementById("accessFormBar").innerHTML = `
@@ -111,11 +111,11 @@
           <td><input type="text" class="editable-text" style="font-weight:700;" value="${window.escapeAttr(a.place || "")}" data-id="${safeId}" data-field="place" data-change-action="update-access"></td>
           <td style="white-space:nowrap;">
             ${cleanUrl
-              ? `<a href="${window.escapeAttr(cleanUrl)}" target="_blank" rel="noopener noreferrer" class="btn ${isPdf ? "btn-primary" : ""}" style="font-size:12px;${isPdf ? "color:#FFF;" : ""}">${isPdf ? (en ? "📄 Open PDF ↗" : "📄 PDFを開く ↗") : (en ? "🚌 Timetable ↗" : "🚌 時刻表を開く ↗")}</a>`
+              ? `<a href="${window.escapeAttr(cleanUrl)}" target="_blank" rel="noopener noreferrer" class="btn ${isPdf ? "btn-primary" : ""}" style="font-size:12px;${isPdf ? "color:#FFF;" : ""}">${isPdf ? (en ? "📄 Open PDF ↗" : "📄 PDFを開く ↗") : (en ? "Timetable ↗" : "時刻表を開く ↗")}</a>`
               : `<span class="no-site-badge">${en ? "No URL" : "URLなし"}</span>`}
           </td>
           <td><input type="text" class="editable-text" style="font-size:12px;color:var(--ink-muted);" value="${window.escapeAttr(a.note || "")}" data-id="${safeId}" data-field="note" data-change-action="update-access"></td>
-          <td style="white-space:nowrap;">${isPdf ? `<span class="existing-badge">${en ? "📄 Official PDF" : "📄 公式PDF"}</span>` : `<span class="added-badge">${en ? "🚌 Transit Link" : "🚌 交通案内"}</span>`}</td>
+          <td style="white-space:nowrap;">${isPdf ? `<span class="existing-badge">${en ? "📄 Official PDF" : "📄 公式PDF"}</span>` : `<span class="added-badge">${en ? "Transit Link" : "交通案内"}</span>`}</td>
           <td><button type="button" class="btn btn-danger" style="padding:4px 8px;font-size:11.5px;" data-action="delete-access-row" data-id="${safeId}">🗑️</button></td>
         </tr>
       `;
@@ -170,7 +170,7 @@
     state.dataJa.guides.unshift(Object.assign({}, obj));
     window.saveState();
     window.refreshActiveViews();
-    window.showToast(en ? "📖 Added sightseeing guide!" : "📖 観光ガイドを追加しました！");
+    window.showToast(en ? "Added sightseeing guide!" : "観光ガイドを追加しました！");
   };
 
   window.renderGuidesTable = function() {
@@ -199,14 +199,14 @@
       const curMeta = (window.PRESET_CATALOG_META || []).find(p => p.id === preset);
       const pTitle = curMeta ? (en ? curMeta.labelEn : curMeta.labelJa) : (en ? state.customTitleEn : state.customTitleJa);
       masterCard.innerHTML = `
-        <h2>📖 ${en ? `Sightseeing Highlights: ${window.escapeHtml(pTitle)}` : `観光ガイド概要：${window.escapeHtml(pTitle)}`}</h2>
+        <h2>${en ? `Sightseeing Highlights: ${window.escapeHtml(pTitle)}` : `観光ガイド概要：${window.escapeHtml(pTitle)}`}</h2>
         <p class="lead" style="margin-bottom:0;">${en ? `Curated sightseeing guides for this preset (${guidesList.length} total). Edit, add, or remove links anytime.` : `この旅程に合わせた厳選観光ガイド（計${guidesList.length}件）です。自由に追加・編集可能です。`}</p>
       `;
     }
 
     document.getElementById("guidesTabTitle").textContent = en
-      ? `📖 Sightseeing Guides (${guidesList.length})`
-      : `📖 エリア別 観光ガイド一覧（全${guidesList.length}件）`;
+      ? `Travel guides (${guidesList.length})`
+      : `エリア別 観光ガイド一覧（全${guidesList.length}件）`;
     document.getElementById("guidesTabLead").textContent = en
       ? "Essential destination guides and walking courses tailored to your itinerary."
       : "各滞在地の公式ガイド・散策コース一覧です。";
@@ -225,7 +225,7 @@
     const tipHtml = typeof window.buildCatalogDisclaimerIconHtml === "function" ? window.buildCatalogDisclaimerIconHtml(en) : "";
     document.getElementById("guideAreaPills").innerHTML = pills.map(gk => `
       <button type="button" class="pill ${state.activeGuideKey === gk.key ? "active" : ""}" data-action="filter-guide" data-key="${window.escapeAttr(gk.key)}">${window.escapeHtml(gk.label)}</button>
-    `).join("") + `<span style="display:inline-flex;align-items:center;gap:4px;margin-left:4px;"><button type="button" class="btn" style="padding:4px 10px;font-size:11.5px;" data-action="sync-catalogs">✨ ${en ? "Sync from Schedule" : "日程から自動追加"}</button>${tipHtml}</span>`;
+    `).join("") + `<span style="display:inline-flex;align-items:center;gap:4px;margin-left:4px;"><button type="button" class="btn" style="padding:4px 10px;font-size:11.5px;" data-action="sync-catalogs">${en ? "Sync from itinerary" : "日程から自動追加"}</button>${tipHtml}</span>`;
 
     const defaultArea = Object.keys(areaCounts)[0] || (en ? "Tokyo" : "東京");
     document.getElementById("guideFormBar").innerHTML = `
@@ -256,7 +256,7 @@
           <td><strong>${window.escapeHtml(g.area)}</strong></td>
           <td style="white-space:nowrap;font-size:12px;color:var(--ink-muted);">${window.escapeHtml(g.day)}${dayChips}</td>
           <td><input type="text" class="editable-text" style="font-weight:700;" value="${window.escapeAttr(g.location || "")}" data-id="${safeId}" data-field="location" data-change-action="update-guide"></td>
-          <td style="white-space:nowrap;">${cleanUrl ? `<a href="${window.escapeAttr(cleanUrl)}" target="_blank" rel="noopener noreferrer" class="btn" style="font-size:12px;">📖 ${en ? "Open Guide ↗" : "ガイドを開く ↗"}</a>` : `<span class="no-site-badge">No URL</span>`}</td>
+          <td style="white-space:nowrap;">${cleanUrl ? `<a href="${window.escapeAttr(cleanUrl)}" target="_blank" rel="noopener noreferrer" class="btn" style="font-size:12px;">${en ? "Open Guide ↗" : "ガイドを開く ↗"}</a>` : `<span class="no-site-badge">No URL</span>`}</td>
           <td><input type="text" class="editable-text" style="font-size:12px;color:var(--ink-muted);" value="${window.escapeAttr(g.note || "")}" data-id="${safeId}" data-field="note" data-change-action="update-guide"></td>
           <td><button type="button" class="btn btn-danger" style="padding:4px 8px;font-size:11.5px;" data-action="delete-guide-row" data-id="${safeId}">🗑️</button></td>
         </tr>

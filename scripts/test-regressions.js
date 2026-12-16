@@ -244,6 +244,66 @@ function checkRecovery() {
   assert.equal(s.customTitleEn, "Immediately saved");
 }
 
+function checkPlannerV4() {
+  const { ctx: c, getEl } = create();
+  const s = c.state;
+  assert.equal(s.darkMode, true);
+  assert.equal(c.roundFxRate(121.235), 121.24);
+  assert.equal(c.roundFxRate(0.0949), 0.09);
+  assert.equal(c.convertJpyToCurrency(10000, 121.235), 82.48);
+  assert.equal(c.normalizeAppState({ ...s, darkMode: false, fxRate: 134.567 }, c.CURRENCY_META).darkMode, false);
+  assert.equal(c.normalizeAppState({ ...s, fxRate: 134.567 }, c.CURRENCY_META).fxRate, 134.57);
+  assert.deepEqual(clone(c.splitStayTotal(10000, 3)), [3333,3333,3334]);
+  assert.deepEqual(clone(c.splitStayTotal(10001, 3)), [3333,3333,3335]);
+  assert.deepEqual(clone(c.splitStayTotal(2, 3)), [0,0,2]);
+  assert.equal(c.splitStayTotal(100, 0).length, 0);
+  assert.equal(c.splitStayTotal(-1, 3).length, 0);
+  for (let n=1; n<=60; n++) {
+    const rates = c.splitStayTotal(10201, n);
+    assert.equal(rates.reduce((sum,x) => sum+x,0), 10201);
+    assert.ok(rates.every(Number.isInteger));
+  }
+
+  c.openNewTripModal();
+  getEl("newTripDaysInput").value = "4";
+  c.submitNewBlankTrip();
+  assert.equal(s.startDate, "");
+  assert.equal(c.computeBudgetSummary().finalGrandTotalGroup, 0);
+  assert.ok(s.dataEn.days.every(d => !d.region && !d.hotel && !d.date && !d.timeSlots.length));
+  c.addItineraryDay();
+  assert.equal(s.dataEn.days.length,5);
+  assert.equal(s.dataEn.days.at(-1).date,"");
+  c.removeLastItineraryDay();
+  assert.equal(s.dataEn.days.length,4);
+  for (let i=0; i<3; i++) c.updateDayField(i, "hotel", "Test hotel");
+  const stay = () => c.getDerivedHotelStays(s.dataEn)[0];
+  c.updateStayBookingNote(stay().stayKey,"A101");
+  assert.equal(c.applyStayTotal(stay().stayKey,10000), true);
+  assert.equal(stay().totalJpy, 10000);
+  assert.equal(stay().perNightJpy, 3333);
+  assert.equal(c.computeBudgetSummary().stayGroup,10000);
+  for (const ds of [s.dataEn,s.dataJa]) assert.deepEqual(clone(ds.days.map(d=>d.stay)), [3333,3333,3334,0]);
+  c.undoLastChange();
+  assert.equal(c.computeBudgetSummary().stayGroup,0);
+  c.applyStayTotal(stay().stayKey,10000);
+  c.updateTripDates("2027-01-20", null);
+  assert.equal(stay().checkIn,"2027-01-20");
+  assert.equal(stay().bookingNote,"A101");
+  c.updateTripDates("", null);
+  assert.equal(stay().bookingNote,"A101");
+  assert.ok(s.dataJa.days.every(d=>!d.date));
+  const preset = c.buildSnapshotFromActiveState("Open itinerary","旅程");
+  const file = c.validatePresetEnvelopeV3({schema:c.PRESET_SCHEMA_ID, preset:{...clone(preset),fxRate:145.786}});
+  assert.ok(file.ok);
+  assert.equal(file.preset.fxRate,145.79);
+  s.savedCustomPresets.push(file.preset);
+  load(c,preset.id);
+  assert.equal(stay().totalJpy,10000);
+  assert.equal(s.dataEn.days[0].date,"");
+  assert.equal(s.dataEn.days[0].timeSlots.length,0);
+}
+
+checkPlannerV4();
 checkCatalog();
 checkTransit();
 checkSchedule();

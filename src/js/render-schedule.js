@@ -93,7 +93,7 @@
     groups.forEach(g => {
       if (g.pref) {
         const lbl = en ? `${g.pref.nameEn} (${g.count}d)` : `${g.pref.nameJa} (${g.count}日)`;
-        pills.push({ key: g.key, label: `📍 ${lbl}` });
+        pills.push({ key: g.key, label: lbl });
       } else {
         pills.push({ key: g.key, label: en ? `${window.formatRegionLabel(g.key, true)} (${g.count}d)` : `${g.key} (${g.count}日)` });
       }
@@ -158,6 +158,8 @@
   };
 
   window.renderItineraryCards = function() {
+    window.parkPlannerMap();
+    window.updatePlannerView();
     window.ensureAllDaysHaveTimeSlots();
     const en = window.isEn();
     const daysList = (window.curData().days) || [];
@@ -176,7 +178,7 @@
     const isCompact = viewMode === "compact";
     const collapseBtnHtml = isCompact
       ? `<button type="button" class="btn btn-primary" id="btnToggleScheduleMode" style="padding:5px 10px;font-size:11.5px;" onclick="setScheduleViewMode('timeline')">⊞ ${en ? "Expand Timeline" : "タイムライン表示"}</button>`
-      : `<button type="button" class="btn" id="btnToggleScheduleMode" style="padding:5px 10px;font-size:11.5px;" onclick="setScheduleViewMode('compact')">⊟ ${en ? "Collapse to Edit List" : "編集リストへ縮小"}</button>`;
+      : `<button type="button" class="btn" id="btnToggleScheduleMode" style="padding:5px 10px;font-size:11.5px;" onclick="setScheduleViewMode('compact')">⊟ ${en ? "Edit list" : "編集リストへ縮小"}</button>`;
 
     const filterGroup = document.getElementById("regionFilters");
     filterGroup.innerHTML = pills.map(rk => `
@@ -192,7 +194,7 @@
 
     const searchBox = document.getElementById("itinerarySearch");
     searchBox.placeholder = en
-      ? "Search city, hotel, activity, or category..."
+      ? "Search itinerary"
       : "都市名・ホテル・予定・カテゴリを検索...";
 
     const jumpStrip = document.getElementById("dayJumpStrip");
@@ -208,7 +210,7 @@
             ondragend="handleDayDragEnd()"
             onclick="jumpToDayCard(${d.day})"
             title="${window.escapeAttr(en ? `Day ${d.day}: ${d.routeJp} (Drag to swap/move)` : `Day ${d.day}：${d.routeJp}（ドラッグで移動可）`)}">
-            D${d.day} (${window.escapeHtml(String(d.date || "").slice(5).replace("-", "/"))})
+            D${d.day} ${d.date ? "(" + window.escapeHtml(d.date.slice(5).replace("-", "/")) + ")" : ""}
           </button>
         `).join("");
     }
@@ -253,16 +255,17 @@
     }
 
     const totalDaysCnt = daysList.length;
+    const budget = window.computeBudgetSummary();
     container.innerHTML = filtered.map(d => {
       const idx = d.day - 1;
-      const dayTotal = (Number(d.stay) || 0) + (Number(d.travelBase) || 0) + (Number(d.fun) || 0);
+      const dayTotal = window.dayEstimate(d,budget).total;
       const weatherTip = window.getSeasonWeatherTip(d.region, state.startDate || d.date, en);
       const legsHtml = (d.legs || []).map((l, legIdx) => {
         const isNonJr = /non-pass|post-pass|non-jr|パス対象外|パス期間後|jr以外|✈️/i.test(l);
         return `<span class="leg-chip ${isNonJr ? "non-jr" : ""}">🚆 ${window.escapeHtml(l)}<button type="button" class="leg-del-btn" onclick="removeDayTransitLeg(${idx}, ${legIdx}, event)" title="${en ? "Remove leg" : "区間を削除"}">×</button></span>`;
       }).join("") + `
         <span class="leg-add-inline">
-          <select id="newLegKind_${d.day}" class="leg-kind-select" title="${en ? "JR vs Non-JR classification (syncs to Tab 5)" : "JR / JR以外の区分（タブ5連動）"}">
+          <select id="newLegKind_${d.day}" class="leg-kind-select" title="${en ? "JR vs Non-JR classification (syncs to Rail passes)" : "JR / JR以外の区分（鉄道パス連動）"}">
             <option value="auto">${en ? "Auto" : "自動"}</option>
             <option value="jr">JR</option>
             <option value="nonJr">${en ? "Non-JR" : "私鉄/バス"}</option>
@@ -271,7 +274,7 @@
             placeholder="${window.escapeAttr(en ? "Add transit leg (e.g. Tokyo → Kyoto ¥14,170)..." : "移動区間を追加 (例: 東京→京都 新幹線)...")}"
             onkeydown="if(event.key==='Enter'){event.preventDefault();addDayTransitLeg(${idx}, event);}">
           <input type="number" id="newLegFare_${d.day}" class="leg-fare-input" min="0" step="100"
-            placeholder="¥" title="${en ? "Optional fare (¥) — auto-sums into Travel & Tab 5" : "運賃（任意・交通費＆タブ5に自動反映）"}"
+            placeholder="¥" title="${en ? "Optional fare (¥) — auto-sums into Travel & Rail passes" : "運賃（任意・交通費＆鉄道パスに自動反映）"}"
             onkeydown="if(event.key==='Enter'){event.preventDefault();addDayTransitLeg(${idx}, event);}">
           <button type="button" class="btn" style="padding:2px 8px;font-size:11.5px;" onclick="addDayTransitLeg(${idx}, event)" title="${en ? "Add transit leg" : "移動区間を追加"}">+</button>
         </span>
@@ -319,7 +322,7 @@
             <div class="day-title-group">
               <span class="day-drag-handle" onmousedown="armDayDrag(${idx})" onmouseup="disarmDayDrag(${idx})" title="${en ? "Drag handle to reorder day" : "ここをドラッグして日付を並べ替え"}">⠿</span>
               <span class="day-num">DAY ${d.day}</span>
-              <span class="day-date">${window.escapeHtml(d.date)} (${window.escapeHtml(d.dow)})</span>
+              <span class="day-date">${d.date ? window.escapeHtml(d.date + " " + d.dow) : ""}</span>
               <input type="text" class="editable-text" style="width:130px;min-width:105px;font-weight:800;font-size:11.5px;padding:3px 8px;background:var(--surface-alt);border:1px solid var(--border);"
                 value="${window.escapeAttr(d.region || "")}" onchange="updateDayRegionAndMap(${idx}, this.value)" title="${en ? "Edit Region/City (updates Map & auto-fills 3-4★ Hotel)" : "エリア編集（地図＆3〜4★ホテル自動設定）"}">
               ${prefBadgeHtml}

@@ -35,7 +35,7 @@
     const daysEl = document.getElementById("newTripDaysInput");
     const daysCount = Math.max(1, Math.min(60, parseInt(daysEl ? daysEl.value : "7", 10) || 7));
     const nights = Math.max(0, daysCount - 1);
-    const active = _wizardSelected.length > 0 ? _wizardSelected : [resolveKeyToItem("Tokyo")];
+    const active = _wizardSelected;
     const perStop = active.length > 0 ? (nights / active.length).toFixed(1).replace(/\.0$/, "") : "0";
     const canDrag = _wizardSelected.length > 1;
 
@@ -46,11 +46,11 @@
             ? `Selected Route Order (${active.length} ${active.length === 1 ? "stop" : "stops"} • ~${perStop}N/stop across ${daysCount}d${canDrag ? " • drag chips to reorder" : ""}):`
             : `選択順ルート（${active.length}地点 • 全${daysCount}日 / 各約${perStop}泊${canDrag ? " • ドラッグで順番入替可" : ""}）:`}
         </span>
-        ${canDrag ? `<button type="button" class="btn" style="padding:2px 7px;font-size:10.5px;" onclick="clearWizardSelection()">${en ? "Clear" : "クリア"}</button>` : ""}
+        ${active.length ? `<button type="button" class="btn" style="padding:2px 7px;font-size:10.5px;" onclick="clearWizardSelection()">${en ? "Clear" : "クリア"}</button>` : ""}
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:5px;">
         ${_wizardSelected.length === 0
-          ? `<span style="font-size:11.5px;color:var(--ink-muted);font-weight:700;">${en ? "🗼 Tokyo (default if none selected)" : "🗼 東京（未選択時のデフォルト）"}</span>`
+          ? `<span style="font-size:11.5px;color:var(--ink-muted);font-weight:700;">${en ? "No stops selected" : "訪問地の選択なし"}</span>`
           : _wizardSelected.map((it, i) => `
             <span class="map-tag-chip wizard-route-chip"
               draggable="true"
@@ -333,7 +333,6 @@
   };
 
   window.openNewTripModal = function() {
-    const en = window.isEn();
     const nameEl = document.getElementById("newTripTitleInput");
     const startEl = document.getElementById("newTripStartInput");
     const daysEl = document.getElementById("newTripDaysInput");
@@ -341,8 +340,13 @@
     const emptyChk = document.getElementById("newTripEmptySlots");
     const searchEl = document.getElementById("wizardPlaceSearchInput");
 
-    if (nameEl) nameEl.value = en ? "My Custom Japan Itinerary" : "マイカスタム日本旅行";
-    if (startEl) startEl.value = state.startDate || "2027-04-01";
+    if (nameEl) nameEl.value = "";
+    if (startEl) startEl.value = "";
+    document.getElementById("wizardExtras").open = false;
+    document.getElementById("newTripParty").value = state.paxCount || 1;
+    const currency = document.getElementById("newTripCurrency");
+    currency.innerHTML = document.getElementById("currencyCodeSelect").innerHTML;
+    currency.value = state.currencyCode;
     if (daysEl) daysEl.value = "7";
     if (costSel) costSel.value = "blank";
     if (emptyChk) emptyChk.checked = true;
@@ -351,7 +355,7 @@
     _wizardMode = "popular";
     _wizardSearchQuery = "";
     if (window._wizardMap) window._wizardMap.resetMapState();
-    window.renderNewTripWizardChips(["Tokyo"]);
+    window.renderNewTripWizardChips([]);
 
     const modal = document.getElementById("newTripModalBackdrop");
     if (modal && modal.classList) modal.classList.add("open");
@@ -367,7 +371,7 @@
     const chipWrap = document.getElementById("newTripCityChips");
 
     const cleanDesc = window.sanitizeTripDescriptor(nameEl ? nameEl.value : "") || (en ? "Custom Japan Itinerary" : "カスタム日本旅行プラン");
-    const startDate = (startEl && startEl.value) ? startEl.value : "2027-04-01";
+    const startDate = startEl ? startEl.value : "";
     const daysCount = Math.max(1, Math.min(60, parseInt(daysEl ? daysEl.value : "7", 10) || 7));
     const costMode = costSel ? costSel.value : "blank";
     const emptySlots = emptyChk ? !!emptyChk.checked : true;
@@ -392,7 +396,7 @@
     } else if (domPopularCities.length > 0) {
       cities = domPopularCities.slice();
     }
-    if (cities.length === 0) cities = ["Tokyo"];
+    if (!cities.length && (costMode === "estimate" || !emptySlots)) cities = ["Tokyo"];
 
     if (cities.length > daysCount) {
       window.showToast(en ? "Choose at least one day per stop or remove a stop." : "立ち寄り先の数以上の日数を指定してください。");
@@ -428,6 +432,11 @@
     state.dataEn = payload.dataEn;
     state.dataJa = payload.dataJa;
     state.shoppingList = [];
+    state.paxCount = Math.min(99, Math.max(1, parseInt(document.getElementById("newTripParty").value, 10) || state.paxCount || 1));
+    const currency = document.getElementById("newTripCurrency").value;
+    if (currency !== state.currencyCode && Object.hasOwn(window.CURRENCY_META, currency)) window.updateCurrencyCode(currency);
+    state.scheduleViewMode = "day";
+    state.selectedScheduleDay = 1;
 
     if (!emptySlots && typeof window.ensureAllDaysHaveTimeSlots === "function") {
       window.ensureAllDaysHaveTimeSlots();
@@ -438,7 +447,7 @@
     window.saveState();
     window.refreshActiveViews();
     window.showToast(en
-      ? `➕ Created ${daysCount}-day plan (${cities.join(" → ")}) — edit any card & click Save when ready`
+      ? `Created ${daysCount}-day trip${cities.length ? " · " + cities.join(" → ") : ""}`
       : `➕ 新規${daysCount}日間プランを作成しました（各カード編集後に保存できます）`);
   };
 })();

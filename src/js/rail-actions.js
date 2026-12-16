@@ -111,8 +111,8 @@
       window.showConfirmModal(
         en ? "Sync Higher-Cost Rail Pass?" : "割高なパスを予算へ反映しますか？",
         en
-          ? `${pName} costs ${diffStr} more than buying point-to-point tickets. Sync it to Tab 4 Budget anyway?`
-          : `「${pName}」は個別購入より ${diffStr} 割高です。このままタブ4予算台帳へ反映しますか？`,
+          ? `${pName} costs ${diffStr} more than buying point-to-point tickets. Sync it to Budget anyway?`
+          : `「${pName}」は個別購入より ${diffStr} 割高です。このまま予算台帳へ反映しますか？`,
         function() {
           window.syncRailFaresToBudget({ force: true });
         },
@@ -137,8 +137,8 @@
     window.saveState();
     window.refreshActiveViews();
     window.showToast(en
-      ? (hasPass ? "🔄 Synced Rail Pass & out-of-pocket fares into Tab 4 Budget!" : "🔄 Synced point-to-point fares into Tab 4 Budget!")
-      : (hasPass ? "🔄 鉄道パスと実質交通費をタブ4予算台帳へ反映しました！" : "🔄 個別きっぷ交通費をタブ4予算台帳へ反映しました！"));
+      ? (hasPass ? "🔄 Synced Rail Pass & out-of-pocket fares into Budget!" : "🔄 Synced point-to-point fares into Budget!")
+      : (hasPass ? "🔄 鉄道パスと実質交通費を予算台帳へ反映しました！" : "🔄 個別きっぷ交通費を予算台帳へ反映しました！"));
   };
 
   window.clearSyncedRailPass = function() {

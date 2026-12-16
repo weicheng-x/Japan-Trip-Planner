@@ -1,0 +1,112 @@
+
+@media (max-width:1270px) {
+  body[data-season] {--rail-width:216px;--pad:22px;--side:267px}
+  .planner-nav .tab-list {gap:16px}
+  .planner-nav .action-bar {margin:0 16px}
+  .planner-actions .btn {padding:6px 9px!important;font-size:13px!important}
+  .planner-actions {gap:4px}
+  .planner-actions #btnHeroShareExport span {display:none}
+  .planner-brand {font-size:17px}
+}
+@media (max-width:1090px) {
+  .planner-side {display:none}
+  .planner-body {display:block}
+  .planner-nav .tab-list-viewport {margin-left:0}
+  .planner-nav .tab-list {gap:14px}
+  .planner-nav .tab-btn,#btnNavMoreActions {font-size:14px}
+  .planner-brand {width:auto;margin-right:22px}
+  .planner-body>.container {padding-top:20px}
+}
+@media (max-width:945px) {
+  body[data-season] {--bar:58px;--pad:18px}
+  .planner-brand span {display:none}
+  .planner-brand {margin-right:15px}
+  .planner-nav .tab-list {gap:12px}
+  .planner-nav .action-bar {margin:0 12px}
+}
+@media (max-width:845px) {
+  body[data-season] {--bar:96px;--pad:16px}
+  .planner-nav {flex-wrap:wrap;justify-content:space-between;align-content:center;padding:0 var(--pad)}
+  .planner-brand,.planner-actions {height:51px}
+  .planner-brand {margin:0;padding:0;gap:6px}
+  .planner-brand span {display:block}
+  .mark {width:32px}
+  .planner-nav .tab-list-viewport {order:3;flex:1}
+  .planner-nav .tab-list {justify-content:space-between}
+  .planner-nav .action-bar {margin:0 0 0 20px;order:4}
+  .planner-nav .tab-btn,#btnNavMoreActions {min-height:44px}
+  .trip-columns,.day-columns {display:flex;flex-direction:column;gap:16px;margin-top:17px}
+  .trip-columns>*,.day-columns>* {width:100%}
+  .trip-route {display:contents}
+  #overviewLeftCol {order:3;width:100%}
+  #overviewMapCard {margin-bottom:0}
+  .trip-context {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px}
+  .trip-cover,.day-scene {min-height:152px;padding:22px}
+  #passSimLabel select {width:100%}
+  .planner-body>.container {padding-top:16px}
+  .section-card h2 {flex-wrap:wrap;gap:10px}
+  .planner-body .tab-pane .section-card>.overview-grid {grid-template-columns:1fr}
+}
+@media (max-width:620px) {
+  .planner-nav .tab-btn,#btnNavMoreActions {font-size:13px;letter-spacing:-.25px}
+  .planner-nav .tab-list {gap:8px}
+  .planner-nav .action-bar {margin-left:13px}
+  #btnNavMoreActions .trip-icon {display:none}
+  .planner-brand span {display:none}
+  .trip-context {grid-template-columns:1fr}
+  #overviewMapCard .gmaps-svg {height:325px}
+  .map-top {padding:12px}
+  .map-top h2 {font-size:18px}
+  .trip-cover,.day-scene {min-height:180px;padding:72px 16px 16px;align-items:end}
+  .trip-cover .hero-seasonal-scene,.day-scene>img {width:100%}
+  .trip-cover::after,.day-scene::after {background:linear-gradient(0deg,#102332fc,#102332c9 47%,#10233218 97%)}
+  #tripIntro,.day-scene>div {max-width:100%}
+  #tripIntro h1,.day-scene h2 {font-size:25px;margin:5px 0 7px}
+  .photo-btn {position:absolute;right:12px;top:12px;font-size:12px;padding:7px 10px}
+  .eyebrow {font-size:11px}
+  #tripIntro p,.day-scene p {font-size:13px}
+  body .section-card h2 {font-size:19px}
+  .modal-backdrop {padding:9px}
+  body .modal-card {padding:18px;max-height:94dvh}
+  .trip-context .cost-panel {padding:18px}
+  body .phase-card .btn {display:none}
+  .planner-actions .btn {padding:6px 8px!important}
+  .planner-nav .planner-actions {gap:3px}
+  .settings-effects #heroBadge1 {display:none}
+  #tripSettingsBackdrop .settings-main .hero-date-field {flex:1 1 42%}
+  #tripSettingsBackdrop .settings-main .hero-date-field:last-child:has(button) {flex:1}
+}
+@media (max-width:430px) {
+  .planner-nav .tab-btn[data-tab=rail] {display:none}
+  body[data-season] {--pad:12px}
+  .planner-actions #btnNewBlankTrip svg {display:none}
+  .planner-actions .btn {font-size:12px!important}
+  .planner-nav .action-bar {margin-left:17px}
+}
+@media print {
+  body.dark-mode[data-season],body[data-season] {--bg:white;--surface:white;--surface-alt:#f8f8f8;--ink:black;--ink-muted:#333;--accent:#812613;--indigo:#294967;--forest:#215548;--border:#ccc;color-scheme:light}
+  .planner-bar,.planner-side,.budget-tools,.analysis-details,.howto,.photo-btn,.map-tools,.map-top .btn,.stay-tools,.settings-fields {display:none!important}
+  .planner-body,.trip-columns,.trip-context {display:block}
+  .trip-cover {color:black;background:white;min-height:auto}
+  .trip-cover::after,.trip-cover .hero-seasonal-scene {display:none}
+  #tripIntro h1,#tripIntro p {color:black}
+  .stay-editor:not([open])>*:not(summary) {display:block}
+}
+
+@media(max-width:845px){
+ .planner-actions {flex:1;justify-content:flex-end}
+ .planner-nav {display:grid;grid-template-columns:1fr auto;grid-template-rows:51px 44px}
+ .planner-brand {grid-row:1;grid-column:1;justify-self:start}
+ .planner-actions {grid-row:1;grid-column:2;justify-self:end}
+ .planner-nav .tab-list-viewport {grid-row:2;grid-column:1/3;margin-right:74px}
+ .planner-nav .action-bar {grid-row:2;grid-column:2;margin:0;justify-self:end}
+ #mapHome {width:100%}
+}
+@media(max-width:620px){
+ .planner-nav .tab-list-viewport {margin-right:54px}
+}
+@media(max-width:350px){
+ .planner-nav .tab-btn[data-tab=hotels] {display:none}
+}
+
+@media(max-width:430px) {body[data-tab=rail] #btnNavMoreActions {color:var(--accent)} body[data-tab=rail] #btnNavMoreActions::after {content:"";height:3px;position:absolute;inset:auto 0 0;background:var(--accent)}}

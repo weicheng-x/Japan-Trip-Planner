@@ -68,7 +68,7 @@
     const cur = resolveValidCurrency(clean.currencyCode, currencyMeta);
     const fx = Number(clean.fxRate);
     clean.currencyCode = cur.code;
-    clean.fxRate = (Number.isFinite(fx) && fx > 0 && fx <= 9999) ? fx : cur.defaultRate;
+    clean.fxRate = window.roundFxRate(fx) || window.roundFxRate(cur.defaultRate);
     clean.paxCount = Math.max(1, Math.min(99, parseInt(clean.paxCount, 10) || 1));
     clean.budgetMode = clean.budgetMode === "per_person" ? "per_person" : "group";
     clean.shareHotelRoom = typeof clean.shareHotelRoom === "boolean" ? clean.shareHotelRoom : true;
@@ -117,7 +117,7 @@
       version: window.APP_STATE_VERSION,
       lang: parsed.lang === "ja" ? "ja" : "en",
       currencyCode: cur.code,
-      fxRate: (Number.isFinite(fx) && fx > 0 && fx <= 9999) ? fx : cur.defaultRate,
+      fxRate: window.roundFxRate(fx) || window.roundFxRate(cur.defaultRate),
       fxManualOverride: !!parsed.fxManualOverride,
       fxLastUpdated: (typeof parsed.fxLastUpdated === "string" || typeof parsed.fxLastUpdated === "number") ? parsed.fxLastUpdated : null,
       fxSource: ALLOWED_FX_SOURCES.has(parsed.fxSource) ? parsed.fxSource : "default",
@@ -127,8 +127,8 @@
       ...creationPreferences(parsed),
       budgetTargetJpy: Math.max(0, Math.round(Number(parsed.budgetTargetJpy) || 0)),
       taxFreeEnabled: !!parsed.taxFreeEnabled,
-      darkMode: !!parsed.darkMode,
-      animationsPaused: !!parsed.animationsPaused,
+      darkMode: parsed.darkMode !== false,
+      animationsPaused: parsed.animationsPaused !== false,
       heroPeek: !!parsed.heroPeek,
       activeTab: ALLOWED_TABS.has(rawTab) ? rawTab : "overview",
       activePreset,

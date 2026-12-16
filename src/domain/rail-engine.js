@@ -242,7 +242,7 @@
 
     const pre = buildPrecomputedDays(daysList, p.deps);
     const passObj = catalog.find(c => c.id === (p.selectedPassId || "none")) || catalog[0];
-    const passPrice = (p.customPassPrice !== null && p.customPassPrice !== undefined && p.customPassPrice !== "")
+    const passPrice = !passObj.days ? 0 : (p.customPassPrice !== null && p.customPassPrice !== undefined && p.customPassPrice !== "")
       ? Math.max(0, Math.round(Number(p.customPassPrice) || 0))
       : Math.round(Number(passObj.price) || 0);
 
@@ -260,12 +260,15 @@
     const currentEval = evaluatePassFromDailyCovered(pre, passObj, passPrice, startDay, curDailyCovered);
     const noPassEval = evaluatePassFromDailyCovered(pre, catalog[0], 0, 1, pre.dayInfos.map(() => 0));
 
+    const alternatives = [];
+    const bestWindow = passObj.days ? findBestStartDayForPass(pre, passObj, passPrice, curFlags) : null;
     let bestAlt = null;
     catalog.forEach(cand => {
       if (cand.id === "none" || cand.id === passObj.id) return;
       const flags = computePassScopeFlags(pre.dayInfos, cand);
       if (!isPassEligibleForTrip(cand, pre, flags)) return;
       const ev = findBestStartDayForPass(pre, cand, cand.price, flags);
+      alternatives.push({ pass: cand, eval: ev });
       if (!bestAlt || ev.netSavings > bestAlt.eval.netSavings) {
         bestAlt = { pass: cand, eval: ev };
       }
@@ -276,7 +279,7 @@
       passPrice,
       currentEval,
       noPassEval,
-      bestAlt,
+      bestAlt, bestWindow, alternatives,
       dayRegions: pre.dayInfos.map(info => info.regs)
     };
     if (!p.deps) _railMetricsCache = { key: cacheKey, val };

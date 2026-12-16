@@ -101,6 +101,14 @@ window.addMinutesToHHMM = function(hhmm, deltaMins) {
  * @returns {{ startDate: string, endDate: string }}
  */
 window.reindexDayDates = function(enDays, jaDays, startDateStr) {
+  if (startDateStr === "") {
+    [enDays, jaDays].forEach(days => (days || []).forEach((d, i) => {
+      d.day = i + 1;
+      d.date = "";
+      d.dow = "";
+    }));
+    return { startDate: "", endDate: "" };
+  }
   const startDt = window.parseDateLocal(startDateStr || "2026-10-21") || new Date(2026, 9, 21);
   const listEn = Array.isArray(enDays) ? enDays : [];
   const listJa = Array.isArray(jaDays) ? jaDays : [];

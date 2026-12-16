@@ -1,7 +1,7 @@
 // Preset Management, New Trip Wizard Submit, Overwrite/New Guards, Share/Export (.jptrip.json) & PDF Print
 
 window.closeAllModals = function() {
-  ["confirmModalBackdrop", "savePresetModalBackdrop", "newTripModalBackdrop", "shareExportModalBackdrop", "planDetailModalBackdrop"].forEach(id => {
+  ["newPlanSheet","tripSettingsBackdrop","scenePreview","confirmModalBackdrop", "savePresetModalBackdrop", "newTripModalBackdrop", "shareExportModalBackdrop", "planDetailModalBackdrop"].forEach(id => {
     const el = document.getElementById(id);
     if (el && el.classList) el.classList.remove("open");
   });
@@ -75,7 +75,7 @@ function buildSnapshotFromActiveState(descEn, descJa, existingId) {
     customSubtitleEn: state.customSubtitleEn || "",
     customSubtitleJa: state.customSubtitleJa || "",
     currencyCode: state.currencyCode || "SGD",
-    fxRate: state.fxRate !== undefined ? Number(state.fxRate) : 122,
+    fxRate: window.roundFxRate(state.fxRate) || 122,
     paxCount: parseInt(state.paxCount, 10) || 1,
     budgetMode: state.budgetMode || "group",
     shareHotelRoom: typeof state.shareHotelRoom === "boolean" ? state.shareHotelRoom : true,
@@ -320,7 +320,7 @@ window.loadTripPreset = function(presetKey, opts) {
       state.customSubtitleEn = found.customSubtitleEn;
       state.customSubtitleJa = found.customSubtitleJa;
       if (found.currencyCode) state.currencyCode = found.currencyCode;
-      if (found.fxRate !== undefined) state.fxRate = found.fxRate;
+      if (found.fxRate !== undefined) state.fxRate = window.roundFxRate(found.fxRate) || window.roundFxRate(window.CURRENCY_META[state.currencyCode]?.defaultRate) || 122;
       if (found.paxCount !== undefined) state.paxCount = found.paxCount;
       if (found.budgetMode) state.budgetMode = found.budgetMode;
       if (typeof found.shareHotelRoom === "boolean") state.shareHotelRoom = found.shareHotelRoom;
