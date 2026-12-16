@@ -131,6 +131,39 @@ if (typeof document !== "undefined" && typeof document.addEventListener === "fun
     if (document.visibilityState === "hidden") window.flushPendingSave();
   });
 }
+// The December itinerary shipped under the same preset ID. Only refresh exact
+// copies of its two datasets. Never reset an edited trip or a deleted preset.
+function refreshOriginalKyushuTrip() {
+  const saved = state.savedCustomPresets.find(p => p.id === "userpreset_kyushu_unique_feb2027_v2");
+  if (!saved?.dataEn?.access?.some(a => a.id === "acc_skymark")) return false;
+
+  // FNV-1a of the normalized EN/JA data in 248fdfe, before and after slot
+  // hydration. Compare both languages, including all hotel and booking fields.
+  function fingerprint(dataset) {
+    const text = JSON.stringify(dataset);
+    let hash = 2166136261;
+    for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 16777619);
+    return text.length + ":" + (hash >>> 0).toString(16);
+  }
+  function original(trip) {
+    const pair = fingerprint(trip.dataEn) + "/" + fingerprint(trip.dataJa);
+    return pair === "54444:f574c42c/40116:8b5162ac" || pair === "54549:b6f495fd/40252:647736d5";
+  }
+  if (!original(saved)) return false;
+  const fresh = window.buildUserKyushuFeb2027Preset();
+  function update(trip) {
+    trip.dataEn = window.normalizeTripDataset(fresh.dataEn);
+    trip.dataJa = window.normalizeTripDataset(fresh.dataJa);
+    trip.prepDone = { prep_nh273: true, ...trip.prepDone };
+  }
+  if (state.activePreset === saved.id && original(state)) {
+    update(state);
+    window.ensureAllDaysHaveTimeSlots();
+  }
+  update(saved);
+  return true;
+}
+
 window.ensureSeededUserPresets = function() {
   if (!Array.isArray(state.savedCustomPresets)) state.savedCustomPresets = [];
   if (!Array.isArray(state._seededPresetIds)) state._seededPresetIds = [];
@@ -160,6 +193,7 @@ window.ensureSeededUserPresets = function() {
     state._seededPresetIds.push("userpreset_kyushu_unique_feb2027_v2");
     migrated = true;
   }
+  if (typeof window.buildUserKyushuFeb2027Preset === "function" && refreshOriginalKyushuTrip()) migrated = true;
   return migrated;
 };
 

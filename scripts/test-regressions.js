@@ -84,7 +84,7 @@ function checkTransit() {
   s.passStartDay = 1;
   for (const lang of ["ja", "en"]) {
     s.lang = lang;
-    assert.equal(c.computeRailPassMetrics().currentEval.totalWithPass, 75320);
+    assert.equal(c.computeRailPassMetrics().currentEval.totalWithPass, 76880);
   }
   assert.deepEqual(Array.from(c.findMatchingGazetteerStops("鹿児島"), g => g.nameEn), ["Kagoshima"]);
   assert.deepEqual(Array.from(c.findMatchingGazetteerStops("東京都"), g => g.nameEn), ["Tokyo Central"]);

@@ -1,7 +1,7 @@
 {
   "schema": "jp-trip-planner-preset-v3",
-  "exportedAt": "2026-12-13T09:00:00.000Z",
-  "appVersion": "3.3.0",
+  "exportedAt": "2026-12-16T20:33:46.474Z",
+  "appVersion": "4.2.0",
   "preset": {
     "id": "userpreset_kyushu_unique_feb2027_v2",
     "labelEn": "[Winter] Kyushu Nature, Shrines & 36+3 (16 days)",
@@ -28,7 +28,8 @@
     "syncedRailPassNameEn": null,
     "syncedRailPassNameJa": null,
     "prepDone": {
-      "prep_yamamizuki": true
+      "prep_yamamizuki": true,
+      "prep_nh273": true
     },
     "customMapLocations": [],
     "mapScopeMode": "schedule",
@@ -174,8 +175,8 @@
           "dow": "Sun",
           "date": "2027-02-21",
           "region": "Fukuoka",
-          "routeJp": "Day 2: Tokyo Gardens/Shrines → HND→FUK → Hakata",
-          "routeEn": "Full Tokyo Daytime + Pre-Curfew Skymark Flight to Fukuoka",
+          "routeJp": "Day 2 · Tokyo shrines → Haneda T2 → Fukuoka → Hakata",
+          "routeEn": "ANA NH273 · 19:35 Haneda T2 → 21:40 Fukuoka",
           "stay": 12000,
           "travelBase": 14560,
           "travelActualAdd": 0,
@@ -187,11 +188,11 @@
           "passCovered": false,
           "legs": [
             "Tokyo local rail (¥1,100)",
-            "Keikyu Line → Haneda T1 (¥700)",
-            "Skymark HND 18:55 → FUK 20:55 (¥12,500, 20kg bag incl.)",
-            "Fukuoka Subway FUK → Hakata (¥260)"
+            "Keikyu Line → Haneda T2 (¥700)",
+            "ANA NH273 booked · HND T2 19:35 → FUK 21:40 (¥12,500 estimate)",
+            "Fukuoka subway to Hakata (¥260)"
           ],
-          "tip": "Skymark 18:55→20:55 leaves a 60-min buffer before FUK's strict 22:00 curfew. Store luggage at Suidobashi APA or Shinagawa locker.",
+          "tip": "NH273 booked. Collect bags from the hotel or Shinagawa locker before heading to T2. ¥12,500 is the flight allowance until the paid fare is entered. Save ramen for tomorrow if delayed.",
           "timeSlots": [
             {
               "id": "d2_s1",
@@ -228,20 +229,45 @@
               "linkType": "guide"
             },
             {
-              "id": "d2_s4",
+              "id": "d2_s7",
               "timeFrom": "16:45",
-              "timeTo": "20:55",
-              "locFrom": "Shinagawa / HND",
-              "locTo": "Fukuoka Airport (FUK)",
+              "timeTo": "19:35",
+              "locFrom": "Shinagawa",
+              "locTo": "Haneda Airport Terminal 2",
               "category": "travel",
-              "desc": "Keikyu Line to Haneda T1 → Skymark HND 18:55 → FUK 20:55 (20kg bag incl.) + Subway to Hakata",
-              "placeName": "Haneda / Fukuoka Airport",
-              "linkType": "access"
+              "desc": "Collect luggage, take Keikyu to Haneda T2, check bags and allow time for boarding.",
+              "placeName": "Haneda Airport Terminal 2",
+              "linkType": "access",
+              "linkId": "acc_ana_fuk"
+            },
+            {
+              "id": "d2_s4",
+              "timeFrom": "19:35",
+              "timeTo": "21:40",
+              "locFrom": "Haneda T2",
+              "locTo": "Fukuoka Airport",
+              "category": "travel",
+              "desc": "ANA NH273 · booked flight to Fukuoka",
+              "placeName": "Fukuoka Airport",
+              "linkType": "access",
+              "linkId": "acc_ana_fuk"
+            },
+            {
+              "id": "d2_s8",
+              "timeFrom": "21:40",
+              "timeTo": "22:20",
+              "locFrom": "Fukuoka Airport",
+              "locTo": "Hakata Station",
+              "category": "travel",
+              "desc": "Collect luggage and take the airport subway to Hakata. Arrival time is approximate.",
+              "placeName": "Hakata Station",
+              "linkType": "access",
+              "linkId": "acc_fuk_subway"
             },
             {
               "id": "d2_s5",
-              "timeFrom": "21:10",
-              "timeTo": "21:35",
+              "timeFrom": "22:20",
+              "timeTo": "22:40",
               "locFrom": "Hakata Stn",
               "locTo": "APA Hakata Ekihigashi",
               "category": "stay",
@@ -252,14 +278,15 @@
             },
             {
               "id": "d2_s6",
-              "timeFrom": "21:45",
-              "timeTo": "22:45",
+              "timeFrom": "22:40",
+              "timeTo": "23:20",
               "locFrom": "Hakata",
               "locTo": "Hakata Issou",
               "category": "meal",
-              "desc": "Late-night creamy Hakata Issou tonkotsu ramen",
+              "desc": "Optional Hakata Issou ramen if soup remains and the queue is short. Otherwise try after Miyajidake tomorrow.",
               "placeName": "Hakata Issou Hakata Station East",
-              "linkType": "food"
+              "linkType": "food",
+              "linkId": "food_hakata_issou"
             }
           ]
         },
@@ -268,8 +295,8 @@
           "dow": "Mon",
           "date": "2027-02-22",
           "region": "Fukuoka",
-          "routeJp": "Day 3: Miyajidake Shrine 'Hikari no Michi' (Path of Light)",
-          "routeEn": "NON-NEGOTIABLE 258.3° Dead-Center Sunset (18:09) & Paid Seat",
+          "routeJp": "Day 3 · Miyajidake Shrine and the Path of Light",
+          "routeEn": "Paid-seat ceremony at 16:30 · Sunset around 18:09",
           "stay": 12000,
           "travelBase": 1240,
           "travelActualAdd": 0,
@@ -283,7 +310,7 @@
             "JR Kagoshima Line Hakata ↔ Fukuma (¥840 RT)",
             "Nishitetsu Bus Fukuma ↔ Miyajidake (¥400 RT)"
           ],
-          "tip": "On-site check-in window is 09:30–16:00 JST at General Info (not a hard 09:30 cutoff); return to waiting room by 16:15 for 16:30 ceremony before 18:09 sunset.",
+          "tip": "Register at the information desk between 09:30 and 16:00, even with an online reservation. Return by 16:15. Weather affects the sunset view.",
           "timeSlots": [
             {
               "id": "d3_s1",
@@ -294,7 +321,8 @@
               "category": "travel",
               "desc": "JR Kagoshima Line Hakata → Fukuma + Nishitetsu Bus to Miyajidake",
               "placeName": "Miyajidake Shrine",
-              "linkType": "access"
+              "linkType": "access",
+              "linkId": "acc_nishitetsu"
             },
             {
               "id": "d3_s2",
@@ -305,7 +333,8 @@
               "category": "sightseeing",
               "desc": "Miyajidake Paid-Seat check-in, giant shimenawa, Oku-no-Miya 8 Shrines & gold-ink Goshuin",
               "placeName": "Miyajidake Shrine",
-              "linkType": "guide"
+              "linkType": "guide",
+              "linkId": "guide_miyajidake"
             },
             {
               "id": "d3_s3",
@@ -325,9 +354,10 @@
               "locFrom": "Miyajidake Approach",
               "locTo": "Miyajidake Main Steps",
               "category": "sightseeing",
-              "desc": "Hikari no Michi (Path of Light) 258.3° Sunset Alignment (18:09)",
+              "desc": "Return by 16:15 for the 16:30 ceremony. Watch for the Path of Light around sunset at 18:09.",
               "placeName": "Miyajidake Shrine Path of Light",
-              "linkType": "guide"
+              "linkType": "guide",
+              "linkId": "guide_miyajidake"
             },
             {
               "id": "d3_s5",
@@ -347,7 +377,7 @@
               "locFrom": "Hakata",
               "locTo": "Hakata",
               "category": "meal",
-              "desc": "Celebratory Hakata motsunabe or yakitori dinner",
+              "desc": "Hakata dinner. Try Issou if you missed it last night, or choose motsunabe or yakitori.",
               "placeName": "Hakata Motsunabe",
               "linkType": "food"
             }
@@ -358,8 +388,8 @@
           "dow": "Tue",
           "date": "2027-02-23",
           "region": "Kagoshima",
-          "routeJp": "Day 4: Dazaifu Tenmangu + Kamado Shrine → Shinkansen → Kagoshima",
-          "routeEn": "Emperor's Birthday Holiday: Peak Plum Blossoms & Forest Shrine → South to Kagoshima",
+          "routeJp": "Day 4 · Dazaifu Tenmangu and Kamado Shrine → Kagoshima",
+          "routeEn": "Plum season · Holiday buses to Kamado Shrine",
           "stay": 11000,
           "travelBase": 12650,
           "travelActualAdd": 0,
@@ -373,7 +403,7 @@
             "Nishitetsu Rail/Bus Hakata ↔ Dazaifu + Mahoroba Bus to Kamado Shrine (¥1,520)",
             "Kyushu Shinkansen Sakura Hakata → Kagoshima-Chuo (¥11,130)"
           ],
-          "tip": "Leave suitcase at Hakata APA until afternoon. Dazaifu plum trees peak late Feb; Kamado Shrine is 10 min up by Mahoroba bus. Shinkansen pre-app opens Sat Jan 16 09:00 SGT (general Jan 23).",
+          "tip": "Use the holiday timetable. Aim for the 12:10 return bus from Kamado. The 12:40 bus reaches Dazaifu at 12:49. Allow time to collect bags at Hakata.",
           "timeSlots": [
             {
               "id": "d4_s1",
@@ -389,24 +419,50 @@
             {
               "id": "d4_s2",
               "timeFrom": "09:00",
-              "timeTo": "11:00",
+              "timeTo": "10:15",
               "locFrom": "Dazaifu Stn",
               "locTo": "Dazaifu Tenmangu",
               "category": "sightseeing",
-              "desc": "Dazaifu Tenmangu plum blossoms (Tobiume) & freshly grilled Umegae-mochi",
+              "desc": "Visit Tenmangu and look for early plum blossoms around the grounds.",
               "placeName": "Dazaifu Tenmangu Shrine",
-              "linkType": "guide"
+              "linkType": "guide",
+              "linkId": "guide_dazaifu"
+            },
+            {
+              "id": "d4_s8",
+              "timeFrom": "10:15",
+              "timeTo": "10:40",
+              "locFrom": "Dazaifu Tenmangu",
+              "locTo": "Kasanoya",
+              "category": "meal",
+              "desc": "Fresh umegae-mochi to go on the approach. Walk back to the station.",
+              "placeName": "Kasanoya",
+              "linkType": "food",
+              "linkId": "food_dazaifu_umegae"
             },
             {
               "id": "d4_s3",
-              "timeFrom": "11:15",
-              "timeTo": "12:50",
+              "timeFrom": "10:52",
+              "timeTo": "12:10",
               "locFrom": "Dazaifu",
               "locTo": "Kamado Shrine",
               "category": "sightseeing",
-              "desc": "Mahoroba bus up Mt. Homan to Homangu Kamado Shrine & forest overlook",
+              "desc": "Mahoroba bus 10:52–11:00 from Dazaifu Station, then Kamado Shrine and the forest overlook.",
               "placeName": "Homangu Kamado Shrine",
-              "linkType": "guide"
+              "linkType": "guide",
+              "linkId": "guide_kamado"
+            },
+            {
+              "id": "d4_s9",
+              "timeFrom": "12:10",
+              "timeTo": "13:15",
+              "locFrom": "Kamado Shrine",
+              "locTo": "Hakata Station",
+              "category": "travel",
+              "desc": "Bus to Dazaifu Station 12:10–12:19. Continue to Hakata by train.",
+              "placeName": "Hakata Station",
+              "linkType": "access",
+              "linkId": "acc_kamado"
             },
             {
               "id": "d4_s4",
@@ -449,9 +505,10 @@
               "locFrom": "Kagoshima",
               "locTo": "Kagoshima",
               "category": "meal",
-              "desc": "Kagoshima Kurobuta (black pork) tonkatsu dinner",
-              "placeName": "Kurobuta Tonkatsu Kagoshima",
-              "linkType": "food"
+              "desc": "Kurokatsu-tei for black pork tonkatsu, about nine minutes on foot from Kagoshima-Chuo.",
+              "placeName": "Kurokatsu-tei Chuo Station Main Shop",
+              "linkType": "food",
+              "linkId": "food_kagoshima_kurobuta"
             }
           ]
         },
@@ -475,7 +532,7 @@
             "Sakurajima Ferry RT (¥500)",
             "Sakurajima Island View Bus + Kagoshima City Tram/Bus (¥1,600)"
           ],
-          "tip": "Unhurried volcano & garden day. Sengan-en frames Sakurajima directly across Kinko Bay.",
+          "tip": "Keep the afternoon for Sengan-en. The rapeseed display runs through 28 February 2027.",
           "timeSlots": [
             {
               "id": "d5_s1",
@@ -486,7 +543,8 @@
               "category": "travel",
               "desc": "Kagoshima City Tram to Suizokukan-guchi & 15-min Sakurajima Ferry across Kinko Bay",
               "placeName": "Sakurajima Ferry Terminal",
-              "linkType": "access"
+              "linkType": "access",
+              "linkId": "acc_kagoshima_kotsu"
             },
             {
               "id": "d5_s2",
@@ -495,31 +553,33 @@
               "locFrom": "Sakurajima Port",
               "locTo": "Yunohira Observatory",
               "category": "sightseeing",
-              "desc": "Sakurajima Island View Bus: Nagisa Lava Trail, Arimura Lava Lookout & Yunohira Observatory",
+              "desc": "Walk the Nagisa lava trail near the port and ride the Island View loop to Yunohira Observatory. Return to the ferry terminal.",
               "placeName": "Sakurajima Yunohira Observatory",
-              "linkType": "guide"
+              "linkType": "access",
+              "linkId": "acc_kagoshima_kotsu"
             },
             {
               "id": "d5_s3",
-              "timeFrom": "13:00",
-              "timeTo": "14:15",
+              "timeFrom": "12:45",
+              "timeTo": "14:00",
               "locFrom": "Sakurajima",
               "locTo": "Kagoshima City",
               "category": "meal",
-              "desc": "Ferry return & Kagoshima kurobuta / seafood lunch",
+              "desc": "Take the ferry back, grab a quick lunch and continue to Sengan-en.",
               "placeName": "Kagoshima Dining",
               "linkType": "food"
             },
             {
               "id": "d5_s4",
-              "timeFrom": "14:30",
+              "timeFrom": "14:15",
               "timeTo": "17:00",
               "locFrom": "Kagoshima",
               "locTo": "Sengan-en",
               "category": "sightseeing",
-              "desc": "Sengan-en volcanic bay garden, Shimadzu villa & Iso Coast Sakurajima vista",
+              "desc": "Sengan-en garden, Shimadzu residence, yellow rapeseed flowers and views of Sakurajima across the bay.",
               "placeName": "Sengan-en Garden",
-              "linkType": "guide"
+              "linkType": "guide",
+              "linkId": "guide_senganen"
             },
             {
               "id": "d5_s5",
@@ -550,87 +610,153 @@
           "dow": "Thu",
           "date": "2027-02-25",
           "region": "Kagoshima",
-          "routeJp": "Day 6: Zero-Onsen Kirishima-Jingu & Maruo Falls Day Trip",
-          "routeEn": "National Treasure Cedar Shrine (2-Page Goshuin) — Luggage Stays at APA",
+          "routeJp": "Day 6 · Kirishima Jingu → Maruo Falls → Takachiho-gawara",
+          "routeEn": "Old and new shrine sites · Mountain bus in clear weather",
           "stay": 11000,
-          "travelBase": 5180,
+          "travelBase": 5680,
           "travelActualAdd": 0,
           "fun": 7000,
           "hotel": "APA Hotel Kagoshima Chuo Ekimae",
           "hotelUrl": "https://www.apahotel.com/hotel/kyushu-okinawa/kagoshima/kagoshimachuo-ekimae/",
           "jrOnly": 4180,
-          "totalAllLegs": 5180,
+          "totalAllLegs": 5680,
           "passCovered": false,
           "legs": [
-            "JR Limited Express Kirishima Kagoshima-Chuo ↔ Kirishima-Jingu (¥4,180 RT)",
-            "Kagoshima Kotsu Bus Kirishima-Jingu Stn ↔ Shrine & Maruo Falls (¥1,000)"
+            "JR Kirishima limited express return (¥4,180)",
+            "Kirishima bus day pass including the mountain loop (¥1,500)",
+            "Early taxi to the shrine is extra. Use the 09:51 bus for the budgeted route."
           ],
-          "tip": "Zero-onsen nature & shrine day trip (skip all Kirishima baths). Optional clear-sky Takachiho-gawara extension only if weather is crisp.",
+          "tip": "Leave the shrine by 11:09. Pack lunch. Check volcanic restrictions and road conditions first. If cloudy, icy or suspended, stay in Maruo and return early. To avoid the extra taxi fare take the 08:49–09:38 train and 09:51–10:04 shrine bus.",
           "timeSlots": [
             {
               "id": "d6_s1",
-              "timeFrom": "08:30",
-              "timeTo": "09:45",
+              "timeFrom": "07:40",
+              "timeTo": "08:36",
               "locFrom": "Kagoshima-Chuo",
-              "locTo": "Kirishima-Jingu",
+              "locTo": "Kirishima-Jingu Station",
               "category": "travel",
-              "desc": "JR Kirishima Limited Express → Kirishima-Jingu Stn + local bus uphill",
+              "desc": "JR Kirishima 4. Bring a packed lunch and arrange the uphill taxi ahead.",
               "placeName": "Kirishima-Jingu Station",
-              "linkType": "access"
+              "linkType": "access",
+              "linkId": "acc_kirishima"
+            },
+            {
+              "id": "d6_s7",
+              "timeFrom": "08:40",
+              "timeTo": "09:00",
+              "locFrom": "Kirishima-Jingu Station",
+              "locTo": "Kirishima Jingu",
+              "category": "travel",
+              "desc": "Taxi to the shrine, fare extra. Alternative station bus at 09:51.",
+              "placeName": "Kirishima Jingu",
+              "linkType": "access",
+              "linkId": "acc_kirishima"
             },
             {
               "id": "d6_s2",
-              "timeFrom": "09:50",
-              "timeTo": "12:15",
-              "locFrom": "Kirishima-Jingu",
-              "locTo": "Kirishima-Jingu Shrine",
+              "timeFrom": "09:00",
+              "timeTo": "11:00",
+              "locFrom": "Kirishima Jingu",
+              "locTo": "Kirishima Jingu",
               "category": "sightseeing",
-              "desc": "National Treasure Kirishima-Jingu vermilion sanctuary, sacred cedar & 2-page Goshuin",
-              "placeName": "Kirishima-Jingu Shrine",
-              "linkType": "guide"
+              "desc": "Vermilion sanctuary, sacred cedar and goshuin. Check special designs on site.",
+              "placeName": "Kirishima Jingu",
+              "linkType": "guide",
+              "linkId": "guide_kirishima"
+            },
+            {
+              "id": "d6_s8",
+              "timeFrom": "11:09",
+              "timeTo": "11:24",
+              "locFrom": "Kirishima Jingu",
+              "locTo": "Maruo",
+              "category": "travel",
+              "desc": "Take the bus to Maruo and locate mountain bus stop ①.",
+              "placeName": "Maruo",
+              "linkType": "access",
+              "linkId": "acc_kirishima"
             },
             {
               "id": "d6_s3",
-              "timeFrom": "12:20",
-              "timeTo": "13:15",
-              "locFrom": "Kirishima",
-              "locTo": "Kirishima",
-              "category": "meal",
-              "desc": "Kirishima handmade soba & black pork lunch",
-              "placeName": "Kirishima Local Soba",
-              "linkType": "food"
+              "timeFrom": "11:25",
+              "timeTo": "12:15",
+              "locFrom": "Maruo",
+              "locTo": "Maruo Falls",
+              "category": "sightseeing",
+              "desc": "Walk to the falls and eat your packed lunch. Be back at Maruo ① by 12:15.",
+              "placeName": "Maruo Falls",
+              "linkType": "guide",
+              "linkId": "guide_kirishima_area"
+            },
+            {
+              "id": "d6_s9",
+              "timeFrom": "12:30",
+              "timeTo": "13:29",
+              "locFrom": "Maruo ①",
+              "locTo": "Takachiho-gawara",
+              "category": "travel",
+              "desc": "Mountain bus via Ebino Kogen if weather and road access permit.",
+              "placeName": "Takachiho-gawara",
+              "linkType": "access",
+              "linkId": "acc_kirishima_loop"
             },
             {
               "id": "d6_s4",
-              "timeFrom": "13:20",
-              "timeTo": "15:40",
-              "locFrom": "Kirishima-Jingu",
-              "locTo": "Maruo Falls",
+              "timeFrom": "13:29",
+              "timeTo": "15:20",
+              "locFrom": "Takachiho-gawara",
+              "locTo": "Takachiho-gawara",
               "category": "sightseeing",
-              "desc": "Maruo Falls (zero-onsen nature walk) & optional clear-sky Takachiho-gawara crater trail",
-              "placeName": "Maruo Falls Kirishima",
-              "linkType": "guide"
+              "desc": "Visit the old shrine site, torii and visitor centre on open paths. Leave the summit hike for another day.",
+              "placeName": "Takachiho-gawara",
+              "linkType": "guide",
+              "linkId": "guide_takachihogawara"
+            },
+            {
+              "id": "d6_s10",
+              "timeFrom": "15:30",
+              "timeTo": "16:26",
+              "locFrom": "Takachiho-gawara",
+              "locTo": "Maruo ②",
+              "category": "travel",
+              "desc": "Last scheduled return to Maruo. Walk to stop ③.",
+              "placeName": "Maruo ②",
+              "linkType": "access",
+              "linkId": "acc_kirishima_loop"
             },
             {
               "id": "d6_s5",
-              "timeFrom": "16:15",
-              "timeTo": "17:45",
-              "locFrom": "Kirishima-Jingu",
+              "timeFrom": "17:03",
+              "timeTo": "17:31",
+              "locFrom": "Maruo ③",
+              "locTo": "Kirishima-Jingu Station",
+              "category": "travel",
+              "desc": "Take the station bus. The limited express connection is 11 minutes.",
+              "placeName": "Kirishima-Jingu Station",
+              "linkType": "access",
+              "linkId": "acc_kirishima"
+            },
+            {
+              "id": "d6_s11",
+              "timeFrom": "17:42",
+              "timeTo": "18:45",
+              "locFrom": "Kirishima-Jingu Station",
               "locTo": "Kagoshima-Chuo",
               "category": "travel",
-              "desc": "Return bus & JR Kirishima Limited Express → Kagoshima APA",
-              "placeName": "Kagoshima-Chuo Station",
-              "linkType": "access"
+              "desc": "Kirishima 13 to Kagoshima-Chuo. If delayed, check the 17:55 local. Allow time to exit the station.",
+              "placeName": "Kagoshima-Chuo",
+              "linkType": "access",
+              "linkId": "acc_kirishima"
             },
             {
               "id": "d6_s6",
-              "timeFrom": "18:30",
-              "timeTo": "20:00",
+              "timeFrom": "19:00",
+              "timeTo": "20:15",
               "locFrom": "Kagoshima-Chuo",
-              "locTo": "Kagoshima",
+              "locTo": "Kagoshima-Chuo area",
               "category": "meal",
-              "desc": "Kagoshima ramen or izakaya dinner near Kagoshima-Chuo",
-              "placeName": "Kagoshima-Chuo Dining",
+              "desc": "Kagoshima ramen or Kurokatsu-tei if you missed it on D4.",
+              "placeName": "Kagoshima-Chuo area",
               "linkType": "food"
             }
           ]
@@ -643,16 +769,16 @@
           "routeJp": "Day 7: JR Kyushu '36+3' Friday Black Route → Miyazaki",
           "routeEn": "Flagship Car 5 Green Seat-Only (11:22–15:40) + Osumi-Okawara Stop",
           "stay": 16500,
-          "travelBase": 7630,
+          "travelBase": 7960,
           "travelActualAdd": 0,
           "fun": 9000,
           "hotel": "APA Hotel Miyazaki Eki Tachibanadori",
           "hotelUrl": "https://www.apahotel.com/hotel/kyushu-okinawa/miyazaki/miyazakieki-tachibanadori/",
-          "jrOnly": 7630,
-          "totalAllLegs": 7630,
+          "jrOnly": 7960,
+          "totalAllLegs": 7960,
           "passCovered": false,
           "legs": [
-            "JR Kyushu '36+3' Friday Black Route Car 5 Green Seat-Only (30 seats): 11:22 Kagoshima-Chuo → 15:40 Miyazaki (¥7,630)"
+            "JR Kyushu '36+3' Friday Black Route Car 5 Green Seat-Only (30 seats): 11:22 Kagoshima-Chuo → 15:40 Miyazaki (¥7,960)"
           ],
           "tip": "Car 5 has 30 seats (sole seat-only car). Verify Feb 26 calendar Dec 16 10:00 SGT; pre-app Tue Jan 19 09:00 SGT; general sale Tue Jan 26 09:00 SGT. Optional: pre-order Friday 'Kareigawa' ekiben. Fallback: JR Kirishima.",
           "timeSlots": [
@@ -677,7 +803,8 @@
               "category": "travel",
               "desc": "JR Kyushu 36+3 Friday Black Route (Car 5 Green Seat-Only, scenic stops & onboard lounge)",
               "placeName": "JR Kyushu 36+3 Train",
-              "linkType": "access"
+              "linkType": "access",
+              "linkId": "acc_jr36p3"
             },
             {
               "id": "d7_s3",
@@ -709,9 +836,10 @@
               "locFrom": "Miyazaki",
               "locTo": "Ogura Honten",
               "category": "meal",
-              "desc": "Original Miyazaki Chicken Nanban dinner at Ogura Honten",
+              "desc": "Chicken nanban at Ogura Honten. Last dinner order 19:50.",
               "placeName": "Ogura Honten Miyazaki",
-              "linkType": "food"
+              "linkType": "food",
+              "linkId": "food_miyazaki_nanban"
             }
           ]
         },
@@ -720,8 +848,8 @@
           "dow": "Sat",
           "date": "2027-02-27",
           "region": "Miyazaki",
-          "routeJp": "Day 8: Nichinan Coast — Aoshima Shrine & Udo-Jingu Cave Shrine",
-          "routeEn": "Devil's Washboard, Pacific Cliff Cave & Single Suitcase Forward to Tokyo",
+          "routeJp": "Day 8 · Aoshima → Udo Jingu → Aoshima at low tide",
+          "routeEn": "Aoshima at both tides · 09:15 high and 16:18 low",
           "stay": 16500,
           "travelBase": 4500,
           "travelActualAdd": 0,
@@ -735,63 +863,114 @@
             "Digital Visit Miyazaki Bus Pass via my route / Klook / KKday (¥2,000 — saves ¥500 vs paper)",
             "Yamato Takkyubin Suitcase Forward: Miyazaki APA → Tokyo Nishishinjuku APA (¥2,500, 2-day transit)"
           ],
-          "tip": "Umisachi Yamasachi is suspended Dec 2026–Spring 2027. Yamato 2-day transit (翌々日) arrives Tokyo by Tue Mar 2 even if dispatched Sun Feb 28.",
+          "tip": "Miyazaki tide predictions for 27 Feb are 158 cm at 09:15 and 36 cm at 16:18. View the rock shelves from shore. Leave Udo on the 15:27 bus. The next bus reaches Aoshima at 17:06.",
           "timeSlots": [
             {
-              "id": "d8_s1",
-              "timeFrom": "08:30",
-              "timeTo": "09:15",
-              "locFrom": "Miyazaki Stn",
-              "locTo": "Aoshima",
-              "category": "travel",
-              "desc": "JR Nichinan Line / Miyazaki Kotsu bus south to Aoshima Coast",
-              "placeName": "Aoshima Station",
-              "linkType": "access"
-            },
-            {
-              "id": "d8_s2",
-              "timeFrom": "09:15",
-              "timeTo": "11:30",
-              "locFrom": "Aoshima",
-              "locTo": "Aoshima Shrine",
-              "category": "sightseeing",
-              "desc": "Subtropical Aoshima Island Shrine & Devil Washboard wave-cut rock coast",
-              "placeName": "Aoshima Shrine",
-              "linkType": "guide"
-            },
-            {
-              "id": "d8_s3",
-              "timeFrom": "11:40",
-              "timeTo": "12:30",
-              "locFrom": "Aoshima",
-              "locTo": "Nichinan Coast",
-              "category": "meal",
-              "desc": "Fresh Miyazaki bonito / seafood bowl lunch along Nichinan Coast",
-              "placeName": "Aoshima Seafood Dining",
-              "linkType": "food"
-            },
-            {
-              "id": "d8_s4",
-              "timeFrom": "12:45",
-              "timeTo": "15:45",
-              "locFrom": "Aoshima",
-              "locTo": "Udo-Jingu",
-              "category": "sightseeing",
-              "desc": "Udo-Jingu ocean cliff-cave shrine, Undama lucky clay balls & Rabbit Kirie Goshuin",
-              "placeName": "Udo-Jingu Shrine",
-              "linkType": "guide"
-            },
-            {
               "id": "d8_s5",
-              "timeFrom": "16:00",
-              "timeTo": "17:30",
-              "locFrom": "Udo-Jingu",
-              "locTo": "APA Miyazaki",
+              "timeFrom": "06:45",
+              "timeTo": "07:10",
+              "locFrom": "APA Hotel Miyazaki Eki Tachibanadori",
+              "locTo": "APA Hotel Miyazaki Eki Tachibanadori",
               "category": "stay",
-              "desc": "Return Miyazaki Kotsu bus to Miyazaki & ship main suitcase via Yamato Takkyubin to Tokyo Nishishinjuku APA",
+              "desc": "Hand the suitcase to reception for Yamato delivery to the Nishishinjuku hotel. Confirm acceptance and prepare the form the evening before.",
               "placeName": "APA Hotel Miyazaki Eki Tachibanadori",
               "linkType": "hotel",
               "linkId": "3"
+            },
+            {
+              "id": "d8_s1",
+              "timeFrom": "07:40",
+              "timeTo": "08:28",
+              "locFrom": "Miyazaki Station",
+              "locTo": "Aoshima",
+              "category": "travel",
+              "desc": "Take the Saturday coastal bus from Miyazaki Station.",
+              "placeName": "Aoshima",
+              "linkType": "access",
+              "linkId": "acc_nichinan"
+            },
+            {
+              "id": "d8_s2",
+              "timeFrom": "08:30",
+              "timeTo": "11:00",
+              "locFrom": "Aoshima",
+              "locTo": "Aoshima Shrine",
+              "category": "sightseeing",
+              "desc": "Visit the shrine and island around the 09:15 high tide. Photograph the shoreline for comparison this afternoon.",
+              "placeName": "Aoshima Shrine",
+              "linkType": "guide",
+              "linkId": "guide_aoshima"
+            },
+            {
+              "id": "d8_s3",
+              "timeFrom": "11:00",
+              "timeTo": "11:45",
+              "locFrom": "Aoshima",
+              "locTo": "Aoshima",
+              "category": "meal",
+              "desc": "Quick seafood lunch or takeaway near the bus stop.",
+              "placeName": "Aoshima",
+              "linkType": "food"
+            },
+            {
+              "id": "d8_s7",
+              "timeFrom": "12:03",
+              "timeTo": "12:37",
+              "locFrom": "Aoshima",
+              "locTo": "Udo Jingu",
+              "category": "travel",
+              "desc": "Southbound bus to Udo Jingu.",
+              "placeName": "Udo Jingu",
+              "linkType": "access",
+              "linkId": "acc_nichinan"
+            },
+            {
+              "id": "d8_s4",
+              "timeFrom": "12:37",
+              "timeTo": "15:15",
+              "locFrom": "Udo Jingu",
+              "locTo": "Udo Jingu",
+              "category": "sightseeing",
+              "desc": "Walk to the cliffside cave shrine, explore the coast and return to the bus stop by 15:15.",
+              "placeName": "Udo Jingu",
+              "linkType": "guide",
+              "linkId": "guide_udo"
+            },
+            {
+              "id": "d8_s8",
+              "timeFrom": "15:27",
+              "timeTo": "16:01",
+              "locFrom": "Udo Jingu",
+              "locTo": "Aoshima",
+              "category": "travel",
+              "desc": "Return north to Aoshima and get off for the low tide.",
+              "placeName": "Aoshima",
+              "linkType": "access",
+              "linkId": "acc_nichinan"
+            },
+            {
+              "id": "d8_s9",
+              "timeFrom": "16:01",
+              "timeTo": "16:55",
+              "locFrom": "Aoshima",
+              "locTo": "Devil’s Washboard",
+              "category": "sightseeing",
+              "desc": "See the exposed ridges around the predicted 16:18 low tide. Leave time to walk back to the bus.",
+              "placeName": "Devil’s Washboard",
+              "linkType": "guide",
+              "linkId": "guide_aoshima_tides"
+            },
+            {
+              "id": "d8_s10",
+              "timeFrom": "17:06",
+              "timeTo": "18:00",
+              "locFrom": "Aoshima",
+              "locTo": "Miyazaki Station",
+              "category": "travel",
+              "desc": "Return to Miyazaki Station.",
+              "placeName": "Miyazaki Station",
+              "linkType": "access",
+              "linkId": "acc_nichinan"
             },
             {
               "id": "d8_s6",
@@ -811,23 +990,23 @@
           "dow": "Sun",
           "date": "2027-02-28",
           "region": "Takachiho",
-          "routeJp": "Day 9: Kagura Liner → Takachiho Gorge → Takachiho-go → Kumamoto",
-          "routeEn": "08:30 Express Bus, Manai Falls Rowboat & 16:57 Bus to Kumamoto",
+          "routeJp": "Day 9 · Takachiho Gorge → Amano Iwato → Kumamoto",
+          "routeEn": "Noon boat target · West Sanctuary and Amano Yasukawara · 16:57 bus",
           "stay": 10500,
-          "travelBase": 6600,
+          "travelBase": 6700,
           "travelActualAdd": 0,
           "fun": 11500,
           "hotel": "APA Hotel Kumamoto Sakuramachi Bus Terminal Minami",
           "hotelUrl": "https://www.apahotel.com/hotel/kyushu-okinawa/kumamoto/kumamoto-nichigin/",
           "jrOnly": 0,
-          "totalAllLegs": 6600,
+          "totalAllLegs": 6700,
           "passCovered": false,
           "legs": [
             "Kagura Liner Miyazaki 08:30 → Takachiho BC 10:55 (¥3,500, 36 seats w/ toilet & USB)",
-            "Takachiho local taxi/shuttle (¥500)",
-            "Takachiho-go 16:57 → Kumamoto Sakuramachi BT 19:50 (¥2,600, ONLY afternoon bus)"
+            "Fureai bus to Iwato (¥200 each way, ¥500 local allowance including ¥100 spare). Taxis extra.",
+            "Takachiho-go 16:57 → Kumamoto Sakuramachi BT 19:50 (¥2,700, ONLY afternoon bus)"
           ],
-          "tip": "Sun Feb 28 is a Full Advance-Reservation Day (完全予約制日 — ZERO walk-ups!). Book boat Sun Feb 14 08:00 SGT on eipro.jp (¥5,100, 3D Secure, 15-min timer, sliding cancel fees 20% at 6d → 100% at 2d).",
+          "tip": "Book the noon boat on 14 Feb at 08:00 SGT (09:00 JST), ¥5,100. Advance booking only. Pack lunch. If delayed, skip Takachiho Shrine. If you miss 13:54, use a confirmed taxi or drop Iwato. Protect the 16:57 departure.",
           "timeSlots": [
             {
               "id": "d9_s1",
@@ -836,42 +1015,128 @@
               "locFrom": "Miyazaki Stn",
               "locTo": "Takachiho Bus Center",
               "category": "travel",
-              "desc": "Check out Miyazaki APA & ride Kagura Liner Express Bus to Takachiho",
+              "desc": "Check out, collect a packed lunch and board the 08:30 Kagura Liner at Miyazaki Station.",
               "placeName": "Takachiho Bus Center",
-              "linkType": "access"
+              "linkType": "access",
+              "linkId": "acc_miyakoh"
+            },
+            {
+              "id": "d9_s7",
+              "timeFrom": "11:00",
+              "timeTo": "11:35",
+              "locFrom": "Takachiho Bus Center",
+              "locTo": "Takachiho Gorge",
+              "category": "travel",
+              "desc": "Walk straight to the boat landing. Use a taxi if delayed.",
+              "placeName": "Takachiho Gorge",
+              "linkType": "guide",
+              "linkId": "guide_takachiho"
+            },
+            {
+              "id": "d9_s8",
+              "timeFrom": "11:35",
+              "timeTo": "12:00",
+              "locFrom": "Takachiho Gorge",
+              "locTo": "Takachiho Gorge",
+              "category": "sightseeing",
+              "desc": "Check in for the boat first. See the nearby viewpoints if time allows.",
+              "placeName": "Takachiho Gorge",
+              "linkType": "guide",
+              "linkId": "guide_takachiho"
             },
             {
               "id": "d9_s2",
-              "timeFrom": "11:15",
-              "timeTo": "13:30",
-              "locFrom": "Takachiho Bus Center",
-              "locTo": "Takachiho Gorge",
+              "timeFrom": "12:00",
+              "timeTo": "12:30",
+              "locFrom": "Takachiho Gorge",
+              "locTo": "Manai Falls",
               "category": "sightseeing",
-              "desc": "Takachiho Gorge rowboat beneath Manai Falls & basalt gorge rim walk",
-              "placeName": "Takachiho Gorge",
-              "linkType": "guide"
+              "desc": "Target a noon rowboat beneath Manai Falls. Reservation required.",
+              "placeName": "Manai Falls",
+              "linkType": "guide",
+              "linkId": "guide_takachiho"
             },
             {
               "id": "d9_s3",
-              "timeFrom": "13:35",
-              "timeTo": "14:25",
+              "timeFrom": "12:30",
+              "timeTo": "12:40",
               "locFrom": "Takachiho Gorge",
-              "locTo": "Takachiho",
+              "locTo": "Takachiho Gorge",
               "category": "meal",
-              "desc": "Takachiho beef or flowing nagashi-somen lunch beside the gorge",
-              "placeName": "Takachiho Gorge Dining",
+              "desc": "Packed lunch. Save Nagomi for a boat cancellation.",
+              "placeName": "Takachiho Gorge",
               "linkType": "food"
             },
             {
               "id": "d9_s4",
-              "timeFrom": "14:30",
-              "timeTo": "16:30",
-              "locFrom": "Takachiho",
-              "locTo": "Takachiho Shrine",
+              "timeFrom": "12:40",
+              "timeTo": "13:40",
+              "locFrom": "Takachiho Gorge",
+              "locTo": "Takachiho Bus Center",
               "category": "sightseeing",
-              "desc": "Takachiho Shrine ancient cedar grove (+ optional taxi to Amano Iwato Shrine)",
+              "desc": "Walk uphill to the bus centre. Stop briefly at Takachiho Shrine only if ahead of schedule.",
               "placeName": "Takachiho Shrine",
               "linkType": "guide"
+            },
+            {
+              "id": "d9_s9",
+              "timeFrom": "13:54",
+              "timeTo": "14:09",
+              "locFrom": "Takachiho Bus Center",
+              "locTo": "Iwato",
+              "category": "travel",
+              "desc": "Fureai bus to Iwato, ¥200.",
+              "placeName": "Iwato",
+              "linkType": "access",
+              "linkId": "acc_iwato"
+            },
+            {
+              "id": "d9_s10",
+              "timeFrom": "14:10",
+              "timeTo": "14:30",
+              "locFrom": "Iwato",
+              "locTo": "Amano Iwato West Sanctuary",
+              "category": "sightseeing",
+              "desc": "Visit Amano Iwato Shrine and confirm the next guided viewing at the West Sanctuary.",
+              "placeName": "Amano Iwato West Sanctuary",
+              "linkType": "guide",
+              "linkId": "guide_amano_iwato"
+            },
+            {
+              "id": "d9_s11",
+              "timeFrom": "14:30",
+              "timeTo": "14:50",
+              "locFrom": "Amano Iwato West Sanctuary",
+              "locTo": "Amano Iwato West Sanctuary",
+              "category": "sightseeing",
+              "desc": "Aim for the 14:30 guided viewing of the sacred cave. Check the posted time on arrival.",
+              "placeName": "Amano Iwato West Sanctuary",
+              "linkType": "guide",
+              "linkId": "guide_amano_iwato"
+            },
+            {
+              "id": "d9_s12",
+              "timeFrom": "14:50",
+              "timeTo": "15:45",
+              "locFrom": "Amano Iwato West Sanctuary",
+              "locTo": "Amano Yasukawara",
+              "category": "sightseeing",
+              "desc": "Follow the river about ten minutes each way to the cavern and stone cairns. Walk back to Iwato by 15:55.",
+              "placeName": "Amano Yasukawara",
+              "linkType": "guide",
+              "linkId": "guide_amano_iwato"
+            },
+            {
+              "id": "d9_s13",
+              "timeFrom": "16:10",
+              "timeTo": "16:25",
+              "locFrom": "Iwato",
+              "locTo": "Takachiho Bus Center",
+              "category": "travel",
+              "desc": "Return by Fureai bus, ¥200. Stay at the bus centre for the 16:57 connection.",
+              "placeName": "Takachiho Bus Center",
+              "linkType": "access",
+              "linkId": "acc_iwato"
             },
             {
               "id": "d9_s5",
@@ -882,7 +1147,8 @@
               "category": "travel",
               "desc": "Takachiho-go Express Bus across Kyushu mountains → Kumamoto Sakuramachi BT",
               "placeName": "Kumamoto Sakuramachi Bus Terminal",
-              "linkType": "access"
+              "linkType": "access",
+              "linkId": "acc_takachiho_bus"
             },
             {
               "id": "d9_s6",
@@ -906,16 +1172,16 @@
           "routeJp": "Day 10: Kyushu Odan Bus → Yamamizuki (Type C, Booked) & Yuakari",
           "routeEn": "Trip's Only Onsen Stay: Stream-View Bath, Kaiseki + Basashi & Bamboo Lanterns",
           "stay": 67650,
-          "travelBase": 2800,
+          "travelBase": 3400,
           "travelActualAdd": 0,
           "fun": 3000,
           "hotel": "Yamamizuki (山みず木) — Type C [BOOKED]",
           "hotelUrl": "https://www.489pro-x.com/ja/s/yamamizuki/",
           "jrOnly": 0,
-          "totalAllLegs": 2800,
+          "totalAllLegs": 3400,
           "passCovered": false,
           "legs": [
-            "Kyushu Odan Bus #3: 08:35 Kumamoto Sakuramachi BT [Stop 6] → 11:15 Kurokawa Onsen (¥2,800, book 2 mo prior Jan 1 on J-Bus)"
+            "Kyushu Odan Bus #3: 08:35 Kumamoto Sakuramachi BT [Stop 6] → 11:15 Kurokawa Onsen (¥3,400, book 2 mo prior Jan 1 on J-Bus)"
           ],
           "tip": "CONFIRMED BOOKING (¥67,650, Type C + basashi). 08:35→11:15 bus fits Yamamizuki pickup (10:30–17:00) cleanly; reserve pickup/drop-off in advance.",
           "timeSlots": [
@@ -928,7 +1194,8 @@
               "category": "travel",
               "desc": "Check out APA & board Kyushu Odan Bus #3 (08:35) to Kurokawa Onsen",
               "placeName": "Kurokawa Onsen Bus Stop",
-              "linkType": "access"
+              "linkType": "access",
+              "linkId": "acc_oudan_bus"
             },
             {
               "id": "d10_s2",
@@ -948,9 +1215,10 @@
               "locFrom": "Kurokawa Village",
               "locTo": "Kurokawa Onsen",
               "category": "sightseeing",
-              "desc": "Cedar-lined hot spring village stroll, bamboo Yuakari lanterns & Yamamizuki shuttle pickup",
+              "desc": "Village walk and lantern installations in daylight. Meet the prearranged Yamamizuki shuttle.",
               "placeName": "Kurokawa Onsen",
-              "linkType": "guide"
+              "linkType": "guide",
+              "linkId": "guide_kurokawa"
             },
             {
               "id": "d10_s4",
@@ -967,13 +1235,26 @@
             {
               "id": "d10_s5",
               "timeFrom": "18:15",
-              "timeTo": "21:00",
+              "timeTo": "20:00",
               "locFrom": "Yamamizuki",
               "locTo": "Yamamizuki",
               "category": "meal",
-              "desc": "Seasonal ryokan kaiseki dinner with Kumamoto basashi & evening Yuakari bamboo lantern walk",
+              "desc": "Seasonal kaiseki and basashi at Yamamizuki. Confirm dinner time and evening transport at check-in.",
               "placeName": "Yamamizuki Ryokan Kurokawa",
-              "linkType": "food"
+              "linkType": "food",
+              "linkId": "food_yamamizuki_kaiseki"
+            },
+            {
+              "id": "d10_s6",
+              "timeFrom": "20:00",
+              "timeTo": "21:30",
+              "locFrom": "Yamamizuki",
+              "locTo": "Kurokawa Onsen",
+              "category": "sightseeing",
+              "desc": "Yuakari lanterns until 21:30. Go only with confirmed transport both ways and enough time after dinner.",
+              "placeName": "Kurokawa Onsen",
+              "linkType": "guide",
+              "linkId": "guide_kurokawa"
             }
           ]
         },
@@ -982,23 +1263,23 @@
           "dow": "Tue",
           "date": "2027-03-02",
           "region": "Kumamoto",
-          "routeJp": "Day 11: 10:45 Kyushu Odan Bus → Mt. Aso (Kusasenri & Crater) → Kumamoto",
-          "routeEn": "Aso Caldera Plateau, Volcano Museum & Evening Return to Kumamoto APA",
+          "routeJp": "Day 11 · Kurokawa → Kusasenri and Aso Volcano Museum → Kumamoto",
+          "routeEn": "Kusasenri and the caldera · Check live crater access",
           "stay": 10000,
-          "travelBase": 5250,
+          "travelBase": 5950,
           "travelActualAdd": 0,
           "fun": 7500,
           "hotel": "APA Hotel Kumamoto Sakuramachi Bus Terminal Minami",
           "hotelUrl": "https://www.apahotel.com/hotel/kyushu-okinawa/kumamoto/kumamoto-nichigin/",
           "jrOnly": 1150,
-          "totalAllLegs": 5250,
+          "totalAllLegs": 5950,
           "passCovered": false,
           "legs": [
-            "Kyushu Odan Bus #2: 10:45 Kurokawa → 11:33 Aso Stn (¥1,500, book 2 mo prior Jan 2 on J-Bus)",
-            "Sanko Aso Tozan Line RT (¥1,400, non-reserved)",
+            "Kyushu Odan Bus #2: 10:45 Kurokawa → 11:33 Aso Stn (¥1,600, book 2 mo prior Jan 2 on J-Bus)",
+            "Sanko Aso Tozan Line RT (¥2,000, non-reserved)",
             "JR Hohi Line / Bus Aso → Kumamoto (¥2,350)"
           ],
-          "tip": "ALERT: Mt. Aso is at Volcanic Alert Level 2 (1km crater zone closed since Sept 1, 2026); Sanjo Square, Kusasenri & Volcano Museum remain open. Check aso-volcano.jp morning of Mar 2.",
+          "tip": "JMA reported Level 2 in December 2026. Check the live status on 2 March. Only approach the crater if officially open. If the 11:50 bus is full, the next scheduled departure is 12:45.",
           "timeSlots": [
             {
               "id": "d11_s1",
@@ -1021,35 +1302,62 @@
               "category": "travel",
               "desc": "Kyushu Odan Bus: Kurokawa Onsen (10:45) → JR Aso Station (11:33)",
               "placeName": "JR Aso Station",
-              "linkType": "access"
+              "linkType": "access",
+              "linkId": "acc_oudan_bus"
+            },
+            {
+              "id": "d11_s7",
+              "timeFrom": "11:50",
+              "timeTo": "12:16",
+              "locFrom": "Aso Station",
+              "locTo": "Kusasenri",
+              "category": "travel",
+              "desc": "Queue for the mountain bus on arrival. Get off at Kusasenri Aso Volcano Museum.",
+              "placeName": "Kusasenri",
+              "linkType": "access",
+              "linkId": "acc_aso_bus"
             },
             {
               "id": "d11_s3",
-              "timeFrom": "11:50",
-              "timeTo": "13:00",
-              "locFrom": "Aso Stn",
-              "locTo": "Kusasenri Plateau",
+              "timeFrom": "12:16",
+              "timeTo": "13:10",
+              "locFrom": "Kusasenri",
+              "locTo": "New Kusasenri",
               "category": "meal",
-              "desc": "Aso caldera bus up to Kusasenri & Kumamoto Akaushi (red beef) donburi lunch",
-              "placeName": "Kusasenri-ga-hama Aso",
-              "linkType": "food"
+              "desc": "Akaushi beef bowl at Kusasenri Shokudo inside New Kusasenri.",
+              "placeName": "New Kusasenri · Kusasenri Shokudo",
+              "linkType": "food",
+              "linkId": "food_aso_akaushi"
             },
             {
               "id": "d11_s4",
-              "timeFrom": "13:00",
-              "timeTo": "16:00",
+              "timeFrom": "13:10",
+              "timeTo": "15:30",
               "locFrom": "Kusasenri",
-              "locTo": "Mt. Aso Crater",
+              "locTo": "Aso Volcano Museum",
               "category": "sightseeing",
-              "desc": "Kusasenri Plateau, Aso Volcano Museum & Nakadake Crater Rim (Level 2 status check)",
-              "placeName": "Mt. Aso Nakadake Crater",
-              "linkType": "guide"
+              "desc": "Kusasenri grassland and Volcano Museum. Check access before any crater visit and be back at the bus stop by 15:30.",
+              "placeName": "Kusasenri and Aso Volcano Museum",
+              "linkType": "guide",
+              "linkId": "guide_aso"
+            },
+            {
+              "id": "d11_s8",
+              "timeFrom": "15:45",
+              "timeTo": "16:13",
+              "locFrom": "Kusasenri",
+              "locTo": "Aso Station",
+              "category": "travel",
+              "desc": "Take the mountain bus back to Aso Station.",
+              "placeName": "Aso Station",
+              "linkType": "access",
+              "linkId": "acc_aso_bus"
             },
             {
               "id": "d11_s5",
               "timeFrom": "16:30",
               "timeTo": "18:30",
-              "locFrom": "JR Aso Station",
+              "locFrom": "Aso Station",
               "locTo": "Kumamoto Sakuramachi",
               "category": "travel",
               "desc": "JR Hohi Line / Sanko Bus return to Kumamoto City",
@@ -1078,23 +1386,23 @@
           "routeJp": "Day 12: Kamishikimi Kumanoimasu Shrine → Takamori-go → KMJ→HND",
           "routeEn": "Minami-Aso Mossy Lantern Shrine & Evening Flight to Tokyo",
           "stay": 16700,
-          "travelBase": 20520,
+          "travelBase": 20180,
           "travelActualAdd": 0,
           "fun": 7000,
           "hotel": "APA Hotel & Resort Nishishinjuku Gochome Eki Tower",
           "hotelUrl": "https://www.apahotel.com/resort/nishishinjuku-gochome-ekimae-tower/",
           "jrOnly": 760,
-          "totalAllLegs": 5520,
+          "totalAllLegs": 5180,
           "passCovered": false,
           "legs": [
             "JR Hohi Line Kumamoto → Tateno (¥760)",
             "Minamiaso Railway Tateno → Takamori (¥550, post-Oct 2026 fare)",
             "Takamori Stn ↔ Kamishikimi Shrine Taxi RT (¥2,000; 14:08 Town Bus loops via Kyukamura)",
-            "Sanko Takamori-go Bus 15:00 Takamori Stn → 16:03 KMJ Airport (¥1,500, non-reserved, LAST of 3/day)",
+            "Sanko Takamori-go Bus 15:00 Takamori Stn → 16:03 KMJ Airport (¥1,160, non-reserved, LAST of 3/day)",
             "ANA Super Value KMJ ~20:25 → HND ~22:00 (¥15,000, 20kg bag)",
             "Keikyu + Toei Oedo HND → Nishishinjuku-gochome (¥710; last weekday train 23:29 JST → 00:38)"
           ],
-          "tip": "15:00 Takamori-go (→16:03 KMJ) is the LAST non-reserved airport bus (sole bus backup: reserved 18:16 Takachiho-go → 19:05 KMJ). Take a ~¥1,000 taxi back from Kamishikimi Shrine so you don't cut it tight.",
+          "tip": "Be at Takamori Station by 14:30 for the 15:00 bus to Kumamoto Airport (16:03, ¥1,160). The 18:16 Takachiho-go to the airport is standby only, subject to seats.",
           "timeSlots": [
             {
               "id": "d12_s1",
@@ -1105,29 +1413,44 @@
               "category": "travel",
               "desc": "Check out APA Kumamoto; JR Hohi Line → Tateno → scenic Minamiaso Railway → Takamori",
               "placeName": "Takamori Station",
-              "linkType": "access"
+              "linkType": "access",
+              "linkId": "acc_minamiaso"
             },
             {
               "id": "d12_s2",
               "timeFrom": "10:45",
-              "timeTo": "13:15",
+              "timeTo": "12:15",
               "locFrom": "Takamori Stn",
               "locTo": "Kamishikimi Shrine",
               "category": "sightseeing",
-              "desc": "Kamishikimi Kumanoimasu Shrine moss-covered lantern steps & Ugeto-iwa sacred rock arch",
+              "desc": "Take a taxi to the lantern-lined approach and Ugeto-iwa. Arrange collection in advance. Allow longer if skipping the sit-down lunch.",
               "placeName": "Kamishikimi Kumanoimasu Shrine",
-              "linkType": "guide"
+              "linkType": "guide",
+              "linkId": "guide_kamishikimi"
             },
             {
               "id": "d12_s3",
-              "timeFrom": "13:20",
-              "timeTo": "14:40",
+              "timeFrom": "12:30",
+              "timeTo": "14:00",
               "locFrom": "Takamori",
               "locTo": "Takamori",
               "category": "meal",
-              "desc": "Traditional charcoal-grilled Takamori Dengaku lunch",
-              "placeName": "Takamori Dengaku",
-              "linkType": "food"
+              "desc": "Dengaku no Sato only if you can start early with return transport arranged. If delayed, eat near Takamori Station.",
+              "placeName": "Takamori Dengaku no Sato",
+              "linkType": "food",
+              "linkId": "food_takamori_dengaku"
+            },
+            {
+              "id": "d12_s7",
+              "timeFrom": "14:00",
+              "timeTo": "14:30",
+              "locFrom": "Takamori",
+              "locTo": "Takamori Station",
+              "category": "travel",
+              "desc": "Return by 14:30. Collect luggage and line up for the airport bus. Check goshuin availability at the tourism office.",
+              "placeName": "Takamori Station",
+              "linkType": "guide",
+              "linkId": "guide_takamori"
             },
             {
               "id": "d12_s4",
@@ -1138,7 +1461,8 @@
               "category": "travel",
               "desc": "Direct Sanko Takamori-go Bus (15:00 last bus) → Aso Kumamoto Airport (KMJ)",
               "placeName": "Aso Kumamoto Airport",
-              "linkType": "access"
+              "linkType": "access",
+              "linkId": "acc_takamori_bus"
             },
             {
               "id": "d12_s5",
@@ -1149,7 +1473,8 @@
               "category": "travel",
               "desc": "Airport dinner, ANA KMJ 20:25 → HND 22:00 + Keikyu/Oedo Line to Nishishinjuku",
               "placeName": "Haneda Airport / Nishishinjuku",
-              "linkType": "access"
+              "linkType": "access",
+              "linkId": "acc_ana_kmj"
             },
             {
               "id": "d12_s6",
@@ -1430,7 +1755,7 @@
           "legs": [
             "Toei Oedo + Keisei Access Express → Narita Airport (¥2,210)"
           ],
-          "tip": "RAIL PASS VERDICT: Point-to-point (selectedPassId: none) saves ¥3,450–¥7,520 vs JR Kyushu 3d/5d/7d passes. Fun budget includes ¥3,000 International Tourist Tax. All-in Grand Total: ¥507,050 (S$4,067.46 @ 124.66).",
+          "tip": "The budget uses individual tickets. JR Kyushu Rail Pass holders pay a Green Car supplement for 36+3. The fun budget includes ¥3,000 in International Tourist Tax. Estimated total ¥508,940 (S$4,082.62 @ 124.66).",
           "timeSlots": [
             {
               "id": "d16_s1",
@@ -1527,13 +1852,13 @@
           "region": "Fukuoka",
           "dish": "Creamy Tonkotsu 'Pork Cappuccino' Ramen",
           "place": "Hakata Issou (Hakata Ekihigashi Main)",
-          "url": "https://www.hakata-issou.com/",
-          "tabelogScore": "★3.74",
+          "url": "https://www.hakata-issou.com/access/",
+          "tabelogScore": "★3.72",
           "tabelogUrl": "https://tabelog.com/fukuoka/A4001/A400101/40032701/",
           "transitLevel": "easy",
-          "transitText": "🟢 3-min walk from Hakata APA",
-          "sourceTag": "Kyushu Curated",
-          "note": "Creamy Tonkotsu 'Pork Cappuccino' Ramen",
+          "transitText": "🟢 Hakata Station east side",
+          "sourceTag": "Kyushu · Dec 2026",
+          "note": "11:00–midnight or until soup runs out. Optional after NH273, with D3 dinner as backup.",
           "tried": false
         },
         {
@@ -1541,13 +1866,13 @@
           "region": "Fukuoka",
           "dish": "Fresh Grilled Umegae-mochi & Matcha",
           "place": "Kasanoya (Dazaifu Tenmangu Sandō)",
-          "url": "https://www.dazaifutenmangu.or.jp/en/",
-          "tabelogScore": "★3.65",
-          "tabelogUrl": "https://tabelog.com/fukuoka/A4003/A400301/40000180/",
+          "url": "https://dazaifu.org/introduce/shop346/",
+          "tabelogScore": "★3.66",
+          "tabelogUrl": "https://tabelog.com/fukuoka/A4003/A400301/40006129/",
           "transitLevel": "easy",
-          "transitText": "🟢 2-min walk from Dazaifu Stn",
-          "sourceTag": "Kyushu Curated",
-          "note": "Fresh Grilled Umegae-mochi & Matcha",
+          "transitText": "🟢 On the approach to Dazaifu Tenmangu",
+          "sourceTag": "Kyushu · Dec 2026",
+          "note": "09:00–18:00. Buy fresh umegae-mochi to go before the 10:52 bus.",
           "tried": false
         },
         {
@@ -1555,13 +1880,13 @@
           "region": "Kagoshima",
           "dish": "Kurobuta Black Pork Rosu Tonkatsu",
           "place": "Kurokatsu-tei (Kagoshima-Chuo Main)",
-          "url": "https://www.senganen.jp/",
-          "tabelogScore": "★3.71",
-          "tabelogUrl": "https://tabelog.com/kagoshima/A4601/A460101/46000438/",
+          "url": "https://www.kurokatutei.net/honten/honten.html",
+          "tabelogScore": "★3.49",
+          "tabelogUrl": "https://tabelog.com/kagoshima/A4601/A460101/46000074/",
           "transitLevel": "easy",
-          "transitText": "🟢 5-min walk from Kagoshima-Chuo Stn",
-          "sourceTag": "Kyushu Curated",
-          "note": "Kurobuta Black Pork Rosu Tonkatsu",
+          "transitText": "🟢 About 9 minutes from Kagoshima-Chuo",
+          "sourceTag": "Kyushu · Dec 2026",
+          "note": "Chuocho 16-9. Dinner 17:00–22:30, last order 22:00. D4 or after Kirishima on D6.",
           "tried": false
         },
         {
@@ -1569,27 +1894,27 @@
           "region": "Miyazaki",
           "dish": "Original Miyazaki Chicken Nanban",
           "place": "Ogura Honten (Miyazaki Tachibanadori)",
-          "url": "https://www.kanko-miyazaki.jp/en",
-          "tabelogScore": "★3.62",
+          "url": "https://www.ogurachain.com/tenpo.html",
+          "tabelogScore": "★3.51",
           "tabelogUrl": "https://tabelog.com/miyazaki/A4501/A450101/45000012/",
           "transitLevel": "easy",
-          "transitText": "🟢 10-min walk from Miyazaki APA",
-          "sourceTag": "Kyushu Curated",
-          "note": "Original Miyazaki Chicken Nanban",
+          "transitText": "🟢 Tachibanadori Higashi 3-4-24",
+          "sourceTag": "Kyushu · Dec 2026",
+          "note": "Friday dinner opens at 17:00. Last order 19:50. Aim for 18:00 for chicken nanban.",
           "tried": false
         },
         {
           "id": "food_takachiho_beef",
           "region": "Takachiho",
-          "dish": "A5 Takachiho Wagyu Yakiniku Lunch",
+          "dish": "Takachiho beef lunch · backup",
           "place": "Takachiho Gyu Restaurant Nagomi",
-          "url": "https://takachiho-kanko.info/boat/",
-          "tabelogScore": "★3.58",
-          "tabelogUrl": "https://tabelog.com/miyazaki/A4505/A450502/45001122/",
+          "url": "https://miyazaki.mz-ja.or.jp/pages/251/",
+          "tabelogScore": "★3.71",
+          "tabelogUrl": "https://tabelog.com/miyazaki/A4505/A450502/45004655/",
           "transitLevel": "bus",
-          "transitText": "🟡 5-min walk from Takachiho Bus Center",
-          "sourceTag": "Kyushu Curated",
-          "note": "A5 Takachiho Wagyu Yakiniku Lunch",
+          "transitText": "🟡 In town, near the bus centre",
+          "sourceTag": "Kyushu · Dec 2026",
+          "note": "Fallback only if the boat is cancelled. Lunch 11:00–14:30. Keep the 13:54 Iwato bus.",
           "tried": false
         },
         {
@@ -1597,41 +1922,55 @@
           "region": "Kurokawa Onsen",
           "dish": "Seasonal Kaiseki & Kumamoto Basashi",
           "place": "Yamamizuki Dining (Standard Plan + Basashi)",
-          "url": "https://yamamizuki.com/",
-          "tabelogScore": "★3.68",
-          "tabelogUrl": "https://tabelog.com/kumamoto/A4302/A430203/43004925/",
+          "url": "https://yamamizuki.com/dish/",
+          "tabelogScore": "★3.57",
+          "tabelogUrl": "https://tabelog.com/kumamoto/A4302/A430203/43000260/",
           "transitLevel": "easy",
-          "transitText": "🟢 In-house at Yamamizuki",
-          "sourceTag": "Kyushu Curated",
-          "note": "Seasonal Kaiseki & Kumamoto Basashi",
+          "transitText": "🟢 At Yamamizuki",
+          "sourceTag": "Kyushu · Dec 2026",
+          "note": "Included with the stay. Confirm dinner time at check-in. The rating covers the inn.",
           "tried": false
         },
         {
           "id": "food_aso_akaushi",
           "region": "Kumamoto",
           "dish": "Aso Red Beef (Akaushi) Donburi",
-          "place": "Imakin Shokudo / Aso Station Akaushi",
-          "url": "https://www.aso-volcano.jp/eng/",
-          "tabelogScore": "★3.70",
-          "tabelogUrl": "https://tabelog.com/kumamoto/A4302/A430201/43000237/",
+          "place": "Kusasenri Shokudo · New Kusasenri",
+          "url": "https://www.newkusasenri.com/",
+          "tabelogScore": "★3.40",
+          "tabelogUrl": "https://tabelog.com/kumamoto/A4302/A430201/43017385/",
           "transitLevel": "easy",
-          "transitText": "🟢 Near Aso Stn / Uchinomaki",
-          "sourceTag": "Kyushu Curated",
-          "note": "Aso Red Beef (Akaushi) Donburi",
+          "transitText": "🟢 At the Kusasenri museum bus stop",
+          "sourceTag": "Kyushu · Dec 2026",
+          "note": "Akaushi bowl at the food court by the grassland. Aim for lunch on arrival at 12:16.",
+          "tried": false
+        },
+        {
+          "id": "food_takamori_dengaku",
+          "region": "Kumamoto",
+          "dish": "Charcoal-grilled dengaku",
+          "place": "Takamori Dengaku no Sato",
+          "url": "https://www.dengakunosato.com/eigyouannai.html",
+          "tabelogScore": "★3.49",
+          "tabelogUrl": "https://tabelog.com/kumamoto/A4302/A430202/43000684/",
+          "transitLevel": "bus",
+          "transitText": "🟡 Arrange a ride back to Takamori Station",
+          "sourceTag": "Kyushu · Dec 2026",
+          "note": "Winter schedule covers 3 March. Only visit with an early start and transport back to the station by 14:30. Extra taxi fares may apply.",
           "tried": false
         },
         {
           "id": "food_tokyo_ramen",
           "region": "Tokyo",
-          "dish": "Artisanal Shoyu Ramen & Izakaya",
-          "place": "Ramen Break / Shinjuku & Suidobashi Classics",
-          "url": "https://www.gotokyo.org/en/",
-          "tabelogScore": "★3.72",
-          "tabelogUrl": "https://tabelog.com/tokyo/A1304/A130401/13000795/",
+          "dish": "Tokyo meals",
+          "place": "Tokyo · Choose nearby",
+          "url": "",
+          "tabelogScore": "",
+          "tabelogUrl": "",
           "transitLevel": "easy",
-          "transitText": "🟢 Walking distance from APA Tokyo branches",
-          "sourceTag": "Kyushu Curated",
-          "note": "Artisanal Shoyu Ramen & Izakaya",
+          "transitText": "Choose near the day’s route",
+          "sourceTag": "Flexible",
+          "note": "Choose on the day.",
           "tried": false
         }
       ],
@@ -1645,12 +1984,12 @@
           "note": "Cheapest direct rail from Narita Terminal 1 to Suidobashi / Nishishinjuku (~¥1,410)."
         },
         {
-          "id": "acc_skymark",
+          "id": "acc_ana_fuk",
           "area": "Fukuoka",
-          "day": "Flight",
-          "place": "Skymark Airlines (HND → FUK)",
-          "url": "https://www.skymark.co.jp/en/",
-          "note": "Evening ~18:55 HND→20:55 FUK (~¥12,500, 20kg bag incl., 60m buffer before FUK 22:00 curfew)."
+          "day": "D2",
+          "place": "ANA NH273 · Haneda T2 → Fukuoka",
+          "url": "https://www.ana.co.jp/guide/plan/airinfo/dom-timetable/pdf/timetable_all_20270201_20270327.pdf#page=3",
+          "note": "Booked for 21 Feb, 19:35–21:40. See page 3. Take the subway to Hakata after collecting luggage."
         },
         {
           "id": "acc_fuk_subway",
@@ -1669,12 +2008,44 @@
           "note": "Fukuma↔Miyajidake bus & Tenjin↔Dazaifu + Mahoroba bus to Kamado Shrine."
         },
         {
+          "id": "acc_kamado",
+          "area": "Fukuoka",
+          "day": "D4",
+          "place": "Mahoroba bus · Kamado Shrine",
+          "url": "https://www.city.dazaifu.lg.jp/site/communitybus/46670.html",
+          "note": "Holiday service on 23 Feb. Dazaifu 10:52 → 11:00. Return at 12:10 or 12:40."
+        },
+        {
           "id": "acc_kagoshima_kotsu",
           "area": "Kagoshima",
-          "day": "Ferry/Bus",
-          "place": "Kagoshima City Tram, Ferry & Island View",
-          "url": "https://www.kotsu-city-kagoshima.jp/en/",
-          "note": "Sakurajima Ferry (15m, ¥250 OW) + Sakurajima Island View loop bus."
+          "day": "D5",
+          "place": "Sakurajima ferry and Island View loop",
+          "url": "https://www.kotsu-city-kagoshima.jp/wp/wp-content/uploads/2026/10/19b0ccb7636fddf90a1cda2a24229445.pdf",
+          "note": "Allow 15 minutes on the ferry. Use the loop to Yunohira and return to the port for the ferry back."
+        },
+        {
+          "id": "acc_kirishima",
+          "area": "Kagoshima",
+          "day": "D6",
+          "place": "Kirishima Jingu and Maruo buses",
+          "url": "https://www.city-kirishima.jp/kikaku/kurashi/kotsukikan/bus/documents/20261001citybus.pdf#page=2",
+          "note": "Taxi uphill after the early train costs extra. Bus option from the station 09:51–10:04. Shrine → Maruo 11:09–11:24. Maruo ③ → station 17:03–17:31."
+        },
+        {
+          "id": "acc_kirishima_loop",
+          "area": "Kagoshima",
+          "day": "D6",
+          "place": "Kirishima mountain bus",
+          "url": "https://www.city-kirishima.jp/kirikan/kanko/bus/renzan.html",
+          "note": "Maruo ① 12:30 → Takachiho-gawara 13:29. Last return 15:30 → Maruo ② 16:26. Check for snow and suspensions."
+        },
+        {
+          "id": "acc_kirishima_pass",
+          "area": "Kagoshima",
+          "day": "D6",
+          "place": "Kirishima bus day pass · ¥1,500",
+          "url": "https://www.city-kirishima.jp/kirikan/kanko/leisure/busitinitijyousyaken.html",
+          "note": "Buy the digital pass before arrival. The station shop opens at 10:00."
         },
         {
           "id": "acc_jr36p3",
@@ -1682,7 +2053,7 @@
           "day": "D&S Train",
           "place": "JR Kyushu '36+3' Friday Black Route",
           "url": "https://www.jrkyushu-36plus3.jp/api/uploads/26120201.pdf",
-          "note": "11:22 Kagoshima-Chuo → Osumi-Okawara → 15:40 Miyazaki. Car 5 Green Seat-Only (30 seats, ~¥7,630). Dec 16, 2026 10:00 SGT/11:00 JST calendar drop; Jan 19 09:00 SGT pre-app; Jan 26 09:00 SGT general sale."
+          "note": "11:22 Kagoshima-Chuo → Osumi-Okawara → 15:40 Miyazaki. Car 5 Green Seat-Only (30 seats, ~¥7,960). Dec 16, 2026 10:00 SGT/11:00 JST calendar drop; Jan 19 09:00 SGT pre-app; Jan 26 09:00 SGT general sale."
         },
         {
           "id": "acc_jr_pass",
@@ -1690,7 +2061,7 @@
           "day": "Reference",
           "place": "JR Kyushu Official Rail Pass Portal",
           "url": "https://www.jrkyushu.co.jp/english/railpass/railpass.html",
-          "note": "Point-to-point beats All Kyushu 3d/5d/7d passes by ¥3,450–¥7,520 on this route (selectedPassId: none)."
+          "note": "Individual tickets selected. When comparing passes, include the Green Car supplement for 36+3 from Kagoshima-Chuo to Miyazaki. The planner counts the full ¥7,960 as JR travel."
         },
         {
           "id": "acc_miyakoh",
@@ -1699,6 +2070,22 @@
           "place": "Miyazaki Kotsu (Nichinan & Kagura Liner)",
           "url": "https://www.miyakoh.co.jp/news/2026/11/1212-3.html",
           "note": "Digital Visit Miyazaki Bus Pass (¥2,000 via my route/Klook/KKday vs ¥2,500 paper) & Sun 08:30 Kagura Liner (¥3,500, 36 seats, launched Nov 19, 2026 15:00 JST on Highwaybus.com)."
+        },
+        {
+          "id": "acc_nichinan",
+          "area": "Miyazaki",
+          "day": "D8",
+          "place": "Nichinan Coast · Saturday buses",
+          "url": "https://www.miyakoh.co.jp/rosen/0_jikoku/2-09_20261001.pdf#page=2",
+          "note": "Page 2. Miyazaki 07:40 → Aoshima 08:28. Aoshima 12:03 → Udo 12:37. Udo 15:27 → Aoshima 16:01. Aoshima 17:06 → Miyazaki 18:00."
+        },
+        {
+          "id": "acc_iwato",
+          "area": "Takachiho",
+          "day": "D9",
+          "place": "Fureai bus · Iwato line",
+          "url": "https://www.takachiho-kanko.info/datas/files/2026/10/29/8aa29bf624796a031aa7954dfa84c3c3454aa0d1.pdf",
+          "note": "Sunday buses, ¥200 each way. Bus Center 13:54 → Iwato 14:09. Iwato 16:10 → Bus Center 16:25. Allow 32 minutes for the 16:57 bus."
         },
         {
           "id": "acc_takachiho_bus",
@@ -1714,15 +2101,15 @@
           "day": "Highway Bus",
           "place": "Sanko Bus 'Kyushu Odan Bus' (Kumamoto ↔ Kurokawa ↔ Aso)",
           "url": "https://www.sankobus.jp/bus/kosoku-reserve/",
-          "note": "2 MONTHS prior on J-Bus (発車オーライネット, NOT Highwaybus.com!): Fri Jan 1 for Mar 1 (08:35→11:15, ¥2,800) & Sat Jan 2 for Mar 2 (10:45→11:33, ¥1,500). Use unique password (Oct 15, 2026 breach notice)."
+          "note": "2 MONTHS prior on J-Bus (発車オーライネット, NOT Highwaybus.com!): Fri Jan 1 for Mar 1 (08:35→11:15, ¥3,400) & Sat Jan 2 for Mar 2 (10:45→11:33, ¥1,600). Use unique password (Oct 15, 2026 breach notice)."
         },
         {
           "id": "acc_aso_bus",
           "area": "Kumamoto",
-          "day": "Mountain Bus",
-          "place": "Sanko Bus Mt. Aso Kako Line (Aso Stn ↔ Sanjo)",
-          "url": "https://www.sankobus.jp/bus/asosen/",
-          "note": "Non-reserved (9–10x/day). Alert Level 2 active since Sept 1, 2026 (1km crater zone closed; Sanjo Square, Kusasenri & Volcano Museum open)."
+          "day": "D11",
+          "place": "Aso Station ↔ Kusasenri",
+          "url": "https://www.sankobus.jp/bus/asosen/jikoku/",
+          "note": "First come, first served. Aso 11:50 → Kusasenri 12:16. Return 15:45 → 16:13. ¥1,000 each way. Recheck the service before travel."
         },
         {
           "id": "acc_minamiaso",
@@ -1735,10 +2122,10 @@
         {
           "id": "acc_takamori_bus",
           "area": "Kumamoto",
-          "day": "Airport Bus",
-          "place": "Sanko Bus 'Takamori-go' (Takamori → KMJ Airport)",
-          "url": "https://www.sankobus.jp/bus/takamori/",
-          "note": "Non-reserved (first-come-first-served), ONLY 3/day from Takamori Stn: 05:45, 08:30, 15:00 → 16:03 KMJ (¥1,500). Sole bus backup: reserved 18:16 Takachiho-go → 19:05 KMJ."
+          "day": "D12",
+          "place": "Takamori-go to Kumamoto Airport",
+          "url": "https://www.sankobus.jp/bus/takamori/jikoku/",
+          "note": "Be at Takamori Station by 14:30 for the 15:00 bus to Kumamoto Airport (16:03, ¥1,160). The 18:16 Takachiho-go to the airport is standby only, subject to seats."
         },
         {
           "id": "acc_ana_kmj",
@@ -1761,122 +2148,138 @@
         {
           "id": "guide_miyajidake",
           "area": "Fukuoka",
-          "day": "Fukuoka",
-          "location": "Miyajidake Shrine — Hikari no Michi (Path of Light)",
-          "url": "https://www.miyajidake.or.jp/",
-          "note": "Official shrine portal for Feb 22 dead-center sunset (18:09), 09:30 paid-seat check-in, and Path of Light goshuin."
+          "day": "D3",
+          "location": "Miyajidake · Path of Light ceremony",
+          "url": "https://miyajidake.shop-pro.jp/?pid=194260351",
+          "note": "19–28 Feb 2027. Paid seat ¥6,000. Register 09:30–16:00, return by 16:15 for the 16:30 ceremony. Sunset around 18:09 on 22 Feb."
         },
         {
           "id": "guide_dazaifu",
           "area": "Fukuoka",
-          "day": "Fukuoka",
-          "location": "Dazaifu Tenmangu (Peak Plum Blossoms)",
-          "url": "https://www.dazaifutenmangu.or.jp/en/",
-          "note": "6,000 plum trees in late February; pair with mountainside Homangu Kamado Shrine."
+          "day": "D4",
+          "location": "Dazaifu Tenmangu · Plum season",
+          "url": "https://www.dazaifutenmangu.or.jp/faq",
+          "note": "Around 6,000 plum trees. Bloom timing varies. Arrive early on the 23 February holiday."
         },
         {
           "id": "guide_kamado",
           "area": "Fukuoka",
-          "day": "Fukuoka",
-          "location": "Homangu Kamado Shrine (Mt. Homan)",
-          "url": "https://kamadojinja.or.jp/",
-          "note": "Forest shrine perched on Mt. Homan, 10 min by Mahoroba bus from Dazaifu Stn."
+          "day": "D4",
+          "location": "Homangu Kamado Shrine",
+          "url": "https://kamadojinja.or.jp/access/",
+          "note": "Allow ten minutes from Dazaifu Station. Check the holiday Mahoroba timetable under Access."
         },
         {
           "id": "guide_senganen",
           "area": "Kagoshima",
-          "day": "Kagoshima",
-          "location": "Sengan-en Garden & Sakurajima View",
-          "url": "https://www.senganen.jp/",
-          "note": "Historic Shimadzu estate framing Sakurajima volcano across Kinko Bay."
+          "day": "D5",
+          "location": "Sengan-en · Bay views and seasonal flowers",
+          "url": "https://www.senganen.jp/events/nanohana-2026/",
+          "note": "The 18 Jan–28 Feb 2027 rapeseed display overlaps the 24 Feb visit. Keep time for the residence and bay views."
         },
         {
           "id": "guide_kirishima",
           "area": "Kagoshima",
-          "day": "Kagoshima",
-          "location": "National Treasure Kirishima-Jingu Shrine",
-          "url": "https://kirishimajingu.or.jp/",
-          "note": "Ancient cedar forest shrine & iconic 2-page goshuin spread; zero-onsen day trip from Kagoshima APA."
+          "day": "D6",
+          "location": "Kirishima Jingu · Sanctuary and cedar",
+          "url": "https://kirishimajingu.or.jp/precincts/",
+          "note": "Check availability of the two-page goshuin at the shrine. Leave in time for the 11:09 Maruo bus."
         },
         {
           "id": "guide_kirishima_area",
           "area": "Kagoshima",
-          "day": "Kagoshima",
-          "location": "Kirishima Nature & Maruo Falls Guide",
+          "day": "D6",
+          "location": "Maruo Falls and Kirishima",
           "url": "https://kirishimakankou.com/",
-          "note": "Maruo Falls & optional clear-sky Takachiho-gawara volcanic plain trail info."
+          "note": "Allow about seven minutes each way from Maruo to the waterfall. Return to stop ① for the 12:30 mountain bus."
+        },
+        {
+          "id": "guide_takachihogawara",
+          "area": "Kagoshima",
+          "day": "D6",
+          "location": "Takachiho-gawara and the old shrine site",
+          "url": "https://takachiho-visitorcenter.org/about/",
+          "note": "Visit the torii and former Kirishima Jingu site. Check the open trails with the visitor centre before walking."
         },
         {
           "id": "guide_aoshima",
           "area": "Miyazaki",
-          "day": "Miyazaki",
-          "location": "Aoshima Shrine & Devil's Washboard",
-          "url": "https://aoshima-jinja.jp/",
-          "note": "Subtropical island shrine ringed by corrugated wave-cut rock formations."
+          "day": "D8",
+          "location": "Aoshima Shrine · Winter hours",
+          "url": "https://aoshima-jinja.jp/news/sample-news2/",
+          "note": "Winter goshuin reception 08:30–17:00 according to the standing notice. Check dates before travel."
+        },
+        {
+          "id": "guide_aoshima_tides",
+          "area": "Miyazaki",
+          "day": "D8",
+          "location": "Aoshima · Devil’s Washboard and tide table",
+          "url": "https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?LV=DL&S_HILO=on&de=07&ds=21&me=03&ms=02&stn=MG&ye=2027&ys=2027",
+          "note": "JMA Miyazaki station, 27 Feb 2027. High 09:15 (158 cm), low 16:18 (36 cm). Local waves and water levels vary."
         },
         {
           "id": "guide_udo",
           "area": "Miyazaki",
-          "day": "Miyazaki",
-          "location": "Udo-Jingu Cliff-Cave Shrine",
-          "url": "https://www.udojingu.or.jp/",
-          "note": "Vermilion main hall tucked inside a Pacific sea cave; undama clay-ball toss & rabbit kirie goshuin."
+          "day": "D8",
+          "location": "Udo Jingu · Cliffside cave shrine",
+          "url": "https://www.udojingu.or.jp/access/",
+          "note": "Allow at least ten minutes each way from the bus stop, plus stairs. Ask about the rabbit cut-paper goshuin on arrival."
         },
         {
           "id": "guide_takachiho",
           "area": "Takachiho",
-          "day": "Takachiho",
-          "location": "Takachiho Gorge Rowboat Official Booking",
-          "url": "https://takachiho-kanko.info/boat/",
-          "note": "Book rowboat slot 2 weeks ahead (09:00 JST) for Manai Falls gorge paddling."
+          "day": "D9",
+          "location": "Takachiho Gorge · February boat calendar",
+          "url": "https://takachiho-kanko.info/boat/detail.php?month=02&year=2027",
+          "note": "28 Feb is advance booking only. Aim for 12:00, ¥5,100 per boat. Use the checklist reservation link on 14 Feb at 09:00 JST."
         },
         {
           "id": "guide_amano_iwato",
           "area": "Takachiho",
-          "day": "Takachiho",
-          "location": "Amano Iwato Shrine & Amano Yasukawara",
-          "url": "https://amanoiwato-jinja.jp/",
-          "note": "Optional taxi extension from Takachiho Gorge if pacing permits before 16:57 bus."
+          "day": "D9",
+          "location": "Amano Iwato and Amano Yasukawara",
+          "url": "https://www.takachiho-kanko.info/sightseeing/6/",
+          "note": "Confirm the 14:30 guided viewing on site. The riverside cavern is a separate ten-minute walk each way. Be at Iwato by 15:55."
         },
         {
           "id": "guide_yamamizuki",
           "area": "Kurokawa Onsen",
-          "day": "Kurokawa Onsen",
-          "location": "Yamamizuki Official Site (Kurokawa Onsen)",
-          "url": "https://yamamizuki.com/",
-          "note": "Booked Type C stream-view room; check bus-stop shuttle reservation & Yuakari lantern map."
+          "day": "D10",
+          "location": "Yamamizuki · Shuttle arrangements",
+          "url": "https://yamamizuki.com/access/",
+          "note": "Arrange arrival and departure shuttles in advance. Confirm an evening return separately before planning a lantern walk."
         },
         {
           "id": "guide_kurokawa",
           "area": "Kurokawa Onsen",
-          "day": "Kurokawa Onsen",
-          "location": "Kurokawa Onsen Yuakari Bamboo Lanterns",
-          "url": "https://www.kurokawaonsen.or.jp/en/",
-          "note": "Winter bamboo-lantern illumination along Tanoharu River (Dec–Mar dusk to 21:30)."
+          "day": "D10",
+          "location": "Kurokawa Onsen Yuakari · Lantern map",
+          "url": "https://www.kurokawaonsen.or.jp/event/yuakari/",
+          "note": "19 Dec 2026–31 Mar 2027, 17:00–21:30. Visit after dinner only if you have a way back."
         },
         {
           "id": "guide_aso",
           "area": "Kumamoto",
-          "day": "Kumamoto",
-          "location": "Mt. Aso Nakadake Crater Live Status",
+          "day": "D11",
+          "location": "Nakadake · Live crater access",
           "url": "https://www.aso-volcano.jp/eng/",
-          "note": "Check real-time volcanic gas / entry restriction status before boarding Aso Kako Line bus."
+          "note": "Check gas and current restrictions on 2 March before leaving. Keep Kusasenri and the museum as the main stops."
         },
         {
           "id": "guide_kamishikimi",
           "area": "Kumamoto",
-          "day": "Kumamoto",
-          "location": "Kamishikimi Kumanoimasu Shrine (Minami-Aso)",
-          "url": "https://kumamoto.guide/en/spots/detail/209",
-          "note": "Nearly 100 moss-draped stone lanterns & Ugeto-iwa sacred rock arch; Day 12 nature swap."
+          "day": "D12",
+          "location": "Kamishikimi Kumanoimasu Shrine",
+          "url": "https://www.town.kumamoto-takamori.lg.jp/site/kanko/1951.html",
+          "note": "Follow the stone lanterns to the shrine and Ugeto-iwa. Check the tourism office for goshuin."
         },
         {
           "id": "guide_takamori",
           "area": "Kumamoto",
-          "day": "Kumamoto",
-          "location": "Takamori Town & Minami-Aso Access",
-          "url": "https://www.town.kumamoto-takamori.lg.jp/",
-          "note": "Takamori Stn bag drop, local taxi & Takamori-go direct bus to KMJ Airport."
+          "day": "D12",
+          "location": "Takamori Station tourist office",
+          "url": "https://asotakamori-kanko.com/about/",
+          "note": "Ask here about luggage storage, taxis and shrine goshuin. Return by 14:30 for the airport bus."
         },
         {
           "id": "guide_shizuoka",
@@ -1906,21 +2309,27 @@
       "prep": [
         {
           "id": "prep_miyajidake",
-          "title": "[BOOK NOW] Miyajidake 'Hikari no Michi' Paid Seat (Mon Feb 22, ¥6,000)",
-          "sub": "IN STOCK NOW on ColorMe Shop. Check-in window 09:30–16:00 JST (waiting room by 16:15, ceremony 16:30). Non-refundable; use Hakata APA address or Amazon Pay on JP checkout form.",
+          "title": "22 Feb · Miyajidake Path of Light paid seat (¥6,000)",
+          "sub": "Confirm the selected date. Register in person 09:30–16:00. Return to the waiting room by 16:15 for the 16:30 ceremony.",
           "url": "https://miyajidake.shop-pro.jp/?pid=194260351"
         },
         {
           "id": "prep_hotels",
-          "title": "[BOOK NOW] 7 APA Hotel Stays (14 Nights — Prioritize Miyazaki & Hakata!)",
-          "sub": "Miyazaki Feb 26–28 collides with Hawks/Orix/Giants 2nd-team NPB camp closing weekend; Hakata Feb 21–23 hits Emperor's Birthday holiday. Free-cancel day before arrival; avoid APA card maintenance Mon Feb 9 00:00–04:00 SGT (01:00–05:00 JST).",
+          "title": "Check the seven APA stays against existing confirmations",
+          "sub": "Keep existing reservations. Check dates and late arrivals, especially Hakata on 21 Feb and Nishishinjuku on 3 Mar.",
           "url": "https://www.apahotel.com/hotel/kyushu-okinawa/miyazaki/miyazakieki-tachibanadori/"
         },
         {
+          "id": "prep_nh273",
+          "title": "21 Feb · ANA NH273 booked",
+          "sub": "Haneda Terminal 2 at 19:35 → Fukuoka at 21:40. Replace the ¥12,500 budget allowance with the paid fare.",
+          "url": "https://www.ana.co.jp/guide/plan/airinfo/dom-timetable/pdf/timetable_all_20270201_20270327.pdf#page=3"
+        },
+        {
           "id": "prep_flights",
-          "title": "[BOOK NOW] Domestic Flights: HND→FUK (Feb 21) & KMJ→HND (Mar 3)",
-          "sub": "Compare Skymark (~18:55 HND→20:55 FUK, 60m buffer before FUK 22:00 curfew) & ANA (~20:25 KMJ→22:00 HND; last weekday Keikyu+Oedo train departs 23:29 JST) against dynamic JAL Japan Explorer Pass (2×23kg bags).",
-          "url": "https://www.skymark.co.jp/en/"
+          "title": "3 Mar · Confirm Kumamoto → Haneda",
+          "sub": "Check the return flight and onward connection to Nishishinjuku. The ¥15,000 fare is an estimate.",
+          "url": "https://www.ana.co.jp/en/jp/"
         },
         {
           "id": "prep_kagura",
@@ -1954,7 +2363,7 @@
         },
         {
           "id": "prep_36p3_seat",
-          "title": "Tue Jan 19 (Pre-App) / Tue Jan 26 (General) 09:00 SGT: '36+3' Car 5 Green Seat-Only (~¥7,630)",
+          "title": "Tue Jan 19 (Pre-App) / Tue Jan 26 (General) 09:00 SGT: '36+3' Car 5 Green Seat-Only (~¥7,960)",
           "sub": "30 seats (sole seat-only car). Test JR Kyushu Web Member ID early (JP phone/address format); bring exact physical credit card for pickup. Optional: pre-order Friday 'Kareigawa' ekiben.",
           "url": "https://www.jrkyushu-36plus3.jp/"
         },
@@ -1965,21 +2374,27 @@
           "url": "https://www.sankobus.jp/bus/takachiho/"
         },
         {
+          "id": "prep_kirishima",
+          "title": "25 Feb · Kirishima pass and mountain conditions",
+          "sub": "Buy the digital day pass in advance. Arrange the taxi or take the 09:51 bus. Check JMA warnings, snow and bus service that morning.",
+          "url": "https://www.data.jma.go.jp/vois/data/report/activity_info/551"
+        },
+        {
           "id": "prep_takachiho_boat",
-          "title": "Sun Feb 14, 2027 (08:00 SGT / 09:00 JST): Book Takachiho Gorge Rowboat (¥5,100)",
-          "sub": "Sun Feb 28 is a Full Advance-Reservation Day (完全予約制日 — ZERO walk-ups!). 3D Secure + 15-min checkout timer on eipro.jp. Dec 1, 2026 cancel fees: 20% at 6d → 100% at 2d (09:00 JST).",
+          "title": "14 Feb · 08:00 SGT / 09:00 JST · Reserve 12:00 on 28 Feb (¥5,100)",
+          "sub": "Advance booking only. Finish payment within 15 minutes with 3D Secure. Late slots conflict with the 13:54 Iwato bus. Cancellation fees apply from six days before.",
           "url": "https://eipro.jp/takachiho1/terms/view/toppage"
         },
         {
           "id": "prep_yamamizuki",
-          "title": "Confirm Yamamizuki Shuttle Pickup/Drop-off (BOOKED Type C, ¥67,650)",
-          "sub": "Reserve Kurokawa Bus Stop pickup (10:30–17:00; 08:35 bus arrives 11:15) on Mar 1 & drop-off (09:00–16:00) on Mar 2 for 10:45 Kyushu Odan Bus.",
-          "url": "https://www.489pro-x.com/ja/s/yamamizuki/"
+          "title": "Yamamizuki · Confirm transfers for the booked stay",
+          "sub": "Arrange pickup after the 11:15 arrival on 1 Mar and return in time for the 10:45 bus on 2 Mar. Ask about transport both ways after dinner for Yuakari.",
+          "url": "https://yamamizuki.com/access/"
         },
         {
           "id": "prep_takkyubin",
-          "title": "Sat Feb 27 Night: Ship Main Suitcase Miyazaki APA → Tokyo Nishishinjuku APA (¥2,500)",
-          "sub": "Yamato 2-day transit (翌々日): even if dispatched Sun Feb 28, arrives Tue Mar 2 (1 day before Mar 3 check-in). Confirm front-desk cutoff on Feb 26.",
+          "title": "26–27 Feb · Forward suitcase before the 07:40 bus",
+          "sub": "Confirm both hotels will handle the bag on 26 Feb. Complete the form that night. Hand it over before leaving on 27 Feb or the evening before if necessary. Keep essentials until 3 Mar.",
           "url": "https://www.apahotel.com/resort/nishishinjuku-gochome-ekimae-tower/"
         }
       ]
@@ -2061,8 +2476,8 @@
           "dow": "日",
           "date": "2027-02-21",
           "region": "福岡",
-          "routeJp": "Day 2：東京（桜神宮・明治神宮）→ 羽田→福岡 → 博多",
-          "routeEn": "Full Tokyo Daytime + Pre-Curfew Skymark Flight to Fukuoka",
+          "routeJp": "Day 2：桜神宮・明治神宮 → 羽田第2ターミナル → 福岡・博多",
+          "routeEn": "ANA NH273 · 19:35 Haneda T2 → 21:40 Fukuoka",
           "stay": 12000,
           "travelBase": 14560,
           "travelActualAdd": 0,
@@ -2073,12 +2488,12 @@
           "totalAllLegs": 2060,
           "passCovered": false,
           "legs": [
-            "Tokyo local rail (¥1,100)",
-            "Keikyu Line → Haneda T1 (¥700)",
-            "Skymark HND 18:55 → FUK 20:55 (¥12,500, 20kg bag incl.)",
-            "Fukuoka Subway FUK → Hakata (¥260)"
+            "都内の鉄道（¥1,100）",
+            "京急線 → 羽田空港第2ターミナル（¥700）",
+            "ANA NH273 予約済み · 羽田第2T 19:35 → 福岡21:40（仮計上 ¥12,500）",
+            "福岡空港 → 地下鉄で博多（¥260）"
           ],
-          "tip": "Skymark 18:55→20:55 leaves a 60-min buffer before FUK's strict 22:00 curfew. Store luggage at Suidobashi APA or Shinagawa locker.",
+          "tip": "NH273予約済み。ホテルか品川のロッカーで荷物を回収し羽田第2ターミナルへ。航空運賃は実額確認まで12,500円で仮計上。遅れたらラーメンは翌日に。",
           "timeSlots": [
             {
               "id": "d2_s1",
@@ -2115,20 +2530,45 @@
               "linkType": "guide"
             },
             {
-              "id": "d2_s4",
+              "id": "d2_s7",
               "timeFrom": "16:45",
-              "timeTo": "20:55",
-              "locFrom": "品川・羽田",
-              "locTo": "福岡空港（FUK）",
+              "timeTo": "19:35",
+              "locFrom": "品川",
+              "locTo": "羽田空港第2ターミナル",
               "category": "travel",
-              "desc": "京急線で羽田第1Tへ → スカイマーク HND 18:55 → FUK 20:55 ＋ 地下鉄で博多へ",
-              "placeName": "羽田空港・福岡空港",
-              "linkType": "access"
+              "desc": "荷物を回収し京急で羽田第2ターミナルへ。手荷物を預け、余裕を持って搭乗口へ。",
+              "placeName": "羽田空港第2ターミナル",
+              "linkType": "access",
+              "linkId": "acc_ana_fuk"
+            },
+            {
+              "id": "d2_s4",
+              "timeFrom": "19:35",
+              "timeTo": "21:40",
+              "locFrom": "羽田第2T",
+              "locTo": "福岡空港",
+              "category": "travel",
+              "desc": "ANA NH273 福岡行き（予約済み）",
+              "placeName": "福岡空港",
+              "linkType": "access",
+              "linkId": "acc_ana_fuk"
+            },
+            {
+              "id": "d2_s8",
+              "timeFrom": "21:40",
+              "timeTo": "22:20",
+              "locFrom": "福岡空港",
+              "locTo": "博多駅",
+              "category": "travel",
+              "desc": "荷物を受け取り地下鉄空港線で博多へ。到着時刻は目安。",
+              "placeName": "博多駅",
+              "linkType": "access",
+              "linkId": "acc_fuk_subway"
             },
             {
               "id": "d2_s5",
-              "timeFrom": "21:10",
-              "timeTo": "21:35",
+              "timeFrom": "22:20",
+              "timeTo": "22:40",
               "locFrom": "博多駅",
               "locTo": "アパホテル博多駅東",
               "category": "stay",
@@ -2139,14 +2579,15 @@
             },
             {
               "id": "d2_s6",
-              "timeFrom": "21:45",
-              "timeTo": "22:45",
+              "timeFrom": "22:40",
+              "timeTo": "23:20",
               "locFrom": "博多",
               "locTo": "博多一双",
               "category": "meal",
-              "desc": "深夜の濃厚泡系豚骨「博多一双 博多駅東本店」",
+              "desc": "博多一双で豚骨ラーメン。売り切れや行列の場合は翌日の宮地嶽神社参拝後に。",
               "placeName": "博多一双 博多駅東本店",
-              "linkType": "food"
+              "linkType": "food",
+              "linkId": "food_hakata_issou"
             }
           ]
         },
@@ -2155,8 +2596,8 @@
           "dow": "月",
           "date": "2027-02-22",
           "region": "福岡",
-          "routeJp": "Day 3：宮地嶽神社「光の道」（18:09日没・特別席）",
-          "routeEn": "NON-NEGOTIABLE 258.3° Dead-Center Sunset (18:09) & Paid Seat",
+          "routeJp": "Day 3：宮地嶽神社と光の道",
+          "routeEn": "Paid-seat ceremony at 16:30 · Sunset around 18:09",
           "stay": 12000,
           "travelBase": 1240,
           "travelActualAdd": 0,
@@ -2170,7 +2611,7 @@
             "JR Kagoshima Line Hakata ↔ Fukuma (¥840 RT)",
             "Nishitetsu Bus Fukuma ↔ Miyajidake (¥400 RT)"
           ],
-          "tip": "On-site check-in window is 09:30–16:00 JST at General Info (not a hard 09:30 cutoff); return to waiting room by 16:15 for 16:30 ceremony before 18:09 sunset.",
+          "tip": "事前予約済みでも9:30〜16:00に総合案内所で受付。16:15までに控え室へ。夕日は天候次第。",
           "timeSlots": [
             {
               "id": "d3_s1",
@@ -2181,7 +2622,8 @@
               "category": "travel",
               "desc": "JR鹿児島本線 博多→福間 ＋ 西鉄バスで宮地嶽神社へ",
               "placeName": "宮地嶽神社",
-              "linkType": "access"
+              "linkType": "access",
+              "linkId": "acc_nishitetsu"
             },
             {
               "id": "d3_s2",
@@ -2192,7 +2634,8 @@
               "category": "sightseeing",
               "desc": "有料観覧席受付・大注連縄・奥之宮八社めぐり＆金字見開き御朱印",
               "placeName": "宮地嶽神社",
-              "linkType": "guide"
+              "linkType": "guide",
+              "linkId": "guide_miyajidake"
             },
             {
               "id": "d3_s3",
@@ -2212,9 +2655,10 @@
               "locFrom": "宮地嶽参道",
               "locTo": "宮地嶽神社大階段",
               "category": "sightseeing",
-              "desc": "宮地嶽神社「光の道」258.3° 夕日鑑賞（日没18:09）",
+              "desc": "16:15までに控え室へ戻り、16:30の祭典へ。日没18:09頃の光の道を鑑賞。",
               "placeName": "宮地嶽神社 光の道",
-              "linkType": "guide"
+              "linkType": "guide",
+              "linkId": "guide_miyajidake"
             },
             {
               "id": "d3_s5",
@@ -2234,7 +2678,7 @@
               "locFrom": "博多",
               "locTo": "博多",
               "category": "meal",
-              "desc": "博多もつ鍋・焼き鳥でお祝いディナー",
+              "desc": "博多で夕食。前夜に行けなかった場合は一双へ。ほかにもつ鍋や焼き鳥。",
               "placeName": "博多グルメ",
               "linkType": "food"
             }
@@ -2245,8 +2689,8 @@
           "dow": "火",
           "date": "2027-02-23",
           "region": "鹿児島",
-          "routeJp": "Day 4：太宰府天満宮・竈門神社 → 新幹線 → 鹿児島",
-          "routeEn": "Emperor's Birthday Holiday: Peak Plum Blossoms & Forest Shrine → South to Kagoshima",
+          "routeJp": "Day 4：太宰府天満宮と竈門神社 → 鹿児島",
+          "routeEn": "Plum season · Holiday buses to Kamado Shrine",
           "stay": 11000,
           "travelBase": 12650,
           "travelActualAdd": 0,
@@ -2260,7 +2704,7 @@
             "Nishitetsu Rail/Bus Hakata ↔ Dazaifu + Mahoroba Bus to Kamado Shrine (¥1,520)",
             "Kyushu Shinkansen Sakura Hakata → Kagoshima-Chuo (¥11,130)"
           ],
-          "tip": "Leave suitcase at Hakata APA until afternoon. Dazaifu plum trees peak late Feb; Kamado Shrine is 10 min up by Mahoroba bus. Shinkansen pre-app opens Sat Jan 16 09:00 SGT (general Jan 23).",
+          "tip": "祝日ダイヤ。竈門神社から12:10発で戻る。次は12:40発、太宰府駅12:49着。博多での荷物回収に余裕を。",
           "timeSlots": [
             {
               "id": "d4_s1",
@@ -2276,24 +2720,50 @@
             {
               "id": "d4_s2",
               "timeFrom": "09:00",
-              "timeTo": "11:00",
+              "timeTo": "10:15",
               "locFrom": "太宰府駅",
               "locTo": "太宰府天満宮",
               "category": "sightseeing",
-              "desc": "太宰府天満宮の飛梅鑑賞＆焼きたて梅ヶ枝餅食べ歩き",
+              "desc": "太宰府天満宮に参拝し、飛梅や境内の梅を鑑賞。",
               "placeName": "太宰府天満宮",
-              "linkType": "guide"
+              "linkType": "guide",
+              "linkId": "guide_dazaifu"
+            },
+            {
+              "id": "d4_s8",
+              "timeFrom": "10:15",
+              "timeTo": "10:40",
+              "locFrom": "太宰府天満宮",
+              "locTo": "かさの家",
+              "category": "meal",
+              "desc": "参道で焼きたての梅ヶ枝餅を買い、駅へ戻る。",
+              "placeName": "かさの家",
+              "linkType": "food",
+              "linkId": "food_dazaifu_umegae"
             },
             {
               "id": "d4_s3",
-              "timeFrom": "11:15",
-              "timeTo": "12:50",
+              "timeFrom": "10:52",
+              "timeTo": "12:10",
               "locFrom": "太宰府",
               "locTo": "宝満宮竈門神社",
               "category": "sightseeing",
-              "desc": "まほろば号バスで宝満山麓の竈門神社参拝＆森の展望",
+              "desc": "太宰府駅10:52発のまほろば号で11:00着。竈門神社参拝と展望所散策。",
               "placeName": "宝満宮竈門神社",
-              "linkType": "guide"
+              "linkType": "guide",
+              "linkId": "guide_kamado"
+            },
+            {
+              "id": "d4_s9",
+              "timeFrom": "12:10",
+              "timeTo": "13:15",
+              "locFrom": "竈門神社",
+              "locTo": "博多駅",
+              "category": "travel",
+              "desc": "まほろば号12:10発、太宰府駅12:19着。鉄道で博多へ。",
+              "placeName": "博多駅",
+              "linkType": "access",
+              "linkId": "acc_kamado"
             },
             {
               "id": "d4_s4",
@@ -2336,9 +2806,10 @@
               "locFrom": "鹿児島",
               "locTo": "鹿児島",
               "category": "meal",
-              "desc": "本場・鹿児島黒豚とんかつディナー",
-              "placeName": "鹿児島黒豚とんかつ",
-              "linkType": "food"
+              "desc": "鹿児島中央駅から徒歩約9分、黒かつ亭で黒豚ロースかつ定食。",
+              "placeName": "黒かつ亭 中央駅本店",
+              "linkType": "food",
+              "linkId": "food_kagoshima_kurobuta"
             }
           ]
         },
@@ -2362,7 +2833,7 @@
             "Sakurajima Ferry RT (¥500)",
             "Sakurajima Island View Bus + Kagoshima City Tram/Bus (¥1,600)"
           ],
-          "tip": "Unhurried volcano & garden day. Sengan-en frames Sakurajima directly across Kinko Bay.",
+          "tip": "午後は仙巌園でゆっくり。菜の花の展示は2027年2月28日まで。",
           "timeSlots": [
             {
               "id": "d5_s1",
@@ -2373,7 +2844,8 @@
               "category": "travel",
               "desc": "市電で水族館口へ＆桜島フェリー（15分）で錦江湾横断",
               "placeName": "桜島フェリー",
-              "linkType": "access"
+              "linkType": "access",
+              "linkId": "acc_kagoshima_kotsu"
             },
             {
               "id": "d5_s2",
@@ -2382,31 +2854,33 @@
               "locFrom": "桜島港",
               "locTo": "湯之平展望所",
               "category": "sightseeing",
-              "desc": "サクラジマアイランドビュー周遊：溶岩なぎさ遊歩道・有村溶岩展望所・湯之平展望所",
+              "desc": "港近くの溶岩なぎさ遊歩道を歩き、サクラジマアイランドビューで湯之平展望所へ。フェリー乗り場に戻る。",
               "placeName": "桜島 湯之平展望所",
-              "linkType": "guide"
+              "linkType": "access",
+              "linkId": "acc_kagoshima_kotsu"
             },
             {
               "id": "d5_s3",
-              "timeFrom": "13:00",
-              "timeTo": "14:15",
+              "timeFrom": "12:45",
+              "timeTo": "14:00",
               "locFrom": "桜島",
               "locTo": "鹿児島市内",
               "category": "meal",
-              "desc": "フェリー帰港＆鹿児島黒豚・地魚ランチ",
+              "desc": "フェリーで戻り、軽い昼食をとって仙巌園へ。",
               "placeName": "鹿児島ランチ",
               "linkType": "food"
             },
             {
               "id": "d5_s4",
-              "timeFrom": "14:30",
+              "timeFrom": "14:15",
               "timeTo": "17:00",
               "locFrom": "鹿児島",
               "locTo": "仙巌園",
               "category": "sightseeing",
-              "desc": "島津家別邸・仙巌園＆磯海岸から桜島絶景鑑賞",
+              "desc": "仙巌園の庭園・御殿・菜の花と錦江湾越しの桜島を楽しむ。",
               "placeName": "仙巌園",
-              "linkType": "guide"
+              "linkType": "guide",
+              "linkId": "guide_senganen"
             },
             {
               "id": "d5_s5",
@@ -2437,87 +2911,153 @@
           "dow": "木",
           "date": "2027-02-25",
           "region": "鹿児島",
-          "routeJp": "Day 6：国宝 霧島神宮＆丸尾滝（温泉なし日帰り）",
-          "routeEn": "National Treasure Cedar Shrine (2-Page Goshuin) — Luggage Stays at APA",
+          "routeJp": "Day 6：霧島神宮 → 丸尾滝 → 高千穂河原",
+          "routeEn": "Old and new shrine sites · Mountain bus in clear weather",
           "stay": 11000,
-          "travelBase": 5180,
+          "travelBase": 5680,
           "travelActualAdd": 0,
           "fun": 7000,
           "hotel": "アパホテル〈鹿児島中央駅前〉",
           "hotelUrl": "https://www.apahotel.com/hotel/kyushu-okinawa/kagoshima/kagoshimachuo-ekimae/",
           "jrOnly": 4180,
-          "totalAllLegs": 5180,
+          "totalAllLegs": 5680,
           "passCovered": false,
           "legs": [
-            "JR Limited Express Kirishima Kagoshima-Chuo ↔ Kirishima-Jingu (¥4,180 RT)",
-            "Kagoshima Kotsu Bus Kirishima-Jingu Stn ↔ Shrine & Maruo Falls (¥1,000)"
+            "特急きりしま 鹿児島中央〜霧島神宮 往復（¥4,180）",
+            "霧島のったりおりたりマイプラン1日乗車券（¥1,500）",
+            "早朝の神宮までのタクシーは別料金。予算内なら09:51のバス利用。"
           ],
-          "tip": "Zero-onsen nature & shrine day trip (skip all Kirishima baths). Optional clear-sky Takachiho-gawara extension only if weather is crisp.",
+          "tip": "昼食持参。神宮11:09発に乗る。当朝に火山規制・道路状況を確認。視界不良・凍結・運休なら丸尾から早めに戻る。タクシー代別途。バス利用なら列車08:49〜09:38、駅から神宮へ09:51〜10:04。",
           "timeSlots": [
             {
               "id": "d6_s1",
-              "timeFrom": "08:30",
-              "timeTo": "09:45",
-              "locFrom": "鹿児島中央",
+              "timeFrom": "07:40",
+              "timeTo": "08:36",
+              "locFrom": "鹿児島中央駅",
+              "locTo": "霧島神宮駅",
+              "category": "travel",
+              "desc": "特急きりしま4号。昼食を持参し、駅からのタクシーは事前に手配。",
+              "placeName": "霧島神宮駅",
+              "linkType": "access",
+              "linkId": "acc_kirishima"
+            },
+            {
+              "id": "d6_s7",
+              "timeFrom": "08:40",
+              "timeTo": "09:00",
+              "locFrom": "霧島神宮駅",
               "locTo": "霧島神宮",
               "category": "travel",
-              "desc": "JR特急きりしま → 霧島神宮駅 ＋ 路線バスで霧島神宮へ",
-              "placeName": "霧島神宮駅",
-              "linkType": "access"
+              "desc": "神宮までタクシー（別料金）。バス利用なら駅09:51発。",
+              "placeName": "霧島神宮",
+              "linkType": "access",
+              "linkId": "acc_kirishima"
             },
             {
               "id": "d6_s2",
-              "timeFrom": "09:50",
-              "timeTo": "12:15",
+              "timeFrom": "09:00",
+              "timeTo": "11:00",
               "locFrom": "霧島神宮",
               "locTo": "霧島神宮",
               "category": "sightseeing",
-              "desc": "国宝・霧島神宮参拝、ご神木鑑賞＆見開き御朱印拝受",
+              "desc": "朱塗りの社殿と御神木を巡り、御朱印を拝受。限定柄は当日確認。",
               "placeName": "霧島神宮",
-              "linkType": "guide"
+              "linkType": "guide",
+              "linkId": "guide_kirishima"
+            },
+            {
+              "id": "d6_s8",
+              "timeFrom": "11:09",
+              "timeTo": "11:24",
+              "locFrom": "霧島神宮",
+              "locTo": "丸尾",
+              "category": "travel",
+              "desc": "丸尾で下車し、周遊バス乗り場①を確認。",
+              "placeName": "丸尾",
+              "linkType": "access",
+              "linkId": "acc_kirishima"
             },
             {
               "id": "d6_s3",
-              "timeFrom": "12:20",
-              "timeTo": "13:15",
-              "locFrom": "霧島",
-              "locTo": "霧島",
-              "category": "meal",
-              "desc": "霧島手打ちそば・黒豚ランチ",
-              "placeName": "霧島そば",
-              "linkType": "food"
+              "timeFrom": "11:25",
+              "timeTo": "12:15",
+              "locFrom": "丸尾",
+              "locTo": "丸尾滝",
+              "category": "sightseeing",
+              "desc": "丸尾滝を散策し、持参した昼食をとる。12:15までに丸尾①へ。",
+              "placeName": "丸尾滝",
+              "linkType": "guide",
+              "linkId": "guide_kirishima_area"
+            },
+            {
+              "id": "d6_s9",
+              "timeFrom": "12:30",
+              "timeTo": "13:29",
+              "locFrom": "丸尾①",
+              "locTo": "高千穂河原",
+              "category": "travel",
+              "desc": "天候・道路状況が良ければえびの高原経由の周遊バスで高千穂河原へ。",
+              "placeName": "高千穂河原",
+              "linkType": "access",
+              "linkId": "acc_kirishima_loop"
             },
             {
               "id": "d6_s4",
-              "timeFrom": "13:20",
-              "timeTo": "15:40",
-              "locFrom": "霧島神宮",
-              "locTo": "丸尾滝",
+              "timeFrom": "13:29",
+              "timeTo": "15:20",
+              "locFrom": "高千穂河原",
+              "locTo": "高千穂河原",
               "category": "sightseeing",
-              "desc": "丸尾滝散策（温泉なし自然コース）＆晴天時は高千穂河原へ",
-              "placeName": "丸尾滝",
-              "linkType": "guide"
+              "desc": "古宮址と鳥居、ビジターセンターを見学。通行可能な道を歩き、登頂は別日に。",
+              "placeName": "高千穂河原",
+              "linkType": "guide",
+              "linkId": "guide_takachihogawara"
+            },
+            {
+              "id": "d6_s10",
+              "timeFrom": "15:30",
+              "timeTo": "16:26",
+              "locFrom": "高千穂河原",
+              "locTo": "丸尾②",
+              "category": "travel",
+              "desc": "最終の周遊バスで丸尾②へ。乗り場③に移動。",
+              "placeName": "丸尾②",
+              "linkType": "access",
+              "linkId": "acc_kirishima_loop"
             },
             {
               "id": "d6_s5",
-              "timeFrom": "16:15",
-              "timeTo": "17:45",
-              "locFrom": "霧島神宮",
-              "locTo": "鹿児島中央",
+              "timeFrom": "17:03",
+              "timeTo": "17:31",
+              "locFrom": "丸尾③",
+              "locTo": "霧島神宮駅",
               "category": "travel",
-              "desc": "路線バス＆JR特急きりしまで鹿児島アパへ帰着",
+              "desc": "霧島神宮駅へ。特急への乗り換えは11分。",
+              "placeName": "霧島神宮駅",
+              "linkType": "access",
+              "linkId": "acc_kirishima"
+            },
+            {
+              "id": "d6_s11",
+              "timeFrom": "17:42",
+              "timeTo": "18:45",
+              "locFrom": "霧島神宮駅",
+              "locTo": "鹿児島中央駅",
+              "category": "travel",
+              "desc": "特急きりしま13号で鹿児島中央へ。遅れたら17:55発の普通列車を確認。駅からの移動時間を含む。",
               "placeName": "鹿児島中央駅",
-              "linkType": "access"
+              "linkType": "access",
+              "linkId": "acc_kirishima"
             },
             {
               "id": "d6_s6",
-              "timeFrom": "18:30",
-              "timeTo": "20:00",
-              "locFrom": "鹿児島中央",
-              "locTo": "鹿児島",
+              "timeFrom": "19:00",
+              "timeTo": "20:15",
+              "locFrom": "鹿児島中央駅",
+              "locTo": "鹿児島中央駅周辺",
               "category": "meal",
-              "desc": "鹿児島中央駅周辺で鹿児島ラーメン・郷土居酒屋ディナー",
-              "placeName": "鹿児島中央グルメ",
+              "desc": "鹿児島ラーメン、または4日目に行けなかった場合は黒かつ亭へ。",
+              "placeName": "鹿児島中央駅周辺",
               "linkType": "food"
             }
           ]
@@ -2530,16 +3070,16 @@
           "routeJp": "Day 7：JR九州「36ぷらす3」金曜・黒の路 → 宮崎",
           "routeEn": "Flagship Car 5 Green Seat-Only (11:22–15:40) + Osumi-Okawara Stop",
           "stay": 16500,
-          "travelBase": 7630,
+          "travelBase": 7960,
           "travelActualAdd": 0,
           "fun": 9000,
           "hotel": "アパホテル〈宮崎駅橘通〉",
           "hotelUrl": "https://www.apahotel.com/hotel/kyushu-okinawa/miyazaki/miyazakieki-tachibanadori/",
-          "jrOnly": 7630,
-          "totalAllLegs": 7630,
+          "jrOnly": 7960,
+          "totalAllLegs": 7960,
           "passCovered": false,
           "legs": [
-            "JR Kyushu '36+3' Friday Black Route Car 5 Green Seat-Only (30 seats): 11:22 Kagoshima-Chuo → 15:40 Miyazaki (¥7,630)"
+            "JR Kyushu '36+3' Friday Black Route Car 5 Green Seat-Only (30 seats): 11:22 Kagoshima-Chuo → 15:40 Miyazaki (¥7,960)"
           ],
           "tip": "Car 5 has 30 seats (sole seat-only car). Verify Feb 26 calendar Dec 16 10:00 SGT; pre-app Tue Jan 19 09:00 SGT; general sale Tue Jan 26 09:00 SGT. Optional: pre-order Friday 'Kareigawa' ekiben. Fallback: JR Kirishima.",
           "timeSlots": [
@@ -2564,7 +3104,8 @@
               "category": "travel",
               "desc": "JR九州D&S列車「36ぷらす3」金曜・黒の路（5号車グリーン席のみ）乗車",
               "placeName": "JR九州 36ぷらす3",
-              "linkType": "access"
+              "linkType": "access",
+              "linkId": "acc_jr36p3"
             },
             {
               "id": "d7_s3",
@@ -2596,9 +3137,10 @@
               "locFrom": "宮崎",
               "locTo": "おぐら本店",
               "category": "meal",
-              "desc": "元祖チキン南蛮「味のおぐら本店」ディナー",
+              "desc": "おぐら本店でチキン南蛮。夜のラストオーダーは19:50。",
               "placeName": "おぐら本店 宮崎",
-              "linkType": "food"
+              "linkType": "food",
+              "linkId": "food_miyazaki_nanban"
             }
           ]
         },
@@ -2607,8 +3149,8 @@
           "dow": "土",
           "date": "2027-02-27",
           "region": "宮崎",
-          "routeJp": "Day 8：日南海岸（青島神社・鵜戸神宮）＆東京へ荷物発送",
-          "routeEn": "Devil's Washboard, Pacific Cliff Cave & Single Suitcase Forward to Tokyo",
+          "routeJp": "Day 8：青島 → 鵜戸神宮 → 干潮の青島",
+          "routeEn": "Aoshima at both tides · 09:15 high and 16:18 low",
           "stay": 16500,
           "travelBase": 4500,
           "travelActualAdd": 0,
@@ -2622,63 +3164,114 @@
             "Digital Visit Miyazaki Bus Pass via my route / Klook / KKday (¥2,000 — saves ¥500 vs paper)",
             "Yamato Takkyubin Suitcase Forward: Miyazaki APA → Tokyo Nishishinjuku APA (¥2,500, 2-day transit)"
           ],
-          "tip": "Umisachi Yamasachi is suspended Dec 2026–Spring 2027. Yamato 2-day transit (翌々日) arrives Tokyo by Tue Mar 2 even if dispatched Sun Feb 28.",
+          "tip": "2月27日宮崎の予測は満潮09:15（158cm）、干潮16:18（36cm）。岩棚は岸から観賞。鵜戸神宮15:27発に乗る。次便は青島17:06着。",
           "timeSlots": [
             {
-              "id": "d8_s1",
-              "timeFrom": "08:30",
-              "timeTo": "09:15",
-              "locFrom": "宮崎駅",
-              "locTo": "青島",
-              "category": "travel",
-              "desc": "JR日南線・宮崎交通バスで青島海岸へ移動",
-              "placeName": "青島駅",
-              "linkType": "access"
-            },
-            {
-              "id": "d8_s2",
-              "timeFrom": "09:15",
-              "timeTo": "11:30",
-              "locFrom": "青島",
-              "locTo": "青島神社",
-              "category": "sightseeing",
-              "desc": "亜熱帯植物に囲まれた青島神社＆鬼の洗濯板散策",
-              "placeName": "青島神社",
-              "linkType": "guide"
-            },
-            {
-              "id": "d8_s3",
-              "timeFrom": "11:40",
-              "timeTo": "12:30",
-              "locFrom": "青島",
-              "locTo": "日南海岸",
-              "category": "meal",
-              "desc": "日南海岸沿いで新鮮カツオ・海鮮丼ランチ",
-              "placeName": "青島グルメ",
-              "linkType": "food"
-            },
-            {
-              "id": "d8_s4",
-              "timeFrom": "12:45",
-              "timeTo": "15:45",
-              "locFrom": "青島",
-              "locTo": "鵜戸神宮",
-              "category": "sightseeing",
-              "desc": "断崖洞窟の鵜戸神宮・運玉投げ＆うさぎ切り絵御朱印",
-              "placeName": "鵜戸神宮",
-              "linkType": "guide"
-            },
-            {
               "id": "d8_s5",
-              "timeFrom": "16:00",
-              "timeTo": "17:30",
-              "locFrom": "鵜戸神宮",
-              "locTo": "アパ宮崎駅橘通",
+              "timeFrom": "06:45",
+              "timeTo": "07:10",
+              "locFrom": "アパホテル〈宮崎駅橘通〉",
+              "locTo": "アパホテル〈宮崎駅橘通〉",
               "category": "stay",
-              "desc": "宮崎駅へ帰着＆大型スーツケースをヤマト宅急便で東京西新宿アパへ発送",
+              "desc": "西新宿のホテル宛てに宅急便をフロントで依頼。前夜に受付時間を確認し、伝票を準備。",
               "placeName": "アパホテル〈宮崎駅橘通〉",
               "linkType": "hotel",
               "linkId": "3"
+            },
+            {
+              "id": "d8_s1",
+              "timeFrom": "07:40",
+              "timeTo": "08:28",
+              "locFrom": "宮崎駅",
+              "locTo": "青島",
+              "category": "travel",
+              "desc": "宮崎駅発の海岸方面バスを利用（土曜ダイヤ）。",
+              "placeName": "青島",
+              "linkType": "access",
+              "linkId": "acc_nichinan"
+            },
+            {
+              "id": "d8_s2",
+              "timeFrom": "08:30",
+              "timeTo": "11:00",
+              "locFrom": "青島",
+              "locTo": "青島神社",
+              "category": "sightseeing",
+              "desc": "満潮09:15頃の海岸を撮影し、青島神社と島内を散策。午後の干潮時と見比べる。",
+              "placeName": "青島神社",
+              "linkType": "guide",
+              "linkId": "guide_aoshima"
+            },
+            {
+              "id": "d8_s3",
+              "timeFrom": "11:00",
+              "timeTo": "11:45",
+              "locFrom": "青島",
+              "locTo": "青島",
+              "category": "meal",
+              "desc": "バス停近くで海鮮の早めの昼食かテイクアウト。",
+              "placeName": "青島",
+              "linkType": "food"
+            },
+            {
+              "id": "d8_s7",
+              "timeFrom": "12:03",
+              "timeTo": "12:37",
+              "locFrom": "青島",
+              "locTo": "鵜戸神宮",
+              "category": "travel",
+              "desc": "日南方面のバスで鵜戸神宮へ。",
+              "placeName": "鵜戸神宮",
+              "linkType": "access",
+              "linkId": "acc_nichinan"
+            },
+            {
+              "id": "d8_s4",
+              "timeFrom": "12:37",
+              "timeTo": "15:15",
+              "locFrom": "鵜戸神宮",
+              "locTo": "鵜戸神宮",
+              "category": "sightseeing",
+              "desc": "海食洞の本殿を参拝し、海岸の景色を楽しむ。15:15までにバス停に戻る。",
+              "placeName": "鵜戸神宮",
+              "linkType": "guide",
+              "linkId": "guide_udo"
+            },
+            {
+              "id": "d8_s8",
+              "timeFrom": "15:27",
+              "timeTo": "16:01",
+              "locFrom": "鵜戸神宮",
+              "locTo": "青島",
+              "category": "travel",
+              "desc": "青島行きの北上便に乗り、干潮に合わせて途中下車。",
+              "placeName": "青島",
+              "linkType": "access",
+              "linkId": "acc_nichinan"
+            },
+            {
+              "id": "d8_s9",
+              "timeFrom": "16:01",
+              "timeTo": "16:55",
+              "locFrom": "青島",
+              "locTo": "鬼の洗濯板",
+              "category": "sightseeing",
+              "desc": "干潮予測16:18頃に姿を現す岩棚を観賞。バス停へ戻る時間を確保。",
+              "placeName": "鬼の洗濯板",
+              "linkType": "guide",
+              "linkId": "guide_aoshima_tides"
+            },
+            {
+              "id": "d8_s10",
+              "timeFrom": "17:06",
+              "timeTo": "18:00",
+              "locFrom": "青島",
+              "locTo": "宮崎駅",
+              "category": "travel",
+              "desc": "宮崎駅へ戻る。",
+              "placeName": "宮崎駅",
+              "linkType": "access",
+              "linkId": "acc_nichinan"
             },
             {
               "id": "d8_s6",
@@ -2698,23 +3291,23 @@
           "dow": "日",
           "date": "2027-02-28",
           "region": "高千穂",
-          "routeJp": "Day 9：かぐらライナー → 高千穂峡 → たかちほ号 → 熊本",
-          "routeEn": "08:30 Express Bus, Manai Falls Rowboat & 16:57 Bus to Kumamoto",
+          "routeJp": "Day 9：高千穂峡 → 天岩戸神社・天安河原 → 熊本",
+          "routeEn": "Noon boat target · West Sanctuary and Amano Yasukawara · 16:57 bus",
           "stay": 10500,
-          "travelBase": 6600,
+          "travelBase": 6700,
           "travelActualAdd": 0,
           "fun": 11500,
           "hotel": "アパホテル〈熊本桜町バスターミナル南〉",
           "hotelUrl": "https://www.apahotel.com/hotel/kyushu-okinawa/kumamoto/kumamoto-nichigin/",
           "jrOnly": 0,
-          "totalAllLegs": 6600,
+          "totalAllLegs": 6700,
           "passCovered": false,
           "legs": [
             "Kagura Liner Miyazaki 08:30 → Takachiho BC 10:55 (¥3,500, 36 seats w/ toilet & USB)",
-            "Takachiho local taxi/shuttle (¥500)",
-            "Takachiho-go 16:57 → Kumamoto Sakuramachi BT 19:50 (¥2,600, ONLY afternoon bus)"
+            "ふれあいバス岩戸線（片道¥200、予備¥100込みで地元交通費¥500）。タクシー別途。",
+            "Takachiho-go 16:57 → Kumamoto Sakuramachi BT 19:50 (¥2,700, ONLY afternoon bus)"
           ],
-          "tip": "Sun Feb 28 is a Full Advance-Reservation Day (完全予約制日 — ZERO walk-ups!). Book boat Sun Feb 14 08:00 SGT on eipro.jp (¥5,100, 3D Secure, 15-min timer, sliding cancel fees 20% at 6d → 100% at 2d).",
+          "tip": "2/14 09:00日本時間（08:00シンガポール時間）に正午の貸しボートを予約。完全予約制、¥5,100。昼食持参。遅れたら高千穂神社を省略。13:54発に乗れなければタクシーを確保するか岩戸を見送り、16:57発を優先。",
           "timeSlots": [
             {
               "id": "d9_s1",
@@ -2723,42 +3316,128 @@
               "locFrom": "宮崎駅",
               "locTo": "高千穂バスセンター",
               "category": "travel",
-              "desc": "宮崎アパチェックアウト＆特急バス「かぐらライナー」で高千穂へ",
+              "desc": "チェックアウトし、昼食を用意して宮崎駅08:30発のかぐらライナーに乗車。",
               "placeName": "高千穂バスセンター",
-              "linkType": "access"
+              "linkType": "access",
+              "linkId": "acc_miyakoh"
+            },
+            {
+              "id": "d9_s7",
+              "timeFrom": "11:00",
+              "timeTo": "11:35",
+              "locFrom": "高千穂バスセンター",
+              "locTo": "高千穂峡",
+              "category": "travel",
+              "desc": "貸しボート乗り場へ直行。遅れたらタクシー利用。",
+              "placeName": "高千穂峡",
+              "linkType": "guide",
+              "linkId": "guide_takachiho"
+            },
+            {
+              "id": "d9_s8",
+              "timeFrom": "11:35",
+              "timeTo": "12:00",
+              "locFrom": "高千穂峡",
+              "locTo": "高千穂峡",
+              "category": "sightseeing",
+              "desc": "先に貸しボート受付へ。時間に余裕があれば近くの展望所へ。",
+              "placeName": "高千穂峡",
+              "linkType": "guide",
+              "linkId": "guide_takachiho"
             },
             {
               "id": "d9_s2",
-              "timeFrom": "11:15",
-              "timeTo": "13:30",
-              "locFrom": "高千穂",
-              "locTo": "高千穂峡",
+              "timeFrom": "12:00",
+              "timeTo": "12:30",
+              "locFrom": "高千穂峡",
+              "locTo": "真名井の滝",
               "category": "sightseeing",
-              "desc": "高千穂峡・真名井の滝貸しボート＆渓谷遊歩道散策",
-              "placeName": "高千穂峡",
-              "linkType": "guide"
+              "desc": "正午の貸しボートで真名井の滝へ。要事前予約。",
+              "placeName": "真名井の滝",
+              "linkType": "guide",
+              "linkId": "guide_takachiho"
             },
             {
               "id": "d9_s3",
-              "timeFrom": "13:35",
-              "timeTo": "14:25",
+              "timeFrom": "12:30",
+              "timeTo": "12:40",
               "locFrom": "高千穂峡",
-              "locTo": "高千穂",
+              "locTo": "高千穂峡",
               "category": "meal",
-              "desc": "高千穂牛または流しそうめんランチ",
-              "placeName": "高千穂グルメ",
+              "desc": "持参した昼食をとる。和（なごみ）はボート欠航時の候補。",
+              "placeName": "高千穂峡",
               "linkType": "food"
             },
             {
               "id": "d9_s4",
-              "timeFrom": "14:30",
-              "timeTo": "16:30",
-              "locFrom": "高千穂",
-              "locTo": "高千穂神社",
+              "timeFrom": "12:40",
+              "timeTo": "13:40",
+              "locFrom": "高千穂峡",
+              "locTo": "高千穂バスセンター",
               "category": "sightseeing",
-              "desc": "高千穂神社参拝（希望時はタクシーで天岩戸神社へ）",
+              "desc": "坂を上ってバスセンターへ。時間に余裕がある時のみ高千穂神社に参拝。",
               "placeName": "高千穂神社",
               "linkType": "guide"
+            },
+            {
+              "id": "d9_s9",
+              "timeFrom": "13:54",
+              "timeTo": "14:09",
+              "locFrom": "高千穂バスセンター",
+              "locTo": "岩戸",
+              "category": "travel",
+              "desc": "ふれあいバス岩戸線、¥200。",
+              "placeName": "岩戸",
+              "linkType": "access",
+              "linkId": "acc_iwato"
+            },
+            {
+              "id": "d9_s10",
+              "timeFrom": "14:10",
+              "timeTo": "14:30",
+              "locFrom": "岩戸",
+              "locTo": "天岩戸神社 西本宮",
+              "category": "sightseeing",
+              "desc": "天岩戸神社西本宮を参拝し、遥拝所案内の時刻を確認。",
+              "placeName": "天岩戸神社 西本宮",
+              "linkType": "guide",
+              "linkId": "guide_amano_iwato"
+            },
+            {
+              "id": "d9_s11",
+              "timeFrom": "14:30",
+              "timeTo": "14:50",
+              "locFrom": "天岩戸神社 西本宮",
+              "locTo": "天岩戸神社 西本宮",
+              "category": "sightseeing",
+              "desc": "14:30の天岩戸遥拝所案内が目標。開始時刻は現地掲示を確認。",
+              "placeName": "天岩戸神社 西本宮",
+              "linkType": "guide",
+              "linkId": "guide_amano_iwato"
+            },
+            {
+              "id": "d9_s12",
+              "timeFrom": "14:50",
+              "timeTo": "15:45",
+              "locFrom": "天岩戸神社 西本宮",
+              "locTo": "天安河原",
+              "category": "sightseeing",
+              "desc": "川沿いを片道約10分歩き、洞窟と積み石を見学。15:55までに岩戸バス停へ。",
+              "placeName": "天安河原",
+              "linkType": "guide",
+              "linkId": "guide_amano_iwato"
+            },
+            {
+              "id": "d9_s13",
+              "timeFrom": "16:10",
+              "timeTo": "16:25",
+              "locFrom": "岩戸",
+              "locTo": "高千穂バスセンター",
+              "category": "travel",
+              "desc": "ふれあいバスで戻る（¥200）。バスセンターで16:57発を待つ。",
+              "placeName": "高千穂バスセンター",
+              "linkType": "access",
+              "linkId": "acc_iwato"
             },
             {
               "id": "d9_s5",
@@ -2769,7 +3448,8 @@
               "category": "travel",
               "desc": "特急バス「たかちほ号」16:57発 → 熊本桜町バスターミナル 19:50着",
               "placeName": "熊本桜町バスターミナル",
-              "linkType": "access"
+              "linkType": "access",
+              "linkId": "acc_takachiho_bus"
             },
             {
               "id": "d9_s6",
@@ -2793,16 +3473,16 @@
           "routeJp": "Day 10：九州横断バス → 黒川温泉「山みず木」（予約済）＆湯あかり",
           "routeEn": "Trip's Only Onsen Stay: Stream-View Bath, Kaiseki + Basashi & Bamboo Lanterns",
           "stay": 67650,
-          "travelBase": 2800,
+          "travelBase": 3400,
           "travelActualAdd": 0,
           "fun": 3000,
           "hotel": "黒川温泉 山みず木（タイプC・予約済）",
           "hotelUrl": "https://www.489pro-x.com/ja/s/yamamizuki/",
           "jrOnly": 0,
-          "totalAllLegs": 2800,
+          "totalAllLegs": 3400,
           "passCovered": false,
           "legs": [
-            "Kyushu Odan Bus #3: 08:35 Kumamoto Sakuramachi BT [Stop 6] → 11:15 Kurokawa Onsen (¥2,800, book 2 mo prior Jan 1 on J-Bus)"
+            "Kyushu Odan Bus #3: 08:35 Kumamoto Sakuramachi BT [Stop 6] → 11:15 Kurokawa Onsen (¥3,400, book 2 mo prior Jan 1 on J-Bus)"
           ],
           "tip": "CONFIRMED BOOKING (¥67,650, Type C + basashi). 08:35→11:15 bus fits Yamamizuki pickup (10:30–17:00) cleanly; reserve pickup/drop-off in advance.",
           "timeSlots": [
@@ -2815,7 +3495,8 @@
               "category": "travel",
               "desc": "チェックアウト＆九州横断バス3号（08:35発）で黒川温泉へ",
               "placeName": "黒川温泉バス停",
-              "linkType": "access"
+              "linkType": "access",
+              "linkId": "acc_oudan_bus"
             },
             {
               "id": "d10_s2",
@@ -2835,9 +3516,10 @@
               "locFrom": "黒川温泉街",
               "locTo": "黒川温泉",
               "category": "sightseeing",
-              "desc": "温泉街散策・湯あかり竹灯籠スポット確認＆山みず木送迎ピックアップ",
+              "desc": "黒川温泉街と点灯前の竹灯籠を散策。予約した山みず木の送迎車に乗る。",
               "placeName": "黒川温泉",
-              "linkType": "guide"
+              "linkType": "guide",
+              "linkId": "guide_kurokawa"
             },
             {
               "id": "d10_s4",
@@ -2854,13 +3536,26 @@
             {
               "id": "d10_s5",
               "timeFrom": "18:15",
-              "timeTo": "21:00",
+              "timeTo": "20:00",
               "locFrom": "山みず木",
               "locTo": "山みず木",
               "category": "meal",
-              "desc": "季節の会席料理＋熊本馬刺しディナー＆夜の湯あかり竹灯籠散策",
+              "desc": "山みず木で季節の会席と馬刺し。夕食時刻と夜の移動手段は到着時に確認。",
               "placeName": "山みず木（黒川温泉）",
-              "linkType": "food"
+              "linkType": "food",
+              "linkId": "food_yamamizuki_kaiseki"
+            },
+            {
+              "id": "d10_s6",
+              "timeFrom": "20:00",
+              "timeTo": "21:30",
+              "locFrom": "山みず木",
+              "locTo": "黒川温泉街",
+              "category": "sightseeing",
+              "desc": "湯あかりは21:30まで。往復の交通手段を確保でき、夕食後に余裕があれば見学。",
+              "placeName": "黒川温泉街",
+              "linkType": "guide",
+              "linkId": "guide_kurokawa"
             }
           ]
         },
@@ -2869,23 +3564,23 @@
           "dow": "火",
           "date": "2027-03-02",
           "region": "熊本",
-          "routeJp": "Day 11：九州横断バス10:45 → 阿蘇山（草千里・火口）→ 熊本",
-          "routeEn": "Aso Caldera Plateau, Volcano Museum & Evening Return to Kumamoto APA",
+          "routeJp": "Day 11：黒川温泉 → 草千里・阿蘇火山博物館 → 熊本",
+          "routeEn": "Kusasenri and the caldera · Check live crater access",
           "stay": 10000,
-          "travelBase": 5250,
+          "travelBase": 5950,
           "travelActualAdd": 0,
           "fun": 7500,
           "hotel": "アパホテル〈熊本桜町バスターミナル南〉",
           "hotelUrl": "https://www.apahotel.com/hotel/kyushu-okinawa/kumamoto/kumamoto-nichigin/",
           "jrOnly": 1150,
-          "totalAllLegs": 5250,
+          "totalAllLegs": 5950,
           "passCovered": false,
           "legs": [
-            "Kyushu Odan Bus #2: 10:45 Kurokawa → 11:33 Aso Stn (¥1,500, book 2 mo prior Jan 2 on J-Bus)",
-            "Sanko Aso Tozan Line RT (¥1,400, non-reserved)",
+            "Kyushu Odan Bus #2: 10:45 Kurokawa → 11:33 Aso Stn (¥1,600, book 2 mo prior Jan 2 on J-Bus)",
+            "Sanko Aso Tozan Line RT (¥2,000, non-reserved)",
             "JR Hohi Line / Bus Aso → Kumamoto (¥2,350)"
           ],
-          "tip": "ALERT: Mt. Aso is at Volcanic Alert Level 2 (1km crater zone closed since Sept 1, 2026); Sanjo Square, Kusasenri & Volcano Museum remain open. Check aso-volcano.jp morning of Mar 2.",
+          "tip": "2026年12月時点で警戒レベル2。3/2朝に最新の規制を確認。火口見学は規制解除時のみ。11:50のバスが満員なら次便は12:45。",
           "timeSlots": [
             {
               "id": "d11_s1",
@@ -2908,35 +3603,62 @@
               "category": "travel",
               "desc": "九州横断バス：黒川温泉（10:45）→ JR阿蘇駅（11:33）",
               "placeName": "JR阿蘇駅",
-              "linkType": "access"
+              "linkType": "access",
+              "linkId": "acc_oudan_bus"
+            },
+            {
+              "id": "d11_s7",
+              "timeFrom": "11:50",
+              "timeTo": "12:16",
+              "locFrom": "阿蘇駅前",
+              "locTo": "草千里",
+              "category": "travel",
+              "desc": "到着後すぐに登山バスの列へ。草千里阿蘇火山博物館前で下車。",
+              "placeName": "草千里",
+              "linkType": "access",
+              "linkId": "acc_aso_bus"
             },
             {
               "id": "d11_s3",
-              "timeFrom": "11:50",
-              "timeTo": "13:00",
-              "locFrom": "阿蘇駅",
-              "locTo": "草千里ヶ浜",
+              "timeFrom": "12:16",
+              "timeTo": "13:10",
+              "locFrom": "草千里",
+              "locTo": "ニュー草千里",
               "category": "meal",
-              "desc": "阿蘇火口線バスで草千里へ＆熊本名物あか牛丼ランチ",
-              "placeName": "草千里ヶ浜",
-              "linkType": "food"
+              "desc": "ニュー草千里の草千里食堂であか牛丼。",
+              "placeName": "ニュー草千里 草千里食堂",
+              "linkType": "food",
+              "linkId": "food_aso_akaushi"
             },
             {
               "id": "d11_s4",
-              "timeFrom": "13:00",
-              "timeTo": "16:00",
+              "timeFrom": "13:10",
+              "timeTo": "15:30",
               "locFrom": "草千里",
-              "locTo": "阿蘇中岳火口",
+              "locTo": "阿蘇火山博物館",
               "category": "sightseeing",
-              "desc": "草千里ヶ浜・阿蘇火山博物館＆中岳火口見学（噴火警戒レベル2確認）",
-              "placeName": "阿蘇中岳火口",
-              "linkType": "guide"
+              "desc": "草千里散策と火山博物館。火口方面は規制を確認し、15:30までにバス停へ戻る。",
+              "placeName": "草千里・阿蘇火山博物館",
+              "linkType": "guide",
+              "linkId": "guide_aso"
+            },
+            {
+              "id": "d11_s8",
+              "timeFrom": "15:45",
+              "timeTo": "16:13",
+              "locFrom": "草千里",
+              "locTo": "阿蘇駅前",
+              "category": "travel",
+              "desc": "登山バスで阿蘇駅へ戻る。",
+              "placeName": "阿蘇駅前",
+              "linkType": "access",
+              "linkId": "acc_aso_bus"
             },
             {
               "id": "d11_s5",
               "timeFrom": "16:30",
               "timeTo": "18:30",
-              "locFrom": "JR阿蘇駅",
+              "locFrom": "阿蘇駅",
               "locTo": "熊本桜町",
               "category": "travel",
               "desc": "JR豊肥本線・産交バスで熊本市街へ帰着",
@@ -2965,23 +3687,23 @@
           "routeJp": "Day 12：上色見熊野座神社 → たかもり号 → 熊本→羽田 → 西新宿",
           "routeEn": "Minami-Aso Mossy Lantern Shrine & Evening Flight to Tokyo",
           "stay": 16700,
-          "travelBase": 20520,
+          "travelBase": 20180,
           "travelActualAdd": 0,
           "fun": 7000,
           "hotel": "アパホテル＆リゾート〈西新宿五丁目駅タワー〉",
           "hotelUrl": "https://www.apahotel.com/resort/nishishinjuku-gochome-ekimae-tower/",
           "jrOnly": 760,
-          "totalAllLegs": 5520,
+          "totalAllLegs": 5180,
           "passCovered": false,
           "legs": [
             "JR Hohi Line Kumamoto → Tateno (¥760)",
             "Minamiaso Railway Tateno → Takamori (¥550, post-Oct 2026 fare)",
             "Takamori Stn ↔ Kamishikimi Shrine Taxi RT (¥2,000; 14:08 Town Bus loops via Kyukamura)",
-            "Sanko Takamori-go Bus 15:00 Takamori Stn → 16:03 KMJ Airport (¥1,500, non-reserved, LAST of 3/day)",
+            "Sanko Takamori-go Bus 15:00 Takamori Stn → 16:03 KMJ Airport (¥1,160, non-reserved, LAST of 3/day)",
             "ANA Super Value KMJ ~20:25 → HND ~22:00 (¥15,000, 20kg bag)",
             "Keikyu + Toei Oedo HND → Nishishinjuku-gochome (¥710; last weekday train 23:29 JST → 00:38)"
           ],
-          "tip": "15:00 Takamori-go (→16:03 KMJ) is the LAST non-reserved airport bus (sole bus backup: reserved 18:16 Takachiho-go → 19:05 KMJ). Take a ~¥1,000 taxi back from Kamishikimi Shrine so you don't cut it tight.",
+          "tip": "15:00発のたかもり号に乗るため14:30までに高森駅へ。空港16:03着、¥1,160。18:16発たかちほ号の空港までの区間は予約不可、空席時のみ。",
           "timeSlots": [
             {
               "id": "d12_s1",
@@ -2992,29 +3714,44 @@
               "category": "travel",
               "desc": "チェックアウト＆JR豊肥線→立野→南阿蘇鉄道トロッコ区間→高森駅",
               "placeName": "高森駅",
-              "linkType": "access"
+              "linkType": "access",
+              "linkId": "acc_minamiaso"
             },
             {
               "id": "d12_s2",
               "timeFrom": "10:45",
-              "timeTo": "13:15",
+              "timeTo": "12:15",
               "locFrom": "高森駅",
               "locTo": "上色見熊野座神社",
               "category": "sightseeing",
-              "desc": "苔むす灯籠参道の上色見熊野座神社＆穿戸岩（うげといわ）参拝",
+              "desc": "タクシーで上色見熊野座神社へ。灯籠の参道と穿戸岩を散策。帰りの車を予約。田楽を見送れば滞在延長可。",
               "placeName": "上色見熊野座神社",
-              "linkType": "guide"
+              "linkType": "guide",
+              "linkId": "guide_kamishikimi"
             },
             {
               "id": "d12_s3",
-              "timeFrom": "13:20",
-              "timeTo": "14:40",
+              "timeFrom": "12:30",
+              "timeTo": "14:00",
               "locFrom": "高森",
               "locTo": "高森",
               "category": "meal",
-              "desc": "南阿蘇名物・囲炉裏炭火焼「高森田楽」ランチ",
-              "placeName": "高森田楽",
-              "linkType": "food"
+              "desc": "早めに入店でき帰路を確保した時のみ高森田楽の里へ。遅れたら高森駅近くで昼食。",
+              "placeName": "高森田楽の里",
+              "linkType": "food",
+              "linkId": "food_takamori_dengaku"
+            },
+            {
+              "id": "d12_s7",
+              "timeFrom": "14:00",
+              "timeTo": "14:30",
+              "locFrom": "高森",
+              "locTo": "高森駅",
+              "category": "travel",
+              "desc": "14:30までに駅に戻り、荷物を回収。観光案内所で御朱印を確認し、空港行きの列へ。",
+              "placeName": "高森駅",
+              "linkType": "guide",
+              "linkId": "guide_takamori"
             },
             {
               "id": "d12_s4",
@@ -3025,7 +3762,8 @@
               "category": "travel",
               "desc": "産交直行バス「たかもり号」（15:00最終便）→ 阿蘇くまもと空港（KMJ）",
               "placeName": "阿蘇くまもと空港",
-              "linkType": "access"
+              "linkType": "access",
+              "linkId": "acc_takamori_bus"
             },
             {
               "id": "d12_s5",
@@ -3036,7 +3774,8 @@
               "category": "travel",
               "desc": "空港ディナー後、ANA KMJ 20:25 → HND 22:00 ＋ 京急・大江戸線で西新宿へ",
               "placeName": "羽田空港・西新宿",
-              "linkType": "access"
+              "linkType": "access",
+              "linkId": "acc_ana_kmj"
             },
             {
               "id": "d12_s6",
@@ -3317,7 +4056,7 @@
           "legs": [
             "Toei Oedo + Keisei Access Express → Narita Airport (¥2,210)"
           ],
-          "tip": "RAIL PASS VERDICT: Point-to-point (selectedPassId: none) saves ¥3,450–¥7,520 vs JR Kyushu 3d/5d/7d passes. Fun budget includes ¥3,000 International Tourist Tax. All-in Grand Total: ¥507,050 (S$4,067.46 @ 124.66).",
+          "tip": "鉄道は都度購入で計算。JR九州レールパスを利用しても「36ぷらす3」は別途グリーン料金等が必要です。娯楽費に国際観光旅客税3,000円を含みます。総額の目安は508,940円（1シンガポールドル＝124.66円でS$4,082.62）。",
           "timeSlots": [
             {
               "id": "d16_s1",
@@ -3412,13 +4151,13 @@
           "region": "福岡",
           "dish": "泡系豚骨ラーメン（豚骨カプチーノ）",
           "place": "博多一双 博多駅東本店",
-          "url": "https://www.hakata-issou.com/",
-          "tabelogScore": "★3.74",
+          "url": "https://www.hakata-issou.com/access/",
+          "tabelogScore": "★3.72",
           "tabelogUrl": "https://tabelog.com/fukuoka/A4001/A400101/40032701/",
           "transitLevel": "easy",
-          "transitText": "🟢 博多アパから徒歩3分",
-          "sourceTag": "九州厳選",
-          "note": "泡系豚骨ラーメン（豚骨カプチーノ）",
+          "transitText": "🟢 博多駅筑紫口側",
+          "sourceTag": "九州・2026年12月確認",
+          "note": "11:00〜24:00、スープがなくなり次第終了。NH273到着後か、翌日の夕食に。",
           "tried": false
         },
         {
@@ -3426,13 +4165,13 @@
           "region": "福岡",
           "dish": "焼きたて梅ヶ枝餅＆抹茶セット",
           "place": "かさの家（太宰府天満宮参道）",
-          "url": "https://www.dazaifutenmangu.or.jp/",
-          "tabelogScore": "★3.65",
-          "tabelogUrl": "https://tabelog.com/fukuoka/A4003/A400301/40000180/",
+          "url": "https://dazaifu.org/introduce/shop346/",
+          "tabelogScore": "★3.66",
+          "tabelogUrl": "https://tabelog.com/fukuoka/A4003/A400301/40006129/",
           "transitLevel": "easy",
-          "transitText": "🟢 太宰府駅から徒歩2分",
-          "sourceTag": "九州厳選",
-          "note": "焼きたて梅ヶ枝餅＆抹茶セット",
+          "transitText": "🟢 太宰府天満宮参道",
+          "sourceTag": "九州・2026年12月確認",
+          "note": "09:00〜18:00。10:52発のバスの前に焼きたての梅ヶ枝餅を持ち帰りで。",
           "tried": false
         },
         {
@@ -3440,13 +4179,13 @@
           "region": "鹿児島",
           "dish": "鹿児島黒豚ロースかつ定食",
           "place": "黒かつ亭 中央駅本店",
-          "url": "https://www.senganen.jp/",
-          "tabelogScore": "★3.71",
-          "tabelogUrl": "https://tabelog.com/kagoshima/A4601/A460101/46000438/",
+          "url": "https://www.kurokatutei.net/honten/honten.html",
+          "tabelogScore": "★3.49",
+          "tabelogUrl": "https://tabelog.com/kagoshima/A4601/A460101/46000074/",
           "transitLevel": "easy",
-          "transitText": "🟢 鹿児島中央駅から徒歩5分",
-          "sourceTag": "九州厳選",
-          "note": "鹿児島黒豚ロースかつ定食",
+          "transitText": "🟢 鹿児島中央駅から徒歩約9分",
+          "sourceTag": "九州・2026年12月確認",
+          "note": "中央町16-9。夜17:00〜22:30、最終注文22:00。4日目か6日目の霧島帰りに。",
           "tried": false
         },
         {
@@ -3454,27 +4193,27 @@
           "region": "宮崎",
           "dish": "元祖チキン南蛮",
           "place": "おぐら 本店（宮崎橘通）",
-          "url": "https://www.miyakoh.co.jp/",
-          "tabelogScore": "★3.62",
+          "url": "https://www.ogurachain.com/tenpo.html",
+          "tabelogScore": "★3.51",
           "tabelogUrl": "https://tabelog.com/miyazaki/A4501/A450101/45000012/",
           "transitLevel": "easy",
-          "transitText": "🟢 宮崎アパから徒歩10分",
-          "sourceTag": "九州厳選",
-          "note": "元祖チキン南蛮",
+          "transitText": "🟢 橘通東3-4-24",
+          "sourceTag": "九州・2026年12月確認",
+          "note": "金曜の夜は17:00開店、19:50最終注文。18:00を目安にチキン南蛮を。",
           "tried": false
         },
         {
           "id": "food_takachiho_beef",
           "region": "高千穂",
-          "dish": "A5高千穂牛焼肉ランチ",
+          "dish": "高千穂牛ランチ（予備）",
           "place": "高千穂牛レストラン 和（なごみ）",
-          "url": "https://takachiho-kanko.info/boat/",
-          "tabelogScore": "★3.58",
-          "tabelogUrl": "https://tabelog.com/miyazaki/A4505/A450502/45001122/",
+          "url": "https://miyazaki.mz-ja.or.jp/pages/251/",
+          "tabelogScore": "★3.71",
+          "tabelogUrl": "https://tabelog.com/miyazaki/A4505/A450502/45004655/",
           "transitLevel": "bus",
-          "transitText": "🟡 高千穂バスセンターから徒歩5分",
-          "sourceTag": "九州厳選",
-          "note": "A5高千穂牛焼肉ランチ",
+          "transitText": "🟡 高千穂バスセンター近くの市街地",
+          "sourceTag": "九州・2026年12月確認",
+          "note": "ボート欠航時の候補。昼11:00〜14:30。岩戸行き13:54発を優先。",
           "tried": false
         },
         {
@@ -3482,41 +4221,55 @@
           "region": "黒川温泉",
           "dish": "季節の会席料理＆熊本馬刺し",
           "place": "山みず木 食事処（標準＋馬刺し）",
-          "url": "https://yamamizuki.com/",
-          "tabelogScore": "★3.68",
-          "tabelogUrl": "https://tabelog.com/kumamoto/A4302/A430203/43004925/",
+          "url": "https://yamamizuki.com/dish/",
+          "tabelogScore": "★3.57",
+          "tabelogUrl": "https://tabelog.com/kumamoto/A4302/A430203/43000260/",
           "transitLevel": "easy",
           "transitText": "🟢 山みず木館内",
-          "sourceTag": "九州厳選",
-          "note": "季節の会席料理＆熊本馬刺し",
+          "sourceTag": "九州・2026年12月確認",
+          "note": "宿泊プランの夕食。到着時に開始時刻を確認。評価は旅館全体のもの。",
           "tried": false
         },
         {
           "id": "food_aso_akaushi",
           "region": "熊本",
           "dish": "阿蘇あか牛丼",
-          "place": "いまきん食堂／阿蘇駅あか牛丼",
-          "url": "https://www.aso-volcano.jp/",
-          "tabelogScore": "★3.70",
-          "tabelogUrl": "https://tabelog.com/kumamoto/A4302/A430201/43000237/",
+          "place": "草千里食堂（ニュー草千里）",
+          "url": "https://www.newkusasenri.com/",
+          "tabelogScore": "★3.40",
+          "tabelogUrl": "https://tabelog.com/kumamoto/A4302/A430201/43017385/",
           "transitLevel": "easy",
-          "transitText": "🟢 阿蘇駅・内牧エリア",
-          "sourceTag": "九州厳選",
-          "note": "阿蘇あか牛丼",
+          "transitText": "🟢 草千里阿蘇火山博物館前下車",
+          "sourceTag": "九州・2026年12月確認",
+          "note": "草千里のフードコートであか牛丼。12:16到着後すぐに昼食へ。",
+          "tried": false
+        },
+        {
+          "id": "food_takamori_dengaku",
+          "region": "熊本",
+          "dish": "囲炉裏で焼く高森田楽",
+          "place": "高森田楽の里",
+          "url": "https://www.dengakunosato.com/eigyouannai.html",
+          "tabelogScore": "★3.49",
+          "tabelogUrl": "https://tabelog.com/kumamoto/A4302/A430202/43000684/",
+          "transitLevel": "bus",
+          "transitText": "🟡 高森駅への帰りの車を手配",
+          "sourceTag": "九州・2026年12月確認",
+          "note": "3/3は冬季営業。早めに入店でき、14:30までに駅へ戻る手段がある場合のみ。追加タクシー代に注意。",
           "tried": false
         },
         {
           "id": "food_tokyo_ramen",
           "region": "東京",
-          "dish": "淡麗醤油ラーメン・居酒屋グルメ",
-          "place": "新宿・水道橋エリア名店",
-          "url": "https://www.gotokyo.org/jp/",
-          "tabelogScore": "★3.72",
-          "tabelogUrl": "https://tabelog.com/tokyo/A1304/A130401/13000795/",
+          "dish": "東京での食事",
+          "place": "東京・現在地周辺で選択",
+          "url": "",
+          "tabelogScore": "",
+          "tabelogUrl": "",
           "transitLevel": "easy",
-          "transitText": "🟢 東京アパ各拠点から徒歩圏",
-          "sourceTag": "九州厳選",
-          "note": "淡麗醤油ラーメン・居酒屋グルメ",
+          "transitText": "当日のルート沿いで選択",
+          "sourceTag": "当日決定",
+          "note": "当日、現地で選ぶ。",
           "tried": false
         }
       ],
@@ -3530,12 +4283,12 @@
           "note": "成田空港第1ターミナルから水道橋・西新宿方面へ最安直通（約¥1,410）。"
         },
         {
-          "id": "acc_skymark",
+          "id": "acc_ana_fuk",
           "area": "福岡",
-          "day": "国内線",
-          "place": "スカイマーク（羽田 → 福岡）",
-          "url": "https://www.skymark.co.jp/en/",
-          "note": "羽田18:55発→福岡20:55着（約¥12,500・20kg受託込・22:00門限まで60分余裕）。"
+          "day": "D2",
+          "place": "ANA NH273 羽田第2ターミナル → 福岡",
+          "url": "https://www.ana.co.jp/guide/plan/airinfo/dom-timetable/pdf/timetable_all_20270201_20270327.pdf#page=3",
+          "note": "2月21日19:35発、21:40着。予約済み。時刻表3ページ参照。手荷物受取後、地下鉄で博多へ。"
         },
         {
           "id": "acc_fuk_subway",
@@ -3554,12 +4307,44 @@
           "note": "福間駅↔宮地嶽神社バス、天神↔太宰府駅＆まほろば号（竈門神社）。"
         },
         {
+          "id": "acc_kamado",
+          "area": "福岡",
+          "day": "D4",
+          "place": "まほろば号 竈門神社",
+          "url": "https://www.city.dazaifu.lg.jp/site/communitybus/46670.html",
+          "note": "2/23は祝日ダイヤ。太宰府駅10:52 → 11:00。帰りは12:10または12:40。"
+        },
+        {
           "id": "acc_kagoshima_kotsu",
           "area": "鹿児島",
-          "day": "フェリー・バス",
-          "place": "桜島フェリー＆鹿児島市電・アイランドビュー",
-          "url": "https://www.kotsu-city-kagoshima.jp/",
-          "note": "桜島フェリー（15分・片道¥250）＆桜島周遊バス。"
+          "day": "D5",
+          "place": "桜島フェリー・アイランドビュー",
+          "url": "https://www.kotsu-city-kagoshima.jp/wp/wp-content/uploads/2026/10/19b0ccb7636fddf90a1cda2a24229445.pdf",
+          "note": "フェリーで約15分。周遊バスで湯之平展望所へ。港へ戻り、フェリーで鹿児島市内へ。"
+        },
+        {
+          "id": "acc_kirishima",
+          "area": "鹿児島",
+          "day": "D6",
+          "place": "霧島神宮・丸尾 路線バス",
+          "url": "https://www.city-kirishima.jp/kikaku/kurashi/kotsukikan/bus/documents/20261001citybus.pdf#page=2",
+          "note": "早朝便利用時のタクシーは別料金。バス利用なら霧島神宮駅09:51 → 神宮10:04。神宮11:09 → 丸尾11:24。丸尾③17:03 → 駅17:31。"
+        },
+        {
+          "id": "acc_kirishima_loop",
+          "area": "鹿児島",
+          "day": "D6",
+          "place": "霧島連山周遊バス",
+          "url": "https://www.city-kirishima.jp/kirikan/kanko/bus/renzan.html",
+          "note": "丸尾①12:30 → 高千穂河原13:29。帰りは最終15:30 → 丸尾②16:26。積雪・運休情報を確認。"
+        },
+        {
+          "id": "acc_kirishima_pass",
+          "area": "鹿児島",
+          "day": "D6",
+          "place": "霧島のったりおりたりマイプラン・¥1,500",
+          "url": "https://www.city-kirishima.jp/kirikan/kanko/leisure/busitinitijyousyaken.html",
+          "note": "駅の販売所は10時開店。事前にデジタル乗車券を購入。"
         },
         {
           "id": "acc_jr36p3",
@@ -3567,7 +4352,7 @@
           "day": "D&S列車",
           "place": "JR九州「36ぷらす3」金曜・黒の路",
           "url": "https://www.jrkyushu-36plus3.jp/api/uploads/26120201.pdf",
-          "note": "鹿児島中央11:22発→大隅大川原→宮崎15:40着。5号車グリーン席（30席・約¥7,630）。12/16 11:00運行確認・1/19事前申込・1/26 10:00一般発売。"
+          "note": "鹿児島中央11:22発→大隅大川原→宮崎15:40着。5号車グリーン席（30席・約¥7,960）。12/16 11:00運行確認・1/19事前申込・1/26 10:00一般発売。"
         },
         {
           "id": "acc_jr_pass",
@@ -3575,7 +4360,7 @@
           "day": "参考",
           "place": "JR九州レールパス公式案内",
           "url": "https://www.jrkyushu.co.jp/english/railpass/railpass.html",
-          "note": "本ルートは都度購入が全九州パスより¥3,450〜¥7,520お得（selectedPassId: none）。"
+          "note": "乗車券は都度購入。試算では「36ぷらす3」（鹿児島中央→宮崎）の7,960円全額をJR利用分として計上しています。パスとの比較時はグリーン料金等の追加費用を考慮してください。"
         },
         {
           "id": "acc_miyakoh",
@@ -3584,6 +4369,22 @@
           "place": "宮崎交通（日南海岸・かぐらライナー）",
           "url": "https://www.miyakoh.co.jp/news/2026/11/1212-3.html",
           "note": "デジタルVISIT MIYAZAKI PASS（¥2,000）＆日曜08:30かぐらライナー（¥3,500・36席・11/19発売開始）。"
+        },
+        {
+          "id": "acc_nichinan",
+          "area": "宮崎",
+          "day": "D8",
+          "place": "日南海岸 土曜ダイヤ",
+          "url": "https://www.miyakoh.co.jp/rosen/0_jikoku/2-09_20261001.pdf#page=2",
+          "note": "2ページ。宮崎駅07:40 → 青島08:28、青島12:03 → 鵜戸神宮12:37、鵜戸神宮15:27 → 青島16:01、青島17:06 → 宮崎駅18:00。"
+        },
+        {
+          "id": "acc_iwato",
+          "area": "高千穂",
+          "day": "D9",
+          "place": "ふれあいバス 岩戸線",
+          "url": "https://www.takachiho-kanko.info/datas/files/2026/10/29/8aa29bf624796a031aa7954dfa84c3c3454aa0d1.pdf",
+          "note": "日曜運行、片道¥200。高千穂BC13:54 → 岩戸14:09、岩戸16:10 → 高千穂BC16:25。16:57の便まで32分。"
         },
         {
           "id": "acc_takachiho_bus",
@@ -3599,15 +4400,15 @@
           "day": "高速バス",
           "place": "九州産交バス「九州横断バス」（熊本 ↔ 黒川 ↔ 阿蘇）",
           "url": "https://www.sankobus.jp/bus/kosoku-reserve/",
-          "note": "2ヶ月前より発車オーライネットで予約（1/1・1/2発売）。Day 10 08:35→11:15（¥2,800）、Day 11 10:45→11:33（¥1,500）。"
+          "note": "2ヶ月前より発車オーライネットで予約（1/1・1/2発売）。Day 10 08:35→11:15（¥3,400）、Day 11 10:45→11:33（¥1,600）。"
         },
         {
           "id": "acc_aso_bus",
           "area": "熊本",
-          "day": "路線バス",
-          "place": "産交バス 阿蘇登山線（阿蘇駅 ↔ 阿蘇山上）",
-          "url": "https://www.sankobus.jp/bus/asosen/",
-          "note": "予約不要（9〜10本/日）。2026/9/1より噴火警戒レベル2（火口1km規制中、山上広場・草千里は可）。"
+          "day": "D11",
+          "place": "阿蘇駅前 ↔ 草千里 阿蘇登山線",
+          "url": "https://www.sankobus.jp/bus/asosen/jikoku/",
+          "note": "先着順。阿蘇駅前11:50 → 草千里12:16、帰り15:45 → 16:13。片道¥1,000。直前に運行状況を確認。"
         },
         {
           "id": "acc_minamiaso",
@@ -3620,10 +4421,10 @@
         {
           "id": "acc_takamori_bus",
           "area": "熊本",
-          "day": "空港バス",
-          "place": "産交バス「たかもり号」（高森 → 阿蘇くまもと空港）",
-          "url": "https://www.sankobus.jp/bus/takamori/",
-          "note": "予約不要・先着順。高森駅発15:00→空港16:03が最終（¥1,500）。代替は要予約18:16たかちほ号→19:05着。"
+          "day": "D12",
+          "place": "たかもり号 阿蘇くまもと空港行き",
+          "url": "https://www.sankobus.jp/bus/takamori/jikoku/",
+          "note": "15:00発のたかもり号に乗るため14:30までに高森駅へ。空港16:03着、¥1,160。18:16発たかちほ号の空港までの区間は予約不可、空席時のみ。"
         },
         {
           "id": "acc_ana_kmj",
@@ -3646,122 +4447,138 @@
         {
           "id": "guide_miyajidake",
           "area": "福岡",
-          "day": "福岡",
-          "location": "宮地嶽神社「光の道」公式案内",
-          "url": "https://www.miyajidake.or.jp/",
-          "note": "2/22 18:09日没・09:30特別席受付・光の道御朱印帳の公式案内。"
+          "day": "D3",
+          "location": "宮地嶽神社「光の道」夕陽のまつり",
+          "url": "https://miyajidake.shop-pro.jp/?pid=194260351",
+          "note": "2027年2月19〜28日。初穂料¥6,000。当日受付09:30〜16:00、16:15までに集合、16:30祭典。2/22日没は18:09頃。"
         },
         {
           "id": "guide_dazaifu",
           "area": "福岡",
-          "day": "福岡",
-          "location": "太宰府天満宮（梅の見頃）",
-          "url": "https://www.dazaifutenmangu.or.jp/",
-          "note": "約6,000本の梅が咲く2月下旬の名所。竈門神社とセットで参拝。"
+          "day": "D4",
+          "location": "太宰府天満宮・梅の季節",
+          "url": "https://www.dazaifutenmangu.or.jp/faq",
+          "note": "梅は約6,000本。見頃は天候次第。2/23は祝日のため早めに参拝。"
         },
         {
           "id": "guide_kamado",
           "area": "福岡",
-          "day": "福岡",
+          "day": "D4",
           "location": "宝満宮 竈門神社",
-          "url": "https://kamadojinja.or.jp/",
-          "note": "宝満山麓の森に佇む神社。太宰府駅からまほろば号で10分。"
+          "url": "https://kamadojinja.or.jp/access/",
+          "note": "太宰府駅から約10分。交通案内でまほろば号の祝日ダイヤを確認。"
         },
         {
           "id": "guide_senganen",
           "area": "鹿児島",
-          "day": "鹿児島",
-          "location": "仙厳園＆桜島ビュー",
-          "url": "https://www.senganen.jp/",
-          "note": "錦江湾越しに桜島を借景とする島津家別邸。"
+          "day": "D5",
+          "location": "仙巌園・桜島と菜の花",
+          "url": "https://www.senganen.jp/events/nanohana-2026/",
+          "note": "菜の花展示は2027年1月18日〜2月28日。2/24は御殿と錦江湾の眺望も楽しむ。"
         },
         {
           "id": "guide_kirishima",
           "area": "鹿児島",
-          "day": "鹿児島",
-          "location": "国宝 霧島神宮",
-          "url": "https://kirishimajingu.or.jp/",
-          "note": "老杉の森に包まれた国宝社殿と見開き御朱印。鹿児島アパから日帰り。"
+          "day": "D6",
+          "location": "霧島神宮・社殿と御神木",
+          "url": "https://kirishimajingu.or.jp/precincts/",
+          "note": "見開き御朱印の授与は現地確認。丸尾行き11:09発に間に合うよう参拝。"
         },
         {
           "id": "guide_kirishima_area",
           "area": "鹿児島",
-          "day": "鹿児島",
-          "location": "霧島観光協会（丸尾滝・高千穂河原）",
+          "day": "D6",
+          "location": "霧島・丸尾滝",
           "url": "https://kirishimakankou.com/",
-          "note": "丸尾滝および晴天時の高千穂河原ハイク情報。"
+          "note": "丸尾から滝まで片道徒歩約7分。12:30発の周遊バスは丸尾①から。"
+        },
+        {
+          "id": "guide_takachihogawara",
+          "area": "鹿児島",
+          "day": "D6",
+          "location": "高千穂河原・古宮址",
+          "url": "https://takachiho-visitorcenter.org/about/",
+          "note": "古宮址と鳥居を見学。散策前にビジターセンターで通行規制を確認。"
         },
         {
           "id": "guide_aoshima",
           "area": "宮崎",
-          "day": "宮崎",
-          "location": "青島神社＆鬼の洗濯板",
-          "url": "https://aoshima-jinja.jp/",
-          "note": "亜熱帯植物と奇岩「鬼の洗濯板」に囲まれた海辺の神社。"
+          "day": "D8",
+          "location": "青島神社・冬季の授与時間",
+          "url": "https://aoshima-jinja.jp/news/sample-news2/",
+          "note": "通常の冬季の御朱印授与は08:30〜17:00。直前に最新の案内を確認。"
+        },
+        {
+          "id": "guide_aoshima_tides",
+          "area": "宮崎",
+          "day": "D8",
+          "location": "青島・鬼の洗濯板と潮位表",
+          "url": "https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?LV=DL&S_HILO=on&de=07&ds=21&me=03&ms=02&stn=MG&ye=2027&ys=2027",
+          "note": "気象庁・宮崎の2027年2月27日予測。満潮09:15（158cm）、干潮16:18（36cm）。現地の波と水位に注意。"
         },
         {
           "id": "guide_udo",
           "area": "宮崎",
-          "day": "宮崎",
-          "location": "鵜戸神宮（海食洞の本殿）",
-          "url": "https://www.udojingu.or.jp/",
-          "note": "断崖の海食洞に鎮座する朱塗りの本殿。運玉投げ＆切り絵御朱印。"
+          "day": "D8",
+          "location": "鵜戸神宮・海食洞の本殿",
+          "url": "https://www.udojingu.or.jp/access/",
+          "note": "バス停から片道10分以上と階段移動の時間を確保。うさぎの切り絵御朱印は当日の授与状況を確認。"
         },
         {
           "id": "guide_takachiho",
           "area": "高千穂",
-          "day": "高千穂",
-          "location": "高千穂峡 貸しボート公式予約",
-          "url": "https://takachiho-kanko.info/boat/",
-          "note": "真名井の滝を見上げる貸しボート。乗船2週間前09:00〜予約開始。"
+          "day": "D9",
+          "location": "高千穂峡・2月貸しボート営業カレンダー",
+          "url": "https://takachiho-kanko.info/boat/detail.php?month=02&year=2027",
+          "note": "2/28は完全予約制。1艇¥5,100。2/14日本時間09:00に準備リストの予約サイトで正午枠を狙う。"
         },
         {
           "id": "guide_amano_iwato",
           "area": "高千穂",
-          "day": "高千穂",
-          "location": "天岩戸神社・天安河原",
-          "url": "https://amanoiwato-jinja.jp/",
-          "note": "16:57発バス前に余裕があればタクシーで立ち寄り可能。"
+          "day": "D9",
+          "location": "天岩戸神社西本宮・天安河原",
+          "url": "https://www.takachiho-kanko.info/sightseeing/6/",
+          "note": "14:30の遥拝所案内を現地で確認。天安河原は別の洞窟で西本宮から徒歩片道約10分。15:55までに岩戸へ。"
         },
         {
           "id": "guide_yamamizuki",
           "area": "黒川温泉",
-          "day": "黒川温泉",
-          "location": "山みず木 公式サイト（予約済）",
-          "url": "https://yamamizuki.com/",
-          "note": "タイプC渓流半露天付。黒川バス停送迎予約と湯あかり散策案内。"
+          "day": "D10",
+          "location": "山みず木・送迎案内",
+          "url": "https://yamamizuki.com/access/",
+          "note": "送迎は事前予約。湯あかり見学は夜間の往復手段を別途確認。"
         },
         {
           "id": "guide_kurokawa",
           "area": "黒川温泉",
-          "day": "黒川温泉",
-          "location": "黒川温泉 湯あかり（竹灯籠）",
-          "url": "https://www.kurokawaonsen.or.jp/",
-          "note": "田の原川沿いを照らす冬の竹灯籠ライトアップ（夕暮れ〜21:30）。"
+          "day": "D10",
+          "location": "黒川温泉 湯あかり・点灯マップ",
+          "url": "https://www.kurokawaonsen.or.jp/event/yuakari/",
+          "note": "2026年12月19日〜2027年3月31日、17:00〜21:30。夕食後は帰路を確保できた時のみ。"
         },
         {
           "id": "guide_aso",
           "area": "熊本",
-          "day": "熊本",
-          "location": "阿蘇山火口規制情報（公式）",
+          "day": "D11",
+          "location": "阿蘇中岳・火口規制情報",
           "url": "https://www.aso-volcano.jp/",
-          "note": "阿蘇火口線バス乗車前にリアルタイムの火山ガス規制を確認。"
+          "note": "3/2朝にガス・立入規制の状況を確認。草千里と火山博物館を中心に。"
         },
         {
           "id": "guide_kamishikimi",
           "area": "熊本",
-          "day": "熊本",
-          "location": "上色見熊野座神社（南阿蘇）",
-          "url": "https://kumamoto.guide/en/spots/detail/209",
-          "note": "約100基の苔むした石灯籠と穿戸岩。Day 12の自然・神社スワップ先。"
+          "day": "D12",
+          "location": "上色見熊野座神社",
+          "url": "https://www.town.kumamoto-takamori.lg.jp/site/kanko/1951.html",
+          "note": "石灯籠が並ぶ参道から本殿、穿戸岩へ。御朱印は高森の観光案内所で確認。"
         },
         {
           "id": "guide_takamori",
           "area": "熊本",
-          "day": "熊本",
-          "location": "高森町公式（南阿蘇・たかもり号）",
-          "url": "https://www.town.kumamoto-takamori.lg.jp/",
-          "note": "高森駅手荷物預け・タクシー・空港直通たかもり号案内。"
+          "day": "D12",
+          "location": "高森駅観光案内所",
+          "url": "https://asotakamori-kanko.com/about/",
+          "note": "手荷物預かり・タクシー・御朱印はこちらで確認。空港バスのため14:30までに駅へ。"
         },
         {
           "id": "guide_shizuoka",
@@ -3791,21 +4608,27 @@
       "prep": [
         {
           "id": "prep_miyajidake",
-          "title": "【今すぐ予約】宮地嶽神社「光の道」特別席（2/22・¥6,000）",
-          "sub": "オンライン授与所で在庫あり。当日受付09:30–16:00（16:15控室集合・16:30祭典）。キャンセル不可。",
+          "title": "2月22日 宮地嶽神社「光の道」特別観覧席（¥6,000）",
+          "sub": "参列日を確認。当日9:30〜16:00に現地受付。16:15までに控え室へ戻り、16:30の祭典に参列。",
           "url": "https://miyajidake.shop-pro.jp/?pid=194260351"
         },
         {
           "id": "prep_hotels",
-          "title": "【今すぐ予約】アパホテル7拠点（計14泊・宮崎＆博多優先）",
-          "sub": "宮崎2/26–28はプロ野球キャンプ最終週末、博多2/21–23は天皇誕生日連休。前日までキャンセル無料（2/9 01:00–05:00 JST決済メンテ注意）。",
+          "title": "アパホテル7滞在分の予約内容を照合",
+          "sub": "予約済みの宿は維持。2/21博多、3/3西新宿は遅い到着になるため、チェックイン時刻を確認。",
           "url": "https://www.apahotel.com/hotel/kyushu-okinawa/miyazaki/miyazakieki-tachibanadori/"
         },
         {
+          "id": "prep_nh273",
+          "title": "2月21日 ANA NH273 予約済み",
+          "sub": "羽田第2ターミナル19:35 → 福岡21:40。仮計上の¥12,500は購入額を確認後に更新。",
+          "url": "https://www.ana.co.jp/guide/plan/airinfo/dom-timetable/pdf/timetable_all_20270201_20270327.pdf#page=3"
+        },
+        {
           "id": "prep_flights",
-          "title": "【今すぐ予約】国内線：羽田→福岡(2/21)＆熊本→羽田(3/3)",
-          "sub": "スカイマーク18:55発（22時門限前60分余裕）＆ANA20:25発（羽田→西新宿五丁目平日終電23:29発）をJALエクスプローラーパスとも比較。",
-          "url": "https://www.skymark.co.jp/en/"
+          "title": "3月3日 熊本 → 羽田の便を確認",
+          "sub": "復路の便と西新宿までの乗り継ぎを確認。航空運賃は¥15,000で仮計上。",
+          "url": "https://www.ana.co.jp/en/jp/"
         },
         {
           "id": "prep_kagura",
@@ -3839,7 +4662,7 @@
         },
         {
           "id": "prep_36p3_seat",
-          "title": "2027/1/19(事前申込)・1/26(一般) 10:00 JST：「36ぷらす3」5号車グリーン席（約¥7,630）",
+          "title": "2027/1/19(事前申込)・1/26(一般) 10:00 JST：「36ぷらす3」5号車グリーン席（約¥7,960）",
           "sub": "全30席。JR九州Web会員を事前登録し決済用物理カードを携行。金曜限定「かれい川」駅弁も予約可。",
           "url": "https://www.jrkyushu-36plus3.jp/"
         },
@@ -3850,21 +4673,27 @@
           "url": "https://www.sankobus.jp/bus/takachiho/"
         },
         {
+          "id": "prep_kirishima",
+          "title": "2月25日 霧島の乗車券と山の状況を確認",
+          "sub": "デジタル1日券を事前購入。タクシーを手配するか09:51発のバスを利用。当朝に火山情報・積雪・運行状況を確認。",
+          "url": "https://www.data.jma.go.jp/vois/data/report/activity_info/551"
+        },
+        {
           "id": "prep_takachiho_boat",
-          "title": "2027/2/14 09:00 JST：高千穂峡貸しボート予約（¥5,100）",
-          "sub": "2/28(日)は完全予約制日（当日券なし）。eipro.jpで3Dセキュア必須・15分制限。6日前20%→2日前100%の取消料規定。",
+          "title": "2/14 09:00日本時間（08:00シンガポール時間）に2/28正午のボートを予約（¥5,100）",
+          "sub": "完全予約制。3Dセキュアで15分以内に決済。遅い時間枠では13:54発の岩戸行きに間に合わないため注意。6日前から取消料あり。",
           "url": "https://eipro.jp/takachiho1/terms/view/toppage"
         },
         {
           "id": "prep_yamamizuki",
-          "title": "山みず木（予約済¥67,650・タイプC）黒川バス停送迎を事前予約",
-          "sub": "3/1迎え（10:30–17:00・08:35便は11:15着）＆3/2送り（09:00–16:00・10:45便接続）を宿へ連絡。",
-          "url": "https://www.489pro-x.com/ja/s/yamamizuki/"
+          "title": "山みず木（予約済み）送迎と夜の交通を確認",
+          "sub": "3/1の11:15着に合わせた迎えと、3/2の10:45発に間に合う送りを予約。夕食後の湯あかりへの往復も別途確認。",
+          "url": "https://yamamizuki.com/access/"
         },
         {
           "id": "prep_takkyubin",
-          "title": "2/27夜：ヤマト宅急便（宮崎アパ→西新宿アパ・¥2,500）",
-          "sub": "宮崎→東京は翌々日着。2/28発送扱いでも3/2到着で3/3チェックインに余裕。",
+          "title": "2月26〜27日 朝のバス前に荷物を発送",
+          "sub": "2/26に両ホテルの発送・受取を確認して伝票を記入。2/27朝の出発前に預け、早朝不可なら前夜に依頼。3/3までの必需品は手元に。",
           "url": "https://www.apahotel.com/resort/nishishinjuku-gochome-ekimae-tower/"
         }
       ]
