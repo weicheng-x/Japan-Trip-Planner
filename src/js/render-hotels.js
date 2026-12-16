@@ -81,7 +81,7 @@ window.updateStayBookingNote = function(stayKey, val) {
       <div class="tool-dates">${dates.map(([title,iso,day])=>`<div><small>${title}</small>${date(iso,day,{day:"numeric",month:"short",weekday:"short"})}</div>`).join(icon("right"))}</div>
       ${line(t("Booking reference","予約番号"),`<button class="text-btn" data-action="edit-stay">${esc(h.bookingNote || t("Add reference","追加"))}</button>`)}
       ${line(nights(h.nights)+" · "+t("Avg ","平均 ")+yen(h.perNightJpy),yen(h.totalJpy))}
-      <div class="tool-links">${dayLinks(h.dayNums)}<button class="day-tag" data-action="jump-budget-day" data-day-num="${n}">${t("Budget","予算")}</button></div>
+      <div class="tool-links">${ds.days.length>1?`<button class="day-tag" data-action="copy-days" data-stay="1" data-index="${n-1}">${t("Copy first night","初日をコピー")}</button>`:""}${dayLinks(h.dayNums)}<button class="day-tag" data-action="jump-budget-day" data-day-num="${n}">${t("Budget","予算")}</button></div>
       ${h.access ? `<div class="tool-note"><b>${icon("train")} ${t("Getting there","アクセス")}</b><p>${esc(h.access)}</p></div>` : ""}
       <details class="stay-editor" data-key="${key}" ${expanded?"open":""}><summary>${t("Booking & nightly rates","予約情報と宿泊費")}</summary>
       ${h.highlights?`<p>${esc(h.highlights)}</p>`:""}

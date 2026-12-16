@@ -40,6 +40,9 @@ function checkCatalog() {
         assert.equal(total(), first, "Unstable sync " + id);
         assert.equal(c.computeBudgetSummary().unmergedTransitGroup, 0);
         c.buildExcelWorkbookPayload();
+        assert.equal(sheets.length,8);
+        assert.equal(new Set(sheets.map(sheet=>sheet.name)).size,8);
+        assert.ok(sheets.every(sheet=>sheet.rows.length && sheet.cols.length));
         assert.equal(sheets[1].rows.at(-1)[13].v, 0, "Excel unmerged column " + id);
         assert.equal(sheets[1].rows.length, s.dataEn.days.length + 2);
       }
@@ -334,6 +337,61 @@ function checkExcludedLine() {
   assert.equal(evalDay().coveredJr,12000);
 }
 
+function checkDayCopies() {
+  const {ctx:c}=create();
+  const days=Array.from({length:5},(_,i)=>({day:i+1,hotel:"",stay:0,legs:[],jrOnly:0,totalAllLegs:0,travelBase:0,timeSlots:[]}));
+  Object.assign(days[0],{hotel:"Fuji",stay:3334,bookingRef:"source",legs:["JR ¥310"],jrOnly:310,totalAllLegs:310});
+  days[2].legs=["JR ¥310"];
+  days[2].hotel="Other";
+  days[3].bookingRef="keep";
+  const en={days}, ja=clone(en);
+  ja.days[0].hotel="富士";
+  const opts={stay:true,legs:[0,0]};
+  const plan=c.dayCopy.preview(en,ja,0,[0,1,1,2,3,4,100],opts);
+  assert.equal(plan.length,4);
+  assert.equal(plan[0].legs.length,1);
+  assert.ok(plan[1].conflicts.includes("occupied") && plan[1].conflicts.includes("duplicate"));
+  assert.ok(plan[2].conflicts.includes("booked") && plan[3].conflicts.includes("departure"));
+  const replace=c.dayCopy.preview(en,ja,0,[2,3],{...opts,replace:true});
+  assert.ok(replace[0].stay && !replace[1].stay);
+  c.dayCopy.apply(en,ja,0,plan,false);
+  assert.equal(days[1].bookingRef,undefined);
+  assert.equal(days[1].stay,3334);
+  assert.equal(ja.days[1].hotel,"富士");
+  assert.equal(days[1].travelBase,310);
+  assert.equal(days[2].hotel,"Other");
+  assert.equal(days[3].bookingRef,"keep");
+  assert.equal(days[4].stay,0);
+}
+
+function checkServiceReview() {
+  const {ctx:c}=create();
+  const d={day:1,region:"Tokyo",legs:["Shinkansen ¥11000","JR Local ¥300"],totalAllLegs:11300,jrOnly:11300};
+  const pass=c.JR_PASS_CATALOG.find(p=>p.id==="hokuriku7");
+  const evaluate=()=>c.evaluateRailDay(d,pass,1,7,new Set(["Tokyo"]));
+  assert.equal(evaluate().coveredJr,300);
+  assert.equal(evaluate().pendingJr,11000);
+  assert.equal(c.reviewTransitLeg(d,0,"jr","","Line"),null);
+  Object.assign(d,c.reviewTransitLeg(d,0,"jr","JR Central","Tokaido Shinkansen"));
+  assert.equal(evaluate().excludedJr,11000);
+  Object.assign(d,c.reviewTransitLeg(d,0,"jr","JR East","Hokuriku Shinkansen"));
+  assert.equal(evaluate().coveredJr,11300);
+  Object.assign(d,c.reviewTransitLeg(d,1,"nonJr","Tokyo Metro","Ginza"));
+  assert.equal(evaluate().coveredJr,11000);
+  assert.equal(evaluate().youPay,300);
+  assert.equal(d.totalAllLegs,11300);
+  load(c,"goldenRoute");
+  Object.assign(c.state.dataEn.days[0],d);
+  const preset=c.buildSnapshotFromActiveState("Review","確認");
+  const roundTrip=c.validatePresetEnvelopeV3({schema:c.PRESET_SCHEMA_ID,preset:clone(preset)});
+  assert.equal(roundTrip.preset.dataEn.days[0].transitLegs[0].line,"Hokuriku Shinkansen");
+  const ds={days:[{day:1,timeSlots:[{category:"meal",locTo:"Alpha"}]}],food:[{id:"one",place:"Alpha"}]};
+  assert.ok(c.buildReverseLinkIndex(ds).foodDays.one);
+  ds.food[0].place="Beta";
+  assert.equal(c.buildReverseLinkIndex(ds).foodDays.one,undefined);
+}
+checkDayCopies();
+checkServiceReview();
 checkExcludedLine();
 checkPlannerV4();
 checkCatalog();

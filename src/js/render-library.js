@@ -58,6 +58,67 @@
         <small>${esc(dining?x.place:x.day || x.note)}</small></span>${icon("right")}</button>
       ${dining?rating(x):""}</div>`;
   }
+  // Each live input owns its index and reusable rows. Full renders replace the
+  // input on edits, undo, locale, trip or area changes.
+  function searchText(s,x) {
+    return [x[s.field],x[s.group],x.note,x.place,x.day,x.transitText].join(" ").toLowerCase();
+  }
+  function city(label,entries,days) {
+    const nums=[...new Set(entries.flatMap(days))].sort((a,b)=>a-b);
+    return `<div class="tool-city">${esc(label)}<span>${nums.map(n=>"D"+Number(n)).join(" · ")}</span></div>`;
+  }
+  function connectSearch(input,s,v,candidates,days,group,chosen,empty) {
+    if (!input?.closest) return;
+    const root=input.closest(".tool-pair"), results=root.querySelector(".library-results");
+    const nodes=new Map([...results.querySelectorAll(".resource-row")].map(node=>[node.id,node]));
+    const records=candidates.map(x=>({item:x,area:group(x),text:searchText(s,x)}));
+    const template=document.createElement("template");
+    function element(html) {
+      template.innerHTML=html;
+      return template.content.firstElementChild;
+    }
+    function update(e) {
+      if (e.isComposing || input.value===v.query) return;
+      const query=input.value.trim().toLowerCase(), groups=new Map();
+      v.query=input.value;
+      let first, selected;
+      for (const {item,area,text} of records) {
+        if (!text.includes(query)) continue;
+        if (!groups.has(area)) groups.set(area,[]);
+        groups.get(area).push(item);
+        first ??= item;
+        if (String(item.id)===v.selected) selected=item;
+      }
+      selected ??= first;
+      v.selected=String(selected?.id??"");
+      const next=[];
+      for (const [area,items] of groups) {
+        next.push(element(city(area,items,days)));
+        for (const item of items) {
+          const key=s.id+item.id;
+          if (!nodes.has(key)) nodes.set(key,element(row(s,item,false)));
+          next.push(nodes.get(key));
+        }
+      }
+      results.replaceChildren(...(next.length ? next : [element(empty)]));
+      if (chosen === selected) return;
+      if (chosen) nodes.get(s.id+chosen.id)?.querySelector("button").classList.remove("picked");
+      chosen=selected;
+      root.classList.toggle("empty-pair",!chosen);
+      const detail=root.querySelector(".tool-detail");
+      if (!chosen) { detail?.remove(); return; }
+      nodes.get(s.id+chosen.id).querySelector("button").classList.add("picked");
+      const content=panel(s,chosen,days(chosen));
+      if (detail) {
+        detail.querySelector(".tool-panel").innerHTML=content;
+        detail.scrollTop=0;
+      } else {
+        root.insertAdjacentHTML("beforeend",window.tripTools.detail(input.dataset.library,content));
+      }
+    }
+    input.addEventListener("input",update);
+    input.addEventListener("compositionend",update);
+  }
   window.renderLibrary=function(tab) {
     const s=specs[tab], v=view(tab), data=window.curData(), dining=s.key==="food";
     const items=data[s.key]||[], group=x=>String(x[s.group]||"").trim();
@@ -68,10 +129,10 @@
     const active=state[s.filter];
     const days=x=>Array.isArray(index[x.id]) ? index[x.id] : [];
     const query=v.query.toLowerCase().trim();
-    const matches = items.filter(x=>(active==="ALL"||active===group(x)) &&
+    const candidates = items.filter(x=>(active==="ALL"||active===group(x)) &&
       (v.filter==="all" || (v.filter==="walk" && x.transitLevel==="easy") ||
-       (v.filter==="tried" && x.tried) || (v.filter==="linked" && days(x).length)) &&
-      (!query || [x[s.field],group(x),x.note,x.place,x.day,x.transitText].join(" ").toLowerCase().includes(query)));
+       (v.filter==="tried" && x.tried) || (v.filter==="linked" && days(x).length)));
+    const matches=query ? candidates.filter(x=>searchText(s,x).includes(query)) : candidates;
     const chosen=matches.find(x=>String(x.id)===v.selected)||matches[0];
     v.selected=String(chosen?.id??"");
     const action=t("Add ","追加") + (window.isEn()?(dining?"restaurant":tab==="guides"?"guide":"link"):"");
@@ -91,26 +152,15 @@
       if(!groups.has(label)) groups.set(label,[]);
       groups.get(label).push(x);
     }
-    const list=[...groups].map(([label,entries])=>{
-      const nums=[...new Set(entries.flatMap(days))].sort((a,b)=>a-b);
-      return `<div class="tool-city">${esc(label)}<span>${nums.map(n=>"D"+Number(n)).join(" · ")}</span></div>`+
-        entries.map(x=>row(s,x,x===chosen)).join("");
-    }).join("")||`<p class="tool-empty">${t("No matches. Change the filter or add a place.","該当なし。条件を変更するか、新しく追加してください。")}</p>`;
+    const empty=`<p class="tool-empty">${t("No matches. Change the filter or add a place.","該当なし。条件を変更するか、新しく追加してください。")}</p>`;
+    const list=[...groups].map(([label,entries])=>city(label,entries,days)+
+      entries.map(x=>row(s,x,x===chosen)).join("")).join("") || empty;
     const guide=tab==="guides"?`<details class="route-note"><summary>${t("Trip highlights","旅の見どころ")}</summary><div id="nikkoMasterplanCard"></div></details>`:"";
-    by(s.grid).innerHTML=pair(tab,filters+chips(tab,[["all",t("All","すべて")],...choices])+guide+list,chosen?panel(s,chosen,days(chosen)):"");
+    by(s.grid).innerHTML=pair(tab,filters+chips(tab,[["all",t("All","すべて")],...choices])+guide+`<div class="library-results">${list}</div>`,chosen?panel(s,chosen,days(chosen)):"");
+    connectSearch(by(tab+"Query"),s,v,candidates,days,group,chosen,empty);
   };
   window.registerDelegatedChange("library-area",el=>{
     state[specs[state.activeTab].filter]=el.value;
     window.renderTabById(state.activeTab);
-  });
-  document.addEventListener("input",e=>{
-    const el=e.target, tab=el.dataset?.library;
-    if (!tab || e.isComposing) return;
-    view(tab).query=el.value;
-    const start=el.selectionStart,end=el.selectionEnd;
-    window.renderTabById(tab);
-    const next=by(el.id);
-    next.focus({preventScroll:true});
-    next.setSelectionRange(start,end);
   });
 })();

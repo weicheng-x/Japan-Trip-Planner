@@ -275,7 +275,12 @@
         sig += `\x02${s.id || ""}:${s.category || ""}:${s.linkType || ""}:${s.linkId || ""}:${s.manualHotel || ""}:${s.placeName || ""}:${s.locTo || ""}:${s.desc || ""}`;
       }
     }
-    return sig;
+    // Edits can replace a catalogue entry without changing the array length.
+    return sig + JSON.stringify([
+      (ds.food || []).map(x=>[x.id,x.place]),
+      (ds.guides || []).map(x=>[x.id,x.location || x.loc]),
+      (ds.access || []).map(x=>[x.id,x.place])
+    ]);
   }
 
   /**
@@ -286,7 +291,7 @@
   window.buildReverseLinkIndex = function(dataset) {
     const ds = dataset || {};
     const sig = buildReverseLinkSig(ds);
-    if (_revLinkCache && _revLinkCache.sig === sig) {
+    if (_revLinkCache && _revLinkCache.dataset === ds && _revLinkCache.sig === sig) {
       return _revLinkCache.val;
     }
 
@@ -327,7 +332,7 @@
     });
 
     const val = { hotelDays, foodDays, guideDays, accessDays };
-    _revLinkCache = { sig, val };
+    _revLinkCache = { dataset:ds, sig, val };
     return val;
   };
 

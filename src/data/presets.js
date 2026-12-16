@@ -852,8 +852,8 @@
           stay: 14500, travelBase: 21500, travelActualAdd: 0, fun: 10000,
           hotelEn: "Cross Hotel Osaka (Dotonbori)", hotelJa: "クロスホテル大阪（道頓堀・なんば）",
           hotelUrl: "https://cross-osaka.orixhotelsandresorts.com/", passCovered: true, jrOnly: 21500, totalAllLegs: 21500,
-          legsEn: ["Shin-Osaka ↔ Hiroshima ↔ Miyajimaguchi (Shinkansen + Ferry ¥21,500)"],
-          legsJa: ["新大阪 ↔ 広島 ↔ 宮島口（山陽新幹線＋宮島フェリー ¥21,500）"],
+          legsEn: ["Shin-Osaka ↔ Hiroshima ↔ Miyajimaguchi (Sanyo Shinkansen + JR West Ferry ¥21,500)"],
+          legsJa: ["新大阪 ↔ 広島 ↔ 宮島口（山陽新幹線＋JR西日本宮島フェリー ¥21,500）"],
           tipEn: "Pro tip: Buy the 5-Day JR West Kansai-Hiroshima Pass (¥17,000) instead of a Nationwide ¥50,000 JR Pass—this one day trip pays it off alone!",
           tipJa: "重要節約術：全国版JRパス(¥50,000)ではなく「関西・広島エリアパス(¥17,000)」を使えばこの日帰り往復だけで¥4,500以上お釣りが来ます！"
         },

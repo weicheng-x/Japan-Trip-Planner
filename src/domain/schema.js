@@ -36,7 +36,7 @@
  * @property {number} jrOnly
  * @property {number} totalAllLegs
  * @property {string[]} legs
- * @property {Array<{kind:string,fare:number,operator:string,added?:boolean}>} [transitLegs]
+ * @property {Array<{kind:string,fare:number,operator:string,added?:boolean,line?:string,needsReview?:boolean}>} [transitLegs]
  * @property {number} [airfareJpy]
  * @property {number} [extraTransitJpy]
  * @property {string} [bookingRef]

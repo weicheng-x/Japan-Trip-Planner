@@ -202,3 +202,17 @@
 .other-passes summary {font-size:14px;color:var(--accent)}
 .tools .tool-inner .tool-row,.tools .tool-inner .tool-bar {min-width:0}
 @media print {.other-passes {display:none}}
+
+.service-check {grid-column:1/-1;min-width:0}
+.service-check summary {width:fit-content;color:var(--accent);font-size:13px;font-weight:600;cursor:pointer;padding:6px 0}
+.review-leg {display:grid;align-items:end;gap:10px;grid-template-columns:1fr 1.5fr 1.5fr auto;padding:14px;margin-top:8px;background:var(--surface);border-radius:10px}
+.review-leg b,.review-leg small {grid-column:1/-1;overflow-wrap:anywhere}
+.review-leg label {display:grid;gap:5px;min-width:0}
+.review-leg input,.review-leg select {width:100%;min-width:0;min-height:40px;text-align:left}
+.review-leg small:empty {display:none}
+.review-prompt {width:100%;justify-content:start;margin-block:8px}
+@media(max-width:700px) {
+  .review-leg {grid-template-columns:minmax(0,1fr)}
+  .service-check summary {padding-block:12px}
+}
+@media print {.service-check,.review-prompt {display:none!important}}

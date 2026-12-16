@@ -7,11 +7,17 @@ Interactive **Japan Master Trip & Budget Planner** available as a live **Web App
 
 ---
 
-## Version 4.1.0
+## Version 4.2.0
 
-The new sunrise and mountain emblem appears in the planner, browser tab and Windows app. On a wide screen, Stays through Shopping use the sidebar for navigation. Itinerary keeps its day picker. On small screens, select a row to see its details and use the back link to return to the list.
+Use **Copy to days** on a day or in the itinerary edit list to repeat a stay and individual journeys. Preview the changes, then undo them together if needed. Booked nights are protected. Stays also offers **Copy first night**. Timed plans and references stay with the original day.
 
-JP Trip Planner v4.1.0 opens in dark mode on first use. Existing saves keep their light or dark preference, and the trip date still selects spring, summer, autumn or winter.
+In **Rail passes → Daily fares**, check the operator and line on uncertain journeys before applying a pass. Unresolved services can reduce the estimated coverage. For a combined fare, enter separate journeys to represent different operators. Existing saved venue links can be reviewed in the plan details if the venue and destination differ.
+
+Catalogue searches reuse rows and preserve keyboard focus. The daily spending chart explains trip-wide costs. On small screens the selected day and Add plan stay visible while scrolling through the schedule.
+
+The sunrise and mountain emblem appears in the planner, browser tab and Windows app. On a wide screen, Stays through Shopping use the sidebar for navigation. Itinerary keeps its day picker. On small screens, select a row to see its details and use the back link to return to the list.
+
+JP Trip Planner v4.2.0 opens in dark mode on first use. Existing saves keep their light or dark preference, and the trip date still selects spring, summer, autumn or winter.
 
 - **Overview** shows the full route, trip estimate and checklist. Select a day to switch between timeline, split and map views. Both maps support pan and zoom offline.
 - **New** starts a trip from scratch, from a preset or from an imported file. You can leave dates and destinations open. Trip settings brings together dates, travellers, currency, FX and appearance.
@@ -41,7 +47,7 @@ Open **https://weicheng-x.github.io/Japan-Trip-Planner/** directly — no instal
 
 ### 2. Portable Windows Desktop App or Offline Single-File HTML
 Download the latest assets from **[GitHub Releases](https://github.com/weicheng-x/Japan-Trip-Planner/releases/latest)**:
-- **`JP Trip Planner 4.1.0.exe`** — Portable Windows Electron desktop app (run directly with no installer required; supports native file dialogs and local desktop persistence).
+- **`JP Trip Planner 4.2.0.exe`** — Portable Windows Electron desktop app (run directly with no installer required; supports native file dialogs and local desktop persistence).
 - **`JP_Trip_Planner.html`** — Standalone single-file offline HTML bundle with embedded styles, scripts, and seasonal hero images.
 
 ### 3. Run or Build from Source
@@ -78,7 +84,7 @@ npm run build:win
 ## Automated GitHub Workflows
 
 - **GitHub Pages (`.github/workflows/pages.yml`):** Automatically deploys `src/` to GitHub Pages on pushes to `main`.
-- **Windows Release Builder (`.github/workflows/release.yml`):** Pushing a version tag (`v*`, e.g. `v4.1.0`) or triggering manually builds `dist-web/JP_Trip_Planner.html` and the portable Windows `.exe`, then publishes both builds alongside the February 2027 preset and workbook.
+- **Windows Release Builder (`.github/workflows/release.yml`):** Pushing a version tag (`v*`, e.g. `v4.2.0`) or triggering manually builds `dist-web/JP_Trip_Planner.html` and the portable Windows `.exe`, then publishes both builds alongside the February 2027 preset and workbook.
 
 ---
 

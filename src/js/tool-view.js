@@ -37,12 +37,15 @@ window.tripTools = (function() {
   function head(tab,sub,actions="") {
     by(tab+"Head").innerHTML = `<div><h1 id="${tab}Heading">${name(tab)}</h1><p>${sub}</p></div><div class="tool-actions">${actions}</div>`;
   }
-  function pair(tab,list,detail) {
-    const open = !!detail && view(tab).detail;
+  function detail(tab,content) {
+    return `<div class="tool-detail"><button class="tool-back text-btn" data-action="tool-back">${icon("left")} ${name(tab)}</button>
+      <div class="tool-panel">${content}</div></div>`;
+  }
+  function pair(tab,list,content) {
+    const open = !!content && view(tab).detail;
     by("tab-"+tab).classList.toggle("inspecting",open);
-    return `<div class="tool-pair${detail ? "" : " empty-pair"}"><div class="tool-list">${list}</div>
-      ${detail ? `<div class="tool-detail"><button class="tool-back text-btn" data-action="tool-back">${icon("left")} ${name(tab)}</button>
-        <div class="tool-panel">${detail}</div></div>` : ""}</div>`;
+    return `<div class="tool-pair${content ? "" : " empty-pair"}"><div class="tool-list">${list}</div>
+      ${content ? detail(tab,content) : ""}</div>`;
   }
   function date(iso,day,opts={day:"numeric",month:"short"}) {
     const parsed = iso && window.parseDateLocal(iso);
@@ -87,5 +90,5 @@ window.tripTools = (function() {
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && isDetail(state.activeTab) && !document.querySelector(".modal-backdrop.open,dialog[open]")) back();
   });
-  return {t,esc,attr,icon,by,name,view,printing,isDetail,follow,navigation,head,pair,date,chips,link,line,dayLinks,choose,narrow};
+  return {tabs:Object.keys(tabs),t,esc,attr,icon,by,name,view,printing,isDetail,follow,navigation,head,pair,detail,date,chips,link,line,dayLinks,choose,narrow};
 })();

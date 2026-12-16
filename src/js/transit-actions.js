@@ -30,7 +30,11 @@
 
     window.pushUndoSnapshot("Add transit leg");
     const source = state.dataEn.days[dayIdx];
-    window.editTransitLeg(source, state.syncedLocalTransit, null, { fare, kind, operator: text.toLowerCase() });
+    const needsReview = (!explicitKind || explicitKind==="auto") && kind==="nonJr" &&
+      !/non-jr|metro|subway|bus|taxi|tram|ropeway|monorail|ferry|keikyu|odakyu|nankai|tobu|地下鉄|バス|タクシー|京急|小田急|南海|東武|私鉄/i.test(text);
+    window.editTransitLeg(source, state.syncedLocalTransit, null, {
+      fare, kind, operator:text.toLowerCase(), ...(needsReview ? {needsReview:true} : {})
+    });
     for (const day of [source, state.dataJa.days[dayIdx]]) {
       if (!day) continue;
       if (!Array.isArray(day.legs)) day.legs = [];

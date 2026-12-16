@@ -52,7 +52,6 @@ if (typeof window.addEventListener === "function") {
   });
 }
 
-let _lastModalLang = null;
 
 window.renderEditControls = function() {
   const en = window.isEn();
@@ -68,6 +67,7 @@ window.renderEditControls = function() {
     undoBtn.textContent = en ? "↩ Undo" : "↩ 元に戻す";
   }
 };
+(function() {
 window.renderStaticChrome = function() {
   const en = window.isEn();
   const d = window.curData();
@@ -132,102 +132,13 @@ window.renderStaticChrome = function() {
     if (document.activeElement !== enInp) enInp.value = endStr;
   }
 
-  document.getElementById("lblStartDate").textContent = en ? "Start" : "出発日";
-  document.getElementById("lblEndDate").textContent = en ? "End" : "終了日";
-  document.getElementById("lblPresetSelect").textContent = en ? "Trip preset" : "旅程プリセット";
-  document.getElementById("lblPaxSelect").textContent = en ? "Travellers" : "人数";
-  document.getElementById("lblHomeCurrency").textContent = en ? "Currency" : "通貨";
-
   window.renderEditControls();
-  const impBtn = document.getElementById("btnHeroImportPreset");
-  if (impBtn) impBtn.textContent = en ? "Import" : "読込";
+  window.renderChromeLabels(en, d, state.shoppingList);
+  renderCurrencyControls(en);
+  renderNavigation(curTitleDesc, sInfo, en);
+};
 
-  // Localize Modal labels (memoized by language to avoid 50+ redundant DOM writes per render)
-  const modalLangKey = en ? "en" : "ja";
-  if (_lastModalLang !== modalLangKey) {
-    _lastModalLang = modalLangKey;
-    const spTitle = document.getElementById("savePresetModalTitle");
-  if (spTitle) spTitle.textContent = en ? "Save Trip Preset" : "旅程プリセットを保存";
-  const spDesc = document.getElementById("savePresetModalDesc");
-  if (spDesc) spDesc.textContent = en
-    ? "Choose whether to overwrite your existing saved preset or create a separate new preset (Season & Day count tags are added automatically)."
-    : "既存の保存済みプリセットを上書き更新するか、別名の新規プリセットとして保存するかを選択できます（季節と日数は自動付与されます）。";
-  const spLbl = document.getElementById("lblSavePresetName");
-  if (spLbl) spLbl.textContent = en ? "Preset Description" : "プリセット名（説明部分）";
-  const spPrevLbl = document.getElementById("savePresetPreviewLabel");
-  if (spPrevLbl) spPrevLbl.textContent = en ? "Formatted Preset Name (auto-tagged):" : "保存されるプリセット名（自動整形）：";
-  const spCancel = document.getElementById("btnCancelSavePreset");
-  if (spCancel) spCancel.textContent = en ? "Cancel" : "キャンセル";
-  const spNew = document.getElementById("btnModalSaveAsNewPreset");
-  if (spNew) spNew.textContent = en ? "Save as New Preset" : "新規プリセットとして保存";
-
-  const ntTitle = document.getElementById("newTripModalTitle");
-  if (ntTitle) ntTitle.textContent = en ? "New trip" : "新しい旅";
-  const ntDesc = document.getElementById("newTripModalDesc");
-  if (ntDesc) ntDesc.textContent = en
-    ? "Start with empty days and a zero budget. You can add dates and destinations later."
-    : "予定・予算が空の旅程から始めます。日付と訪問地は後で追加できます。";
-  const ntLblN = document.getElementById("lblNewTripName");
-  if (ntLblN) ntLblN.textContent = en ? "Trip name" : "旅行タイトル（説明）";
-  const ntLblS = document.getElementById("lblNewTripStart");
-  if (ntLblS) ntLblS.textContent = en ? "Start date (optional)" : "出発日（任意）";
-  const ntLblD = document.getElementById("lblNewTripDays");
-  if (ntLblD) ntLblD.textContent = en ? "Days (1–60)" : "日数（1〜60日）";
-  const ntLblC = document.getElementById("lblNewTripCities");
-  if (ntLblC) ntLblC.textContent = en ? "Destinations" : "訪問都市・エリア（複数選択可）";
-  const wmPop = document.getElementById("btnWizMode_popular");
-  if (wmPop) wmPop.textContent = en ? "Popular" : "主要都市";
-  const wmSch = document.getElementById("btnWizMode_search");
-  if (wmSch) wmSch.textContent = en ? "Search Japan" : "全国検索";
-  const wmMap = document.getElementById("btnWizMode_map");
-  if (wmMap) wmMap.textContent = en ? "Map" : "地図";
-  const wmAdd = document.getElementById("btnWizardQuickAdd");
-  if (wmAdd) wmAdd.textContent = en ? "+ Add" : "+ 追加";
-  const ntLblM = document.getElementById("lblNewTripCostMode");
-  if (ntLblM) ntLblM.textContent = en ? "Starting Budget Mode" : "初期予算モード";
-  const ntOptB = document.getElementById("optNewTripCostBlank");
-  if (ntOptB) ntOptB.textContent = en ? "Clean Blank (¥0 — enter your own)" : "完全空白（¥0・後から手入力）";
-  const ntOptE = document.getElementById("optNewTripCostEst");
-  if (ntOptE) ntOptE.textContent = en ? "Quick Estimates (avg hotel/food/flight)" : "参考概算入り（宿・食事・航空券目安）";
-  const ntLblSl = document.getElementById("lblNewTripEmptySlots");
-  if (ntLblSl) ntLblSl.textContent = en ? "Start with clean empty hourly time slots" : "時間別スケジュールを空欄で開始";
-  const ntCancel = document.getElementById("btnCancelNewTrip");
-  if (ntCancel) ntCancel.textContent = en ? "Cancel" : "キャンセル";
-  const ntOk = document.getElementById("btnConfirmNewTrip");
-  if (ntOk) ntOk.textContent = en ? "Create trip" : "旅程を作成";
-
-  const shTitle = document.getElementById("shareExportModalTitle");
-  if (shTitle) shTitle.textContent = en ? "Share or Export Active Itinerary" : "旅程を共有・エクスポート";
-  const shDesc = document.getElementById("shareExportModalDesc");
-  if (shDesc) shDesc.textContent = en
-    ? "Share with fellow JP Trip Planner users or export a complete multi-sheet Excel workbook."
-    : "同じアプリユーザーへの共有用ファイル、またはExcelブック形式を選択できます。";
-  const sm1T = document.getElementById("shareModeAppTitle");
-  if (sm1T) sm1T.textContent = en ? "🗾 1. Share for App Users (.jptrip.json)" : "🗾 1. アプリ共有用プリセット (.jptrip.json)";
-  const sm1D = document.getElementById("shareModeAppDesc");
-  if (sm1D) sm1D.textContent = en
-    ? "Exports this trip preset with exact seasonal backdrop, currency, FX rate, rail pass, hotels, map stops & hourly schedule so recipients view it identically."
-    : "季節背景・通貨・為替・鉄道パス・宿泊・マップ・時間帯プランまで完全そのまま他の端末と共有できます。";
-  const sm1B1 = document.getElementById("btnShareAppPreset");
-  if (sm1B1) sm1B1.textContent = en ? "Export This Preset (.jptrip.json)" : "このプリセットを書き出す (.jptrip.json)";
-  const sm1B2 = document.getElementById("btnShareImportFromModal");
-  if (sm1B2) sm1B2.textContent = en ? "Import Preset File" : "プリセットを読み込む";
-  const sm2T = document.getElementById("shareModeExcelTitle");
-  if (sm2T) sm2T.textContent = en ? "2. Export as Excel Workbook (.xlsx)" : "2. Excelブック形式 (.xlsx)";
-  const sm2D = document.getElementById("shareModeExcelDesc");
-  if (sm2D) sm2D.textContent = en
-    ? "Generates an 8-sheet Excel workbook (Overview, Schedule, Time Slots, Hotels, Budget & Rail Pass, Gourmet, Guides & Shopping) for anyone without the app."
-    : "概要・日別日程・時間帯・宿泊・予算＆鉄道パス・グルメ・観光ガイド・買い物の全8シートExcelブックを生成します。";
-  const sm2B1 = document.getElementById("btnShareExcel");
-  if (sm2B1) sm2B1.textContent = en ? "Export Excel (.xlsx)" : "Excel出力 (.xlsx)";
-  const sm2B2 = document.getElementById("btnShareCsv");
-  if (sm2B2) sm2B2.textContent = en ? "Export Simple CSV" : "簡易CSV出力";
-  const shBk = document.getElementById("btnShareFullBackup");
-  if (shBk) shBk.textContent = en ? "Full All-Presets Backup (.json)" : "全設定バックアップ (.json)";
-    const shCl = document.getElementById("btnCloseShareModal");
-    if (shCl) shCl.textContent = en ? "Close" : "閉じる";
-  }
-
+function renderCurrencyControls(en) {
   const paxInp = document.getElementById("paxCountSelect");
   if (paxInp && document.activeElement !== paxInp) paxInp.value = String(state.paxCount || 1);
   const curSel = document.getElementById("currencyCodeSelect");
@@ -268,36 +179,24 @@ window.renderStaticChrome = function() {
     if (typeof fxRefreshBtn.setAttribute === "function") fxRefreshBtn.setAttribute("aria-label", fxRefreshBtn.title);
   }
 
+}
+
+function renderNavigation(curTitleDesc, sInfo, en) {
   document.getElementById("themeBtn").textContent = state.darkMode
     ? (en ? "☀️ Light Mode" : "☀️ ライト表示")
     : (en ? "🌙 Dark Mode" : "🌙 ダーク表示");
 
-  const tabNames = {
-    Overview: ["Overview","概要"], Itinerary: ["Itinerary","日程"], Hotels: ["Stays","宿泊"],
-    Budget: ["Budget","予算"], Rail: ["Rail passes","鉄道パス"],
-    Gourmet: ["Food & dining","グルメ","food",d.food], Access: ["Metro & bus","地下鉄・バス","access",d.access],
-    Guides: ["Travel guides","観光ガイド","guides",d.guides], Shopping: ["Shopping","買い物","shopping",state.shoppingList]
-  };
-  for (const [key, [name, ja, badge, list]] of Object.entries(tabNames)) {
-    document.getElementById("tabBtn" + key).innerHTML = (en ? name : ja) +
-      (badge ? ` <span class="tab-count" id="${badge}CountBadge">${(list || []).length}</span>` : "");
-  }
   window.renderTripShell(curTitleDesc, sInfo);
 
   window.renderMergeTransit();
-  const expBtn = document.getElementById("btnExportJson");
-  if (expBtn) expBtn.textContent = en ? "Export / Share" : "共有・書出";
-  const impTopBtn = document.getElementById("btnImportJson");
-  if (impTopBtn) impTopBtn.textContent = en ? "Import" : "読込";
-  document.getElementById("btnResetData").textContent = en ? "↺ Reset" : "↺ 初期値";
-  document.getElementById("btnPrint").textContent = en ? "🖨️ Print / PDF" : "🖨️ 印刷・PDF";
-
   if (typeof window.scheduleNavBarLayout === "function") {
     window.scheduleNavBarLayout();
   } else if (typeof window.updateNavBarLayout === "function") {
     window.updateNavBarLayout();
   }
-};
+}
+
+})();
 
 window.renderTripEstimate = function() {
   const summary = window.computeBudgetSummary();

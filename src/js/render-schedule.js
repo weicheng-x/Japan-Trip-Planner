@@ -377,7 +377,7 @@
             </div>
           </div>
 
-          <div class="legs-strip">${legsHtml}</div>
+          <div class="legs-strip">${legsHtml}${window.copyDaysButton(d,daysList.length,idx)}</div>
           <div class="day-notes">
             <span>💡</span>
             <input type="text" class="editable-text" style="font-size:12px;color:var(--ink-muted);" value="${window.escapeAttr(d.tip || "")}" onchange="updateDayField(${idx}, 'tip', this.value)">

@@ -468,7 +468,10 @@
     container.innerHTML = `${pickerHtml}${heroHtml}
       <div class="day-columns layout-${dayLayout}">
         <div class="day-plans">
-          <div class="plan-heading"><h2>${en?"Day plan":"予定"}</h2><button class="btn btn-primary" data-action="new-plan">${icon("plus")} ${en?"Add plan":"予定追加"}</button></div>
+          <div class="plan-heading"><h2><span>${en?"Day plan":"予定"}</span><span class="phone-day">${en?"Day ":""}${idx+1}${en?"":"日目"}</span></h2>
+            ${window.copyDaysButton(d,daysList.length,idx)}
+            <button class="btn btn-primary" data-action="new-plan">${icon("plus")} ${en?"Add plan":"予定追加"}</button>
+          </div>
           ${hourlyHtml}
           <details class="day-notes"><summary>${en ? "Notes & seasonal tips" : "メモと季節のヒント"}</summary>
             ${[d.routeEn,d.tip,weatherTip].filter(Boolean).map(line => `<p>${window.escapeHtml(line)}</p>`).join("")}

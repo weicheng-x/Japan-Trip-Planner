@@ -39,6 +39,7 @@
     }).join("");
     return `<h3>${t("Daily spending","日別支出")}</h3>
       <div class="tool-big">${yen(avg)} <span>${t("daily average","1日平均")}</span></div>
+      <small class="average-note">${t("Passes and shopping count toward the trip total only.","パスと買い物は旅行総額のみに含まれます。")}</small>
       <div class="chart-scroll"><div class="day-chart" style="--avg:${height(avg)}px">${bars}</div></div>
       <div class="tool-bar"><span>${peakDay?t("Peak","最高")+" · D"+peakDay.day+" · "+yen(peakDay.total):t("No expenses yet","支出なし")}</span>
       <button class="text-btn" data-action="budget-info">${t("What’s included?","内訳")}</button></div>`;

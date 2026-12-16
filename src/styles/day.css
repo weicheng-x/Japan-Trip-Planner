@@ -84,3 +84,40 @@ body .day-detail-nav-footer .btn {max-width:49%;overflow-wrap:anywhere;text-alig
  .time-gap button {font-size:12px;gap:4px}
 }
 @media(max-width:365px){.day-top .day-all svg,.time-gap span {display:none}}
+
+.copy-days {width:min(540px,94vw);max-height:90dvh;background:var(--surface);color:var(--ink);border:1px solid var(--border-strong);border-radius:18px;padding:0;margin:auto}
+.copy-days::backdrop {background:#051423a8}
+.copy-days form {display:flex;flex-direction:column;max-height:88dvh}
+.copy-days header,.copy-days footer {display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 22px}
+.copy-days header {border-bottom:1px solid var(--border)}
+.copy-days footer {justify-content:flex-end;border-top:1px solid var(--border)}
+.copy-days h2,.copy-days h3 {margin:0}
+.copy-days h3 {font-size:15px}
+.copy-days label {display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer;overflow-wrap:anywhere;padding-block:5px}
+.copy-days input {width:17px;height:17px;flex:none;accent-color:var(--accent)}
+.copy-days p,.average-note {font-size:13px;color:var(--ink-muted);line-height:1.45}
+.copy-body {padding:12px 22px;overflow:auto;overscroll-behavior:contain}
+.copy-targets {display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 12px;margin:8px 0}
+.copy-targets label {border-bottom:1px solid var(--border)}
+.copy-preview b {color:var(--accent);margin-right:6px}
+.legs-strip .copy-trigger,.plan-heading .copy-trigger {font-size:13px;min-height:40px;margin-left:auto}
+.plan-heading .phone-day {display:none}
+@media screen and (max-width:760px) {
+  /* The full date picker scrolls away. Keep just today's controls visible. */
+  .day-columns .plan-heading {position:sticky;top:var(--bar);z-index:8;background:var(--bg);padding-block:8px;gap:6px}
+  .plan-heading h2 span:first-child {display:none}
+  .plan-heading .phone-day {display:inline;font-size:18px}
+  .plan-heading .btn {padding-inline:11px}
+}
+@media screen and (max-width:380px) {
+  .plan-heading .btn svg {display:none}
+  .plan-heading .copy-trigger {padding:0}
+  .plan-heading .phone-day {font-size:16px}
+}
+
+.venue-review {display:grid;gap:6px;margin:12px 0;padding:12px;border:1px solid var(--border);border-radius:10px;font-size:13px;color:var(--ink-muted)}
+.venue-review .text-btn {text-align:left;overflow-wrap:anywhere}
+
+.copy-days h3 {margin-top:14px}
+.copy-preview:not(:empty) {padding:10px 22px;max-height:18dvh;overflow:auto;border-top:1px solid var(--border);background:var(--surface-alt);flex-shrink:0}
+.copy-preview p {margin:2px 0}

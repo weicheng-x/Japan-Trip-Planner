@@ -5,7 +5,7 @@ module.exports = function({ ctx, getEl, srcDir }) {
   assert.strictEqual(typeof ctx.fetchLiveFxRates, "function", "fetchLiveFxRates must be exposed");
   assert.strictEqual(typeof ctx.getCachedFxEntry, "function", "getCachedFxEntry must be exposed");
   assert.strictEqual(typeof ctx.refreshFxRate, "function", "refreshFxRate must be exposed");
-  assert.strictEqual(ctx.APP_VERSION, "4.1.0", "APP_VERSION must be 4.1.0");
+  assert.strictEqual(ctx.APP_VERSION, "4.2.0", "APP_VERSION must be 4.2.0");
   // Manual override marks mode as manual
   const fxInp = getEl("fxRateInput");
   fxInp.value = "118.50";

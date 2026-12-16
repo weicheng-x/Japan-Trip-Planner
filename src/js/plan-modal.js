@@ -122,6 +122,45 @@
     return html;
   }
 
+  // Older saves could assign a whole regional catalogue entry as the venue.
+  // Saved IDs can also be intentional. Offer a correction only on the affected plan.
+  function reviewDestination(slot,links,en) {
+    if (!["guide","food","access"].includes(slot.linkType) || !slot.locTo || slot.mapUrl ||
+        slot.placeName!==links.linkedEntityName || slot.locTo===slot.placeName) return "";
+    const place=window.escapeHtml(slot.locTo);
+    return `<div class="venue-review"><span>${en?"This link differs from the scheduled destination.":"予定の目的地とリンク先が異なります。"}</span>
+      <button type="button" class="text-btn" data-action="use-destination">${en?"Unlink and use "+place:place+" に戻してリンクを解除"}</button></div>`;
+  }
+  window.registerDelegatedClick("use-destination",()=>{
+    const {dayIdx,slotId}=_modalState;
+    const paired=[state.dataEn,state.dataJa].map(data=>{
+      const day=data.days[dayIdx];
+      const slot=day?.timeSlots?.find(s=>String(s.id)===slotId);
+      if (!slot?.locTo || slot.mapUrl) return null;
+      const links=window.resolveSlotLinks(slot,day,data,data===state.dataEn);
+      if (!reviewDestination(slot,links,true)) return null;
+      return {slot,links,data};
+    }).filter(Boolean);
+    if (!paired.length) return;
+    window.pushUndoSnapshot("Use plan destination");
+    for (const {slot,links,data} of paired) {
+      slot.placeName=slot.locTo;
+      delete slot.linkId;
+      delete slot.linkType;
+      // Keep explicitly entered URLs, including independent notes and references.
+      const entries=links.linkedEntityType==="guide" ? data.guides : links.linkedEntityType==="access" ? data.access : [];
+      const reference=entries?.find(x=>String(x.id)===links.linkedEntityId);
+      if (slot.refUrl && slot.refUrl===reference?.url) delete slot.refUrl;
+      if (slot.tabelogUrl && slot.tabelogUrl===links.tabelogUrl && links.linkedEntityType==="food") {
+        const food=data.food?.find(x=>String(x.id)===links.linkedEntityId);
+        if (food?.tabelogUrl===slot.tabelogUrl) delete slot.tabelogUrl;
+      }
+    }
+    window.saveState();
+    window.refreshAfterEdit("slots");
+    renderPlanModalBody();
+  });
+
   function renderPlanModalBody() {
     const contentEl = typeof document !== "undefined" ? document.getElementById("planDetailModalContent") : null;
     if (!contentEl) return;
@@ -240,6 +279,7 @@
       <div class="plan-modal-time">${window.escapeHtml(timeLine)}</div>
       ${venueLine ? `<div class="plan-modal-venue"><span>📍</span><span>${window.escapeHtml(venueLine)}</span></div>` : ""}
       ${slot.locFrom && slot.locTo && slot.locFrom !== slot.locTo ? `<div style="font-size:12.5px;color:var(--ink-muted);margin-bottom:12px;">${window.escapeHtml(slot.locFrom)} → ${window.escapeHtml(slot.locTo)}</div>` : ""}
+      ${reviewDestination(slot,links,en)}
       <div class="plan-modal-ctas">${ctas.join("")}</div>
       <div class="plan-cross-tab-row">${crossBtns.join("")}</div>
       <div style="display:flex;justify-content:flex-end;">

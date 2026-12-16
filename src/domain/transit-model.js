@@ -23,7 +23,11 @@
     return (d.legs || []).map((label, i) => {
       const saved = d.transitLegs && d.transitLegs[i];
       if (saved && ["jr", "nonJr", "air"].includes(saved.kind)) {
-        return { added: !!saved.added, kind: saved.kind, fare: yen(saved.fare), operator: String(saved.operator || "") };
+        return {
+          added: !!saved.added, kind: saved.kind, fare: yen(saved.fare), operator: String(saved.operator || ""),
+          ...(saved.needsReview===true ? {needsReview:true} : {}),
+          ...(saved.line && saved.operator ? {line:String(saved.line)} : {})
+        };
       }
       const text = String(label);
       const meta = window.parseTransitLegMeta(text);
@@ -35,14 +39,48 @@
     });
   };
 
+  // New unclassified fares count as cash until the traveller identifies the service.
+  // Legacy aggregate JR fares remain authoritative unless the label mixes operators.
+  function ambiguous(text) {
+    const rail=/\bjr\b|shinkansen|yamanote|narita express|haruka|新幹線|山手線|成田エクスプレス/i;
+    const other=/metro|subway|odakyu|keikyu|nankai|tobu|taxi|tram|地下鉄|小田急|京急|南海|東武/i;
+    const services=String(text).replace(/non[- ]?jr|非jr|jr以外/ig,"");
+    const localMix=/yui rail|metro|subway|ゆいレール|地下鉄/i.test(services) && /taxi|bus|タクシー|バス/i.test(services);
+    return (localMix || (rail.test(services) && other.test(services))) && /[+&／/]|\bor\b|または|又は/i.test(services);
+  }
+  window.legNeedsReview = function(leg,label,pass) {
+    if (leg.kind==="air" || leg.line) return false;
+    if (leg.needsReview || ambiguous(label) || /\b(?:tbd|unknown|unconfirmed)\b|未確認|未確定/i.test(label)) return true;
+    if (leg.kind!=="jr" || !pass?.excludeTokaidoShinkansen) return false;
+    return /shinkansen|新幹線/i.test(label) &&
+      !/t[oō]kaid[oō]|hokuriku|san[y’' ]+[oō]|tohoku|kyushu|h[oō]kkaid[oō]|j[oō]etsu|東海道|北陸|山陽|東北|九州|北海道|上越/i.test(label);
+  };
+
+  // Reclassifying a leg moves its price between columns without changing the
+  // day's total. Reject a split that conflicts with manually supplied totals.
+  window.reviewTransitLeg = function(day,index,kind,operator,line) {
+    const records=window.transitLegRecords(day);
+    const current=records[index];
+    if (!current || current.kind==="air" || !["jr","nonJr"].includes(kind) ||
+        !operator.trim() || !line.trim()) return null;
+    const total=yen(day.totalAllLegs);
+    const single=records.filter(r=>r.kind!=="air").length===1;
+    const fare=single ? total : current.fare;
+    const jr=single ? (kind==="jr" ? total : 0) :
+      yen(day.jrOnly)+(current.kind===kind ? 0 : kind==="jr" ? fare : -fare);
+    if (jr<0 || jr>total || (!single && !fare && kind!==current.kind)) return null;
+    records[index]={added:!!current.added,kind,fare,operator:operator.trim(),line:line.trim()};
+    return {jrOnly:jr,transitLegs:records};
+  };
+
   window.coveredLocalFare = function(d, pass, local) {
     const keys = pass.nonJrKeywords || [];
     const cap = Math.min(local, pass.maxDailyCovered || local);
-    if (!keys.length || !cap) return cap;
+    if (!cap) return 0;
     const match = text => keys.some(k => String(text).toLowerCase().includes(k));
     const legs = window.transitLegRecords(d).filter(l => l.kind === "nonJr");
-    if (!legs.length) return match(d.routeJp) ? cap : 0;
-    const eligible = legs.filter(l => match(l.operator));
+    if (!legs.length) return !keys.length || match(d.routeJp) ? cap : 0;
+    const eligible = legs.filter(l => !window.legNeedsReview(l,l.operator,pass) && (!keys.length || match(l.operator+" "+(l.line||""))));
     const priced = eligible.reduce((sum, l) => sum + l.fare, 0);
     // With only an aggregate fare, never assume unpriced mixed services are covered.
     return Math.min(cap, priced || (eligible.length === legs.length ? local : 0));

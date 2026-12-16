@@ -6,6 +6,82 @@ const assert = require("node:assert/strict");
 const temp = fs.mkdtempSync(path.join(app.getPath("temp"), "jp-trip-ui-"));
 app.setPath("userData", temp);
 
+function checkAuditFixes() {
+  const q=selector=>document.querySelector(selector);
+  const check=(value,label)=>{ if(!value) throw new Error(label); };
+  const go=tab=>switchTab(tab,null,{skipScroll:true});
+  loadTripPreset("userpreset_feb2027_16d",{force:true,skipUndo:true});
+  state.lang="en";
+  const first=state.dataEn.days[0];
+  Object.assign(first,{legs:["JR Yamanote ¥300"],jrOnly:300,totalAllLegs:300,transitLegs:[]});
+  state.dataJa.days[0].legs=["JR山手線 300円"];
+  for (const data of [state.dataEn,state.dataJa]) {
+    Object.assign(data.days[1],{hotel:"",stay:0,bookingRef:"",legs:[],transitLegs:[],jrOnly:0,totalAllLegs:0,travelActualAdd:0});
+    data.days[2].bookingRef="protected";
+  }
+  state.selectedPassId="jrall7";
+  state.passStartDay=1;
+  syncRailFaresToBudget({force:true,silent:true});
+  refreshActiveViews();
+  go("itinerary");
+  openScheduleDayDetail(1);
+  const before=computeBudgetSummary().finalGrandTotalGroup;
+  q(".plan-heading [data-action=copy-days]").click();
+  const dialog=q("dialog.copy-days[open]");
+  dialog.querySelector("[name=dest1]").click();
+  dialog.querySelector("[name=dest2]").click();
+  check(dialog.querySelector(".copy-preview").textContent.includes("protected"),"Copy preview missed booking");
+  dialog.querySelector("[value=apply]").click();
+  check(state.dataEn.days[1].hotel===first.hotel && state.dataJa.days[1].hotel===state.dataJa.days[0].hotel,"Stay copy");
+  check(state.dataJa.days[1].legs[0]==="JR山手線 300円" && state.dataEn.days[1].jrOnly===300,"Trip legs out of sync");
+  check(state.dataEn.days[2].bookingRef==="protected" && state.dataEn.days[1]._syncedRailYouPay===0,"Applied pass or reference lost");
+  undoLastChange();
+  check(!state.dataEn.days[1].legs.length && !state.dataEn.days[1].hotel && computeBudgetSummary().finalGrandTotalGroup===before,"Copy needs a single undo");
+
+  go("gourmet");
+  const search=q("#gourmetQuery"), row=q("#gourmetGrid .resource-row");
+  search.focus();
+  const query=value=>{search.value=value;search.dispatchEvent(new Event("input",{bubbles:true}));};
+  query("nothing-matches-xyz");
+  check(!q("#gourmetGrid .resource-row") && !q("#gourmetGrid .tool-panel"),"Empty search");
+  query("");
+  check(document.activeElement===search && row===q("#gourmetGrid .resource-row") && q("#gourmetGrid .tool-panel"),"Search lost focus or replaced rows");
+  state.lang="ja";
+  refreshActiveViews();
+  check(q("#newTripModalTitle").textContent==="新しい旅" && q("#gourmetQuery")!==search,"Labels or search cache stale");
+  state.lang="en";
+
+  const d=state.dataEn.days[0];
+  Object.assign(d,{legs:["Shinkansen ¥300"],jrOnly:300,totalAllLegs:300,transitLegs:[]});
+  state.selectedPassId="hokuriku7";
+  refreshActiveViews();
+  go("rail");
+  q("#railHead [data-action=rail-fares]").click();
+  const form=q("#fare-0 .review-leg");
+  const current=()=>evaluateRailDay(state.dataEn.days[0],JR_PASS_CATALOG.find(p=>p.id==="hokuriku7"),1,7,new Set(["Tokyo"]));
+  check(current().pendingJr===300 && !current().coveredJr,"Unconfirmed service counted");
+  form.closest("details").open=true;
+  form.elements.namedItem("operator").value="JR East";
+  form.elements.namedItem("line").value="Hokuriku Shinkansen";
+  form.requestSubmit();
+  check(current().coveredJr===300 && state.dataJa.days[0].transitLegs[0].line==="Hokuriku Shinkansen","Review failed");
+  check(state.syncedPass.selectedPassId==="jrall7","Review changed applied pass");
+  undoLastChange();
+  check(current().pendingJr===300,"Undo lost review state");
+
+  go("itinerary");
+  const slot=state.dataEn.days[0].timeSlots.find(s=>s.category==="meal"),food=state.dataEn.food[0];
+  Object.assign(slot,{linkType:"food",linkId:String(food.id),placeName:food.place,locTo:"Omoide Yokocho"});
+  openPlanDetailModal(0,slot.id);
+  check(slot.placeName===food.place,"Saved venue was rewritten on open");
+  q("[data-action=use-destination]").click();
+  check(slot.placeName===slot.locTo && !slot.linkId,"Manual venue correction failed");
+  closeAllModals();
+  undoLastChange();
+  check(state.dataEn.days[0].timeSlots.find(s=>s.id===slot.id).placeName===food.place,"Venue correction undo");
+  return "PASS";
+}
+
 async function checkTools() {
   const el = id => document.getElementById(id);
   const one = selector => document.querySelector(selector);
@@ -108,7 +184,7 @@ async function exercisePlanner() {
     const original = window[fn];
     window[fn] = (...args) => { events[tab]++; return original(...args); };
   }
-  expect(window.APP_VERSION === "4.1.0", "Unexpected version");
+  expect(window.APP_VERSION === "4.2.0", "Unexpected version");
   expect(state.darkMode && document.body.classList.contains("dark-mode"), "Fresh install must start in dark mode");
   click("openSettings");
   expect(byId("tripSettingsBackdrop").classList.contains("open"), "Trip settings");
@@ -274,6 +350,7 @@ app.whenReady().then(async () => {
     console.log(name);
   }
   assert.equal(await run("(" + checkTools.toString() + ")()"), "PASS");
+  assert.equal(await run("(" + checkAuditFixes.toString() + ")()"), "PASS");
   assert.deepEqual(errors, []);
   console.log("UI_TESTS_PASSED", JSON.stringify(result));
   app.exit(0);

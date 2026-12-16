@@ -54,6 +54,7 @@
         <div class="rail-days" id="passStartSelect">${dates}</div>
         <button class="text-btn" data-action="pass-day" data-day="${m.bestWindow.startDay}">${t("Use best dates","最適な日程を使用")} · ${range(days,m.bestWindow)}</button>
       </div>`:"";
+    const pending=state.dataEn.days.filter(d=>window.transitLegRecords(d).some((l,i)=>window.legNeedsReview(l,d.legs[i],p)));
     return `<div class="tool-inner rail-inner">
       <div class="tool-bar"><small>${t("Preview","比較中")}</small>${icon("train")}</div>
       <h2>${esc(name(p))}</h2>${controls}
@@ -64,19 +65,66 @@
       <button class="btn btn-primary tool-wide" id="btnSyncRailToBudget" onclick="syncRailFaresToBudget()">${t("Apply to budget","予算に適用")}</button>
       <button class="text-btn tool-wide" id="btnApplyPassWindow" onclick="applyPassWindowToSchedule()">${t("Only mark itinerary days","日程の対象日だけ変更")}</button>
       <p>${t("Budget includes the pass and uncovered fares. Check route eligibility before buying.","予算にパスと対象外の運賃を反映します。購入前に適用区間をご確認ください。")}</p>
+      ${pending.length?`<button class="text-btn review-prompt" data-action="review-fare" data-index="${pending[0].day-1}">${t("Check operator & line","運行情報を確認")} · ${pending.length}${t(pending.length===1?" day":" days","日")} ${icon("right")}</button>`:""}
       <button class="text-btn" data-action="rail-fares">${t("Coverage by day","日別の適用範囲")} ${icon("right")}</button>
     </div>`;
   }
+  function legEditor(d,index,pass) {
+    const source=state.dataEn.days[index], records=window.transitLegRecords(source);
+    const pending=records.some((r,i)=>window.legNeedsReview(r,source.legs[i],pass));
+    const forms=records.map((leg,i)=>{
+      if (leg.kind==="air") return "";
+      const needed=window.legNeedsReview(leg,source.legs[i],pass);
+      const label=d.legs?.[i] || source.legs[i];
+      return `<form class="review-leg" data-day="${index}" data-leg="${i}">
+        <b>${esc(label)}${needed?t(" · Check service"," · 要確認"):""}</b>
+        <label>${t("Type","区分")}<select name="kind">
+          <option value="jr" ${leg.kind==="jr"?"selected":""}>JR</option>
+          <option value="nonJr" ${leg.kind==="nonJr"?"selected":""}>${t("Non-JR","JR以外")}</option></select></label>
+        <label>${t("Operator","運行会社")}<input name="operator" required maxlength="80" value="${leg.line?attr(leg.operator):""}" placeholder="${t("e.g. JR East","例：JR東日本")}"></label>
+        <label>${t("Line","路線")}<input name="line" required maxlength="100" value="${attr(leg.line||"")}" placeholder="${t("e.g. Yamanote","例：山手線")}"></label>
+        <button class="btn" type="submit">${t("Confirm","確定")}</button>
+        <small role="alert"></small>
+      </form>`;
+    }).join("");
+    if (!forms) return "";
+    return `<details class="service-check"><summary>${pending?t("Check operator & line","運行会社と路線を確認"):t("Review services","運行情報を編集")}</summary>
+      <p>${t("Unclear journeys stay outside coverage. Enter each service separately for mixed fares.","不明な区間は対象外です。複数の交通機関は区間ごとに登録してください。")}</p>${forms}</details>`;
+  }
+  document.addEventListener("submit",event=>{
+    const form=event.target;
+    if (!form.matches?.(".review-leg")) return;
+    event.preventDefault();
+    const index=+form.dataset.day, day=state.dataEn.days[index];
+    const input=key=>form.elements.namedItem(key).value;
+    const update=window.reviewTransitLeg(day,+form.dataset.leg,input("kind"),input("operator"),input("line"));
+    if (!update) {
+      form.querySelector("[role=alert]").textContent=t("Enter both names and check the JR and local totals.","運行会社名、路線名と金額をご確認ください。");
+      return;
+    }
+    window.pushUndoSnapshot("Confirm service");
+    Object.assign(day,update);
+    window.projectDayFacts(day,state.dataJa.days[index]);
+    window.saveState();
+    window.refreshActiveViews();
+    const details=by("fare-"+index)?.querySelector(".service-check");
+    if (details) {
+      details.open=true;
+      details.querySelector("summary").focus({preventScroll:true});
+    }
+    window.showToast(t("Service saved. Apply the comparison to update Budget.","運行情報を保存しました。予算への反映には比較結果を適用してください。"));
+  });
+
   function fares(m,days) {
     const {passObj:p,currentEval:e}=m;
     const rows=days.map((d,i)=>{
       const ev=window.evaluateRailDay(state.dataEn.days[i],p,e.startDay,e.endDay,m.dayRegions[i]);
-      const reason=!p.days?t("Individual","個別"):!ev.inWindow?t("Outside dates","期間外"):!ev.scopeOk?t("Outside scope","路線・エリア対象外"):ev.all>ev.youPay?t("Covered ","対象 ")+yen(ev.all-ev.youPay):t("No eligible fares","対象運賃なし");
+      const reason=!p.days?t("Individual","個別"):!ev.inWindow?t("Outside dates","期間外"):ev.pendingJr?t("Review fares","運賃要確認"):!ev.scopeOk?t("Outside scope","路線・エリア対象外"):ev.all>ev.youPay?t("Covered ","対象 ")+yen(ev.all-ev.youPay):t("No eligible fares","対象運賃なし");
       const field=(key,title,val)=>`<label>${title}<input type="number" data-change-action="fare-change" data-index="${i}" data-kind="${key}" min="0" step="1" value="${val}"></label>`;
       return `<div class="fare-row" id="fare-${i}"><div><button class="text-btn" data-action="open-day-detail" data-day-num="${i+1}">D${i+1} · ${date(d.date,i+1)}</button>
         <b>${esc(d.routeJp)}</b><p>${(d.legs||[]).map(esc).join(" / ")}</p></div>
         ${field("jr",t("JR (¥)","JR（円）"),ev.jr)}${field("local",t("Local (¥)","その他（円）"),ev.nonJr)}
-        <span class="tool-tail"><b>${yen(ev.youPay)} / ${yen(ev.all)}</b><small>${reason}</small>${ev.excludedJr ? `<small>${t("Tokaido Shinkansen excluded","東海道新幹線は対象外")}</small>` : ""}</span></div>`;
+        <span class="tool-tail"><b>${yen(ev.youPay)} / ${yen(ev.all)}</b><small>${reason}</small>${ev.excludedJr ? `<small>${t("Tokaido Shinkansen excluded","東海道新幹線は対象外")}</small>` : ""}</span>${legEditor(d,i,p)}</div>`;
     }).join("");
     return `<div class="tool-bar"><h3>${esc(name(p))} · ${yen(e.totalWithPass)}</h3>
       <button class="text-btn" onclick="pullScheduleTravelToRail()">${t("Import missing fares","運賃を日程から補完")}</button></div>
@@ -99,6 +147,16 @@
     by("tab-rail").classList.remove("inspecting");
     window.renderRailTable();
     window.scrollTo?.(0,0);
+  });
+  window.registerDelegatedClick("review-fare",el=>{
+    Object.assign(view("rail"),{fares:true,detail:false});
+    window.renderRailTable();
+    const details=by("fare-"+el.dataset.index)?.querySelector(".service-check");
+    if (details) {
+      details.open=true;
+      details.scrollIntoView({block:"center"});
+      details.querySelector("summary").focus({preventScroll:true});
+    }
   });
   window.registerDelegatedClick("open-fare-day",el=>{
     Object.assign(view("rail"),{fares:true,detail:false});

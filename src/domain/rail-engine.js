@@ -82,7 +82,7 @@
       if (!allInEligible) return false;
     }
     if (passObj.nonJr) {
-      const legText = `${d.routeJp || ""} ${(d.legs || []).join(" ")}`.toLowerCase();
+      const legText = [d.routeJp,...(d.legs || []),...(d.transitLegs||[]).map(l=>[l.operator,l.line].join(" "))].join(" ").toLowerCase();
       const kws = passObj.nonJrKeywords || [];
       return kws.length === 0 || kws.some(kw => legText.includes(kw));
     }
@@ -92,21 +92,29 @@
   // Regional passes can exclude a specific line even when both stations are in scope.
   // For mixed days only use itemized, reconciled JR fares. Unknown splits get no credit.
   const tokaido = /t[oō]kaid[oō][\s-]*shinkansen|東海道新幹線/i;
-  function excludedJrFare(d, pass, jr) {
-    if (!jr || !pass?.excludeTokaidoShinkansen) return 0;
-    const labels = d.legs || [];
-    const excluded = labels.map((text,i) => tokaido.test(text + " " + (d.transitLegs?.[i]?.operator || "")));
-    if (!excluded.some(Boolean)) return tokaido.test(d.routeJp + " " + d.routeEn) ? jr : 0;
-    const records = window.transitLegRecords(d);
-    let known = 0, uncovered = 0;
-    for (const [i,leg] of records.entries()) {
-      if (leg.kind === "jr") known += leg.fare;
-      if (excluded[i]) {
-        if (!leg.fare || leg.kind !== "jr") return jr;
-        uncovered += leg.fare;
+  function jrDeductions(d,pass,jr) {
+    const result={excludedJr:0,pendingJr:0};
+    if (!jr || pass.nonJr) return result;
+    const records=window.transitLegRecords(d);
+    let known=0, hasExcluded=false, hasPending=false, uncertain=false;
+    records.forEach((leg,i)=>{
+      const label=d.legs[i];
+      const evidence=leg.line ? leg.operator+" "+leg.line : label+" "+leg.operator;
+      const excluded=pass.excludeTokaidoShinkansen && tokaido.test(evidence);
+      const pending=leg.kind==="jr" && window.legNeedsReview(leg,label,pass);
+      if (leg.kind==="jr") known+=leg.fare;
+      if (excluded || pending) {
+        if (!leg.fare || leg.kind!=="jr") uncertain=true;
+        if (excluded) {hasExcluded=true; result.excludedJr+=leg.fare;}
+        else {hasPending=true; result.pendingJr+=leg.fare;}
       }
+    });
+    if (pass.excludeTokaidoShinkansen && !hasExcluded && tokaido.test(d.routeJp+" "+d.routeEn) &&
+        !records.some(l=>l.line && l.kind==="jr")) return {excludedJr:jr,pendingJr:0};
+    if ((hasPending || hasExcluded) && (known!==jr || uncertain)) {
+      return hasExcluded ? {excludedJr:jr,pendingJr:0} : {excludedJr:0,pendingJr:jr};
     }
-    return known === jr ? uncovered : jr;
+    return result;
   }
 
   /**
@@ -125,8 +133,8 @@
     const nonJr = Math.max(0, all - jr);
     const inWindow = passDays > 0 && d.day >= startDay && d.day <= endDay;
     const dayRegs = precomputedRegs || getDayRegions(d, deps);
-    const excludedJr = inWindow ? excludedJrFare(d,passObj,jr) : 0;
-    const scopeOk = inWindow && (!jr || excludedJr < jr) && dayMatchesPassScope(d, dayRegs, passObj);
+    const {excludedJr,pendingJr}=inWindow ? jrDeductions(d,passObj,jr) : {excludedJr:0,pendingJr:0};
+    const scopeOk = inWindow && (!jr || passObj.nonJr || excludedJr+pendingJr < jr) && dayMatchesPassScope(d, dayRegs, passObj);
 
     let coveredJr = 0;
     let coveredNonJr = 0;
@@ -138,11 +146,11 @@
         outOfPocketNonJr = nonJr - coveredNonJr;
       }
     } else if (scopeOk) {
-      coveredJr = jr - excludedJr;
-      outOfPocketJr = excludedJr;
+      coveredJr = jr - excludedJr - pendingJr;
+      outOfPocketJr = excludedJr + pendingJr;
     }
     const youPay = outOfPocketJr + outOfPocketNonJr;
-    return { jr, nonJr, all, inWindow, scopeOk, excludedJr, coveredJr, coveredNonJr, outOfPocketJr, outOfPocketNonJr, youPay };
+    return { jr, nonJr, all, inWindow, scopeOk, excludedJr, pendingJr, coveredJr, coveredNonJr, outOfPocketJr, outOfPocketNonJr, youPay };
   };
 
   function buildPrecomputedDays(daysList, deps) {
