@@ -189,7 +189,7 @@ module.exports = function({ ctx, getEl }) {
   const presetExport = ctx.buildPresetExportPayload();
   assert.strictEqual(presetExport.envelope.schema, "jp-trip-planner-preset-v3");
   assert.strictEqual(presetExport.envelope.appVersion, ctx.APP_VERSION);
-  assert.strictEqual(ctx.APP_VERSION, "5.0.0");
+  assert.strictEqual(ctx.APP_VERSION, require("../../package.json").version);
   const xlsx = ctx.buildExcelWorkbookPayload();
   assert(xlsx.bytes.length > 20000);
   assert.strictEqual(xlsx.bytes[0], 0x50);

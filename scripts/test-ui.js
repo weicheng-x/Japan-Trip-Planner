@@ -6,6 +6,34 @@ const assert = require("node:assert/strict");
 const temp = fs.mkdtempSync(path.join(app.getPath("temp"), "jp-trip-ui-"));
 app.setPath("userData", temp);
 
+// HTMLElement.click() bypasses pointer hit testing, including pointer-events:none.
+async function checkNavigation(page) {
+  const read = code => page.executeJavaScript(code);
+  const frame = () => read("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))");
+  async function press(selector) {
+    const point=await read(`(() => {
+      const button=document.querySelector(${JSON.stringify(selector)});
+      const rect=button.getBoundingClientRect();
+      const x=Math.round(rect.left+rect.width/2), y=Math.round(rect.top+rect.height/2);
+      const hit=document.elementFromPoint(x,y);
+      if (!rect.width || !button.contains(hit)) return {blockedBy:hit?.id || hit?.className || "outside viewport"};
+      return {x,y};
+    })()`);
+    assert.ok(!point.blockedBy,selector+" blocked by "+point.blockedBy);
+    for (const type of ["mouseMove","mouseDown","mouseUp"]) {
+      page.sendInputEvent({type,...point,button:"left",clickCount:1});
+    }
+    await frame();
+  }
+  await frame();
+  for (const tab of ["itinerary","hotels","budget","rail","guides","overview"]) {
+    if (tab==="guides") await press("#btnNavMoreActions");
+    const list=tab==="guides" ? "#navMoreMenu" : "#navTabList";
+    await press(`${list} [data-tab="${tab}"]`);
+    assert.equal(await read("document.querySelector('.tab-pane.active')?.id"),"tab-"+tab);
+  }
+}
+
 function checkAuditFixes() {
   const q=selector=>document.querySelector(selector);
   const check=(value,label)=>{ if(!value) throw new Error(label); };
@@ -184,7 +212,6 @@ async function exercisePlanner() {
     const original = window[fn];
     window[fn] = (...args) => { events[tab]++; return original(...args); };
   }
-  expect(window.APP_VERSION === "5.0.0", "Unexpected version");
   expect(state.darkMode && document.body.classList.contains("dark-mode"), "Fresh install must start in dark mode");
   click("openSettings");
   expect(byId("tripSettingsBackdrop").classList.contains("open"), "Trip settings");
@@ -358,6 +385,8 @@ app.whenReady().then(async () => {
   const file = path.resolve(process.argv[2] || path.join(__dirname, "../src/index.html"));
   await win.loadFile(file);
   const run = code => page.executeJavaScript(code);
+  await checkNavigation(page);
+  assert.equal(await run("window.APP_VERSION"),require("../package.json").version);
   const result = await run("(" + exercisePlanner.toString() + ")()");
   await win.loadFile(file);
   assert.equal(await run("state.customTitleEn"), "Saved on close");

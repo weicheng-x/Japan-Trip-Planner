@@ -1,4 +1,4 @@
-# Japan Trip Planner · v5.0.0
+# Japan Trip Planner · v5.0.1
 
 Plan a Japan trip in English or Japanese, with an itinerary, offline map, hotel nights, rail comparisons and a shared budget.
 
@@ -72,7 +72,7 @@ npm run build:win
 ```
 
 - `dist-web/JP_Trip_Planner.html` embeds the offline app. `dist-pages/` contains the web deployment. On Windows, `dist/` contains the portable executable and unpacked build. Run `npm run build:icon` after changing `src/assets/mark.svg`.
-- Pushes to `main` run [Pages](.github/workflows/pages.yml). A matching version tag such as `v5.0.0` runs the [Windows release](.github/workflows/release.yml) with the HTML, Windows executable and both itinerary/workbook pairs.
+- Pushes to `main` run [Pages](.github/workflows/pages.yml). A matching version tag such as `v5.0.1` runs the [Windows release](.github/workflows/release.yml) with the HTML, Windows executable and both itinerary/workbook pairs.
 
 ## Map data and credits
 

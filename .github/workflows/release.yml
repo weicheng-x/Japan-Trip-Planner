@@ -34,6 +34,10 @@ jobs:
       - name: Build Standalone HTML & Portable Windows EXE
         run: npm run build:win
 
+      - name: Check pointer navigation and trip entry in the packaged HTML
+        timeout-minutes: 5
+        run: npm run test:ui -- dist-web/JP_Trip_Planner.html
+
       - name: Publish Release Assets
         shell: pwsh
         env:

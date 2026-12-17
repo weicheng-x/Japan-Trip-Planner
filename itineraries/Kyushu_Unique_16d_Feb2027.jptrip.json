@@ -1,12 +1,12 @@
 {
   "schema": "jp-trip-planner-preset-v3",
-  "exportedAt": "2026-12-17T20:15:22.487Z",
-  "appVersion": "5.0.0",
+  "exportedAt": "2026-12-17T20:29:29.171Z",
+  "appVersion": "5.0.1",
   "preset": {
     "id": "userpreset_kyushu_unique_feb2027_v2",
     "labelEn": "[Winter] Kyushu Nature, Shrines & 36+3 (16 days)",
     "labelJa": "[冬] 九州の自然・神社＆36ぷらす3 (16日間)",
-    "appVersion": "5.0.0",
+    "appVersion": "5.0.1",
     "cleanBlank": null,
     "emptySlots": null,
     "startDate": "2027-02-20",
