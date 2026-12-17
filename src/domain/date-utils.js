@@ -80,7 +80,7 @@ window.parseTimeMinutes = function(hhmm) {
 };
 
 /**
- * Adds deltaMins to an HH:MM string, clamped to 00:00..23:30.
+ * Adds deltaMins to an HH:MM string, clamped to 00:00..23:59.
  * @param {string} hhmm
  * @param {number} deltaMins
  * @returns {string}
@@ -89,7 +89,7 @@ window.addMinutesToHHMM = function(hhmm, deltaMins) {
   const m = String(hhmm || "").match(/^(\d{1,2}):(\d{2})$/);
   if (!m) return "10:30";
   let total = parseInt(m[1], 10) * 60 + parseInt(m[2], 10) + (Number(deltaMins) || 0);
-  total = Math.max(0, Math.min(23 * 60 + 30, total));
+  total = Math.max(0, Math.min(23 * 60 + 59, total));
   return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 };
 

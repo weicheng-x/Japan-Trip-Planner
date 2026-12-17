@@ -184,47 +184,26 @@ window.PRESET_CATALOG_META = [
     const rawCities = Array.isArray(o.cities) && o.cities.length > 0 ? o.cities : ["Tokyo"];
     const selectedCities = rawCities.slice(0, daysCount).map(resolveCityMeta);
 
-    const nightsTotal = Math.max(0, daysCount - 1);
+    const durations = window.tripDraft.allocateDays(daysCount, selectedCities.length, o.stopDays);
     const dayCityList = [];
     const hotelBlocks = [];
-
-    if (daysCount === 1) {
-      dayCityList.push({ city: selectedCities[0], isBlockStart: false, prevCity: null });
-    } else {
-      const overnight = selectedCities.slice(0, nightsTotal);
-      const baseN = Math.floor(nightsTotal / overnight.length);
-      const remN = nightsTotal % overnight.length;
-
-      let cursorDay = 1;
-      overnight.forEach((city, idx) => {
-        const n = baseN + (idx < remN ? 1 : 0);
-        const prev = idx > 0 ? selectedCities[idx - 1] : null;
-        const defH = typeof window.resolveDefaultHotelForLocation === "function"
-          ? window.resolveDefaultHotelForLocation(city.regEn)
-          : null;
+    const withHotels = costMode === "estimate" || o.costMode === "suggest";
+    selectedCities.forEach((city, idx) => {
+      const prevCity = selectedCities[idx - 1];
+      const nights = durations[idx] - Number(idx === selectedCities.length - 1);
+      if (withHotels && nights) {
+        const hotel = window.resolveDefaultHotelForLocation(city.regEn);
         hotelBlocks.push({
-          startDay: cursorDay,
-          nights: n,
-          rate: costMode === "estimate" ? ((defH && defH.perNightJpy) || 12000) : 0,
-          nameEn: (defH && defH.nameEn) || city.hotelEn,
-          nameJa: (defH && defH.nameJa) || city.hotelJa,
-          regEn: city.regEn,
-          regJa: city.regJa,
-          url: (defH && defH.url) || "",
-          accEn: (defH && defH.accessEn) || `Near main station (${city.regEn})`,
-          accJa: (defH && defH.accessJa) || `主要駅周辺（${city.regJa}）`,
-          hiEn: `${(defH && defH.stars) ? `${defH.stars}★ curated pick — e` : "E"}dit hotel name, rate, booking ref & official URL anytime.`,
-          hiJa: "厳選3〜4つ星ホテル・料金・予約番号・公式URLを自由に編集できます。"
+          startDay: dayCityList.length + 1, nights,
+          nameEn: hotel?.nameEn || city.hotelEn, nameJa: hotel?.nameJa || city.hotelJa,
+          url: hotel?.url || "", accEn: hotel?.accessEn || "", accJa: hotel?.accessJa || "",
+          hiEn: "Suggested accommodation", hiJa: "宿泊候補"
         });
-        for (let k = 0; k < n; k++) {
-          dayCityList.push({ city, isBlockStart: k === 0 && idx > 0, prevCity: prev });
-        }
-        cursorDay += n;
-      });
-      const lastCity = selectedCities[selectedCities.length - 1];
-      const prevCity = overnight[overnight.length - 1];
-      dayCityList.push({ city: lastCity, isBlockStart: prevCity !== lastCity, prevCity });
-    }
+      }
+      for (let i = 0; i < durations[idx]; i++) {
+        dayCityList.push({ city, prevCity, isBlockStart: i === 0 && idx > 0 });
+      }
+    });
 
     const specs = [];
     for (let i = 0; i < daysCount; i++) {
@@ -252,7 +231,7 @@ window.PRESET_CATALOG_META = [
         titleJa = `${city.regJa} 終日観光＆ご当地グルメ`;
       }
 
-      const cityDefH = typeof window.resolveDefaultHotelForLocation === "function"
+      const cityDefH = withHotels
         ? window.resolveDefaultHotelForLocation(city.regEn)
         : null;
       let stay = 0, travelBase = 0, fun = 0, jrOnly = 0, totalAllLegs = 0;
@@ -280,29 +259,31 @@ window.PRESET_CATALOG_META = [
       specs.push({
         regEn: city.regEn,
         regJa: city.regJa,
-        titleEn,
-        titleJa,
-        subEn: isLast ? "Check out, last-minute shopping & airport transfer" : "Edit daily highlight, budget & time slots inline",
-        subJa: isLast ? "チェックアウト・お土産購入・空港アクセス" : "スケジュール・金額・時間帯をこの画面から直接編集できます",
+        titleEn: costMode === "blank" && emptySlots ? "" : titleEn,
+        titleJa: costMode === "blank" && emptySlots ? "" : titleJa,
+        subEn: emptySlots ? "" : isLast ? "Check out, last-minute shopping & airport transfer" : "Edit daily highlight, budget & time slots inline",
+        subJa: emptySlots ? "" : isLast ? "チェックアウト・お土産購入・空港アクセス" : "スケジュール・金額・時間帯をこの画面から直接編集できます",
         stay,
         travelBase,
         travelActualAdd: 0,
         airfareJpy: (isFirst || isLast) ? Math.max(0, travelBase - totalAllLegs) : 0,
         fun,
-        hotelEn: isLast ? "Departure Day" : ((cityDefH && cityDefH.nameEn) || city.hotelEn),
-        hotelJa: isLast ? "帰国・出発日" : ((cityDefH && cityDefH.nameJa) || city.hotelJa),
+        hotelEn: !withHotels || isLast ? "" : ((cityDefH && cityDefH.nameEn) || city.hotelEn),
+        hotelJa: !withHotels || isLast ? "" : ((cityDefH && cityDefH.nameJa) || city.hotelJa),
         hotelUrl: isLast ? "" : ((cityDefH && cityDefH.url) || ""),
         jrOnly,
         totalAllLegs,
         legsEn,
         legsJa,
-        tipEn: "Edit Region or Route above to update the Map, then click Sync Guides & Gourmet for regional recommendations.",
-        tipJa: "エリア・ルートを変更すると全国マップが連動します。ガイド・グルメタブの自動取得も利用できます。"
+        tipEn: "", tipJa: ""
       });
     }
 
     const { enDays, jaDays } = buildBilingualDays(start, specs);
     const range = window.reindexDayDates(enDays, jaDays, o.startDate === "" ? "" : start);
+    if (withHotels) {
+      for (const d of [...enDays, ...jaDays]) if (d.hotel) d.suggestedHotel = true;
+    }
     if (emptySlots) {
       enDays.forEach(d => { d.timeSlots = []; });
       jaDays.forEach(d => { d.timeSlots = []; });
@@ -327,8 +308,8 @@ window.PRESET_CATALOG_META = [
       ...range,
       titleEn: descEn,
       titleJa: descJa,
-      subtitleEn: `Custom ${daysCount}-day route (${cityTrail}) • Built in New Trip Wizard`,
-      subtitleJa: `カスタム${daysCount}日間プラン（${cityTrailJa}）• 自由に編集可能`,
+      subtitleEn: cityTrail,
+      subtitleJa: cityTrailJa,
       selectedPassId: "none",
       passStartDay: 1,
       dataEn: { days: enDays, hotelMeta: enHotelMeta, stayBookingRefs: enStayBookingRefs, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en },

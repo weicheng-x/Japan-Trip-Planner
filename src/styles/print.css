@@ -1,0 +1,29 @@
+#printTrip {display:none}
+@media print {
+  @page {size:A4;margin:13mm 14mm}
+  html,body[data-season] {height:auto!important;overflow:visible!important;padding:0!important;margin:0!important;background:white!important;color-scheme:light}
+  body > :not(#printTrip),dialog::backdrop,body::before,body::after {display:none!important}
+  #printTrip {display:block;color:#1e2a38;font:10pt/1.38 "Segoe UI","Meiryo","Yu Gothic UI",sans-serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  #printTrip header,#printTrip .print-summary,.print-day,.print-line {break-inside:avoid}
+  #printTrip h1,#printTrip h2,#printTrip small {break-after:avoid;color:#1e2a38;line-height:1.22}
+  #printTrip h1 {font-size:19pt;margin:3mm 0}
+  #printTrip h2 {margin:5mm 0 2mm;font-size:14pt;border:0;letter-spacing:normal}
+  #printTrip small {font-size:9pt;color:#9a3823;font-weight:650;letter-spacing:.04em}
+  #printTrip strong {font-size:18pt}
+  #printTrip p {margin:2mm 0;font-size:9.5pt}
+  #printTrip .print-day em::before {content:"· ";color:#8b958b}
+  #printTrip em,#printTrip p,.print-line>span {color:#465568;font-style:normal}
+  #printTrip a {color:#135765;text-decoration:none;border:0}
+  .print-summary {display:flex;justify-content:space-between;gap:10mm;align-items:center}
+  .print-summary>div {flex:1}
+  .print-summary figure {width:64mm;margin:0;text-align:center}
+  .print-summary svg {width:58mm;height:54mm}
+  .print-summary figcaption {font-size:8pt}
+  .print-line {display:flex;align-items:baseline;border-bottom:.2mm solid #cfd6dc;gap:2.5mm;padding:1.2mm 0}
+  .print-line>span {width:34mm;font-size:9pt}
+  .print-line>div {flex:1;min-width:0}
+  .print-line>span:empty,.print-line>b:empty {display:none}
+  .print-day {border-top:.6mm solid #21565c;padding-top:3mm;margin-top:5mm}
+  #printTrip .print-day h2 {margin-top:1mm}
+  .print-day .print-line>span {width:25mm}
+}

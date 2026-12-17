@@ -52,37 +52,27 @@
     else if (typeof window.scrollTo === "function") window.scrollTo({ top: 180, behavior: "smooth" });
   };
 
-  window.focusDayOnOverviewMap = function(dayIdx) {
-    if (typeof window.closeAllModals === "function") window.closeAllModals();
-    const days = (window.curData && window.curData().days) || [];
-    const day = days[dayIdx];
+  window.focusDayOnOverviewMap = function(dayIdx, slotId) {
+    const day = window.curData().days[dayIdx];
     if (!day) return;
-
-    const stops = (window._mapGeo && typeof window._mapGeo.getStopsForDayStrict === "function")
-      ? window._mapGeo.getStopsForDayStrict(day)
-      : [];
-    const pref = typeof window.getPrimaryPrefectureForDay === "function"
-      ? window.getPrimaryPrefectureForDay(day)
-      : null;
-
+    const slot = day.timeSlots?.find(s => String(s.id) === slotId);
+    const stop = window.plannerRoute.stopForDay(day,slot);
+    window.closeAllModals();
+    window.parkPlannerMap();
     window._preserveLiveViewBox = false;
     window._liveMapViewBox = null;
+    state.mapScopeMode = "schedule";
     state.mapPopupDismissed = false;
     state.manualMapZoom = null;
-    if (stops.length > 0 && stops[0] && !stops[0].isPrefFallback) {
-      state.selectedMapStopId = stops[0].id;
-      state.focusedPrefId = null;
-    } else if (pref && pref.id) {
-      state.focusedPrefId = pref.id;
-      state.selectedMapStopId = null;
-    }
+    state.selectedMapStopId = stop && !stop.isPrefFallback ? stop.id : null;
+    state.focusedPrefId = state.selectedMapStopId ? null : window.getPrimaryPrefectureForDay(day)?.id || null;
     window._dirtyTabs.add("overview");
     window.switchTab("overview", null, { skipScroll: true });
     const mapCard = typeof document !== "undefined" ? document.getElementById("overviewMapCard") : null;
     if (mapCard) flashHighlightEl(mapCard);
   };
 
-  function buildLinkPickerOptionsHtml(dataset, curLinkType, curLinkId, en) {
+  window.planLinkOptions = function(dataset, curLinkType, curLinkId, en) {
     const ds = dataset || {};
     const curVal = curLinkType && curLinkId !== "" ? `${curLinkType}:${curLinkId}` : (curLinkType || "");
     let html = `<option value="">${en ? "Auto-match by name / region" : "名前・エリアから自動リンク"}</option>`;
@@ -120,7 +110,7 @@
         }).join("") + `</optgroup>`;
     }
     return html;
-  }
+  };
 
   // Older saves could assign a whole regional catalogue entry as the venue.
   // Saved IDs can also be intentional. Offer a correction only on the affected plan.
@@ -210,58 +200,68 @@
     } else if (links.targetTab === "shopping") {
       crossBtns.push(`<button type="button" class="btn" style="font-size:11.5px;padding:5px 10px;" onclick="jumpToLinkedEntity('shopping', {})">🛍️ ${en ? "Shopping List" : "買い物リスト"}</button>`);
     }
-    crossBtns.push(`<button type="button" class="btn" style="font-size:11.5px;padding:5px 10px;" onclick="jumpToLinkedEntity('budget', { dayNum: ${Number(day.day) || 1} })">💴 ${en ? `Day ${day.day} Budget (${window.fmtJpy(links.budgetHint ? links.budgetHint.dayTotal : 0)})` : `Day ${day.day} 予算 (${window.fmtJpy(links.budgetHint ? links.budgetHint.dayTotal : 0)})`}</button>`);
-    crossBtns.push(`<button type="button" class="btn" style="font-size:11.5px;padding:5px 10px;" onclick="focusDayOnOverviewMap(${_modalState.dayIdx})">🗺️ ${en ? "Show on Map" : "地図で表示"}</button>`);
+    const estimate = window.fmtJpy(window.dayEstimate(day,window.computeBudgetSummary()).total);
+    crossBtns.push(`<button type="button" class="btn" data-action="jump-budget-day" data-day-num="${Number(day.day) || 1}">💴 Day ${day.day} ${en ? "Budget" : "予算"} (${estimate})</button>`);
+    const stop=window.plannerRoute.stopForDay(day,slot);
+    crossBtns.push(stop
+      ? `<button type="button" class="btn" data-day-index="${_modalState.dayIdx}" data-slot-id="${window.escapeAttr(slot.id)}" onclick="focusDayOnOverviewMap(+this.dataset.dayIndex,this.dataset.slotId)">${window.tripIcon("pin")} ${en?"Show on Map":"地図で表示"}</button>`
+      : `<button type="button" class="btn" data-action="add-pin">${window.tripIcon("pin")} ${en?"Add map pin":"地図にピンを追加"}</button>`);
 
     const editFormHtml = _modalState.editOpen ? `
       <div class="plan-edit-form" id="planModalEditForm">
+          <div class="plan-endpoints">
+            <label>${en?"From":"出発地"}<input id="pmFrom" class="search-input" value="${window.escapeAttr(slot.locFrom||"")}"></label>
+            <label>${en?"To or place":"目的地・場所"}<input id="pmTo" class="search-input" value="${window.escapeAttr(slot.locTo||"")}"></label>
+          </div>
+          <p class="entry-error" id="pmError" role="alert"></p>
+
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
           <div>
-            <label class="slot-field-lbl">${en ? "Start" : "開始"}</label>
+            <label class="slot-field-lbl" for="pmTimeFrom">${en ? "Start" : "開始"}</label>
             <input type="time" id="pmTimeFrom" class="slot-time-input" style="width:100%;" value="${window.escapeAttr(slot.timeFrom || "09:00")}">
           </div>
           <div>
-            <label class="slot-field-lbl">${en ? "End" : "終了"}</label>
+            <label class="slot-field-lbl" for="pmTimeTo">${en ? "End" : "終了"}</label>
             <input type="time" id="pmTimeTo" class="slot-time-input" style="width:100%;" value="${window.escapeAttr(slot.timeTo || "10:30")}">
           </div>
           <div>
-            <label class="slot-field-lbl">${en ? "Category" : "カテゴリ"}</label>
+            <label class="slot-field-lbl" for="pmCategory">${en ? "Category" : "カテゴリ"}</label>
             <select id="pmCategory" class="search-input" style="width:100%;min-width:0;padding:5px;">
               ${(window.SLOT_CATEGORIES || []).map(c => `<option value="${c.key}" ${c.key === catMeta.key ? "selected" : ""}>${c.icon} ${en ? c.labelEn : c.labelJa}</option>`).join("")}
             </select>
           </div>
         </div>
         <div>
-          <label class="slot-field-lbl">${en ? "Title / Activity" : "予定タイトル"}</label>
+          <label class="slot-field-lbl" for="pmDesc">${en ? "Title / Activity" : "予定タイトル"}</label>
           <input type="text" id="pmDesc" class="search-input" style="width:100%;" value="${window.escapeAttr(slot.desc || "")}">
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <div>
-            <label class="slot-field-lbl">${en ? "Place / Venue Name" : "施設・店舗名"}</label>
+            <label class="slot-field-lbl" for="pmPlaceName">${en ? "Place / Venue Name" : "施設・店舗名"}</label>
             <input type="text" id="pmPlaceName" class="search-input" style="width:100%;min-width:0;" value="${window.escapeAttr(slot.placeName || links.venueName || "")}">
           </div>
           <div>
-            <label class="slot-field-lbl">${en ? "Link to App Item" : "アプリ内データと連動"}</label>
+            <label class="slot-field-lbl" for="pmLinkEntity">${en ? "Link to App Item" : "アプリ内データと連動"}</label>
             <select id="pmLinkEntity" class="search-input" style="width:100%;min-width:0;padding:5px;">
-              ${buildLinkPickerOptionsHtml(ds, slot.linkType || "", slot.linkId || "", en)}
+              ${window.planLinkOptions(ds, slot.linkType || "", slot.linkId || "", en)}
             </select>
           </div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <div>
-            <label class="slot-field-lbl">${en ? "Custom Google Maps URL" : "GoogleマップURL（任意）"}</label>
-            <input type="url" id="pmMapUrl" class="search-input" style="width:100%;min-width:0;" placeholder="https://maps.google.com/..." value="${window.escapeAttr(slot.mapUrl || "")}">
+            <label class="slot-field-lbl" for="pmMapUrl">${en ? "Map URL or latitude, longitude" : "地図URL または 緯度,経度"}</label>
+            <input type="text" id="pmMapUrl" class="search-input" style="width:100%;min-width:0;" placeholder="32.701, 131.301" value="${window.escapeAttr(slot.mapUrl || "")}">
           </div>
           <div>
-            <label class="slot-field-lbl">${en ? "Tabelog / Reference URL" : "食べログ / 参考URL（任意）"}</label>
+            <label class="slot-field-lbl" for="pmRefUrl">${en ? "Tabelog / Reference URL" : "食べログ / 参考URL（任意）"}</label>
             <input type="url" id="pmRefUrl" class="search-input" style="width:100%;min-width:0;" placeholder="https://..." value="${window.escapeAttr(slot.tabelogUrl || slot.refUrl || "")}">
           </div>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;">
-          <button type="button" class="btn btn-danger" style="font-size:12px;" data-slot-id="${window.escapeAttr(slot.id)}" onclick="deletePlanFromModal(${_modalState.dayIdx}, this.dataset.slotId)">🗑️ ${en ? "Delete" : "削除"}</button>
+          <button type="button" class="btn btn-danger" style="font-size:12px;" data-slot-id="${window.escapeAttr(slot.id)}" data-day-idx="${Number(_modalState.dayIdx)}" onclick="deletePlanFromModal(+this.dataset.dayIdx, this.dataset.slotId)">🗑️ ${en ? "Delete" : "削除"}</button>
           <div style="display:flex;gap:8px;">
             <button type="button" class="btn" style="font-size:12px;" onclick="togglePlanModalEdit(false)">${en ? "Cancel" : "キャンセル"}</button>
-            <button type="button" class="btn btn-primary" style="font-size:12px;" data-slot-id="${window.escapeAttr(slot.id)}" onclick="savePlanModalEdit(${_modalState.dayIdx}, this.dataset.slotId)">💾 ${en ? "Save Changes" : "保存"}</button>
+            <button type="button" class="btn btn-primary" style="font-size:12px;" data-slot-id="${window.escapeAttr(slot.id)}" data-day-idx="${Number(_modalState.dayIdx)}" onclick="savePlanModalEdit(+this.dataset.dayIdx, this.dataset.slotId)">💾 ${en ? "Save Changes" : "保存"}</button>
           </div>
         </div>
       </div>
@@ -273,7 +273,7 @@
           <span class="plan-modal-cat-circle">${catMeta.icon}</span>
           <span>${window.escapeHtml(en ? catMeta.labelEn : catMeta.labelJa)}</span>
         </span>
-        <button type="button" class="plan-modal-close" onclick="closeAllModals()" aria-label="Close">×</button>
+        <button type="button" class="plan-modal-close" onclick="closeAllModals()" aria-label="${en?"Close":"閉じる"}">×</button>
       </div>
       <h2 class="plan-modal-title" id="planDetailModalTitle">${window.escapeHtml(titleText)}</h2>
       <div class="plan-modal-time">${window.escapeHtml(timeLine)}</div>
@@ -293,12 +293,14 @@
     _modalState = { dayIdx: Number(dayIdx), slotId: String(slotId), editOpen: false };
     renderPlanModalBody();
     const backdrop = typeof document !== "undefined" ? document.getElementById("planDetailModalBackdrop") : null;
-    if (backdrop && backdrop.classList) backdrop.classList.add("open");
+    window.showPlannerDialog(backdrop);
   };
 
   window.togglePlanModalEdit = function(forceOpen) {
     _modalState.editOpen = typeof forceOpen === "boolean" ? forceOpen : !_modalState.editOpen;
     renderPlanModalBody();
+    const focus = _modalState.editOpen ? document.getElementById("pmDesc") : document.querySelector?.(".plan-modal-close");
+    focus?.focus?.();
   };
 
   window.savePlanModalEdit = function(dayIdx, slotId) {
@@ -315,9 +317,19 @@
     const category = (document.getElementById("pmCategory")?.value || slot.category || "sightseeing").trim();
     const desc = (document.getElementById("pmDesc")?.value || "").trim();
     const placeName = (document.getElementById("pmPlaceName")?.value || "").trim();
-    const mapUrl = (document.getElementById("pmMapUrl")?.value || "").trim();
+    const mapUrl = window.routeGeometry.mapsUrl(document.getElementById("pmMapUrl")?.value);
     const rawRef = (document.getElementById("pmRefUrl")?.value || "").trim();
     const linkVal = (document.getElementById("pmLinkEntity")?.value || "").trim();
+
+    const from = document.getElementById("pmFrom")?.value?.trim() ?? slot.locFrom;
+    const to = document.getElementById("pmTo")?.value?.trim() ?? slot.locTo;
+    if (!window.tripDraft.validRange(timeFrom, timeTo) || (mapUrl && !window.safeUrl(mapUrl)) || (rawRef && !window.safeUrl(rawRef))) {
+      const msg = !window.tripDraft.validRange(timeFrom,timeTo)
+        ? window.tripTools.t("End must be after start on the same day.","終了は開始時刻より後にしてください。")
+        : window.tripTools.t("Use valid http or https links.","http または https のURLを入力してください。");
+      document.getElementById("pmError").textContent = msg;
+      return;
+    }
 
     let linkType = "";
     let linkId = "";
@@ -332,15 +344,14 @@
     const refUrl = isTabelog ? "" : rawRef;
 
     window.pushUndoSnapshot("Edit plan details");
-    const prevTimeFrom = slot.timeFrom;
     const old = { ...slot };
     const oldLink = old.linkType && old.linkId != null && old.linkId !== "" ? old.linkType + ":" + old.linkId : "";
     const changedLink = oldLink !== linkVal || category !== old.category;
     if (category !== old.category && oldLink === linkVal) linkType = linkId = "";
     const selectedHotel = linkType === "hotel" && window.getDerivedHotelStays(window.curData())[Number(linkId)];
     const apply = (target, translated) => {
-      Object.assign(target, { timeFrom, timeTo, category });
-      for (const [field, value] of Object.entries({ desc, placeName, mapUrl })) {
+      Object.assign(target, { timeTo, category });
+      for (const [field, value] of Object.entries({ desc, locFrom:from, locTo:to, placeName:to!==old.locTo && placeName===old.locTo && !linkId ? to : placeName, mapUrl })) {
         if (value === (old[field] || "")) continue;
         if (!translated || !target[field] || target[field] === old[field]) target[field] = value;
       }
@@ -364,28 +375,12 @@
       }
     };
     apply(slot, false);
-    if (timeFrom !== prevTimeFrom && typeof window.insertTimeSlotByStartTime === "function") {
-      const sIdx = day.timeSlots.indexOf(slot);
-      if (sIdx >= 0) {
-        day.timeSlots.splice(sIdx, 1);
-        window.insertTimeSlotByStartTime(day.timeSlots, slot);
-      }
-    }
-
+    window.moveSlotStart(day.timeSlots,slot,timeFrom);
     const otherDay = otherDays[dayIdx];
-    const otherSlot = otherDay && Array.isArray(otherDay.timeSlots)
-      ? otherDay.timeSlots.find(s => String(s.id) === String(slotId))
-      : null;
+    const otherSlot = otherDay?.timeSlots?.find(s=>String(s.id)===String(slotId));
     if (otherSlot) {
-      const prevOtherFrom = otherSlot.timeFrom;
-      apply(otherSlot, true);
-      if (timeFrom !== prevOtherFrom && typeof window.insertTimeSlotByStartTime === "function") {
-        const oIdx = otherDay.timeSlots.indexOf(otherSlot);
-        if (oIdx >= 0) {
-          otherDay.timeSlots.splice(oIdx, 1);
-          window.insertTimeSlotByStartTime(otherDay.timeSlots, otherSlot);
-        }
-      }
+      apply(otherSlot,true);
+      window.moveSlotStart(otherDay.timeSlots,otherSlot,timeFrom);
     }
 
     window.saveState();

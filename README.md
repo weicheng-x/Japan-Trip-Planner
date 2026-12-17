@@ -1,93 +1,90 @@
-# Japan Trip Planner (EN ⇄ JP)
+# Japan Trip Planner · v5.0.0
 
-Interactive **Japan Master Trip & Budget Planner** available as a live **Web App**, an offline single-file HTML bundle, and a portable **Windows Electron Desktop App**.
+Plan a Japan trip in English or Japanese, with an itinerary, offline map, hotel nights, rail comparisons and a shared budget.
 
-- **Live Web App (GitHub Pages):** https://weicheng-x.github.io/Japan-Trip-Planner/
-- **Download Desktop App (`.exe`) & Offline Web App (`.html`):** https://github.com/weicheng-x/Japan-Trip-Planner/releases/latest
+[Open the web app](https://weicheng-x.github.io/Japan-Trip-Planner/) · [Download the portable Windows app, single-file HTML or example trips](https://github.com/weicheng-x/Japan-Trip-Planner/releases/latest)
 
----
+## Plan your first day
 
-## Version 4.2.0
+1. Explore the sample or choose **New**. Enter up to 60 days. Dates and destinations can stay open. Arrange stops, adjust their durations and use **Revisit** for a return stay. Check the dates in the preview. Hotel suggestions and estimates are optional.
+2. Select a date, then **Add plan**. Enter an activity, start and end. Add a destination, a saved guide, a restaurant, or a link under **Venue and links**. **Add & continue** opens the next entry. You can also fill a gap between plans.
+3. To enter several activities, choose **Paste several**. Review the rows and any overlaps before adding them. Undo removes the whole batch. These two lines work as a starting point.
 
-Use **Copy to days** on a day or in the itinerary edit list to repeat a stay and individual journeys. Preview the changes, then undo them together if needed. Booked nights are protected. Stays also offers **Copy first night**. Timed plans and references stay with the original day.
+   ```text
+   09:00–10:30 Visit the shrine
+   11:00–12:00 Walk to the gorge
+   ```
 
-In **Rail passes → Daily fares**, check the operator and line on uncertain journeys before applying a pass. Unresolved services can reduce the estimated coverage. For a combined fare, enter separate journeys to represent different operators. Existing saved venue links can be reviewed in the plan details if the venue and destination differ.
+   For spreadsheet rows, copy columns in the order **start, end, activity, category, from, to, map search name**. The last four columns are optional. Use tab separators and leave out the header.
+4. **Edit day** changes the area, route, notes, accommodation and costs. **Fares** accepts JR, other ground transport, mixed fares with a JR share, and flights. Only ground fares enter the rail comparison.
+5. Use **All days** to review the trip or **Edit list** for multi-day changes. Dragging activities changes their order and keeps the original times. Changing a start time restores chronological insertion. **Copy to days** previews repeating a stay or selected journeys and protects booked nights.
 
-Catalogue searches reuse rows and preserve keyboard focus. The daily spending chart explains trip-wide costs. On small screens the selected day and Add plan stay visible while scrolling through the schedule.
+### Follow the route
 
-The sunrise and mountain emblem appears in the planner, browser tab and Windows app. On a wide screen, Stays through Shopping use the sidebar for navigation. Itinerary keeps its day picker. On small screens, select a row to see its details and use the back link to return to the list.
+Open **Overview** for the trip or choose **Split** or **Map** on a day. Drag to pan. Expand the map for more space. A small marker with a count groups nearby places. Select it to zoom in, or open the list under the map to choose an individual place. Select a place to see the activities and dates that use it.
 
-JP Trip Planner v4.2.0 opens in dark mode on first use. Existing saves keep their light or dark preference, and the trip date still selects spring, summer, autumn or winter.
+The route connects recognized locations in itinerary order. It is a planning sketch. The lines do not follow roads or railway tracks. Locations can represent a town, district, station or landmark. For a precise pin in Japan, enter latitude and longitude, such as `32.701, 131.301`, or a map URL containing the destination coordinates. A shortened link or a map camera position alone cannot provide a pin offline. **Plans without a pin** lets you add missing locations.
 
-- **Overview** shows the full route, trip estimate and checklist. Select a day to switch between timeline, split and map views. Both maps support pan and zoom offline.
-- **New** starts a trip from scratch, from a preset or from an imported file. You can leave dates and destinations open. Trip settings brings together dates, travellers, currency, FX and appearance.
-- **Stays** groups consecutive nights and lets you filter by missing booking reference, assign nights and split booking totals. A ¥10,000 three-night booking becomes ¥3,333, ¥3,333 and ¥3,334. FX rates and converted amounts use two decimal places.
-- **Budget** shows the trip estimate, category shares, spending by day and the daily ledger. Expand a row for itinerary, hotel and fare links. The ledger includes only applied pass costs.
-- **Rail passes** ranks individual tickets and eligible passes, including activation dates and extra fares. Use Daily fares to edit JR and local prices. Preview dates and coverage before applying costs to Budget. Coverage is an estimate based on entered routes and prices. The [Hokuriku Arch Pass](https://www.jreast.co.jp/multi/pass/hokurikuarch.html) excludes the Tokaido Shinkansen.
-- **Food & dining, Metro & bus and Travel guides** offer area filters, search, day links and offline catalogue sync. **Shopping** tracks bought items, quantities and estimated tax savings. Share / Export includes portable trip files, Excel, CSV, backups and printing.
+The map runs locally without a tile service, sign-up, API key or third-party logo overlay. A text credit below the map links to the boundary data. Google Maps links open separately. External pages and live exchange rates need internet access. Planning, manual FX rates, saved trips and file exports work offline once the app is available.
 
-Existing v6 saves and v3 trip files are supported. The offline map shows recognised areas. Open an individual plan to search Google Maps for the exact venue.
+### Check what the trip costs
 
-## Key Features
+- **Stays** groups consecutive nights at one hotel and keeps separate return stays. Edit the booking reference on the stay. Splitting ¥10,000 across three nights allocates ¥3,333, ¥3,333 and ¥3,334. In per-person mode, choose whether to share the room.
+- **Budget** shows category shares, daily spending, the ledger, your spending limit and trip-wide costs. Enter amounts in whole yen. Trip settings includes the currency and rate.
+- **Rail passes** compares individual tickets and eligible passes. Check the operator, line, dates and JR portion for uncertain services. A preview changes the budget only when applied. Prices, coverage and sample schedules are estimates. Verify them with the operator before booking.
+- **More** includes dining, local transport, guides and shopping. A plan can link to an existing entry. Official sites and Tabelog reviews have separate links. Use the checklist on Overview for reservations and other preparation.
 
-- **Interactive All-Japan Offline Route Map (47 Prefectures & 1,747 Municipalities):** Survey-grade MLIT coastlines and boundaries covering every city (`市`), Tokyo special ward (`特別区`), town (`町`), and village (`村`) with 4-tier progressive zoom, city vs. prefecture highlights, forgiving Japanese romanization, ambiguous city disambiguation, one-click map-to-day scheduling, and free Google Maps deep-links.
-- **Master–Detail Timeline & Hourly Schedule Builder:** Editorial Day-by-Day vertical timeline with trip countdowns, proportional duration-weighted category bars, and inter-day transit connectors; click any day to open the **Hourly Day Detail** view with a floating day-picker strip, or collapse to a compact multi-day edit list with drag-and-drop day reordering and single-step Undo.
-- **Clickable Plan Detail Modal & Two-Way Cross-Tab Linking:** Click any scheduled plan to open Google Maps deep-links, separated official restaurant homepages vs. Tabelog review links, cross-tab jump pills (Hotels, Gourmet, Rail Pass, Metro/Bus, Guides, Shopping, Day Budget, Map), and reverse `Day #` chips across tabs.
-- **Visual Budget & Multi-Currency Analytics Dashboard:** Pure inline-SVG **Category Donut Chart**, **Daily Spend Velocity Stacked Bar Chart** with daily-average line, budget limit and remaining amount, Group vs. Per-Person splitting, 10% Japan Tax-Free shopping estimator, and live FX rates (9 currencies with 6-hour offline cache & manual override).
-- **JR & Regional Rail Pass Optimizer:** Compares Pay-As-You-Go fares against Nationwide JR Pass and regional passes (JR East, JR West, JR Kyushu, JR Hokkaido, Kansai-Hiroshima, etc.) with optimal start-day simulation and one-click budget reconciliation.
-- **Curated Offline Japan Catalogs & Multi-City Trip Wizard:** Built-in bilingual (`EN ⇄ JP`) regional starter presets, curated 3–4★ hotel defaults across 80+ cities and all 47 prefectures, gourmet picks, sightseeing guides, official city metro/bus PDFs, and a `➕ New` Trip Wizard with popular hubs, All-Japan search, and interactive map picker.
-- **Responsive Navigation, 4 Seasonal Themes & Full Offline Portability:** Responsive navigation with a desktop day index and a compact mobile menu, 4 seasonal themes with optional effects (Spring Sakura, Summer Fireworks, Autumn Foliage, Winter Snow) in Light & Dark modes, portable `.jptrip.json` sharing, 8-sheet `.xlsx` Excel & CSV export, and 100% offline single-file HTML / portable Windows Electron builds.
+## Where your trips live
 
----
+The app keeps a working copy on this device. **Save** creates a named snapshot or updates one you choose. **Share / Export** writes a portable file. The web app, a downloaded HTML file and the Windows app can have separate storage. Use a trip file or backup to move between them. Keep a backup before clearing browser storage, changing devices or replacing your offline file.
 
-## 3 Ways to Run
+| Item | Storage and purpose |
+| --- | --- |
+| Eight built-in itineraries | Recreated from the bilingual catalogs in `src/data/` when opened. |
+| Two February 2027 examples | Added to saved trips on first use. Untouched examples refresh on upgrade. Saving or importing over an example makes it a personal copy. Deleted examples stay deleted. The [Kyushu](itineraries/Kyushu_Unique_16d_Feb2027.jptrip.json) and [Winter Sakura](itineraries/Winter_Sakura_16d_Feb2027.jptrip.json) files are available separately. |
+| Working copy and named trips | Browser local storage uses `jpTripPlanner_v6_state` and `jpTripPlanner_v6_presets`. Electron also keeps `jp-trip-planner-state.json` in its user data directory. Opening the app normalizes valid saved trips and records the current app version. |
+| One trip | A `.jptrip.json` file uses the `jp-trip-planner-preset-v3` format. The app, local state and portable file have separate version numbers. |
+| Full backup | A JSON backup includes the working copy and all saved trips. Restoring it replaces local planner data after confirmation. |
+| Excel, CSV and print | Use the eight-sheet workbook for analysis. PDF or print produces a separate itinerary with timed activities, stays, costs, checklists and references. In a browser, choose Save as PDF in the print dialog. |
 
-### 1. Live in Your Browser (GitHub Pages)
-Open **https://weicheng-x.github.io/Japan-Trip-Planner/** directly — no installation or backend required.
+Check notes, links and booking references before sharing an export. There is no account or cloud sync.
 
-### 2. Portable Windows Desktop App or Offline Single-File HTML
-Download the latest assets from **[GitHub Releases](https://github.com/weicheng-x/Japan-Trip-Planner/releases/latest)**:
-- **`JP Trip Planner 4.2.0.exe`** — Portable Windows Electron desktop app (run directly with no installer required; supports native file dialogs and local desktop persistence).
-- **`JP_Trip_Planner.html`** — Standalone single-file offline HTML bundle with embedded styles, scripts, and seasonal hero images.
+## Development
 
-### 3. Run or Build from Source
-Requires **Node.js 22+** and **npm**:
+Use Node.js 24 and npm. The app uses plain JavaScript, CSS and SVG. Electron and its builder are development dependencies. `src/index.html` defines the stylesheet and script order for all targets.
 
-```bash
-# Install dependencies
-npm install
-
-# Run automated unit & regression tests
+```sh
+npm ci
+npm run check
 npm test
-
-# Run the offline Chromium integration test with an isolated profile
 npm run test:ui
-
-# Launch the Electron desktop app in development mode (or double-click run-dev.bat on Windows)
 npm start
-
-# Run the Electron smoke test
 npm run smoke
+```
 
-# Build standalone offline HTML bundle -> dist-web/JP_Trip_Planner.html
+The UI suite uses an isolated, offline Electron profile. It creates a blank trip and enters the 16-day Kyushu schedule and fares through the planner controls. It also covers day navigation, shared costs, map interaction, editing, undo and a 60-day trip.
+
+```sh
+node scripts/export-feb2027-files.js
 npm run build:html
-
-# Regenerate the multi-size Windows icon after editing src/assets/mark.svg
-npm run build:icon
-
-# Build both standalone HTML and portable Windows EXE -> dist/
+npm run build:pages
 npm run build:win
 ```
 
----
+- `dist-web/JP_Trip_Planner.html` embeds the offline app. `dist-pages/` contains the web deployment. On Windows, `dist/` contains the portable executable and unpacked build. Run `npm run build:icon` after changing `src/assets/mark.svg`.
+- Pushes to `main` run [Pages](.github/workflows/pages.yml). A matching version tag such as `v5.0.0` runs the [Windows release](.github/workflows/release.yml) with the HTML, Windows executable and both itinerary/workbook pairs.
 
-## Automated GitHub Workflows
+## Map data and credits
 
-- **GitHub Pages (`.github/workflows/pages.yml`):** Automatically deploys `src/` to GitHub Pages on pushes to `main`.
-- **Windows Release Builder (`.github/workflows/release.yml`):** Pushing a version tag (`v*`, e.g. `v4.2.0`) or triggering manually builds `dist-web/JP_Trip_Planner.html` and the portable Windows `.exe`, then publishes both builds alongside the February 2027 preset and workbook.
+The offline SVG is an adaptation of the Japanese Ministry of Land, Infrastructure, Transport and Tourism’s [National Land Numerical Information, administrative areas](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v3_0.html) (2021 edition). The [geometry builder](scripts/build-japan-geo.js) projects and simplifies [SmartNews Japan Topography](https://github.com/smartnews-smri/japan-topography) boundaries for 47 prefectures and 1,747 municipalities, with [municipal names](https://github.com/piuccio/open-data-jp-municipalities) and additional tourist areas. See the [MLIT usage terms](https://nlftp.mlit.go.jp/ksj/other/agreement.html).
 
----
+The [offline location list](src/data/map-landmarks.js) uses approximate points. Reference locations include the following.
 
-## License
+- [Airports in Japan](https://en.wikipedia.org/wiki/List_of_airports_in_Japan)
+- Tokyo and Shizuoka — [Tokyo Station](https://en.wikipedia.org/wiki/Tokyo_Station), [Ueno](https://en.wikipedia.org/wiki/Ueno_Station), [Shinjuku](https://en.wikipedia.org/wiki/Shinjuku_Station), [Shinagawa](https://en.wikipedia.org/wiki/Shinagawa_Station), [Shinjuku Gyoen](https://en.wikipedia.org/wiki/Shinjuku_Gyo-en), [Sakura Jingu](https://www.navitime.co.jp/poi?spot=00011-030303218), [Meiji Jingu](https://en.wikipedia.org/wiki/Meiji_Shrine), [Nezu Shrine](https://en.wikipedia.org/wiki/Nezu_Shrine), [Hama-rikyu](https://en.wikipedia.org/wiki/Hama-riky%C5%AB_Gardens), [Rikugien](https://en.wikipedia.org/wiki/Rikugi-en_Gardens), [Shizuoka Station](https://en.wikipedia.org/wiki/Shizuoka_Station), [Fujikawa](https://zh.wikipedia.org/wiki/%E5%AF%8C%E5%A3%AB%E5%B7%9D%E8%BB%8A%E7%AB%99), [EXPASA](https://www.navitime.co.jp/poi?spot=02007-00000000239), [Shin-Fuji](https://en.wikipedia.org/wiki/Shin-Fuji_Station_%28Shizuoka%29), [Shimizu Ward](https://en.wikipedia.org/wiki/Shimizu-ku) and [Miho no Matsubara](https://en.wikipedia.org/wiki/Miho_no_Matsubara).
+- Kyushu transport — [Hakata](https://es.wikipedia.org/wiki/Estaci%C3%B3n_de_Hakata), [Kumamoto](https://en.wikipedia.org/wiki/Kumamoto_Station), [Sakuramachi](https://www.navitime.co.jp/poi?spot=01394-KMJ0187), [Kagoshima-Chuo](https://en.wikipedia.org/wiki/Kagoshima-Ch%C5%AB%C5%8D_Station), [Miyazaki](https://en.wikipedia.org/wiki/Miyazaki_Station), [Kirishima-Jingu](https://www.wikidata.org/wiki/Q6415333), [Aso](https://en.wikipedia.org/wiki/Aso_Station_%28Kumamoto%29) and [Takamori](https://en.wikipedia.org/wiki/Takamori_Station).
+- Kyushu places — [Miyajidake](https://en.wikipedia.org/wiki/Miyajidake_Shrine), [Dazaifu](https://en.wikipedia.org/wiki/Dazaifu_Tenmang%C5%AB), [Kamado](https://en.wikipedia.org/wiki/Kamado_Shrine), [Sengan-en](https://en.wikipedia.org/wiki/Sengan-en), [Sakurajima](https://gbank.gsj.jp/volcano/Quat_Vol/volcano_data/K20.html), [Yunohira](https://commons.wikimedia.org/wiki/Category%3AYunohira_Observatory), [Kirishima Jingu](https://en.wikipedia.org/wiki/Kirishima_Shrine), [Maruo Falls](https://seasons.gizumo.net/reading/nature-maruo-falls/), [Takachiho-gawara](https://www.wikidata.org/wiki/Q10566710), [Aoshima](https://en.wikipedia.org/wiki/Aoshima_Shrine), [Udo Jingu](https://en.wikipedia.org/wiki/Udo_Jing%C5%AB), [Amano Iwato](https://en.wikipedia.org/wiki/Amanoiwato_Shrine), [Kusasenri](https://en.wikipedia.org/wiki/Aso_Volcano_Museum) and [Kamishikimi](https://en.wikipedia.org/wiki/Kamishikimi_Kumanoimasu_Shrine).
 
-Released under the [MIT License](LICENSE).
+Additional point references include [Senso-ji](https://en.wikipedia.org/wiki/Sens%C5%8D-ji), [Ueno Park](https://en.wikipedia.org/wiki/Ueno_Park), [Toyosu](https://en.wikipedia.org/wiki/Toyosu_Market), [Omoide Yokocho · GeoNames](https://www.geonames.org/12022150/shinjuku-omoide-yokocho.html), [Oishi Park](https://mapfan.com/spots/SC34A%2CJ%2CQME), [Atami Ginza](https://travelscale.jp/spot/atami-ginza-shotengai/), [Kiyomizu-dera](https://en.wikipedia.org/wiki/Kiyomizu-dera), [Kitano Tenmangu](https://en.wikipedia.org/wiki/Kitano_Tenmang%C5%AB), [Fushimi Inari](https://en.wikipedia.org/wiki/Fushimi_Inari-taisha), [Yudofu Sagano](https://www.navitime.co.jp/poi?spot=02301-1700233), [Shiroyama](https://www.japanpass.com/en/explore/gifu/shirakawa-go/shiroyama-viewpoint/), [Shinhotaka Onsen](https://mapfan.com/spots/SCH%2CJ%2CSC4) and [Nishihotakaguchi](https://commons.wikimedia.org/wiki/File%3A071123_Hotaka_Mountains_view_from_Nishihotaka-guchi_Station_Shinhotaka_Ropeway_Japan01s.jpg).
+
+The planner code is available under the [MIT License](LICENSE).

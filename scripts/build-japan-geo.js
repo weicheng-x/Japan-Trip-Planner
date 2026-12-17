@@ -543,13 +543,11 @@ async function main() {
   const outContent = `// Auto-generated Conformal Web Mercator MLIT Japan Prefectures (47), All ${muniEmitted} Municipalities (${shiEmitted} 市 + 区/町/村) & Curated Sightseeing Areas (${Object.keys(cityPaths).length} total)
 // Source: MLIT National Land Numerical Information via smartnews-smri/japan-topography & open-data-jp-municipalities
 
-window.projectJapanLatLng = function(lat, lng) {
+window.projectJapanLatLng = function(lat, lng, precise = false) {
   const rad = (Math.max(-85, Math.min(85, Number(lat) || 35.68)) * Math.PI) / 180;
   const mercLat = (Math.log(Math.tan(Math.PI / 4 + rad / 2)) * 180) / Math.PI;
-  return {
-    x: Math.round((Number(lng) - 121.8) * 34 * 10) / 10,
-    y: Math.round((52.4 - mercLat) * 34 * 10) / 10
-  };
+  const x = (Number(lng) - 121.8) * 34, y = (52.4 - mercLat) * 34;
+  return precise ? {x,y} : {x:Math.round(x*10)/10,y:Math.round(y*10)/10};
 };
 
 window.JAPAN_PREF_PATHS = ${JSON.stringify(prefPaths)};

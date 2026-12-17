@@ -165,7 +165,7 @@ async function checkTools() {
   check(el("budgetFinalGrandTotalJpy").textContent===fmtJpy(total()),"Budget stale after shopping");
   go("itinerary");
   setScheduleViewMode("compact");
-  const food = one('#itineraryList input[onchange*="fun"]');
+  const food = one('#itineraryList input[data-field="fun"]');
   change(food, "-100");
   check(food.value === "0" && curData().days[0].fun === 0, "Compact editor retained a negative value");
   return "PASS";
@@ -184,7 +184,7 @@ async function exercisePlanner() {
     const original = window[fn];
     window[fn] = (...args) => { events[tab]++; return original(...args); };
   }
-  expect(window.APP_VERSION === "4.2.0", "Unexpected version");
+  expect(window.APP_VERSION === "5.0.0", "Unexpected version");
   expect(state.darkMode && document.body.classList.contains("dark-mode"), "Fresh install must start in dark mode");
   click("openSettings");
   expect(byId("tripSettingsBackdrop").classList.contains("open"), "Trip settings");
@@ -260,8 +260,14 @@ async function exercisePlanner() {
   click("btnNewBlankTrip");
   byId("newTripParty").value = "2";
   click("btnConfirmNewTrip");
+  if (byId("confirmModalBackdrop").open) click("confirmModalOk");
   expect(!state.startDate && state.selectedScheduleDay === 1 && state.paxCount === 2 && !getMatchedJapanLocations().length, "Blank trip defaults");
   expect(!computeBudgetSummary().finalGrandTotalGroup && !state.dataEn.days[0].timeSlots.length, "Unexpected estimates");
+  one(".tab-btn[data-tab=overview]").click();
+  one(".map-layers").click();
+  expect(!one("#mapToolsPanel").hidden && one(".map-note").offsetWidth, "Stops & layers on a blank map");
+  one(".map-layers").click();
+  one(".index-day").click();
   one(".plan-heading button").click();
   expect(one("#newPlanSheet.open") && document.activeElement === byId("newSlotDesc_1"), "Add plan modal");
   byId("newSlotDesc_1").value = "Visit Kyoto";
@@ -289,7 +295,13 @@ async function exercisePlanner() {
   byId("newTripEmptySlots").checked = false;
   byId("newTripCostMode").value = "estimate";
   click("btnConfirmNewTrip");
+  expect(byId("confirmModalBackdrop").open, "Creating another trip must guard the draft");
+  click("confirmModalCancel");
+  expect(byId("newTripModalBackdrop").open && state.dataEn.days.length===7, "Cancelling must return to the wizard");
+  click("btnConfirmNewTrip");
+  click("confirmModalOk");
   expect(state.dataEn.days.length === 60, "Wizard length");
+  switchTab("itinerary");
   state.scheduleViewMode = "compact";
   state.expandedDays = {};
   renderItineraryCards();
@@ -301,7 +313,12 @@ async function exercisePlanner() {
     characters: list.innerHTML.length
   };
   expect(compact.days === 60 && !compact.hiddenInputs, "Closed editors were constructed");
-  toggleDayDetail(2);
+  const pickers=list.querySelectorAll(".day-move-select");
+  expect(pickers.length===60 && [...pickers].every(p=>p.options.length===1),"Hidden move destinations mounted");
+  pickers[5].dispatchEvent(new FocusEvent("focus"));
+  expect(pickers[5].options.length===60 && pickers[5].value==="5","Move picker lost current day");
+  click("toggle-slots-2");
+  expect(byId("toggle-slots-2").getAttribute("aria-expanded")==="true","Expand state lost");
   expect(byId("newSlotDesc_2"), "Lazy editor unavailable");
   const rows = byId("day-detail-drawer-2").querySelectorAll("tbody tr");
   const second = state.dataEn.days[1].timeSlots[1].id;
@@ -311,14 +328,18 @@ async function exercisePlanner() {
   drag(rows[1], "drop");
   expect(state.dataEn.days[1].timeSlots[0].id === second, "Slot drag failed");
   expect(state.dataEn.days[1].day === 2, "Slot drag moved a day");
+  input(byId("day-detail-drawer-2").querySelector(".slot-desc-input"),"New plan after drag");
+  expect(state.dataEn.days[1].timeSlots[0].desc==="New plan after drag","Compact edit reached wrong slot");
+  click("toggle-slots-2");
+  expect(byId("toggle-slots-2").getAttribute("aria-expanded")==="false","Collapse state lost");
   byId("itinerarySearch").value = "no matches";
   filterRegionKey("ALL");
   expect(!byId("itinerarySearch").value && list.querySelectorAll("article").length === 60, "Search reset");
   byId("itinerarySearch").value = "no matches";
   preparePrint();
-  expect(byId("budgetTableBody").rows.length === 60 && !list.textContent.includes("No days match"), "Incomplete print data");
+  expect(byId("printTrip").querySelectorAll(".print-day").length === 60, "Incomplete print data");
   finishPrint();
-  expect(byId("itinerarySearch").value === "no matches", "Print lost search");
+  expect(!byId("printTrip") && byId("itinerarySearch").value === "no matches", "Print lost search");
   clearItinerarySearch();
   openScheduleDayDetail(1);
   debouncedUpdateCustomTitle("Saved on close");
@@ -351,6 +372,10 @@ app.whenReady().then(async () => {
   }
   assert.equal(await run("(" + checkTools.toString() + ")()"), "PASS");
   assert.equal(await run("(" + checkAuditFixes.toString() + ")()"), "PASS");
+  const {preset} = require("../itineraries/Kyushu_Unique_16d_Feb2027.jptrip.json");
+  const trip = {startDate:preset.startDate,days:preset.dataEn.days};
+  const remake = require("./tests/remake-kyushu");
+  result.kyushu=await run("("+remake.toString()+")("+JSON.stringify(trip)+")");
   assert.deepEqual(errors, []);
   console.log("UI_TESTS_PASSED", JSON.stringify(result));
   app.exit(0);

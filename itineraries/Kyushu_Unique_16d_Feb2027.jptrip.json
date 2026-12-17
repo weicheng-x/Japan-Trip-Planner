@@ -1,12 +1,14 @@
 {
   "schema": "jp-trip-planner-preset-v3",
-  "exportedAt": "2026-12-16T20:33:46.474Z",
-  "appVersion": "4.2.0",
+  "exportedAt": "2026-12-17T20:15:22.487Z",
+  "appVersion": "5.0.0",
   "preset": {
     "id": "userpreset_kyushu_unique_feb2027_v2",
     "labelEn": "[Winter] Kyushu Nature, Shrines & 36+3 (16 days)",
     "labelJa": "[冬] 九州の自然・神社＆36ぷらす3 (16日間)",
-    "createdAt": "2026-12-11T02:15:00.000Z",
+    "appVersion": "5.0.0",
+    "cleanBlank": null,
+    "emptySlots": null,
     "startDate": "2027-02-20",
     "endDate": "2027-03-07",
     "customTitleEn": "Kyushu Nature, Shrines & 36+3",
@@ -24,80 +26,16 @@
     "passStartDay": 1,
     "customPassPrice": null,
     "syncedLocalTransit": false,
+    "syncedPass": null,
     "syncedRailPassCost": 0,
     "syncedRailPassNameEn": null,
     "syncedRailPassNameJa": null,
+    "customMapLocations": [],
+    "mapScopeMode": "schedule",
     "prepDone": {
       "prep_yamamizuki": true,
       "prep_nh273": true
     },
-    "customMapLocations": [],
-    "mapScopeMode": "schedule",
-    "shoppingList": [
-      {
-        "id": "shop_miyajidake",
-        "name": "Miyajidake 'Hikari no Michi' Goshuincho + Gold-Ink 2-Page Spread",
-        "store": "Miyajidake Shrine (Fukutsu)",
-        "price": 4000,
-        "qty": 1,
-        "bought": false,
-        "url": "https://miyajidake.shop-pro.jp/?pid=194260351"
-      },
-      {
-        "id": "shop_dazaifu_kamado",
-        "name": "Dazaifu Tenmangu + Kamado Shrine Goshuin Stamps",
-        "store": "Dazaifu / Mt. Homan",
-        "price": 1000,
-        "qty": 1,
-        "bought": false,
-        "url": "https://www.dazaifutenmangu.or.jp/en/"
-      },
-      {
-        "id": "shop_kirishima",
-        "name": "National Treasure Kirishima-Jingu 2-Page Goshuin",
-        "store": "Kirishima-Jingu Shrine",
-        "price": 1000,
-        "qty": 1,
-        "bought": false,
-        "url": "https://kirishimajingu.or.jp/"
-      },
-      {
-        "id": "shop_aoshima_udo",
-        "name": "Aoshima Shrine + Udo-Jingu Rabbit Kirie Goshuin",
-        "store": "Nichinan Coast (Miyazaki)",
-        "price": 2000,
-        "qty": 1,
-        "bought": false,
-        "url": "https://www.udojingu.or.jp/"
-      },
-      {
-        "id": "shop_sakura_jingu",
-        "name": "Sakura Jingū Seasonal Kawazu-Zakura Goshuin",
-        "store": "Sakura Jingū (Setagaya, Tokyo)",
-        "price": 1000,
-        "qty": 1,
-        "bought": false,
-        "url": "https://www.sakura.jingu.net/"
-      },
-      {
-        "id": "shop_miyazaki_mango",
-        "name": "Miyazaki Mango Langue de Chat (12 pcs)",
-        "store": "Miyazaki Station / Airport",
-        "price": 1600,
-        "qty": 1,
-        "bought": false,
-        "url": "https://www.kanko-miyazaki.jp/en"
-      },
-      {
-        "id": "shop_fugetsudo",
-        "name": "Fugetsudo Satsumadori Sablé Box",
-        "store": "Kagoshima-Chuo Station",
-        "price": 1800,
-        "qty": 1,
-        "bought": false,
-        "url": "https://www.fugetsudo.biz/"
-      }
-    ],
     "dataEn": {
       "days": [
         {
@@ -167,6 +105,14 @@
               "desc": "Light arrival dinner (ramen / teishoku) & convenience store prep for Day 2",
               "placeName": "Suidobashi Dining",
               "linkType": "food"
+            }
+          ],
+          "needsAttention": false,
+          "transitLegs": [
+            {
+              "fare": 1410,
+              "kind": "nonJr",
+              "operator": "keisei access express narita t1 → higashi-nihombashi → toei mita suidobashi (¥1,410)"
             }
           ]
         },
@@ -288,6 +234,31 @@
               "linkType": "food",
               "linkId": "food_hakata_issou"
             }
+          ],
+          "needsAttention": false,
+          "transitLegs": [
+            {
+              "fare": 1100,
+              "kind": "mixed",
+              "operator": "tokyo local rail (¥1,100)",
+              "jrFare": 400,
+              "needsReview": true
+            },
+            {
+              "fare": 700,
+              "kind": "nonJr",
+              "operator": "keikyu line → haneda t2 (¥700)"
+            },
+            {
+              "fare": 12500,
+              "kind": "air",
+              "operator": "ana nh273 booked · hnd t2 19:35 → fuk 21:40 (¥12,500 estimate)"
+            },
+            {
+              "fare": 260,
+              "kind": "nonJr",
+              "operator": "fukuoka subway to hakata (¥260)"
+            }
           ]
         },
         {
@@ -380,6 +351,19 @@
               "desc": "Hakata dinner. Try Issou if you missed it last night, or choose motsunabe or yakitori.",
               "placeName": "Hakata Motsunabe",
               "linkType": "food"
+            }
+          ],
+          "needsAttention": false,
+          "transitLegs": [
+            {
+              "fare": 840,
+              "kind": "jr",
+              "operator": "jr kagoshima line hakata ↔ fukuma (¥840 rt)"
+            },
+            {
+              "fare": 400,
+              "kind": "nonJr",
+              "operator": "nishitetsu bus fukuma ↔ miyajidake (¥400 rt)"
             }
           ]
         },
@@ -510,6 +494,19 @@
               "linkType": "food",
               "linkId": "food_kagoshima_kurobuta"
             }
+          ],
+          "needsAttention": false,
+          "transitLegs": [
+            {
+              "fare": 1520,
+              "kind": "nonJr",
+              "operator": "nishitetsu rail/bus hakata ↔ dazaifu + mahoroba bus to kamado shrine (¥1,520)"
+            },
+            {
+              "fare": 11130,
+              "kind": "jr",
+              "operator": "kyushu shinkansen sakura hakata → kagoshima-chuo (¥11,130)"
+            }
           ]
         },
         {
@@ -602,6 +599,19 @@
               "desc": "Kagoshima black pork shabu-shabu & satsuma-age dinner",
               "placeName": "Kagoshima Shabu-Shabu",
               "linkType": "food"
+            }
+          ],
+          "needsAttention": false,
+          "transitLegs": [
+            {
+              "fare": 500,
+              "kind": "nonJr",
+              "operator": "sakurajima ferry rt (¥500)"
+            },
+            {
+              "fare": 1600,
+              "kind": "nonJr",
+              "operator": "sakurajima island view bus + kagoshima city tram/bus (¥1,600)"
             }
           ]
         },
@@ -759,6 +769,24 @@
               "placeName": "Kagoshima-Chuo area",
               "linkType": "food"
             }
+          ],
+          "needsAttention": false,
+          "transitLegs": [
+            {
+              "fare": 4180,
+              "kind": "jr",
+              "operator": "jr kirishima limited express return (¥4,180)"
+            },
+            {
+              "fare": 1500,
+              "kind": "nonJr",
+              "operator": "kirishima bus day pass including the mountain loop (¥1,500)"
+            },
+            {
+              "fare": 0,
+              "kind": "nonJr",
+              "operator": "early taxi to the shrine is extra. use the 09:51 bus for the budgeted route."
+            }
           ]
         },
         {
@@ -840,6 +868,14 @@
               "placeName": "Ogura Honten Miyazaki",
               "linkType": "food",
               "linkId": "food_miyazaki_nanban"
+            }
+          ],
+          "needsAttention": false,
+          "transitLegs": [
+            {
+              "fare": 7960,
+              "kind": "jr",
+              "operator": "jr kyushu '36+3' friday black route car 5 green seat-only (30 seats): 11:22 kagoshima-chuo → 15:40 miyazaki (¥7,960)"
             }
           ]
         },
@@ -982,6 +1018,19 @@
               "desc": "Miyazaki charcoal-grilled Jidori chicken (Sumibiyaki) dinner",
               "placeName": "Miyazaki Jidori Sumibiyaki",
               "linkType": "food"
+            }
+          ],
+          "needsAttention": false,
+          "transitLegs": [
+            {
+              "fare": 2000,
+              "kind": "nonJr",
+              "operator": "digital visit miyazaki bus pass via my route / klook / kkday (¥2,000 — saves ¥500 vs paper)"
+            },
+            {
+              "fare": 2500,
+              "kind": "nonJr",
+              "operator": "yamato takkyubin suitcase forward: miyazaki apa → tokyo nishishinjuku apa (¥2,500, 2-day transit)"
             }
           ]
         },
@@ -1162,6 +1211,24 @@
               "linkType": "hotel",
               "linkId": "4"
             }
+          ],
+          "needsAttention": false,
+          "transitLegs": [
+            {
+              "fare": 3500,
+              "kind": "nonJr",
+              "operator": "kagura liner miyazaki 08:30 → takachiho bc 10:55 (¥3,500, 36 seats w/ toilet & usb)"
+            },
+            {
+              "fare": 500,
+              "kind": "nonJr",
+              "operator": "fureai bus to iwato (¥200 each way, ¥500 local allowance including ¥100 spare). taxis extra."
+            },
+            {
+              "fare": 2700,
+              "kind": "nonJr",
+              "operator": "takachiho-go 16:57 → kumamoto sakuramachi bt 19:50 (¥2,700, only afternoon bus)"
+            }
           ]
         },
         {
@@ -1255,6 +1322,15 @@
               "placeName": "Kurokawa Onsen",
               "linkType": "guide",
               "linkId": "guide_kurokawa"
+            }
+          ],
+          "needsAttention": false,
+          "bookingRef": "Booked (Type C · Half-Board)",
+          "transitLegs": [
+            {
+              "fare": 3400,
+              "kind": "nonJr",
+              "operator": "kyushu odan bus #3: 08:35 kumamoto sakuramachi bt [stop 6] → 11:15 kurokawa onsen (¥3,400, book 2 mo prior jan 1 on j-bus)"
             }
           ]
         },
@@ -1376,6 +1452,25 @@
               "linkType": "hotel",
               "linkId": "6"
             }
+          ],
+          "needsAttention": false,
+          "transitLegs": [
+            {
+              "fare": 1600,
+              "kind": "nonJr",
+              "operator": "kyushu odan bus #2: 10:45 kurokawa → 11:33 aso stn (¥1,600, book 2 mo prior jan 2 on j-bus)"
+            },
+            {
+              "fare": 2000,
+              "kind": "nonJr",
+              "operator": "sanko aso tozan line rt (¥2,000, non-reserved)"
+            },
+            {
+              "fare": 2350,
+              "kind": "mixed",
+              "operator": "jr hohi line / bus aso → kumamoto (¥2,350)",
+              "jrFare": 1150
+            }
           ]
         },
         {
@@ -1488,6 +1583,39 @@
               "linkType": "hotel",
               "linkId": "7"
             }
+          ],
+          "needsAttention": false,
+          "transitLegs": [
+            {
+              "fare": 760,
+              "kind": "jr",
+              "operator": "jr hohi line kumamoto → tateno (¥760)"
+            },
+            {
+              "fare": 550,
+              "kind": "nonJr",
+              "operator": "minamiaso railway tateno → takamori (¥550, post-oct 2026 fare)"
+            },
+            {
+              "fare": 2000,
+              "kind": "nonJr",
+              "operator": "takamori stn ↔ kamishikimi shrine taxi rt (¥2,000; 14:08 town bus loops via kyukamura)"
+            },
+            {
+              "fare": 1160,
+              "kind": "nonJr",
+              "operator": "sanko takamori-go bus 15:00 takamori stn → 16:03 kmj airport (¥1,160, non-reserved, last of 3/day)"
+            },
+            {
+              "fare": 15000,
+              "kind": "air",
+              "operator": "ana super value kmj ~20:25 → hnd ~22:00 (¥15,000, 20kg bag)"
+            },
+            {
+              "fare": 710,
+              "kind": "nonJr",
+              "operator": "keikyu + toei oedo hnd → nishishinjuku-gochome (¥710; last weekday train 23:29 jst → 00:38)"
+            }
           ]
         },
         {
@@ -1565,6 +1693,15 @@
               "desc": "West Shinjuku izakaya or sushi dinner",
               "placeName": "Nishishinjuku Dining",
               "linkType": "food"
+            }
+          ],
+          "needsAttention": false,
+          "transitLegs": [
+            {
+              "fare": 1200,
+              "kind": "mixed",
+              "operator": "tokyo metro / toei / jr local transit (¥1,200)",
+              "jrFare": 600
             }
           ]
         },
@@ -1656,6 +1793,20 @@
               "placeName": "Shinjuku Dining",
               "linkType": "food"
             }
+          ],
+          "needsAttention": false,
+          "transitLegs": [
+            {
+              "fare": 10350,
+              "kind": "mixed",
+              "operator": "jr tokaido / kodama tokyo ↔ shin-fuji / fujikawa rt (¥10,350)",
+              "jrFare": 5540
+            },
+            {
+              "fare": 1200,
+              "kind": "nonJr",
+              "operator": "local fujikawa bus/taxi (¥1,200)"
+            }
           ]
         },
         {
@@ -1734,6 +1885,15 @@
               "placeName": "Tokyo Farewell Dinner",
               "linkType": "food"
             }
+          ],
+          "needsAttention": false,
+          "transitLegs": [
+            {
+              "fare": 1200,
+              "kind": "mixed",
+              "operator": "tokyo metro / jr local transit (¥1,200)",
+              "jrFare": 600
+            }
           ]
         },
         {
@@ -1802,6 +1962,14 @@
               "desc": "Board return flight Tokyo → Singapore",
               "placeName": "Narita International Airport",
               "linkType": "access"
+            }
+          ],
+          "needsAttention": false,
+          "transitLegs": [
+            {
+              "fare": 2210,
+              "kind": "nonJr",
+              "operator": "toei oedo + keisei access express → narita airport (¥2,210)"
             }
           ]
         }
@@ -2469,6 +2637,14 @@
               "placeName": "水道橋グルメ",
               "linkType": "food"
             }
+          ],
+          "needsAttention": false,
+          "transitLegs": [
+            {
+              "fare": 1410,
+              "kind": "nonJr",
+              "operator": "keisei access express narita t1 → higashi-nihombashi → toei mita suidobashi (¥1,410)"
+            }
           ]
         },
         {
@@ -2589,6 +2765,31 @@
               "linkType": "food",
               "linkId": "food_hakata_issou"
             }
+          ],
+          "needsAttention": false,
+          "transitLegs": [
+            {
+              "fare": 1100,
+              "kind": "mixed",
+              "operator": "tokyo local rail (¥1,100)",
+              "jrFare": 400,
+              "needsReview": true
+            },
+            {
+              "fare": 700,
+              "kind": "nonJr",
+              "operator": "keikyu line → haneda t2 (¥700)"
+            },
+            {
+              "fare": 12500,
+              "kind": "air",
+              "operator": "ana nh273 booked · hnd t2 19:35 → fuk 21:40 (¥12,500 estimate)"
+            },
+            {
+              "fare": 260,
+              "kind": "nonJr",
+              "operator": "fukuoka subway to hakata (¥260)"
+            }
           ]
         },
         {
@@ -2681,6 +2882,19 @@
               "desc": "博多で夕食。前夜に行けなかった場合は一双へ。ほかにもつ鍋や焼き鳥。",
               "placeName": "博多グルメ",
               "linkType": "food"
+            }
+          ],
+          "needsAttention": false,
+          "transitLegs": [
+            {
+              "fare": 840,
+              "kind": "jr",
+              "operator": "jr kagoshima line hakata ↔ fukuma (¥840 rt)"
+            },
+            {
+              "fare": 400,
+              "kind": "nonJr",
+              "operator": "nishitetsu bus fukuma ↔ miyajidake (¥400 rt)"
             }
           ]
         },
@@ -2811,6 +3025,19 @@
               "linkType": "food",
               "linkId": "food_kagoshima_kurobuta"
             }
+          ],
+          "needsAttention": false,
+          "transitLegs": [
+            {
+              "fare": 1520,
+              "kind": "nonJr",
+              "operator": "nishitetsu rail/bus hakata ↔ dazaifu + mahoroba bus to kamado shrine (¥1,520)"
+            },
+            {
+              "fare": 11130,
+              "kind": "jr",
+              "operator": "kyushu shinkansen sakura hakata → kagoshima-chuo (¥11,130)"
+            }
           ]
         },
         {
@@ -2903,6 +3130,19 @@
               "desc": "黒豚しゃぶしゃぶ＆さつま揚げディナー",
               "placeName": "鹿児島黒豚しゃぶしゃぶ",
               "linkType": "food"
+            }
+          ],
+          "needsAttention": false,
+          "transitLegs": [
+            {
+              "fare": 500,
+              "kind": "nonJr",
+              "operator": "sakurajima ferry rt (¥500)"
+            },
+            {
+              "fare": 1600,
+              "kind": "nonJr",
+              "operator": "sakurajima island view bus + kagoshima city tram/bus (¥1,600)"
             }
           ]
         },
@@ -3060,6 +3300,24 @@
               "placeName": "鹿児島中央駅周辺",
               "linkType": "food"
             }
+          ],
+          "needsAttention": false,
+          "transitLegs": [
+            {
+              "fare": 4180,
+              "kind": "jr",
+              "operator": "jr kirishima limited express return (¥4,180)"
+            },
+            {
+              "fare": 1500,
+              "kind": "nonJr",
+              "operator": "kirishima bus day pass including the mountain loop (¥1,500)"
+            },
+            {
+              "fare": 0,
+              "kind": "nonJr",
+              "operator": "early taxi to the shrine is extra. use the 09:51 bus for the budgeted route."
+            }
           ]
         },
         {
@@ -3141,6 +3399,14 @@
               "placeName": "おぐら本店 宮崎",
               "linkType": "food",
               "linkId": "food_miyazaki_nanban"
+            }
+          ],
+          "needsAttention": false,
+          "transitLegs": [
+            {
+              "fare": 7960,
+              "kind": "jr",
+              "operator": "jr kyushu '36+3' friday black route car 5 green seat-only (30 seats): 11:22 kagoshima-chuo → 15:40 miyazaki (¥7,960)"
             }
           ]
         },
@@ -3283,6 +3549,19 @@
               "desc": "宮崎名物・地鶏炭火焼ディナー",
               "placeName": "宮崎地鶏炭火焼",
               "linkType": "food"
+            }
+          ],
+          "needsAttention": false,
+          "transitLegs": [
+            {
+              "fare": 2000,
+              "kind": "nonJr",
+              "operator": "digital visit miyazaki bus pass via my route / klook / kkday (¥2,000 — saves ¥500 vs paper)"
+            },
+            {
+              "fare": 2500,
+              "kind": "nonJr",
+              "operator": "yamato takkyubin suitcase forward: miyazaki apa → tokyo nishishinjuku apa (¥2,500, 2-day transit)"
             }
           ]
         },
@@ -3463,6 +3742,24 @@
               "linkType": "hotel",
               "linkId": "4"
             }
+          ],
+          "needsAttention": false,
+          "transitLegs": [
+            {
+              "fare": 3500,
+              "kind": "nonJr",
+              "operator": "kagura liner miyazaki 08:30 → takachiho bc 10:55 (¥3,500, 36 seats w/ toilet & usb)"
+            },
+            {
+              "fare": 500,
+              "kind": "nonJr",
+              "operator": "fureai bus to iwato (¥200 each way, ¥500 local allowance including ¥100 spare). taxis extra."
+            },
+            {
+              "fare": 2700,
+              "kind": "nonJr",
+              "operator": "takachiho-go 16:57 → kumamoto sakuramachi bt 19:50 (¥2,700, only afternoon bus)"
+            }
           ]
         },
         {
@@ -3556,6 +3853,15 @@
               "placeName": "黒川温泉街",
               "linkType": "guide",
               "linkId": "guide_kurokawa"
+            }
+          ],
+          "needsAttention": false,
+          "bookingRef": "Booked (Type C · Half-Board)",
+          "transitLegs": [
+            {
+              "fare": 3400,
+              "kind": "nonJr",
+              "operator": "kyushu odan bus #3: 08:35 kumamoto sakuramachi bt [stop 6] → 11:15 kurokawa onsen (¥3,400, book 2 mo prior jan 1 on j-bus)"
             }
           ]
         },
@@ -3677,6 +3983,25 @@
               "linkType": "hotel",
               "linkId": "6"
             }
+          ],
+          "needsAttention": false,
+          "transitLegs": [
+            {
+              "fare": 1600,
+              "kind": "nonJr",
+              "operator": "kyushu odan bus #2: 10:45 kurokawa → 11:33 aso stn (¥1,600, book 2 mo prior jan 2 on j-bus)"
+            },
+            {
+              "fare": 2000,
+              "kind": "nonJr",
+              "operator": "sanko aso tozan line rt (¥2,000, non-reserved)"
+            },
+            {
+              "fare": 2350,
+              "kind": "mixed",
+              "operator": "jr hohi line / bus aso → kumamoto (¥2,350)",
+              "jrFare": 1150
+            }
           ]
         },
         {
@@ -3789,6 +4114,39 @@
               "linkType": "hotel",
               "linkId": "7"
             }
+          ],
+          "needsAttention": false,
+          "transitLegs": [
+            {
+              "fare": 760,
+              "kind": "jr",
+              "operator": "jr hohi line kumamoto → tateno (¥760)"
+            },
+            {
+              "fare": 550,
+              "kind": "nonJr",
+              "operator": "minamiaso railway tateno → takamori (¥550, post-oct 2026 fare)"
+            },
+            {
+              "fare": 2000,
+              "kind": "nonJr",
+              "operator": "takamori stn ↔ kamishikimi shrine taxi rt (¥2,000; 14:08 town bus loops via kyukamura)"
+            },
+            {
+              "fare": 1160,
+              "kind": "nonJr",
+              "operator": "sanko takamori-go bus 15:00 takamori stn → 16:03 kmj airport (¥1,160, non-reserved, last of 3/day)"
+            },
+            {
+              "fare": 15000,
+              "kind": "air",
+              "operator": "ana super value kmj ~20:25 → hnd ~22:00 (¥15,000, 20kg bag)"
+            },
+            {
+              "fare": 710,
+              "kind": "nonJr",
+              "operator": "keikyu + toei oedo hnd → nishishinjuku-gochome (¥710; last weekday train 23:29 jst → 00:38)"
+            }
           ]
         },
         {
@@ -3866,6 +4224,15 @@
               "desc": "西新宿で寿司または居酒屋ディナー",
               "placeName": "西新宿グルメ",
               "linkType": "food"
+            }
+          ],
+          "needsAttention": false,
+          "transitLegs": [
+            {
+              "fare": 1200,
+              "kind": "mixed",
+              "operator": "tokyo metro / toei / jr local transit (¥1,200)",
+              "jrFare": 600
             }
           ]
         },
@@ -3957,6 +4324,20 @@
               "placeName": "新宿グルメ",
               "linkType": "food"
             }
+          ],
+          "needsAttention": false,
+          "transitLegs": [
+            {
+              "fare": 10350,
+              "kind": "mixed",
+              "operator": "jr tokaido / kodama tokyo ↔ shin-fuji / fujikawa rt (¥10,350)",
+              "jrFare": 5540
+            },
+            {
+              "fare": 1200,
+              "kind": "nonJr",
+              "operator": "local fujikawa bus/taxi (¥1,200)"
+            }
           ]
         },
         {
@@ -4035,6 +4416,15 @@
               "placeName": "東京ディナー",
               "linkType": "food"
             }
+          ],
+          "needsAttention": false,
+          "transitLegs": [
+            {
+              "fare": 1200,
+              "kind": "mixed",
+              "operator": "tokyo metro / jr local transit (¥1,200)",
+              "jrFare": 600
+            }
           ]
         },
         {
@@ -4104,6 +4494,14 @@
               "placeName": "成田国際空港",
               "linkType": "access"
             }
+          ],
+          "needsAttention": false,
+          "transitLegs": [
+            {
+              "fare": 2210,
+              "kind": "nonJr",
+              "operator": "toei oedo + keisei access express → narita airport (¥2,210)"
+            }
           ]
         }
       ],
@@ -4144,7 +4542,9 @@
           "highlights": "都営大江戸線西新宿五丁目駅徒歩1分。東京都宿泊税込。宮崎発の宅急便受取先。"
         }
       },
-      "stayBookingRefs": {},
+      "stayBookingRefs": {
+        "2027-03-01|黒川温泉 山みず木（タイプc・予約済）": "Booked (Type C · Half-Board)"
+      },
       "food": [
         {
           "id": "food_hakata_issou",
@@ -4697,6 +5097,74 @@
           "url": "https://www.apahotel.com/resort/nishishinjuku-gochome-ekimae-tower/"
         }
       ]
-    }
+    },
+    "shoppingList": [
+      {
+        "id": "shop_miyajidake",
+        "name": "Miyajidake 'Hikari no Michi' Goshuincho + Gold-Ink 2-Page Spread",
+        "store": "Miyajidake Shrine (Fukutsu)",
+        "url": "https://miyajidake.shop-pro.jp/?pid=194260351",
+        "price": 4000,
+        "qty": 1,
+        "bought": false
+      },
+      {
+        "id": "shop_dazaifu_kamado",
+        "name": "Dazaifu Tenmangu + Kamado Shrine Goshuin Stamps",
+        "store": "Dazaifu / Mt. Homan",
+        "url": "https://www.dazaifutenmangu.or.jp/en/",
+        "price": 1000,
+        "qty": 1,
+        "bought": false
+      },
+      {
+        "id": "shop_kirishima",
+        "name": "National Treasure Kirishima-Jingu 2-Page Goshuin",
+        "store": "Kirishima-Jingu Shrine",
+        "url": "https://kirishimajingu.or.jp/",
+        "price": 1000,
+        "qty": 1,
+        "bought": false
+      },
+      {
+        "id": "shop_aoshima_udo",
+        "name": "Aoshima Shrine + Udo-Jingu Rabbit Kirie Goshuin",
+        "store": "Nichinan Coast (Miyazaki)",
+        "url": "https://www.udojingu.or.jp/",
+        "price": 2000,
+        "qty": 1,
+        "bought": false
+      },
+      {
+        "id": "shop_sakura_jingu",
+        "name": "Sakura Jingū Seasonal Kawazu-Zakura Goshuin",
+        "store": "Sakura Jingū (Setagaya, Tokyo)",
+        "url": "https://www.sakura.jingu.net/",
+        "price": 1000,
+        "qty": 1,
+        "bought": false
+      },
+      {
+        "id": "shop_miyazaki_mango",
+        "name": "Miyazaki Mango Langue de Chat (12 pcs)",
+        "store": "Miyazaki Station / Airport",
+        "url": "https://www.kanko-miyazaki.jp/en",
+        "price": 1600,
+        "qty": 1,
+        "bought": false
+      },
+      {
+        "id": "shop_fugetsudo",
+        "name": "Fugetsudo Satsumadori Sablé Box",
+        "store": "Kagoshima-Chuo Station",
+        "url": "https://www.fugetsudo.biz/",
+        "price": 1800,
+        "qty": 1,
+        "bought": false
+      }
+    ],
+    "updatedAt": "2026-12-17T19:07:44.828Z",
+    "_activeLangHint": "en",
+    "createdAt": "2026-12-11T02:15:00.000Z"
   }
 }

@@ -134,10 +134,10 @@ body.dark-mode .planner-side {background:var(--surface)}
 .index-day small {font-size:13px;color:var(--ink-muted);width:26px}
 .index-day b {width:19px;text-align:right;font-weight:600}
 .index-day span {margin-left:10px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.index-day .trip-icon {visibility:hidden;width:15px}
+.day-count {font-style:normal;font-size:12px;color:var(--ink-muted);min-width:20px;text-align:center}
+.index-day.selected .day-count {color:var(--accent)}
 .index-day.selected {color:var(--accent);background:var(--accent-soft);font-weight:650}
 .index-day.selected small {color:inherit}
-.index-day.selected .trip-icon {visibility:visible}
 .trip-sum {padding:21px var(--inset);border-top:1px solid var(--border);font-size:14px;gap:6px}
 .trip-sum span {color:var(--ink-muted)}
 .trip-sum b {margin-left:auto;font-size:16px}

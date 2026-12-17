@@ -1,15 +1,4 @@
-/* Trip tools use the day index space for section navigation on larger screens. */
-#toolNav,.tools .text-btn.tool-back {display:none}
-@media screen and (min-width:1091px) {
-  .tool-view #dateIndex,.tool-view .trip-sum,.tool-view .tab-list-viewport {display:none}
-  .tool-view #toolNav {display:grid;gap:3px;overflow:auto;padding:4px 16px 22px}
-  .tool-view #toolNav button {display:flex;align-items:center;gap:14px;text-align:left;padding:11px 13px;font-weight:550;color:var(--ink-muted);border-radius:9px}
-  .tool-view #toolNav button:hover,.tool-view #toolNav .current {background:var(--accent-soft);color:var(--accent)}
-  #toolNav small {font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--ink-muted);margin:22px 13px 7px}
-  .tool-view .planner-nav .action-bar {order:4;margin:0 0 0 12px}
-  .tool-view .planner-nav .planner-actions {margin-left:auto}
-  .tool-view #navMoreTabsSection {display:none}
-}
+.tools .text-btn.tool-back {display:none}
 .tools {--gap:clamp(24px,3vw,46px);font-size:15px;line-height:1.5}
 .tools :is(button,a,summary) {font-weight:550}
 .tools .text-btn,.tools a.text-btn {display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--accent);border:none;font-size:14px;text-decoration:none;min-height:32px}
@@ -69,8 +58,8 @@
 .tool-subject small {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tool-tail {text-align:right;white-space:nowrap}
 #hotelGrid .tool-row {min-height:clamp(72px,8.2vh,90px)}
-.tool-date {width:45px;flex:none;text-align:center;font:normal 23px/1.15 var(--serif)}
-.tool-date small {font-family:"Segoe UI",sans-serif;margin-bottom:5px}
+.tool-date {white-space:nowrap;width:45px;flex:none;text-align:center;font:normal 23px/1.15 var(--serif)}
+.tool-date small {letter-spacing:0;font-family:"Segoe UI",sans-serif;margin-bottom:5px}
 .tool-subject .trip-icon {width:15px;margin-left:5px;color:var(--forest)}
 .tool-subject .pending .trip-icon,.tools .pending {color:var(--gold)}
 .tool-empty {padding:36px 6px}
@@ -166,46 +155,17 @@
   .tool-form {grid-template-columns:minmax(0,1fr)}
   .pass-window .rail-days {grid-template-columns:repeat(7,1fr)}
 }
-@media print {
-  .tool-pair,.budget-top {display:block}
-  .tool-detail,.receipt {position:static;max-height:none;overflow:visible}
-  .tool-row,.tool-panel,.fare-row {break-inside:avoid}
-  .tool-add,.tool-actions,.tool-back,.tool-chips,.tool-search,.tool-panel .art {display:none!important}
-  .tools .tool-row {min-height:0!important;padding:6px 0}
-  .tool-subject small {white-space:normal}
-  .budget-top>div+div {border:none;padding:0}
-  .chart-scroll {overflow:visible}
-  .day-chart {width:100%;gap:2px}
-  .day-chart button {flex-basis:0;min-width:0}
-}
-
-@media print {
-  .tools .tool-row,.tools .category-link {display:flex!important}
-  .tools .tool-panel {color:black;background:white}
-  .tools .tool-row>svg,.tools .tool-panel details,.tools .tool-actions,.tools .tool-back,.tools .tool-form {display:none!important}
-  .tools .tool-date,.tools .category-link,.tools button,.tools small {color:black}
-  .tools .day-chart button,.tools .ledger-place,.tools td:first-child .text-btn,.tools .tool-amount {display:block!important}
-  .tools #budgetTable tr {break-inside:avoid}
-  .tools #budgetTable .ledger-value input {display:none!important}
-  .tools #budgetTable .entry {display:table-cell}
-  .tools #budgetTable .entry span {display:none}
-  .tools #budgetTable {font-size:11px}
-  .tools #budgetTable tr {grid-template-columns:50px 1fr repeat(4,70px) 0;gap:4px}
-  .tools #budgetTable tfoot tr {grid-template-columns:1fr auto auto}
-  .tools #budgetTable thead th {display:table-cell}
-  .tools .ledger-place {white-space:normal}
-  .tools .tool-row {background:white}
-  .tools .tool-head {break-after:avoid}
-}
 
 .other-passes {margin-top:15px;padding-top:15px;border-top:1px solid var(--border)}
 .other-passes summary {font-size:14px;color:var(--accent)}
 .tools .tool-inner .tool-row,.tools .tool-inner .tool-bar {min-width:0}
-@media print {.other-passes {display:none}}
 
 .service-check {grid-column:1/-1;min-width:0}
 .service-check summary {width:fit-content;color:var(--accent);font-size:13px;font-weight:600;cursor:pointer;padding:6px 0}
 .review-leg {display:grid;align-items:end;gap:10px;grid-template-columns:1fr 1.5fr 1.5fr auto;padding:14px;margin-top:8px;background:var(--surface);border-radius:10px}
+@media(min-width:701px) {
+  .review-leg:has(label:not([hidden]) [name=jrPart]) {grid-template-columns:1.2fr 1fr 1.5fr 1.5fr auto}
+}
 .review-leg b,.review-leg small {grid-column:1/-1;overflow-wrap:anywhere}
 .review-leg label {display:grid;gap:5px;min-width:0}
 .review-leg input,.review-leg select {width:100%;min-width:0;min-height:40px;text-align:left}
@@ -215,4 +175,3 @@
   .review-leg {grid-template-columns:minmax(0,1fr)}
   .service-check summary {padding-block:12px}
 }
-@media print {.service-check,.review-prompt {display:none!important}}

@@ -1,18 +1,5 @@
 // Preset Management, New Trip Wizard Submit, Overwrite/New Guards, Share/Export (.jptrip.json) & PDF Print
 
-window.closeAllModals = function() {
-  ["newPlanSheet","tripSettingsBackdrop","scenePreview","confirmModalBackdrop", "savePresetModalBackdrop", "newTripModalBackdrop", "shareExportModalBackdrop", "planDetailModalBackdrop"].forEach(id => {
-    const el = document.getElementById(id);
-    if (el && el.classList) el.classList.remove("open");
-  });
-};
-
-if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
-  document.addEventListener("keydown", function(e) {
-    if (e.key === "Escape") window.closeAllModals();
-  });
-}
-
 window.populatePresetSelectDropdown = function() {
   const sel = document.getElementById("tripPresetSelect");
   if (!sel) return;
@@ -66,6 +53,7 @@ function buildSnapshotFromActiveState(descEn, descJa, existingId) {
     id: existingId || (typeof window.makeUid === "function" ? window.makeUid("userpreset") : ("userpreset_" + Date.now() + "_" + Math.floor(Math.random() * 1000))),
     labelEn,
     labelJa,
+    appVersion: window.APP_VERSION,
     cleanBlank: state.cleanBlank,
     emptySlots: state.emptySlots,
     startDate: state.startDate || "",
@@ -138,23 +126,13 @@ window.updateSavePresetModalPreview = function(noticeErrorText) {
   const ctx = window.resolveSavePresetContext(inp ? inp.value : undefined);
   if (prevEl) prevEl.textContent = ctx.formattedPreview;
 
-  const spDesc = document.getElementById("savePresetModalDesc");
-  if (spDesc) {
-    spDesc.textContent = ctx.overwriteTarget
-      ? (en
-        ? "Choose whether to overwrite your existing saved preset or create a separate new preset (Season & Day count tags are added automatically)."
-        : "既存の保存済みプリセットを上書き更新するか、別名の新規プリセットとして保存するかを選択できます（季節と日数は自動付与されます）。")
-      : (en
-        ? "Save this itinerary as a reusable custom preset (Season & Day count tags are added automatically)."
-        : "現在の旅程をカスタムプリセットとして保存します（季節と日数は自動付与されます）。");
-  }
-
+  // The save help is localized with the other static labels.
   if (btnOver && btnNew) {
     if (ctx.overwriteTarget) {
       const targetName = en ? ctx.overwriteTarget.labelEn : ctx.overwriteTarget.labelJa;
       const shortTarget = targetName.length > 42 ? (targetName.slice(0, 40) + "…") : targetName;
       btnOver.style.display = "inline-flex";
-      btnOver.textContent = en ? `Overwrite "${shortTarget}"` : `「${shortTarget}」を上書き保存`;
+      btnOver.textContent = en ? `Update “${shortTarget}”` : `「${shortTarget}」を上書き保存`;
       btnOver.className = "btn btn-primary";
       btnNew.className = "btn";
     } else {
@@ -194,7 +172,7 @@ window.openSavePresetModal = function() {
   if (inp) inp.value = curDesc;
   window.updateSavePresetModalPreview();
   const modal = document.getElementById("savePresetModalBackdrop");
-  if (modal && modal.classList) modal.classList.add("open");
+  window.showPlannerDialog(modal);
 };
 
 window.confirmOverwritePreset = function() {
@@ -256,7 +234,7 @@ window.confirmSaveAsNewPreset = function() {
 
 window.openShareExportModal = function() {
   const modal = document.getElementById("shareExportModalBackdrop");
-  if (modal && modal.classList) modal.classList.add("open");
+  window.showPlannerDialog(modal);
 };
 
 window.confirmDeleteCustomPreset = function() {
@@ -347,7 +325,7 @@ window.loadTripPreset = function(presetKey, opts) {
       window.saveState();
       if (!options.silent) {
         window.refreshActiveViews();
-        window.showToast(window.isEn() ? `🗾 Loaded saved preset: ${found.labelEn}` : `🗾 プリセット「${found.labelJa}」を読み込みました`);
+        window.showToast(window.isEn() ? `Opened ${found.labelEn}` : `🗾 プリセット「${found.labelJa}」を読み込みました`);
       }
       return;
     }
@@ -362,12 +340,9 @@ window.loadTripPreset = function(presetKey, opts) {
   state.customSubtitleJa = payload.subtitleJa;
   state.selectedPassId = payload.selectedPassId || "none";
   state.passStartDay = payload.passStartDay || 1;
-  state.dataEn = typeof window.normalizeTripDataset === "function" ? window.normalizeTripDataset(payload.dataEn) : payload.dataEn;
-  state.dataJa = typeof window.normalizeTripDataset === "function" ? window.normalizeTripDataset(payload.dataJa) : payload.dataJa;
-
-  if (typeof window.ensureAllDaysHaveTimeSlots === "function") {
-    window.ensureAllDaysHaveTimeSlots();
-  }
+  state.dataEn = payload.dataEn;
+  state.dataJa = payload.dataJa;
+  window.rememberCatalogTrip(presetKey,payload);
   window.applySeasonThemeFromStartDate();
   window.saveState();
   if (!options.silent) {

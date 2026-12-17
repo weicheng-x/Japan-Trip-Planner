@@ -75,55 +75,19 @@
     const regionEn = (disEn && disEn.corrected) ? disEn.text : (primaryStop ? primaryStop.nameEn : label);
     const regionJa = (disJa && disJa.corrected) ? disJa.text : (primaryStop ? primaryStop.nameJa : label);
 
-    const defH = typeof window.resolveDefaultHotelForLocation === "function"
-      ? window.resolveDefaultHotelForLocation(regionEn)
-      : null;
-    const hotelEn = (defH && defH.nameEn) || `${regionEn} Hotel`;
-    const hotelJa = (defH && defH.nameJa) || `${regionJa} ホテル`;
-    const hotelUrl = (defH && defH.url) || "";
-    const stayRate = cleanBlank ? 0 : ((defH && defH.perNightJpy) || 12500);
-    const funAmt = cleanBlank ? 0 : 8000;
-    const transitAmt = cleanBlank ? 0 : 1500;
-
-    enDays.push(window.createTripDay({
-      day: newNum, dow: "Mon", date: state.endDate || state.startDate,
-      region: regionEn,
-      _regionOverridden: true,
-      routeJp: `Day ${newNum}: ${regionEn} Sightseeing & Stay`,
-      routeEn: defH ? `${defH.stars || 4}★ Hotel: ${hotelEn} (${defH.accessEn})` : "Explore local attractions & dining",
-      stay: stayRate,
-      travelBase: transitAmt,
-      fun: funAmt,
-      hotel: hotelEn,
-      hotelUrl,
-      jrOnly: transitAmt,
-      totalAllLegs: transitAmt,
-      legs: cleanBlank ? [] : [`Local transit in ${regionEn} (¥1,500 est.)`],
-      tip: defH
-        ? `Defaulted to curated ${defH.stars || 4}★ stay: ${hotelEn}. Drag-and-drop in Tab 2 to reorder this day anytime.`
-        : "Edit hotel, transit & daily activities in Tab 2 anytime.",
-      timeSlots: (state.emptySlots ?? cleanBlank) ? [] : undefined
-    }));
-
-    jaDays.push(window.createTripDay({
-      day: newNum, dow: "月", date: state.endDate || state.startDate,
-      region: regionJa,
-      _regionOverridden: true,
-      routeJp: `Day ${newNum}：${regionJa} 観光＆宿泊`,
-      routeEn: defH ? `${defH.stars || 4}★ホテル目安：${hotelJa}（${defH.accessJa}）` : "ご当地グルメ＆観光散策",
-      stay: stayRate,
-      travelBase: transitAmt,
-      fun: funAmt,
-      hotel: hotelJa,
-      hotelUrl,
-      jrOnly: transitAmt,
-      totalAllLegs: transitAmt,
-      legs: cleanBlank ? [] : [`${regionJa} 現地移動（約¥1,500）`],
-      tip: defH
-        ? `標準${defH.stars || 4}★ホテル「${hotelJa}」を自動設定しました。タブ2でドラッグ並べ替えも可能です。`
-        : "日程・宿泊・費用はタブ2からいつでも変更できます。",
-      timeSlots: (state.emptySlots ?? cleanBlank) ? [] : undefined
-    }));
+    const suggest = !cleanBlank || enDays.some(d => d.suggestedHotel);
+    const hotel = suggest ? window.resolveDefaultHotelForLocation(regionEn) : null;
+    for (const [days, region] of [[enDays,regionEn],[jaDays,regionJa]]) {
+      const ja = days === jaDays;
+      const d = window.createAdjacentDay({region}, newNum, cleanBlank, state.emptySlots, ja);
+      d._regionOverridden = true;
+      if (hotel) {
+        d.hotel = ja ? hotel.nameJa : hotel.nameEn;
+        d.hotelUrl = hotel.url || "";
+        d.suggestedHotel = true;
+      }
+      days.push(d);
+    }
 
     window.reindexDatesKeepingStart();
     window.ensureAllDaysHaveTimeSlots();
@@ -136,7 +100,7 @@
       regionJa,
       corrected: !!(disEn && disEn.corrected),
       stop: primaryStop,
-      hotelName: window.isEn() ? hotelEn : hotelJa
+      hotelName: window.curData().days.at(-1).hotel
     };
   };
 
@@ -155,41 +119,11 @@
     if (atDayLimit()) return null;
     if (evt && evt.stopPropagation) evt.stopPropagation();
     window.pushUndoSnapshot("Insert day");
-    const refEn = state.dataEn.days[idx] || {};
-    const refJa = state.dataJa.days[idx] || {};
-    const isClean = isCleanBlankTrip(state.dataEn.days);
     const newNum = idx + 2;
-    state.dataEn.days.splice(idx + 1, 0, window.createTripDay({
-      day: newNum, dow: "Mon", date: refEn.date || state.startDate,
-      region: refEn.region || "Tokyo",
-      routeJp: `${refEn.region || "Tokyo"} Exploration Day`,
-      routeEn: "Inserted custom sightseeing & dining day",
-      stay: isClean ? 0 : (refEn.stay || 12000),
-      travelBase: isClean ? 0 : 1500,
-      fun: isClean ? 0 : 8000,
-      hotel: refEn.hotel || "Hotel Base", hotelUrl: refEn.hotelUrl || "",
-      jrOnly: isClean ? 0 : 1500,
-      totalAllLegs: isClean ? 0 : 1500,
-      legs: isClean ? [] : ["Local Transit (¥1,500)"],
-      tip: "Edit this inserted day's route, hotel, or costs anytime.",
-      timeSlots: (state.emptySlots ?? isClean) ? [] : undefined
-    }));
-    if (state.dataJa.days) {
-      state.dataJa.days.splice(idx + 1, 0, window.createTripDay({
-        day: newNum, dow: "月", date: refJa.date || state.startDate,
-        region: refJa.region || "東京",
-        routeJp: `${refJa.region || "東京"} 観光・追加日`,
-        routeEn: "自由散策・ご当地グルメ・現地移動",
-        stay: isClean ? 0 : (refJa.stay || 12000),
-        travelBase: isClean ? 0 : 1500,
-        fun: isClean ? 0 : 8000,
-        hotel: refJa.hotel || "ホテル拠点", hotelUrl: refJa.hotelUrl || "",
-        jrOnly: isClean ? 0 : 1500,
-        totalAllLegs: isClean ? 0 : 1500,
-        legs: isClean ? [] : ["現地移動（¥1,500）"],
-        tip: "追加した日程のルート・ホテル・予算を自由に編集できます。",
-        timeSlots: (state.emptySlots ?? isClean) ? [] : undefined
-      }));
+    const blank = isCleanBlankTrip(state.dataEn.days);
+    for (const ds of [state.dataEn, state.dataJa]) {
+      const day = window.createAdjacentDay(ds.days[idx], newNum, blank, state.emptySlots, ds === state.dataJa);
+      ds.days.splice(idx + 1, 0, day);
     }
     shiftExpandedDaysOnInsert(newNum);
     window.reindexDatesKeepingStart();
@@ -292,6 +226,15 @@
     );
   };
 
+  function refreshRoute(idx) {
+    state.manualMapZoom = null;
+    window.saveState({debounce:true});
+    if (state.activeTab !== "itinerary" || state.scheduleViewMode !== "day") return window.refreshActiveViews();
+    window._dirtyTabs.add("overview");
+    window.refreshAfterEdit("financial",true);
+    window.patchDayInfo(window.curData().days[idx]);
+  }
+
   window.updateDayRegionAndMap = function(idx, val) {
     const en = window.isEn();
     const enDay = state.dataEn && state.dataEn.days && state.dataEn.days[idx];
@@ -323,7 +266,7 @@
 
     // Default 3-4 star city (or prefectural) hotel automatically when user enters a recognised location
     let hotelMsg = "";
-    if (!enDay?._hotelManual && !enDay?.bookingRef && typeof window.resolveDefaultHotelForLocation === "function") {
+    if (enDay?.suggestedHotel && !enDay._hotelManual && !enDay.bookingRef) {
       const defH = window.resolveDefaultHotelForLocation(finalCur);
       if (defH && defH.matchLevel !== "fallback") {
         if (enDay) {
@@ -340,9 +283,7 @@
       }
     }
 
-    state.manualMapZoom = null;
-    window.saveState();
-    window.refreshActiveViews();
+    refreshRoute(idx);
     if (disCur && disCur.corrected) {
       window.showToast(en
         ? `📍 Auto-set to "${finalCur}" (change prefecture in brackets to switch cities)${hotelMsg}`
@@ -367,10 +308,7 @@
       const other = otherDays?.[idx];
       if (other && (!other.routeJp || other.routeJp === previous)) other.routeJp = val;
     }
-    state.manualMapZoom = null;
-    window.saveState();
-    window.refreshActiveViews();
-    window.showToast(window.isEn() ? `📍 Updated Day ${idx + 1} route & re-centered Map` : `📍 Day ${idx + 1} のルートを更新し日本地図を再調整しました`);
+    refreshRoute(idx);
   };
 
   window.updateDayField = function(idx, field, val, input) {
@@ -397,7 +335,7 @@
         if (other && (field === "hotel" || !other[field] || other[field] === previous)) other[field] = val;
       }
       if (field === "hotel") {
-        [enDay, jaDay].forEach(d => { if (d) { d.hotelUrl = ""; d._hotelManual = true; } });
+        [enDay, jaDay].forEach(d => { if (d) { d.hotelUrl = ""; d._hotelManual = true; delete d.suggestedHotel; } });
       }
     }
     if (field === "hotel" || field === "stay") window.indexNightBookings(state.dataEn, state.dataJa);

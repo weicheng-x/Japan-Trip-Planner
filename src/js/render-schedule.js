@@ -119,15 +119,32 @@
     if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
-  window.toggleDayDetail = function(dayNum, evt) {
-    if (evt) {
-      const tag = (evt.target && evt.target.tagName) ? evt.target.tagName.toUpperCase() : "";
-      if (["INPUT", "SELECT", "TEXTAREA", "A", "OPTION", "BUTTON"].includes(tag)) return;
-      if (evt.target && evt.target.closest && evt.target.closest(".day-detail-drawer, .day-drag-handle")) return;
-    }
+  // Both the day and the compact list edit the same fields.
+  const indexOfDay = el => Number(el.closest("[data-day-idx]").dataset.dayIdx);
+  window.registerDelegatedChange("day-field",el=>{
+    const index=indexOfDay(el), field=el.dataset.field;
+    if (field==="region") window.updateDayRegionAndMap(index,el.value);
+    else if (field==="routeJp") window.updateDayRouteAndMap(index,el.value);
+    else window.updateDayField(index,field,el.value,el);
+  });
+  window.registerDelegatedClick("toggle-slots",el=>window.toggleDayDetail(indexOfDay(el)+1));
+  window.registerDelegatedClick("add-sample",el=>window.fillStarterTimeSlots(indexOfDay(el)));
+  window.registerDelegatedClick("sort-slots",el=>window.sortDayTimeSlots(indexOfDay(el)));
+  window.registerDelegatedClick("delete-slot",el=>{
+    const row=el.closest("[data-slot-id]");
+    window.deleteDayTimeSlot(indexOfDay(row),row.dataset.slotId);
+  });
+  window.registerDelegatedChange("slot-field",el=>{
+    const row=el.closest("[data-slot-id]");
+    window.updateDayTimeSlotField(indexOfDay(row),row.dataset.slotId,el.dataset.field,el.value);
+  });
+  window.registerDelegatedChange("move-day",el=>window.reorderItineraryDay(indexOfDay(el),Number(el.value)));
+
+  window.toggleDayDetail = function(dayNum) {
     if (!state.expandedDays || typeof state.expandedDays !== "object") state.expandedDays = {};
     const nextOpen = !state.expandedDays[dayNum];
     state.expandedDays[dayNum] = nextOpen;
+    document.getElementById("toggle-slots-"+dayNum)?.setAttribute?.("aria-expanded",String(nextOpen));
     window.saveState({ skipRevBump: true });
     const drawer = typeof document !== "undefined" ? document.getElementById(`day-detail-drawer-${dayNum}`) : null;
     if (drawer && drawer.classList) {
@@ -157,12 +174,26 @@
       : (expandFlag ? "📂 全日程を展開しました" : "📁 全日程を折りたたみました"));
   };
 
+  // A sixty-day trip needs one list of destinations per opened picker, not
+  // 3,600 option elements on every keystroke.
+  window.prepareDayMove = function(select) {
+    if (select.options.length!==1) return;
+    const current=Number(select.value);
+    const label=select.options[0].textContent;
+    const options=window.curData().days.map((day,i)=>new Option(i===current?label:"→ D"+day.day,i,false,i===current));
+    select.replaceChildren(...options);
+  };
+
   window.renderItineraryCards = function() {
     window.parkPlannerMap();
     window.updatePlannerView();
     window.ensureAllDaysHaveTimeSlots();
     const en = window.isEn();
     const daysList = (window.curData().days) || [];
+    if (state.scheduleViewMode === "day") {
+      window.renderScheduleDayDetailView(daysList, state.selectedScheduleDay || 1, en);
+      return;
+    }
     const dayPrefMap = new Map();
     const hasPrefFn = typeof window.getPrimaryPrefectureForDay === "function";
     daysList.forEach(d => {
@@ -202,13 +233,9 @@
       jumpStrip.style.display = viewMode === "day" ? "none" : "";
       jumpStrip.innerHTML = `<span style="font-size:11px;font-weight:800;color:var(--ink-muted);align-self:center;margin-right:4px;" title="${window.escapeAttr(en ? "Click to jump or drag pills (e.g. D15 → D2) to reorder instantly" : "クリックで移動、ドラッグ（例：D15→D2）で瞬時に並べ替え")}">${en ? "⚡ Jump / Drag:" : "⚡ ジャンプ・並替:"}</span>` +
         daysList.map((d, idx) => `
-          <button type="button" draggable="true" class="day-jump-btn ${d.passCovered ? "pass-day" : ""}"
-            ondragstart="handleDayDragStart(${idx}, event)"
-            ondragover="handleDayDragOver(${idx}, event)"
-            ondragleave="handleDayDragLeave(event)"
-            ondrop="handleDayDrop(${idx}, event)"
-            ondragend="handleDayDragEnd()"
-            onclick="jumpToDayCard(${d.day})"
+          <button type="button" draggable="true" data-day-idx="${idx}" class="day-jump-btn ${d.passCovered ? "pass-day" : ""}"
+            ${window.tripTools.dayDrag}
+            onclick="jumpToDayCard(+this.dataset.dayIdx+1)"
             title="${window.escapeAttr(en ? `Day ${d.day}: ${d.routeJp} (Drag to swap/move)` : `Day ${d.day}：${d.routeJp}（ドラッグで移動可）`)}">
             D${d.day} ${d.date ? "(" + window.escapeHtml(d.date.slice(5).replace("-", "/")) + ")" : ""}
           </button>
@@ -245,10 +272,6 @@
       return;
     }
 
-    if (viewMode === "day" && typeof window.renderScheduleDayDetailView === "function") {
-      window.renderScheduleDayDetailView(daysList, state.selectedScheduleDay || filtered[0].day, locMeta, dayPrefMap, en);
-      return;
-    }
     if (viewMode === "timeline" && typeof window.renderScheduleTimelineView === "function") {
       window.renderScheduleTimelineView(daysList, filtered, locMeta, dayPrefMap, en);
       return;
@@ -260,32 +283,14 @@
       const idx = d.day - 1;
       const dayTotal = window.dayEstimate(d,budget).total;
       const weatherTip = window.getSeasonWeatherTip(d.region, state.startDate || d.date, en);
-      const legsHtml = (d.legs || []).map((l, legIdx) => {
-        const isNonJr = /non-pass|post-pass|non-jr|パス対象外|パス期間後|jr以外|✈️/i.test(l);
-        return `<span class="leg-chip ${isNonJr ? "non-jr" : ""}">🚆 ${window.escapeHtml(l)}<button type="button" class="leg-del-btn" onclick="removeDayTransitLeg(${idx}, ${legIdx}, event)" title="${en ? "Remove leg" : "区間を削除"}">×</button></span>`;
-      }).join("") + `
-        <span class="leg-add-inline">
-          <select id="newLegKind_${d.day}" class="leg-kind-select" title="${en ? "JR vs Non-JR classification (syncs to Rail passes)" : "JR / JR以外の区分（鉄道パス連動）"}">
-            <option value="auto">${en ? "Auto" : "自動"}</option>
-            <option value="jr">JR</option>
-            <option value="nonJr">${en ? "Non-JR" : "私鉄/バス"}</option>
-          </select>
-          <input type="text" id="newLegInput_${d.day}" class="leg-add-input"
-            placeholder="${window.escapeAttr(en ? "Add transit leg (e.g. Tokyo → Kyoto ¥14,170)..." : "移動区間を追加 (例: 東京→京都 新幹線)...")}"
-            onkeydown="if(event.key==='Enter'){event.preventDefault();addDayTransitLeg(${idx}, event);}">
-          <input type="number" id="newLegFare_${d.day}" class="leg-fare-input" min="0" step="100"
-            placeholder="¥" title="${en ? "Optional fare (¥) — auto-sums into Travel & Rail passes" : "運賃（任意・交通費＆鉄道パスに自動反映）"}"
-            onkeydown="if(event.key==='Enter'){event.preventDefault();addDayTransitLeg(${idx}, event);}">
-          <button type="button" class="btn" style="padding:2px 8px;font-size:11.5px;" onclick="addDayTransitLeg(${idx}, event)" title="${en ? "Add transit leg" : "移動区間を追加"}">+</button>
-        </span>
-      `;
+      const legsHtml = window.dayFares(d);
 
       const unrecInfo = locMeta.dayUnrecognizedByDayNum && locMeta.dayUnrecognizedByDayNum[d.day];
       const isUnrec = !!(unrecInfo && unrecInfo.unrecognized);
       const unrecRaw = (unrecInfo && unrecInfo.raw) || "";
       const unrecHtml = isUnrec ? `
         <span class="unrecognized-badge">
-          ❗ ${en ? `"${window.escapeHtml(unrecRaw)}" → Tokyo` : `「${window.escapeHtml(unrecRaw)}」→ 東京`}
+          ❗ ${en ? `"${window.escapeHtml(unrecRaw)}" · Not on map` : `「${window.escapeHtml(unrecRaw)}」地図に非表示`}
         </span>
       ` : "";
 
@@ -295,8 +300,8 @@
         : "";
 
       const moveOptionsHtml = totalDaysCnt > 1
-        ? `<select class="day-move-select" onchange="reorderItineraryDay(${idx}, Number(this.value))" title="${en ? "Move this day directly to any position" : "移動先の日番号を直接選択"}">
-            ${daysList.map((t, tIdx) => `<option value="${tIdx}" ${tIdx === idx ? "selected" : ""}>${tIdx === idx ? (en ? `Move D${d.day}` : `並替 D${d.day}`) : `→ D${t.day}`}</option>`).join("")}
+        ? `<select class="day-move-select" onfocus="prepareDayMove(this)" onpointerdown="prepareDayMove(this)" data-change-action="move-day" title="${en ? "Move this day directly to any position" : "移動先の日番号を直接選択"}">
+            <option value="${idx}" selected>${en ? "Move" : "並替"} D${d.day}</option>
           </select>`
         : "";
 
@@ -312,19 +317,15 @@
 
       return `
         <article id="day-card-${d.day}" data-day-idx="${idx}" draggable="false"
-          ondragstart="handleDayDragStart(${idx}, event)"
-          ondragover="handleDayDragOver(${idx}, event)"
-          ondragleave="handleDayDragLeave(event)"
-          ondrop="handleDayDrop(${idx}, event)"
-          ondragend="handleDayDragEnd()"
+          ${window.tripTools.dayDrag}
           class="day-card ${d.passCovered ? "pass-active" : ""} ${d.needsAttention || isUnrec ? "needs-attention" : ""}">
           <div class="day-header">
             <div class="day-title-group">
-              <span class="day-drag-handle" onmousedown="armDayDrag(${idx})" onmouseup="disarmDayDrag(${idx})" title="${en ? "Drag handle to reorder day" : "ここをドラッグして日付を並べ替え"}">⠿</span>
+              <span class="day-drag-handle" onmousedown="armDayDrag(+this.closest('article').dataset.dayIdx)" onmouseup="disarmDayDrag(+this.closest('article').dataset.dayIdx)" title="${en ? "Drag handle to reorder day" : "ここをドラッグして日付を並べ替え"}">⠿</span>
               <span class="day-num">DAY ${d.day}</span>
               <span class="day-date">${d.date ? window.escapeHtml(d.date + " " + d.dow) : ""}</span>
               <input type="text" class="editable-text" style="width:130px;min-width:105px;font-weight:800;font-size:11.5px;padding:3px 8px;background:var(--surface-alt);border:1px solid var(--border);"
-                value="${window.escapeAttr(d.region || "")}" onchange="updateDayRegionAndMap(${idx}, this.value)" title="${en ? "Edit Region/City (updates Map & auto-fills 3-4★ Hotel)" : "エリア編集（地図＆3〜4★ホテル自動設定）"}">
+                value="${window.escapeAttr(d.region || "")}" data-change-action="day-field" data-field="region" title="${en ? "Edit area and update the map" : "エリアと地図を更新"}">
               ${prefBadgeHtml}
               ${unrecHtml}
               <span style="font-size:11px;color:var(--ink-muted);background:var(--bg);border:1px solid var(--border);padding:2px 8px;border-radius:999px;font-weight:600;">${window.escapeHtml(weatherTip)}</span>
@@ -333,45 +334,45 @@
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <div class="day-actions-mini">
                 ${moveOptionsHtml}
-                <button type="button" class="btn" style="padding:3px 7px;font-size:11px;" onclick="duplicateDay(${idx}, event)" title="${en ? "Duplicate day" : "この日を複製"}">📋</button>
-                <button type="button" class="btn" style="padding:3px 7px;font-size:11px;" onclick="insertDayAfter(${idx}, event)" title="${en ? "Insert day after this" : "この後に1日追加"}">+📄</button>
-                <button type="button" class="btn" style="padding:3px 7px;font-size:11px;" onclick="moveDayOrder(${idx}, -1, event)" ${idx === 0 ? "disabled" : ""} title="${en ? "Move day earlier" : "上へ移動"}">↑</button>
-                <button type="button" class="btn" style="padding:3px 7px;font-size:11px;" onclick="moveDayOrder(${idx}, 1, event)" ${idx === daysList.length - 1 ? "disabled" : ""} title="${en ? "Move day later" : "下へ移動"}">↓</button>
-                <button type="button" class="btn btn-danger" style="padding:3px 7px;font-size:11px;" onclick="deleteSpecificDay(${idx}, event)" title="${en ? "Delete this day" : "この日を削除"}">🗑️</button>
+                <button type="button" class="btn" style="padding:3px 7px;font-size:11px;" onclick="duplicateDay(+this.closest('article').dataset.dayIdx, event)" title="${en ? "Duplicate day" : "この日を複製"}">📋</button>
+                <button type="button" class="btn" style="padding:3px 7px;font-size:11px;" onclick="insertDayAfter(+this.closest('article').dataset.dayIdx, event)" title="${en ? "Insert day after this" : "この後に1日追加"}">+📄</button>
+                <button type="button" class="btn" style="padding:3px 7px;font-size:11px;" onclick="moveDayOrder(+this.closest('article').dataset.dayIdx, -1, event)" ${idx === 0 ? "disabled" : ""} title="${en ? "Move day earlier" : "上へ移動"}">↑</button>
+                <button type="button" class="btn" style="padding:3px 7px;font-size:11px;" onclick="moveDayOrder(+this.closest('article').dataset.dayIdx, 1, event)" ${idx === daysList.length - 1 ? "disabled" : ""} title="${en ? "Move day later" : "下へ移動"}">↓</button>
+                <button type="button" class="btn btn-danger" style="padding:3px 7px;font-size:11px;" onclick="deleteSpecificDay(+this.closest('article').dataset.dayIdx, event)" title="${en ? "Delete this day" : "この日を削除"}">🗑️</button>
               </div>
               <div class="day-cost-pill" id="day-cost-pill-${d.day}">${window.fmtJpy(dayTotal)} <small>(${window.fmtSgd(dayTotal)})</small></div>
             </div>
           </div>
 
-          <input type="text" class="editable-text day-route-title" value="${window.escapeAttr(d.routeJp || "")}" onchange="updateDayRouteAndMap(${idx}, this.value)" title="${en ? "Edit route title (updates Map)" : "ルート編集（地図連動）"}">
-          <input type="text" class="editable-text day-route-sub-input" value="${window.escapeAttr(d.routeEn || "")}" onchange="updateDayField(${idx}, 'routeEn', this.value)" title="${en ? "Edit route notes" : "詳細メモを編集"}">
+          <input type="text" class="editable-text day-route-title" value="${window.escapeAttr(d.routeJp || "")}" data-change-action="day-field" data-field="routeJp" title="${en ? "Edit route title (updates Map)" : "ルート編集（地図連動）"}">
+          <input type="text" class="editable-text day-route-sub-input" value="${window.escapeAttr(d.routeEn || "")}" data-change-action="day-field" data-field="routeEn" title="${en ? "Edit route notes" : "詳細メモを編集"}">
 
           <div class="day-meta-grid">
             <div class="meta-item">
               <strong>🏨 ${en ? "Hotel Base" : "宿泊先"}</strong>
               <div style="display:flex;align-items:center;gap:5px;">
-                <input type="text" class="day-meta-hotel-input" value="${window.escapeAttr(d.hotel || "")}" onchange="updateDayField(${idx}, 'hotel', this.value)">
+                <input type="text" class="day-meta-hotel-input" value="${window.escapeAttr(d.hotel || "")}" data-change-action="day-field" data-field="hotel">
                 ${cleanUrl ? `<a id="day-hotel-link-${d.day}" href="${window.escapeAttr(cleanUrl)}" target="_blank" rel="noopener" title="${en ? "Open hotel site" : "公式サイトを開く"}" style="font-size:12px;font-weight:800;white-space:nowrap;">↗</a>` : ""}
               </div>
             </div>
             <div class="meta-item">
               <strong>🛏️ ${en ? "Stay (¥)" : "宿泊費 (¥)"}</strong>
               <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-                <input type="number" class="editable-num day-meta-num" min="0" step="100" value="${Number(d.stay) || 0}" onchange="updateDayField(${idx}, 'stay', this.value, this)">
+                <input type="number" class="editable-num day-meta-num" min="0" step="100" value="${Number(d.stay) || 0}" data-change-action="day-field" data-field="stay">
                 <small id="day-stay-fx-${d.day}" style="color:var(--ink-muted);">(${window.fmtSgd(d.stay)})</small>
               </div>
             </div>
             <div class="meta-item">
               <strong>🚆 ${en ? "Travel (¥)" : "交通費 (¥)"}</strong>
               <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-                <input type="number" class="editable-num day-meta-num" min="0" step="100" value="${Number(d.travelBase) || 0}" onchange="updateDayField(${idx}, 'travelBase', this.value, this)">
+                <input type="number" class="editable-num day-meta-num" min="0" step="100" value="${Number(d.travelBase) || 0}" data-change-action="day-field" data-field="travelBase">
                 <small id="day-travel-fx-${d.day}" style="color:var(--ink-muted);">(${window.fmtSgd(d.travelBase)})</small>
               </div>
             </div>
             <div class="meta-item">
               <strong>🍱 ${en ? "Dining & Fun (¥)" : "食・遊 (¥)"}</strong>
               <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-                <input type="number" class="editable-num day-meta-num" min="0" step="100" value="${Number(d.fun) || 0}" onchange="updateDayField(${idx}, 'fun', this.value, this)">
+                <input type="number" class="editable-num day-meta-num" min="0" step="100" value="${Number(d.fun) || 0}" data-change-action="day-field" data-field="fun">
                 <small id="day-fun-fx-${d.day}" style="color:var(--ink-muted);">(${window.fmtSgd(d.fun)})</small>
               </div>
             </div>
@@ -380,16 +381,16 @@
           <div class="legs-strip">${legsHtml}${window.copyDaysButton(d,daysList.length,idx)}</div>
           <div class="day-notes">
             <span>💡</span>
-            <input type="text" class="editable-text" style="font-size:12px;color:var(--ink-muted);" value="${window.escapeAttr(d.tip || "")}" onchange="updateDayField(${idx}, 'tip', this.value)">
+            <input type="text" class="editable-text" style="font-size:12px;color:var(--ink-muted);" value="${window.escapeAttr(d.tip || "")}" data-change-action="day-field" data-field="tip">
           </div>
 
-          <div class="day-detail-toggle-bar" onclick="toggleDayDetail(${d.day}, event)">
-            <div class="day-detail-toggle-title">
+          <button type="button" id="toggle-slots-${d.day}" class="day-detail-toggle-bar" data-action="toggle-slots" aria-expanded="${!!isExpanded}" aria-controls="day-detail-drawer-${d.day}">
+            <span class="day-detail-toggle-title">
               <span><span id="day-detail-arrow-${d.day}">${isExpanded ? "▼" : "▶"}</span> 🕒 ${en ? `Day ${d.day} Time Slots (${slots.length})` : `Day ${d.day} 時間別スケジュール（${slots.length}件）`}</span>
               <span id="day-detail-hint-${d.day}" style="font-size:11px;font-weight:600;color:var(--ink-muted);">${en ? (isExpanded ? "— Click to collapse" : "— Click to expand") : (isExpanded ? "— 閉じる" : "— 開く")}</span>
-            </div>
-            <div class="day-cat-summary-pills">${catSummaryHtml}</div>
-          </div>
+            </span>
+            <span class="day-cat-summary-pills">${catSummaryHtml}</span>
+          </button>
 
           <div class="day-detail-drawer ${isExpanded ? "open" : ""}" id="day-detail-drawer-${d.day}">
             ${isExpanded ? window.buildSlotEditor(d, idx, en) : ""}

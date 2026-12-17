@@ -74,30 +74,6 @@
     window.renderGuidesTable();
   };
 
-  let printView;
-  window.preparePrint = function() {
-    if (printView) return;
-    const keys = ["activeRegionKey", "activeFoodKey", "activeGuideKey", "activeAccessKey", "selectedScheduleDay", "scheduleViewMode"];
-    const search = document.getElementById("itinerarySearch");
-    printView = { fields: Object.fromEntries(keys.map(key => [key, state[key]])), search: search?.value };
-    window.clearItinerarySearch();
-    state.activeRegionKey = state.activeFoodKey = state.activeGuideKey = state.activeAccessKey = "ALL";
-    state.scheduleViewMode = "timeline";
-    window.tripTools.printing(true);
-    try { window.renderAll(); }
-    finally {
-      window.tripTools.printing(false);
-      Object.assign(state, printView.fields);
-      if (search) search.value = printView.search || "";
-    }
-  };
-  window.finishPrint = function() {
-    if (!printView) return;
-    printView = null;
-    window.renderActiveViews();
-  };
-  window.addEventListener?.("beforeprint", window.preparePrint);
-  window.addEventListener?.("afterprint", window.finishPrint);
 })();
 
 (async function bootPlanner() {

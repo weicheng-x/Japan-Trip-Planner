@@ -11,28 +11,19 @@ window.tripTools = (function() {
     access:["Metro & bus","地下鉄・バス","bus"], guides:["Travel guides","観光ガイド","book"], shopping:["Shopping","買い物","bag"]
   };
   const name = tab => t(...tabs[tab]);
-  let data, views, printViews;
+  let data, views;
   function view(tab) {
     if (data !== state.dataEn || !views) {
       data = state.dataEn;
       views = Object.create(null);
     }
-    return (printViews || views)[tab] ??= { selected:"", filter:"all", query:"", detail:false, scroll:0 };
+    return views[tab] ??= { selected:"", filter:"all", query:"", detail:false, scroll:0 };
   }
-  function printing(on) { printViews = on ? Object.create(null) : null; }
   function isDetail(tab) { return tabs[tab] && narrow() && view(tab).detail; }
   function follow(tab,id) {
     if (!["hotels","gourmet","guides","access"].includes(tab)) return;
     const selected = String(id ?? "");
     Object.assign(view(tab), {selected,filter:"all",query:"",detail:!!selected && narrow(),scroll:0});
-  }
-  let navLang;
-  function navigation() {
-    if (navLang === state.lang) return;
-    navLang = state.lang;
-    by("toolNav").innerHTML = Object.entries(tabs).map(([key,[en,ja,symbol]],i) =>
-      (i === 0 || i === 5 ? `<small>${i ? t("Explore","探す") : t("Plan","計画")}</small>` : "") +
-      `<button data-action="switch-tab" data-tab="${key}">${icon(symbol)}${t(en,ja)}</button>`).join("");
   }
   function head(tab,sub,actions="") {
     by(tab+"Head").innerHTML = `<div><h1 id="${tab}Heading">${name(tab)}</h1><p>${sub}</p></div><div class="tool-actions">${actions}</div>`;
@@ -90,5 +81,16 @@ window.tripTools = (function() {
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && isDetail(state.activeTab) && !document.querySelector(".modal-backdrop.open,dialog[open]")) back();
   });
-  return {tabs:Object.keys(tabs),t,esc,attr,icon,by,name,view,printing,isDetail,follow,navigation,head,pair,detail,date,chips,link,line,dayLinks,choose,narrow};
+  // Drag handlers read indices from the row so compact and timeline views stay in sync.
+  const dayDrag = `ondragstart="handleDayDragStart(+this.dataset.dayIdx, event)"
+    ondragover="handleDayDragOver(+this.dataset.dayIdx, event)"
+    ondragleave="handleDayDragLeave(event)"
+    ondrop="handleDayDrop(+this.dataset.dayIdx, event)"
+    ondragend="handleDayDragEnd()"`;
+  const slotDrag = `ondragstart="handleSlotDragStart(+this.dataset.dayIdx, +this.dataset.slotIdx, event)"
+    ondragover="handleSlotDragOver(+this.dataset.slotIdx, event)"
+    ondragleave="handleSlotDragLeave(event)"
+    ondrop="handleSlotDrop(+this.dataset.dayIdx, +this.dataset.slotIdx, event)"
+    ondragend="handleSlotDragEnd()"`;
+  return {tabs:Object.keys(tabs),dayDrag,slotDrag,t,esc,attr,icon,by,name,view,isDetail,follow,head,pair,detail,date,chips,link,line,dayLinks,choose,narrow};
 })();

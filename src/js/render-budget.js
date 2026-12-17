@@ -73,7 +73,7 @@ window.updateBudgetTarget = function(val) {
   window.registerDelegatedClick("clear-pass",()=>window.clearSyncedRailPass());
   window.renderBudgetTable=function() {
     const days=window.curData().days,b=window.computeBudgetSummary();
-    const mode=b.isPerPersonMode?t("Per person","1人単位"):t("Group","グループ");
+    const mode=b.isPerPersonMode?t("Per-person inputs","1名分を入力"):t("Group inputs","全員分を入力");
     head("budget",`<button class="text-btn" onclick="openTripSettings()">${mode} · ${t(b.pax+" traveller"+(b.pax===1?"":"s"),b.pax+"名")} ${icon("down")}</button>`,
       `<button id="budgetFx" class="btn" onclick="openTripSettings(false,true)">${icon("filter")} 1 ${esc(state.currencyCode)} = ¥${Number(state.fxRate).toFixed(2)}</button>`);
     by("budgetView").innerHTML=`<div class="budget-top"><div id="budgetHeroDashboard"></div><div id="budgetChartsGrid"></div></div>

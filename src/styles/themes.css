@@ -21,10 +21,6 @@ body[data-season="sakura"] {
   --forest-soft: #DCFCE7;
   --border: #EFD5E2;
   --border-strong: #DFB5CB;
-  --hero-fallback: linear-gradient(135deg, #FCE7F3 0%, #FBCFE8 50%, #E0E7FF 100%);
-  --hero-glass-bg: rgba(255, 252, 254, 0.89);
-  --hero-glass-border: rgba(255, 255, 255, 0.92);
-  --hero-glass-shadow: 0 8px 30px rgba(36, 22, 31, 0.14);
   --hero-ink: #1E1520;
   --hero-ink-muted: #4E3949;
 }
@@ -49,11 +45,7 @@ body[data-season="summer"] {
   --forest-soft: #CCFBF1;
   --border: #CBD5E1;
   --border-strong: #94A3B8;
-  --hero-fallback: linear-gradient(135deg, #090D1E 0%, #162248 52%, #2B1A4E 100%);
   /* Keep light-mode Summer controls crisp frosted white so night river Hanabi remains bold & vivid behind */
-  --hero-glass-bg: rgba(255, 255, 255, 0.90);
-  --hero-glass-border: rgba(255, 255, 255, 0.94);
-  --hero-glass-shadow: 0 8px 30px rgba(9, 13, 30, 0.28);
   --hero-ink: #0F172A;
   --hero-ink-muted: #334155;
 }
@@ -78,10 +70,6 @@ body[data-season="autumn"] {
   --forest-soft: #DCFCE7;
   --border: #E4DCCB;
   --border-strong: #D0C4AE;
-  --hero-fallback: linear-gradient(135deg, #431407 0%, #7C2D12 52%, #9A3412 100%);
-  --hero-glass-bg: rgba(255, 251, 245, 0.90);
-  --hero-glass-border: rgba(255, 248, 240, 0.94);
-  --hero-glass-shadow: 0 8px 30px rgba(45, 20, 12, 0.20);
   --hero-ink: #1A2228;
   --hero-ink-muted: #4B5563;
 }
@@ -106,10 +94,6 @@ body[data-season="winter"] {
   --forest-soft: #CCFBF1;
   --border: #CFE0EE;
   --border-strong: #ACC6DE;
-  --hero-fallback: linear-gradient(135deg, #DBEAFE 0%, #93C5FD 55%, #3B82F6 100%);
-  --hero-glass-bg: rgba(255, 255, 255, 0.89);
-  --hero-glass-border: rgba(255, 255, 255, 0.94);
-  --hero-glass-shadow: 0 8px 30px rgba(15, 30, 46, 0.16);
   --hero-ink: #0F1E2E;
   --hero-ink-muted: #334E68;
 }
@@ -129,17 +113,11 @@ body.dark-mode {
   --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
   --shadow: 0 8px 28px rgba(0, 0, 0, 0.48);
   --shadow-lg: 0 14px 40px rgba(0, 0, 0, 0.62);
-  --hero-glass-bg: rgba(13, 19, 29, 0.86);
-  --hero-glass-border: rgba(255, 255, 255, 0.22);
-  --hero-glass-shadow: 0 8px 30px rgba(0, 0, 0, 0.50);
   --hero-ink: #F8FAFC;
   --hero-ink-muted: #CBD5E1;
 }
 
 body.dark-mode[data-season] {
-  --hero-glass-bg: rgba(13, 19, 29, 0.86);
-  --hero-glass-border: rgba(255, 255, 255, 0.22);
-  --hero-glass-shadow: 0 8px 30px rgba(0, 0, 0, 0.50);
   --hero-ink: #F8FAFC;
   --hero-ink-muted: #CBD5E1;
 }

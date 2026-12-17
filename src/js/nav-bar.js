@@ -1,230 +1,55 @@
-// Sticky Navigation Bar: Overflow Detection, More-Menu Dropdown & Momentum Horizontal Drag-Scroll
+// CSS chooses the visible tabs. Only measure them when opening More.
+(function() {
+  const by=id=>document.getElementById(id);
+  const buttons=()=>Array.from(by("navTabList").querySelectorAll(".tab-btn"));
 
-function updateNavTabFadeCues() {
-  if (typeof document === "undefined") return;
-  const vp = document.getElementById("navTabViewport");
-  const list = document.getElementById("navTabList");
-  if (!vp || !list || !vp.classList) return;
-  const sw = Number(list.scrollWidth) || 0;
-  const cw = Number(list.clientWidth) || 0;
-  const sl = Number(list.scrollLeft) || 0;
-  const canScroll = sw > cw + 2;
-  vp.classList.toggle("can-scroll-left", canScroll && sl > 4);
-  vp.classList.toggle("can-scroll-right", canScroll && (sl + cw < sw - 4));
-}
-
-let _navLayoutRaf = null;
-window.scheduleNavBarLayout = function() {
-  if (_navLayoutRaf !== null) return;
-  if (typeof window.requestAnimationFrame === "function") {
-    _navLayoutRaf = window.requestAnimationFrame(() => {
-      _navLayoutRaf = null;
-      window.updateNavBarLayout();
-    });
-  } else {
-    window.updateNavBarLayout();
-  }
-};
-
-window.updateNavBarLayout = function() {
-  if (typeof document === "undefined") return;
-  const navBar = document.getElementById("mainNavBar");
-  const tabList = document.getElementById("navTabList");
-  if (!navBar || !tabList || !navBar.classList) return;
-
-  const barWidth = Number(navBar.clientWidth) || 0;
-  const shouldCompactByWidth = barWidth > 0 && barWidth < 1580 || navBar.classList.contains('planner-nav');
-  navBar.classList.toggle("compact-actions", shouldCompactByWidth);
-
-  let hasOverflow = (Number(tabList.scrollWidth) || 0) > (Number(tabList.clientWidth) || 0) + 2;
-  if (hasOverflow && !shouldCompactByWidth) {
-    navBar.classList.add("compact-actions");
-    hasOverflow = (Number(tabList.scrollWidth) || 0) > (Number(tabList.clientWidth) || 0) + 2;
+  function renderMore() {
+    const list=by("navTabList");
+    const left=list.scrollLeft, right=left+list.clientWidth;
+    const hidden=buttons().filter(b=>!b.offsetWidth || b.offsetLeft<left-2 || b.offsetLeft+b.offsetWidth>right+2);
+    const section=by("navMoreTabsSection");
+    section.classList.toggle("has-items",hidden.length>0);
+    section.innerHTML=`<div class="nav-more-section-lbl">${window.isEn()?"More tools":"その他"}</div>`+
+      hidden.map(b=>{
+        const id=b.dataset.tab, current=id===state.activeTab;
+        return `<button type="button" class="nav-more-tab-item ${current?"active":""}" data-tab="${window.escapeAttr(id)}"
+          onclick="switchTab(this.dataset.tab)"><span>${window.escapeHtml(b.textContent.trim())}</span>${current?"✓":""}</button>`;
+      }).join("");
   }
 
-  const isCompact = navBar.classList.contains("compact-actions");
-  navBar.classList.toggle("has-tab-overflow", hasOverflow);
-  navBar.classList.toggle("has-more-menu", isCompact || hasOverflow);
-  if (tabList.classList) tabList.classList.toggle("no-overflow", !hasOverflow);
-  if (!isCompact) window.closeNavMoreMenu();
-  updateNavTabFadeCues();
-};
-
-window.renderNavMoreTabs = function() {
-  if (typeof document === "undefined") return;
-  const sec = document.getElementById("navMoreTabsSection");
-  const tabList = document.getElementById("navTabList");
-  if (!sec || !tabList) return;
-
-  const btns = typeof tabList.querySelectorAll === "function" ? Array.from(tabList.querySelectorAll(".tab-btn")) : [];
-  const sw = Number(tabList.scrollWidth) || 0;
-  const cw = Number(tabList.clientWidth) || 0;
-  const sl = Number(tabList.scrollLeft) || 0;
-  const hasOverflow = sw > cw + 2;
-
-  if (btns.length === 0) {
-    sec.innerHTML = "";
-    if (sec.classList) sec.classList.remove("has-items");
-    return;
+  window.closeNavMoreMenu=function() {
+    by("navMoreMenu").classList.remove("open");
+    by("btnNavMoreActions").setAttribute("aria-expanded","false");
+  };
+  window.toggleNavMoreMenu=function(evt) {
+    evt?.stopPropagation();
+    const menu=by("navMoreMenu");
+    if (menu.classList.contains("open")) return window.closeNavMoreMenu();
+    renderMore();
+    menu.classList.add("open");
+    by("btnNavMoreActions").setAttribute("aria-expanded","true");
+    if (evt?.detail===0) menu.querySelector("button")?.focus();
+  };
+  function dismissOutside(event) {
+    if (by("navMoreMenu").classList.contains("open") &&
+        !event.target.closest?.("#navMoreMenu,#btnNavMoreActions")) window.closeNavMoreMenu();
   }
-
-  const en = window.isEn();
-  const activeTab = (window.state && state.activeTab) || "overview";
-  const items = btns.map(b => {
-    const tabId = (b.dataset && b.dataset.tab) || (typeof b.getAttribute === "function" ? b.getAttribute("data-tab") : "") || "";
-    const left = Number(b.offsetLeft) || 0;
-    const width = Number(b.offsetWidth) || 0;
-    const isHidden = width === 0 || cw > 0 && (left < sl - 2 || (left + width) > (sl + cw + 2));
-    return { tabId, label: (b.textContent || "").trim(), isHidden, isActive: tabId === activeTab };
-  }).filter(it => it.tabId && it.isHidden);
-
-  items.sort((a, b) => (b.isHidden ? 1 : 0) - (a.isHidden ? 1 : 0));
-
-  sec.innerHTML = `<div class="nav-more-section-lbl">${en ? "More tools" : "その他"}</div>` + items.map(it => `
-    <button type="button" class="nav-more-tab-item ${it.isActive ? "active" : ""}" data-tab="${window.escapeAttr(it.tabId)}"
-      onclick="closeNavMoreMenu();switchTab(this.dataset.tab, null)">
-      <span>${window.escapeHtml(it.label)}</span>
-      ${it.isActive ? `<span>✓</span>` : ""}
-    </button>
-  `).join("");
-  if (sec.classList) sec.classList.add("has-items");
-};
-
-window.toggleNavMoreMenu = function(evt) {
-  if (evt && evt.stopPropagation) evt.stopPropagation();
-  const menu = document.getElementById("navMoreMenu");
-  const btn = document.getElementById("btnNavMoreActions");
-  if (!menu) return;
-  const willOpen = !menu.classList.contains("open");
-  if (willOpen) {
-    window.updateNavBarLayout();
-    window.renderNavMoreTabs();
-  }
-  const isOpen = menu.classList.toggle("open", willOpen);
-  if (btn && typeof btn.setAttribute === "function") {
-    btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
-  }
-};
-
-window.closeNavMoreMenu = function() {
-  const menu = document.getElementById("navMoreMenu");
-  const btn = document.getElementById("btnNavMoreActions");
-  if (menu && menu.classList) menu.classList.remove("open");
-  if (btn && typeof btn.setAttribute === "function") btn.setAttribute("aria-expanded", "false");
-};
-
-(function initNavBarInteractions() {
-  if (typeof document === "undefined" || typeof document.addEventListener !== "function") return;
-
-  document.addEventListener("click", function(e) {
-    const menu = document.getElementById("navMoreMenu");
-    if (!menu || !menu.classList || !menu.classList.contains("open")) return;
-    if (e.target && e.target.closest && e.target.closest("#navMoreMenu, #btnNavMoreActions")) return;
-    window.closeNavMoreMenu();
+  document.addEventListener("click",dismissOutside);
+  document.addEventListener("focusin",dismissOutside);
+  window.addEventListener?.("resize",window.closeNavMoreMenu);
+  document.addEventListener("keydown",event=>{
+    if (event.key==="Escape" && by("navMoreMenu").classList.contains("open")) {
+      window.closeNavMoreMenu();
+      by("btnNavMoreActions").focus();
+      return;
+    }
+    if (!event.target.matches?.("#navTabList .tab-btn")) return;
+    const tabs=buttons().filter(b=>b.offsetWidth);
+    const i=tabs.indexOf(event.target), n=tabs.length;
+    const next={ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1}[event.key];
+    if (!tabs[next]) return;
+    event.preventDefault();
+    tabs[next].focus();
+    tabs[next].click();
   });
-
-  document.addEventListener("keydown", function(e) {
-    if (e && e.key === "Escape") window.closeNavMoreMenu();
-  });
-
-  const tabList = document.getElementById("navTabList");
-  if (!tabList || typeof tabList.addEventListener !== "function") return;
-
-  let isDown = false;
-  let moved = false;
-  let startX = 0;
-  let startScroll = 0;
-  let lastX = 0;
-  let velocity = 0;
-  let momentumRaf = null;
-  let lastDragEndAt = 0;
-
-  function stopMomentum() {
-    if (momentumRaf !== null && typeof window.cancelAnimationFrame === "function") {
-      window.cancelAnimationFrame(momentumRaf);
-    }
-    momentumRaf = null;
-  }
-
-  tabList.addEventListener("mousedown", function(e) {
-    if (e.button !== 0) return;
-    if (tabList.scrollWidth <= tabList.clientWidth + 2) return;
-    stopMomentum();
-    isDown = true;
-    moved = false;
-    startX = e.clientX;
-    lastX = e.clientX;
-    startScroll = tabList.scrollLeft;
-    velocity = 0;
-  });
-
-  if (typeof window.addEventListener === "function") {
-    window.addEventListener("mousemove", function(e) {
-      if (!isDown) return;
-      const dx = e.clientX - startX;
-      if (!moved && Math.abs(dx) > 5) {
-        moved = true;
-        if (tabList.classList) tabList.classList.add("is-dragging");
-      }
-      if (!moved) return;
-      e.preventDefault();
-      velocity = e.clientX - lastX;
-      lastX = e.clientX;
-      tabList.scrollLeft = startScroll - dx;
-      updateNavTabFadeCues();
-    });
-
-    window.addEventListener("mouseup", function() {
-      if (!isDown) return;
-      isDown = false;
-      if (tabList.classList) tabList.classList.remove("is-dragging");
-      if (!moved) return;
-      lastDragEndAt = Date.now();
-      let v = velocity;
-      const step = () => {
-        if (Math.abs(v) < 0.4) {
-          momentumRaf = null;
-          updateNavTabFadeCues();
-          return;
-        }
-        tabList.scrollLeft -= v;
-        v *= 0.92;
-        updateNavTabFadeCues();
-        if (typeof window.requestAnimationFrame === "function") {
-          momentumRaf = window.requestAnimationFrame(step);
-        }
-      };
-      if (Math.abs(v) >= 0.8 && typeof window.requestAnimationFrame === "function") {
-        momentumRaf = window.requestAnimationFrame(step);
-      }
-    });
-  }
-
-  tabList.addEventListener("click", function(e) {
-    if (Date.now() - lastDragEndAt < 140) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
-  }, true);
-
-  tabList.addEventListener("wheel", function(e) {
-    if (tabList.scrollWidth <= tabList.clientWidth + 2) return;
-    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-      e.preventDefault();
-      tabList.scrollLeft += e.deltaY;
-      updateNavTabFadeCues();
-    }
-  }, { passive: false });
-
-  tabList.addEventListener("scroll", updateNavTabFadeCues, { passive: true });
-
-  if (typeof window.ResizeObserver === "function") {
-    const navBar = document.getElementById("mainNavBar");
-    if (navBar) {
-      const ro = new window.ResizeObserver(() => window.scheduleNavBarLayout());
-      ro.observe(navBar);
-    }
-  } else if (typeof window.addEventListener === "function") {
-    window.addEventListener("resize", () => window.scheduleNavBarLayout());
-  }
 })();

@@ -1,13 +1,13 @@
 
-.trip-cover,.day-scene {position:relative;isolation:isolate;background:#182f40;color:white;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:clamp(160px,20vh,212px);padding:26px var(--pad)}
-.trip-cover .hero-seasonal-scene,.day-scene>img {position:absolute;inset:0 0 0 auto;width:82%;height:100%;object-fit:cover;z-index:-2;opacity:1;display:block}
-.trip-cover .hero-scene-img,.day-scene>img {object-fit:cover;width:100%;height:100%;object-position:50% 38%;filter:none;opacity:1;transform:none}
-.day-scene>img {width:83%}
-body[data-season=winter] :is(.hero-scene-img,.day-scene>img) {object-position:50% 17%}
-.trip-cover::after,.day-scene::after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,#152938 17%,#152938d9 32%,#111f2cb0 50%,#111f2c1a 80%);z-index:-1}
-#tripIntro,.day-scene>div {max-width:72%;overflow-wrap:anywhere}
-#tripIntro h1,.day-scene h2 {color:white;font:400 clamp(29px,2.55vw,43px)/1.14 var(--serif);letter-spacing:-1px;margin:8px 0 12px}
-#tripIntro p,.day-scene p {color:#f2f6f9;font-size:14px}
+.trip-cover{position:relative;isolation:isolate;background:#182f40;color:white;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:clamp(160px,20vh,212px);padding:26px var(--pad)}
+.trip-cover .hero-seasonal-scene{position:absolute;inset:0 0 0 auto;width:82%;height:100%;object-fit:cover;z-index:-2;opacity:1;display:block}
+.trip-cover .hero-scene-img{object-fit:cover;width:100%;height:100%;object-position:50% 38%;filter:none;opacity:1;transform:none}
+
+body[data-season=winter] .hero-scene-img {object-position:50% 17%}
+.trip-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#152938 17%,#152938d9 32%,#111f2cb0 50%,#111f2c1a 80%);z-index:-1}
+#tripIntro{max-width:72%;overflow-wrap:anywhere}
+#tripIntro h1{color:white;font:400 clamp(29px,2.55vw,43px)/1.14 var(--serif);letter-spacing:-1px;margin:8px 0 12px}
+#tripIntro p{color:#f2f6f9;font-size:14px}
 .photo-btn {background:#f8fbfd;color:#182f40;border:none;align-self:flex-end;white-space:nowrap}
 .photo-btn:hover {background:#e2eaf0}
 .trip-columns,.day-columns {display:grid;grid-template-columns:minmax(0,1fr) var(--side);gap:clamp(18px,2vw,32px);margin-top:24px;align-items:start}
@@ -19,18 +19,47 @@ body[data-season=winter] :is(.hero-scene-img,.day-scene>img) {object-position:50
 .map-top h2 {margin:0}
 .map-tools {padding-top:0}
 .map-tools .lead {overflow-wrap:anywhere}
-#overviewMapCard .gmaps-stage {border:none;border-radius:0 0 14px 14px}
+#overviewMapCard .gmaps-stage {border:0;border-radius:0}
 #overviewMapCard .gmaps-svg {height:clamp(320px,44vh,510px)}
-#tripPrep {margin:0!important;padding:20px}
-#tripPrep h2 {font-size:17px}
-#tripPrep .lead {font-size:13px}
-#prepChecklistGrid {grid-template-columns:1fr!important;gap:9px!important}
+#tripPrep {margin:0;padding:18px}
+#tripPrep h2 {font-size:17px;margin:0}
+#tripPrep .bar-track {height:5px;margin:7px 0 12px}
+#checklistProgressBar {background:var(--forest);height:100%}
+#checklistProgressBadge,.prep-row small,.outline-notes,.outline-head p,.route-row small {color:var(--ink-muted);font-size:13px}
+#checklistProgressBadge {display:block;margin-top:8px}
 #prepChecklistGrid>* {min-width:0;overflow-wrap:anywhere}
-#overviewLeftCol .phase-card {box-shadow:none;border-left:0!important;border-radius:8px;padding:14px;gap:15px}
-.phase-info {min-width:0;overflow-wrap:anywhere}
-.phase-info p {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.howto,.analysis-details {padding:12px 0;color:var(--ink-muted);font-size:14px}
-:is(.howto,.analysis-details)>summary {padding:6px 0;font-weight:600}
+#prepAddFormWrap label {display:grid;font-size:14px;gap:3px;margin-bottom:10px}
+#prepAddFormWrap input {width:100%;min-width:0}
+.prep-row {display:grid;grid-template-columns:1fr auto;gap:3px;padding-block:12px;border-top:1px solid var(--border)}
+.prep-row label {display:flex;gap:9px;color:var(--ink);font-weight:550;font-size:14px;cursor:pointer}
+.prep-row input {flex:none;width:17px;height:17px;accent-color:var(--forest);margin:2px 0}
+.prep-row input:checked+span {text-decoration:line-through;color:var(--ink-muted)}
+.prep-row small {display:block;margin-top:3px;font-weight:400}
+.prep-row .icon-btn {color:var(--ink-muted);width:32px;height:36px;min-height:36px}
+.prep-row .trip-icon {width:16px;height:16px}
+.prep-row a {display:flex;align-items:center;gap:5px;grid-column:1/-1;margin-left:26px;font-size:13px;min-height:32px;color:var(--accent);border:0}
+.prep-actions,.outline-head,.outline-actions,.outline-actions span,.route-row>button,.route-row>div {display:flex;align-items:center;gap:8px}
+.prep-actions {justify-content:end}
+.outline-head {justify-content:space-between;flex-wrap:wrap}
+.outline-head h2,.outline-head p {margin:0}
+.outline-notes {margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.outline-actions {flex-wrap:wrap;margin-top:13px}
+.route-row {border-bottom:1px solid var(--border);padding-block:6px}
+.route-row>button {text-align:left;width:100%;padding-block:11px;overflow-wrap:anywhere}
+.route-row>button>small {width:86px;flex:none;color:var(--accent);font-weight:600}
+.route-row strong {font-size:16px;font-weight:600}
+.route-row button:hover strong {color:var(--accent)}
+.route-row button span {flex:1}
+.route-row span small {display:block;margin:3px 0}
+.route-row>div {flex-wrap:wrap;margin:0 0 10px 94px}
+.howto p {margin:10px 0;max-width:68ch}
+@media(max-width:600px) {
+  .route-row>button>small {width:64px}
+  .route-row>div {margin-left:72px}
+  .outline-head .btn {font-size:13px;padding-inline:9px}
+}
+.howto {padding:12px 0;color:var(--ink-muted);font-size:14px}
+.howto>summary {padding:6px 0;font-weight:600}
 .cost-panel {border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:20px 21px;overflow-wrap:anywhere}
 .context-title {width:100%;font-size:17px;font-weight:650;letter-spacing:-.4px}
 .context-title svg:last-child {margin-left:auto;color:var(--ink-muted)}
@@ -84,10 +113,6 @@ body .tab-pane>div {min-width:0}
 #regionFilters .btn {font-size:13px!important}
 #tab-itinerary .tl-header-bar {background:none;border:none;padding:10px 0;box-shadow:none}
 #tab-itinerary .tl-header-title {font-family:inherit;font-size:21px;font-weight:600}
-@media(max-width:620px) {
-  .day-scene h2 {font-size:23px;line-height:1.12}
-  .day-scene {min-height:158px;padding-top:58px}
-}
 
-#tripIntro h1,.day-scene h2 {text-wrap:balance;text-shadow:0 1px 7px #09141d70}
-body:has(#newPlanSheet.open) .planner-bar {z-index:0;pointer-events:none}
+#tripIntro h1{text-wrap:balance;text-shadow:0 1px 7px #09141d70}
+#newTripRoomOption {display:flex;align-items:center;align-self:end;gap:8px;min-height:42px}

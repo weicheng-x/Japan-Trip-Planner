@@ -3,7 +3,7 @@
 (function() {
   const facts = ["day", "date", "stay", "travelBase", "travelActualAdd", "fun", "jrOnly",
     "totalAllLegs", "passCovered", "_syncedPassCost", "_syncedRailYouPay", "airfareJpy",
-    "extraTransitJpy", "_hotelManual", "bookingRef", "transitLegs"];
+    "extraTransitJpy", "suggestedHotel", "_hotelManual", "bookingRef", "transitLegs"];
 
   window.projectDayFacts = function(source, target) {
     if (!source || !target || source === target) return;
@@ -38,6 +38,7 @@
     }
     en.days.forEach((d, i) => {
       const other = ja.days[i];
+      if (d.legs?.length && !d.transitLegs?.length) d.transitLegs = window.transitLegRecords(d);
       window.projectDayFacts(d, other);
       // Older duplicated days generated two unrelated sets of slot IDs.
       d.timeSlots?.forEach((slot, j) => {

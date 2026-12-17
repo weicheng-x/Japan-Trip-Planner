@@ -121,6 +121,9 @@ window.applyImportedPresetText = function(text, opts) {
         labelJa
       });
 
+      delete importedObj.isExample;
+      importedObj.updatedAt = new Date().toISOString();
+
       const conflictIdx = state.savedCustomPresets.findIndex(existing => {
         const eEn = window.sanitizeTripDescriptor(existing.customTitleEn || existing.labelEn).toLowerCase();
         return (p.id && existing.id === p.id) || (eEn && eEn === cleanEn.toLowerCase());

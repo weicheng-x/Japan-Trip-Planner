@@ -1,0 +1,96 @@
+/* Day heading and fare ledger */
+.day-heading,.day-tools,.day-fares summary,.fare-content li,.entry-buttons {display:flex;align-items:center;gap:10px}
+.day-heading {justify-content:space-between;align-items:flex-start;padding:10px 0}
+.day-heading .eyebrow {color:var(--accent)}
+.day-heading h1 {font:400 clamp(28px,2.55vw,40px)/1.18 var(--serif);letter-spacing:-.7px;margin:6px 0 0;overflow-wrap:anywhere;text-wrap:balance}
+.day-heading p,.day-editor p,.empty-plans p,.fare-content p,.batch-entry details p {color:var(--ink-muted);font-size:14px;margin:6px 0 0}
+.day-tools {flex:none}
+.day-tools .btn {min-height:40px}
+.day-editor,.fare-content {padding:16px;background:var(--surface-alt);border-radius:12px}
+.day-editor {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:8px 0}
+.day-field-routeJp {grid-column:2/-1}
+.day-field-routeEn,.day-field-tip {grid-column:span 2}
+.day-field-hotel,.day-editor p {grid-column:span 2}
+.day-editor p {align-self:end;margin:0}
+.day-fares summary {color:var(--accent);font-weight:600;width:fit-content;min-height:40px;cursor:pointer;list-style:none}
+.day-fares summary::-webkit-details-marker {display:none}
+.day-fares[open] summary svg:last-child {transform:rotate(180deg)}
+.fare-content {margin-top:4px}
+.fare-content ul {list-style:none;margin:10px 0;padding:0}
+.fare-content li {justify-content:space-between;padding:9px 0;border-top:1px solid var(--border);overflow-wrap:anywhere}
+.fare-content small {display:block;color:var(--ink-muted);margin-top:3px}
+.fare-content li button {min-width:40px;height:40px;border-radius:8px;color:var(--ink-muted)}
+.fare-content li button:hover {background:var(--surface);color:var(--accent)}
+.fare-content p {margin:0 0 10px}
+.new-fare {display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.new-fare label {flex:1 0 92px}
+.new-fare label:first-child {flex:3 0 min(220px,100%)}
+.new-fare label:nth-child(2) {flex:1 0 155px}
+.new-fare .btn {min-height:43px}
+.empty-plans {text-align:center;background:var(--surface-alt);padding:28px 18px;border-radius:12px;margin:20px 0}
+.empty-plans>.trip-icon {color:var(--accent);width:32px;height:32px}
+.empty-plans h3 {font:400 25px/1.3 var(--serif);margin:8px auto}
+.empty-plans p {max-width:40ch;margin:0 auto 10px}
+
+/* Single and multi-plan entry */
+#newPlanSheet .modal-card {max-width:570px;width:100%}
+.entry-modes {display:flex;gap:16px;margin:8px 0 18px;border-bottom:1px solid var(--border)}
+.entry-modes button {min-height:42px;color:var(--ink-muted);font-weight:600;border-bottom:2px solid transparent}
+.entry-modes [aria-pressed=true] {color:var(--accent);border-color:currentColor}
+.plan-entry {display:grid;gap:14px;grid-template-columns:repeat(6,minmax(0,1fr))}
+.plan-entry>* {grid-column:1/-1}
+.plan-entry :is(.entry-TimeFrom,.entry-TimeTo,.entry-kind) {grid-column:span 2}
+.plan-entry :is(.entry-LocFrom,.entry-LocTo) {grid-column:span 3}
+:is(.day-editor,.new-fare,.plan-entry,.batch-entry) label {display:grid;gap:5px;font-size:14px;font-weight:550;min-width:0;color:var(--ink)}
+:is(.day-editor,.new-fare,.plan-entry,.batch-entry) :is(input,select,textarea) {
+  color:var(--ink);background:var(--surface);font:400 15px/1.4 "Segoe UI",system-ui,sans-serif;
+  border:1px solid var(--border-strong);border-radius:8px;min-width:0;width:100%;padding:9px 10px;min-height:43px
+}
+.entry-links label {margin-top:10px}
+.entry-links summary,.batch-entry summary {color:var(--accent);font-size:14px;font-weight:550;cursor:pointer;padding:5px 0}
+.entry-buttons {justify-content:end;padding-top:4px}
+.entry-error:empty {display:none}
+p.entry-error {color:#b43427;flex-basis:100%;font-size:14px;margin:0}
+.dark-mode p.entry-error {color:#ffa28e}
+.batch-entry {display:grid;gap:12px}
+.batch-entry textarea {resize:vertical}
+.batch-preview {max-height:25dvh;overflow:auto}
+.batch-preview:empty {display:none}
+.batch-preview>div {display:flex;gap:12px;font-size:14px;padding:10px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+.batch-preview span {flex:1;min-width:0}
+.batch-link {margin-top:7px}
+.batch-entry .batch-toggle {display:flex;align-items:center;gap:8px}
+.batch-entry .batch-toggle input {width:18px;min-height:18px;accent-color:var(--accent)}
+.batch-entry:has(.batch-toggle input:checked) textarea {height:80px}
+.batch-entry:has(.batch-toggle input:checked) .batch-preview {max-height:34dvh}
+.batch-preview small {display:block;color:var(--ink-muted)}
+.batch-preview b {flex:none;font-weight:550}
+@media (max-width:1020px) {
+  .day-editor {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .day-field-region,.day-field-routeJp {grid-column:span 2}
+}
+@media (max-width:620px) {
+  .day-heading {padding:0;gap:6px}
+  .day-heading h1 {font-size:25px}
+  .day-heading p {font-size:13px}
+  .day-heading .eyebrow {letter-spacing:1px}
+  .day-tools {flex-direction:column;align-items:end;gap:5px}
+  .day-tools .btn {padding:7px 10px;font-size:13px}
+  .day-tools .trip-icon {display:none}
+  .day-editor,.fare-content {padding:12px}
+  .day-editor {gap:10px}
+  .day-editor p {font-size:13px}
+  .new-fare label:first-child {flex-basis:100%}
+  .new-fare label:nth-child(2) {flex-basis:142px}
+  .new-fare button {flex:1}
+  .plan-entry {gap:10px}
+  .plan-entry :is(.entry-TimeFrom,.entry-TimeTo) {grid-column:span 3}
+  .plan-entry .entry-kind {grid-column:span 6}
+  .entry-buttons .btn {padding-inline:9px;flex:auto}
+  :is(.day-editor,.new-fare,.plan-entry,.batch-entry) :is(input,select,textarea) {font-size:16px}
+}
+@media(max-width:370px) {
+  .day-heading {flex-wrap:wrap}
+  .day-tools {flex-direction:row}
+  .entry-buttons {flex-wrap:wrap}
+}

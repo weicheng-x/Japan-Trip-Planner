@@ -1,75 +1,110 @@
+// Day and edit-list views share the same fare entry, validation and undo boundary.
 (function() {
-  window.addDayTransitLeg = function(dayIdx, evt) {
-    if (evt && evt.stopPropagation) evt.stopPropagation();
-    const en = window.isEn();
-    const activeDays = window.curData().days || [];
-    const d = activeDays[dayIdx];
-    if (!d) return;
-    const inp = document.getElementById(`newLegInput_${d.day}`);
-    const kindSel = document.getElementById(`newLegKind_${d.day}`);
-    const fareInp = document.getElementById(`newLegFare_${d.day}`);
-    let text = inp ? inp.value.trim() : "";
-    if (!text) return;
+  const {t,esc,attr,by,icon} = window.tripTools;
+  const kinds = () => ({
+    auto:t("Auto","自動"), jr:"JR", nonJr:t("Local / non-JR","JR以外"),
+    air:t("Flight","航空券"), mixed:t("JR + local","JR＋その他")
+  });
+  window.dayFares = function(day) {
+    const count = day.legs?.length || 0;
+    const title = count ? t(`Fares · ${count}`,`運賃 · ${count}件`) : t("Add fare","運賃を追加");
+    return `<details class="day-fares" id="dayFares_${day.day}">
+      <summary data-action="show-fares" data-number="${day.day}">${icon("train")} ${title} ${icon("down")}</summary>
+      <div class="fare-content"></div>
+    </details>`;
+  };
 
-    const explicitKind = kindSel ? kindSel.value : "auto";
-    const typedFare = fareInp ? Math.max(0, Math.round(Number(fareInp.value) || 0)) : 0;
-    const parsed0 = typeof window.parseTransitLegMeta === "function"
-      ? window.parseTransitLegMeta(text, explicitKind)
-      : { fare: 0, kind: "nonJr" };
-    const fare = typedFare || parsed0.fare;
-    const kind = parsed0.kind;
+  // Existing forms keep unsaved edits when collapsed. New ones mount on first use.
+  function showFares(summary) {
+    const content = summary.nextElementSibling;
+    if (content && !content.firstElementChild) content.innerHTML = fareForm(window.curData().days[+summary.dataset.number-1]);
+  }
+  window.registerDelegatedClick("show-fares",showFares);
 
-    if (typedFare > 0 && parsed0.fare === 0) {
-      text = `${text} (¥${typedFare.toLocaleString()})`;
+  function fareForm(day) {
+    const n = day.day, index = n-1;
+    const source = state.dataEn.days[index], records = window.transitLegRecords(source);
+    const types = kinds();
+    const lines = records.map((leg,i) => {
+      const label = day.legs?.[i] || source.legs[i];
+      const split = leg.kind==="mixed" ? ` · JR ${window.fmtJpy(leg.jrFare)}` : "";
+      return `<li><div>${esc(label)}
+        <small>${types[leg.kind]}${split} · ${t("Total","合計")} ${window.fmtJpy(leg.fare)}</small></div>
+        <button type="button" data-action="remove-fare" data-index="${index}" data-leg="${i}"
+          aria-label="${t("Remove","削除")} ${attr(label)}">${icon("trash")}</button></li>`;
+    }).join("");
+    const unit = state.budgetMode==="per_person" ? t("per person","1名分") : t("whole group","全員分");
+    return `
+        <p>${t("Adds to transport","交通費に加算")} (${unit}). ${t("Flights stay out of rail comparisons.","航空券は鉄道パスの比較対象外です。")}</p>
+        ${lines ? `<ul>${lines}</ul>` : ""}
+        <form class="new-fare" data-index="${index}">
+          <label>${t("Journey","移動区間")}<input id="newLegInput_${n}" placeholder="${t("Train, bus or flight","列車、バス、飛行機")}" required></label>
+          <label>${t("Type","種別")}<select id="newLegKind_${n}" data-change-action="fare-type">${Object.entries(types).map(([key,label])=>`<option value="${key}">${label}</option>`).join("")}</select></label>
+          <label>${t("Total (¥)","合計 (¥)")}<input id="newLegFare_${n}" type="number" step="1" min="0" inputmode="numeric" placeholder="¥"></label>
+          <label hidden>JR (¥)<input id="newLegJr_${n}" type="number" step="1" min="1" disabled inputmode="numeric"></label>
+          <button class="btn" type="submit">${icon("plus")}${t("Add fare","運賃追加")}</button>
+          <p class="entry-error" id="fareError_${n}" role="alert"></p>
+        </form>`;
+  }
+  window.registerDelegatedChange("fare-type",el=>{
+    const input=el.form.querySelector("[id^=newLegJr_]");
+    input.disabled=input.parentElement.hidden=el.value!=="mixed";
+  });
+  document.addEventListener("submit",e=>{
+    if (!e.target.matches?.(".new-fare")) return;
+    e.preventDefault();
+    window.addDayTransitLeg(+e.target.dataset.index,e);
+  });
+  window.registerDelegatedClick("remove-fare",(el,e)=>window.removeDayTransitLeg(+el.dataset.index,+el.dataset.leg,e));
+
+  function finish(index) {
+    if (state.syncedPass) window.syncRailFaresToBudget({ force:true, silent:true, selection:state.syncedPass });
+    else window.projectDayFacts(state.dataEn.days[index], state.dataJa.days[index]);
+    window.saveState();
+    window.refreshAfterEdit("financial");
+    const panel=by("dayFares_"+(index+1));
+    const summary=panel?.querySelector?.("summary");
+    if (summary) {
+      showFares(summary);
+      panel.open=true;
     }
-    if (explicitKind === "jr" && !/\[jr\]/i.test(text) && typeof window.parseTransitLegMeta === "function" && window.parseTransitLegMeta(text, "auto").kind !== "jr") {
-      text = `[JR] ${text}`;
-    } else if (explicitKind === "nonJr" && !/\[non-jr\]/i.test(text) && typeof window.parseTransitLegMeta === "function" && window.parseTransitLegMeta(text, "auto").kind !== "nonJr") {
-      text = `[Non-JR] ${text}`;
-    }
+    by("newLegInput_"+(index+1))?.focus?.({preventScroll:true});
+  }
 
+  window.addDayTransitLeg = function(index, event) {
+    event?.stopPropagation?.();
+    const source = state.dataEn.days[index];
+    if (!source) return;
+    const n = index+1;
+    const read = key => by(`newLeg${key}_${n}`)?.value?.trim() || "";
+    const {label,record,error} = window.readFareEntry(read("Input"),read("Kind")||"auto",read("Fare"),read("Jr"));
+    if (error) {
+      const messages = {
+        name:t("Enter a journey.","区間を入力してください。"),
+        prices:t("Several prices found. Enter the total to charge.","複数の金額があります。合計を入力してください。"),
+        conflict:t("The price in the journey differs from the total. Correct it or remove the price from the journey.","区間と合計の運賃が異なります。金額を合わせるか区間内の金額を削除してください。"),
+        price:t("Enter a non-negative fare.","運賃は0円以上で入力してください。"),
+        split:t("Enter the JR part, above zero and below the total.","JR分は0円より大きく、合計未満にしてください。")
+      };
+      by("fareError_"+n).textContent=messages[error];
+      by(`newLeg${error==="split"?"Jr":error==="name"?"Input":"Fare"}_${n}`)?.focus?.();
+      return;
+    }
     window.pushUndoSnapshot("Add transit leg");
-    const source = state.dataEn.days[dayIdx];
-    const needsReview = (!explicitKind || explicitKind==="auto") && kind==="nonJr" &&
-      !/non-jr|metro|subway|bus|taxi|tram|ropeway|monorail|ferry|keikyu|odakyu|nankai|tobu|地下鉄|バス|タクシー|京急|小田急|南海|東武|私鉄/i.test(text);
-    window.editTransitLeg(source, state.syncedLocalTransit, null, {
-      fare, kind, operator:text.toLowerCase(), ...(needsReview ? {needsReview:true} : {})
-    });
-    for (const day of [source, state.dataJa.days[dayIdx]]) {
-      if (!day) continue;
-      if (!Array.isArray(day.legs)) day.legs = [];
-      day.legs.push(text);
-    }
-    if (state.syncedPass) window.syncRailFaresToBudget({ force: true, silent: true, selection: state.syncedPass });
-    else window.projectDayFacts(source, state.dataJa.days[dayIdx]);
-    if (inp) inp.value = "";
-    if (fareInp) fareInp.value = "";
-    window.saveState();
-    window.refreshActiveViews();
-    window.showToast(en
-      ? (fare > 0 ? `🚆 Added ${kind === "jr" ? "JR" : "Non-JR"} leg (+${window.fmtJpy(fare)}) to Day ${d.day}` : `🚆 Added transit leg to Day ${d.day}`)
-      : (fare > 0 ? `🚆 Day ${d.day} に移動区間（+${window.fmtJpy(fare)}）を追加しました` : `🚆 Day ${d.day} に移動区間を追加しました`));
+    window.editTransitLeg(source,state.syncedLocalTransit,null,record);
+    for (const day of [source,state.dataJa.days[index]]) (day.legs ??= []).push(label);
+    finish(index);
+    window.showToast(t("Fare added","運賃を追加しました")+" · "+window.fmtJpy(record.fare));
   };
 
-  window.removeDayTransitLeg = function(dayIdx, legIdx, evt) {
-    if (evt && evt.stopPropagation) evt.stopPropagation();
-    const en = window.isEn();
-    const activeDays = window.curData().days || [];
-    const d = activeDays[dayIdx];
-    if (!d || !Array.isArray(d.legs)) return;
-
-    const source = state.dataEn.days[dayIdx];
-    if (!Number.isInteger(legIdx) || legIdx < 0 || legIdx >= source.legs.length) return;
+  window.removeDayTransitLeg = function(index, legIndex, event) {
+    event?.stopPropagation?.();
+    const source=state.dataEn.days[index];
+    if (!Number.isInteger(legIndex) || !source?.legs?.[legIndex]) return;
     window.pushUndoSnapshot("Remove transit leg");
-    window.editTransitLeg(source, state.syncedLocalTransit, legIdx);
-    source.legs.splice(legIdx, 1);
-    const other = state.dataJa.days[dayIdx];
-    if (other?.legs) other.legs.splice(legIdx, 1);
-    if (state.syncedPass) window.syncRailFaresToBudget({ force: true, silent: true, selection: state.syncedPass });
-    else window.projectDayFacts(source, state.dataJa.days[dayIdx]);
-    window.saveState();
-    window.refreshActiveViews();
-    window.showToast(en ? "🗑️ Removed transit leg" : "🗑️ 移動区間を削除しました");
+    window.editTransitLeg(source,state.syncedLocalTransit,legIndex);
+    for (const day of [source,state.dataJa.days[index]]) day.legs?.splice(legIndex,1);
+    finish(index);
+    window.showToast(t("Fare removed","運賃を削除しました"));
   };
-
 })();

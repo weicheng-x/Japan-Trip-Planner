@@ -20,7 +20,7 @@
         heroIcon: "🌸",
         titlePrefixEn: "Spring",
         titlePrefixJa: "春",
-        asset: (window.EMBEDDED_HERO_ASSETS && window.EMBEDDED_HERO_ASSETS.sakura) || window.SEASON_ASSETS.sakura
+        asset: window.SEASON_ASSETS.sakura
       };
     } else if (month >= 6 && month <= 8) {
       return {
@@ -28,7 +28,7 @@
         heroIcon: "🎆",
         titlePrefixEn: "Summer",
         titlePrefixJa: "夏",
-        asset: (window.EMBEDDED_HERO_ASSETS && window.EMBEDDED_HERO_ASSETS.summer) || window.SEASON_ASSETS.summer
+        asset: window.SEASON_ASSETS.summer
       };
     } else if (month >= 9 && month <= 11) {
       return {
@@ -36,7 +36,7 @@
         heroIcon: "🍁",
         titlePrefixEn: "Autumn",
         titlePrefixJa: "秋",
-        asset: (window.EMBEDDED_HERO_ASSETS && window.EMBEDDED_HERO_ASSETS.autumn) || window.SEASON_ASSETS.autumn
+        asset: window.SEASON_ASSETS.autumn
       };
     } else {
       return {
@@ -44,7 +44,7 @@
         heroIcon: "❄️",
         titlePrefixEn: "Winter",
         titlePrefixJa: "冬",
-        asset: (window.EMBEDDED_HERO_ASSETS && window.EMBEDDED_HERO_ASSETS.winter) || window.SEASON_ASSETS.winter
+        asset: window.SEASON_ASSETS.winter
       };
     }
   };

@@ -61,8 +61,11 @@ body.dark-mode a {
   transform: translateY(0);
 }
 
-/* Confirm Modal */
+/* Native dialog owns focus and stacking. The whole backdrop remains clickable. */
+.modal-backdrop::backdrop {background:transparent}
 .modal-backdrop {
+  width:100%; height:100%; max-width:none; max-height:none;
+  border:0; color:inherit; margin:0;
   position: fixed;
   inset: 0;
   background: rgba(10, 15, 24, 0.58);
@@ -185,17 +188,6 @@ body.dark-mode .preset-notice-box.error {
   will-change: transform;
 }
 
-/* Hero Banner (Vivid Artwork Visible in BOTH Light & Dark Modes) */
-.hero {
-  background: var(--hero-fallback);
-  padding: 26px clamp(16px, 2.2vw, 32px) 42px;
-  position: relative;
-  z-index: 3;
-  overflow: hidden;
-  min-height: 318px;
-  border-bottom: 4px solid var(--accent);
-}
-
 .hero-seasonal-scene {
   position: absolute;
   inset: 0;
@@ -237,41 +229,6 @@ body.dark-mode .hero-seasonal-scene::after {
   height: 100%;
   pointer-events: none;
   z-index: 1;
-}
-
-.hero-top {
-  max-width: 100%;
-  width: 100%;
-  margin: 0 auto;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 18px;
-  position: relative;
-  z-index: 2;
-}
-
-/* Sleek Frosted Glass Panel for Hero Left Title/Date/Preset Controls */
-.hero-left-glass {
-  flex: 1 1 560px;
-  max-width: min(100%, 1080px);
-  background: var(--hero-glass-bg);
-  border: 1px solid var(--hero-glass-border);
-  box-shadow: var(--hero-glass-shadow);
-  border-radius: 16px;
-  padding: 15px 18px;
-  color: var(--hero-ink);
-  transition: opacity 0.2s ease;
-}
-
-.hero-badge-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
 }
 
 .hero-badge {
@@ -431,27 +388,6 @@ body.dark-mode .hero-date-theme-bar {
   text-align: center;
 }
 
-/* Hero Right Frosted Control Cluster */
-.hero-controls {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-}
-
-.hero-controls-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  background: var(--hero-glass-bg);
-  border: 1px solid var(--hero-glass-border);
-  box-shadow: var(--hero-glass-shadow);
-  border-radius: 14px;
-  padding: 8px 10px;
-}
-
 .lang-switch-group {
   display: inline-flex;
   align-items: center;
@@ -521,50 +457,10 @@ body.dark-mode .hero-date-theme-bar {
   outline: none;
 }
 
-/* Backdrop Preview Mode: collapses hero cards slightly so user can admire full scenic image */
-body.hero-peek .hero-left-glass,
-body.hero-peek .hero-controls-row {
-  opacity: 0.16;
-}
-body.hero-peek .hero-left-glass:hover,
-body.hero-peek .hero-controls-row:hover {
-  opacity: 0.96;
-}
-
 /* Page width */
-.nav-wrapper, main.container {
+main.container {
   position: relative;
   z-index: 5;
-}
-
-/* Sticky Navigation Bar (Single-Row, Drag-to-Swipe & Smart Overflow Menu) */
-.nav-wrapper {
-  position: sticky;
-  top: 8px;
-  z-index: 50;
-  max-width: 100%;
-  width: 100%;
-  margin: 0 auto 22px;
-  padding: 0 clamp(14px, 2vw, 32px);
-  background: transparent;
-  border-bottom: none;
-  box-shadow: none;
-}
-
-.nav-bar {
-  max-width: 100%;
-  margin: 0 auto;
-  padding: 6px 10px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  display: flex;
-  flex-wrap: nowrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  position: relative;
 }
 
 .tab-list-viewport {
@@ -574,29 +470,6 @@ body.hero-peek .hero-controls-row:hover {
   overflow: hidden;
   border-radius: 9px;
 }
-.tab-list-viewport::before,
-.tab-list-viewport::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 26px;
-  pointer-events: none;
-  z-index: 2;
-  opacity: 0;
-  transition: opacity 0.16s ease;
-}
-.tab-list-viewport::before {
-  left: 0;
-  background: linear-gradient(90deg, var(--surface) 15%, transparent 100%);
-}
-.tab-list-viewport::after {
-  right: 0;
-  background: linear-gradient(270deg, var(--surface) 15%, transparent 100%);
-}
-.tab-list-viewport.can-scroll-left::before { opacity: 1; }
-.tab-list-viewport.can-scroll-right::after { opacity: 1; }
-
 .tab-list {
   display: flex;
   flex-wrap: nowrap;
@@ -607,19 +480,12 @@ body.hero-peek .hero-controls-row:hover {
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   user-select: none;
-  cursor: grab;
   padding: 1px 2px;
 }
 .tab-list::-webkit-scrollbar {
   display: none;
 }
-.tab-list.no-overflow {
-  cursor: default;
-}
-.tab-list.is-dragging {
-  cursor: grabbing;
-}
-.tab-list.is-dragging .tab-btn {
+.tab-btn {
   pointer-events: none;
 }
 
@@ -746,65 +612,6 @@ body.dark-mode .btn-danger {
 }
 body.dark-mode .btn-danger:hover { background: rgba(185, 28, 28, 0.38); }
 
-/* Smart Overflow Button & Dropdown Popover (higher specificity after .btn) */
-.btn.nav-more-btn {
-  display: none;
-  font-size: 16px;
-  line-height: 1;
-  padding: 5px 10px;
-  position: relative;
-}
-.nav-bar.has-more-menu .btn.nav-more-btn {
-  display: inline-flex;
-}
-.nav-bar.has-tab-overflow .btn.nav-more-btn::after {
-  content: "";
-  position: absolute;
-  top: 3px;
-  right: 3px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-.nav-bar.compact-actions .action-bar-secondary {
-  display: none;
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 6px;
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: 13px;
-  padding: 8px;
-  box-shadow: var(--shadow-lg);
-  z-index: 250;
-  min-width: 230px;
-  max-height: 75vh;
-  overflow-y: auto;
-}
-.nav-bar.compact-actions .action-bar-secondary.open {
-  display: flex;
-}
-.nav-bar.compact-actions .nav-more-actions-group {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 4px;
-}
-.nav-bar.compact-actions .nav-more-actions-group .btn {
-  justify-content: flex-start;
-  padding: 7px 10px;
-  font-size: 12px;
-}
-.nav-bar.compact-actions .nav-more-tabs-section.has-items {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding-bottom: 7px;
-  border-bottom: 1px solid var(--border);
-}
 .nav-more-section-lbl {
   font-size: 10px;
   font-weight: 800;
@@ -841,16 +648,6 @@ body.dark-mode .btn-danger:hover { background: rgba(185, 28, 28, 0.38); }
 body.dark-mode .nav-more-tab-item.active {
   color: #FFE4E6;
 }
-.nav-more-hidden-pill {
-  font-size: 9.5px;
-  font-weight: 800;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: var(--indigo-soft);
-  color: var(--indigo);
-  flex-shrink: 0;
-}
-
 /* Container & Panes */
 .container {
   max-width: 100%;
@@ -893,69 +690,3 @@ body.dark-mode .nav-more-tab-item.active {
   color: var(--ink-muted);
   margin-bottom: 16px;
 }
-
-.overview-grid {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 20px;
-  align-items: start;
-}
-@media (max-width: 1040px) {
-  .overview-grid { grid-template-columns: 1fr; }
-}
-
-.logic-flow-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 10px;
-  margin-top: 8px;
-}
-.logic-step-box {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-top: 3px solid var(--accent);
-  border-radius: 10px;
-  padding: 10px 12px;
-  font-size: 12px;
-}
-.logic-step-box > strong:first-child {
-  display: block;
-  font-size: 12.5px;
-  color: var(--ink);
-  margin-bottom: 3px;
-}
-
-.phase-timeline {
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
-}
-.phase-card {
-  display: grid;
-  grid-template-columns: 118px 1fr auto;
-  gap: 14px;
-  align-items: center;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-left: 5px solid var(--indigo);
-  border-radius: 12px;
-  padding: 12px 15px;
-  cursor: pointer;
-}
-.phase-card:hover {
-  transform: translateX(3px);
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-sm);
-}
-.phase-days {
-  font-size: 11.5px;
-  font-weight: 800;
-  color: var(--indigo);
-  background: var(--indigo-soft);
-  padding: 6px 9px;
-  border-radius: 8px;
-  text-align: center;
-}
-.phase-info h4 { font-size: 14.5px; font-weight: 800; margin-bottom: 3px; }
-.phase-info p { font-size: 12px; color: var(--ink-muted); }
-

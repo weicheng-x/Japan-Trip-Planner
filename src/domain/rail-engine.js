@@ -100,13 +100,15 @@
     records.forEach((leg,i)=>{
       const label=d.legs[i];
       const evidence=leg.line ? leg.operator+" "+leg.line : label+" "+leg.operator;
+      if (leg.kind==="air") return;
+      const jrFare=window.jrPortion(leg);
       const excluded=pass.excludeTokaidoShinkansen && tokaido.test(evidence);
-      const pending=leg.kind==="jr" && window.legNeedsReview(leg,label,pass);
-      if (leg.kind==="jr") known+=leg.fare;
+      const pending=jrFare>0 && window.legNeedsReview(leg,label,pass);
+      known+=jrFare;
       if (excluded || pending) {
-        if (!leg.fare || leg.kind!=="jr") uncertain=true;
-        if (excluded) {hasExcluded=true; result.excludedJr+=leg.fare;}
-        else {hasPending=true; result.pendingJr+=leg.fare;}
+        if (!jrFare) uncertain=true;
+        if (excluded) {hasExcluded=true; result.excludedJr+=jrFare;}
+        else {hasPending=true; result.pendingJr+=jrFare;}
       }
     });
     if (pass.excludeTokaidoShinkansen && !hasExcluded && tokaido.test(d.routeJp+" "+d.routeEn) &&

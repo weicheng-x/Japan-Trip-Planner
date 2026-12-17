@@ -1,4 +1,4 @@
-// Google-Maps-Styled Interactive Japan Route Map, Full All-1,747 Municipality MLIT Boundaries, LOD Progressive Zoom & Place Card
+// Offline boundary lookup, area matching and progressive detail.
 
 (function() {
   let _locCache = { sig: "", result: null };
@@ -17,7 +17,8 @@
   }
 
   window.findMatchingGazetteerStops = function(rawText) {
-    const rawStr = String(rawText || "");
+    // The Kirishima trailhead and Takachiho Gorge are in different prefectures.
+    const rawStr = String(rawText || "").replace(/takachiho[\s-]*(?:gawara|kawara)|高千穂河原/ig,"Kirishima");
     if (!rawStr.trim()) return [];
     const hitRaw = _gazMatchCache.get(rawStr);
     if (hitRaw) return hitRaw.slice();
@@ -148,10 +149,6 @@
     }
 
     const matchedMap = new Map();
-    const tokyoStop = (window.JAPAN_GAZETTEER || []).find(g => g.id === "tokyo") || {
-      id: "tokyo", geoId: "tokyo", prefId: "tokyo", cityKey: "tokyo", nameEn: "Tokyo Central", nameJa: "東京", regionKey: "Tokyo", x: 611, y: 493
-    };
-
     const addStop = (gItem) => {
       if (gItem && !matchedMap.has(gItem.id)) {
         matchedMap.set(gItem.id, Object.assign({}, gItem));
@@ -170,11 +167,7 @@
         } else {
           const unrecId = "unrec_custom_" + idx;
           matchedMap.set(unrecId, {
-            id: unrecId, prefId: "tokyo",
-            nameEn: `❗ ${raw} → Tokyo (Not recognised in Japan)`,
-            nameJa: `❗ ${raw} → 東京（日本の地名として未認識）`,
-            rawInput: raw, unrecognized: true, regionKey: "Tokyo",
-            x: tokyoStop.x, y: tokyoStop.y
+            id:unrecId, nameEn:raw, nameJa:raw, rawInput:raw, unrecognized:true
           });
         }
       });
@@ -193,11 +186,7 @@
           dayUnrecognizedByDayNum[d.day] = { unrecognized: true, raw: labelRaw };
           const unrecDayId = "unrec_day_" + d.day;
           matchedMap.set(unrecDayId, {
-            id: unrecDayId, prefId: "tokyo",
-            nameEn: `❗ ${labelRaw} (D${d.day}) → Tokyo`,
-            nameJa: `❗ ${labelRaw} (D${d.day}) → 東京`,
-            rawInput: labelRaw, unrecognized: true, regionKey: "Tokyo",
-            x: tokyoStop.x, y: tokyoStop.y
+            id:unrecDayId, nameEn:labelRaw, nameJa:labelRaw, rawInput:labelRaw, unrecognized:true
           });
         }
       });
@@ -224,15 +213,15 @@
     return stops.length > 0 && stops.every(s => s.x >= 575 && s.x <= 635 && s.y >= 468 && s.y <= 525);
   }
 
-  function bboxToViewBox(bbox, padRatio, minSpan) {
+  function bboxToViewBox(bbox, padRatio, minSpan, minPad=10) {
     const [x0, y0, x1, y1] = bbox;
     const spanX = Math.max(x1 - x0, minSpan);
     const spanY = Math.max(y1 - y0, minSpan);
-    const padX = Math.max(spanX * padRatio, 10);
-    const padY = Math.max(spanY * padRatio, 10);
+    const padX = Math.max(spanX * padRatio, minPad);
+    const padY = Math.max(spanY * padRatio, minPad);
     return {
-      vx: Math.max(20, Math.round(x0 - padX)),
-      vy: Math.max(22, Math.round(y0 - padY)),
+      vx: Math.round((x0+x1-spanX)/2 - padX),
+      vy: Math.round((y0+y1-spanY)/2 - padY),
       vw: Math.min(915, Math.round(spanX + padX * 2)),
       vh: Math.min(950, Math.round(spanY + padY * 2))
     };
@@ -247,6 +236,11 @@
       });
     }
 
+    if (selectedStop?.exact || selectedStop?.landmark) {
+      const span = selectedStop.exact ? 5 : 18;
+      return { vx:selectedStop.x-span/2, vy:selectedStop.y-span/2, vw:span, vh:span,
+        modeLabelEn:selectedStop.nameEn, modeLabelJa:selectedStop.nameJa };
+    }
     if (selectedStop && !activePrefId && !selectedStop.unrecognized) {
       const geoId = selectedStop.geoId || selectedStop.id;
       const cityGeo = !selectedStop.isPrefFallback && window.JAPAN_CITY_PATHS && window.JAPAN_CITY_PATHS[geoId];
@@ -292,7 +286,10 @@
       }
     }
 
-    if (!stops.length || state.manualMapZoom === "allJapan") {
+    if (state.manualMapZoom === "goldenRoute") {
+      return {vx:425,vy:440,vw:215,vh:126,modeLabelEn:"Tokyo to Osaka",modeLabelJa:"東京〜大阪"};
+    }
+    if (state.manualMapZoom === "allJapan" || (!stops.length && !state.manualMapZoom)) {
       return { vx: 26, vy: 28, vw: 895, vh: 922, modeLabelEn: "Nationwide Japan (Hokkaido to Okinawa)", modeLabelJa: "日本全域（北海道〜沖縄）" };
     }
     if (state.manualMapZoom === "tokyoOnly") {
@@ -301,7 +298,7 @@
     if (state.manualMapZoom === "tokyoOkinawa") {
       return { vx: 30, vy: 452, vw: 615, vh: 500, modeLabelEn: "Tokyo to Okinawa & Yaeyama Corridor", modeLabelJa: "東京〜沖縄・八重山 広域レンジ" };
     }
-    if (isTokyoOnlySet(stops)) {
+    if (!window.routeMapDay && isTokyoOnlySet(stops) && !stops.some(s=>s.exact)) {
       return { vx: 572, vy: 472, vw: 62, vh: 52, modeLabelEn: "Auto-Zoom: Greater Tokyo Only", modeLabelJa: "自動ズーム：東京・首都圏のみ" };
     }
 
@@ -312,7 +309,9 @@
       if (s.y < minY) minY = s.y;
       if (s.y > maxY) maxY = s.y;
     });
-    const box = bboxToViewBox([minX, minY, maxX, maxY], 0.28, 78);
+    const local = window.routeMapDay || stops.some(s=>s.exact);
+    const minSpan = stops.every(s=>s.exact) ? 3 : stops.length===1 ? 15 : 7;
+    const box = bboxToViewBox([minX,minY,maxX,maxY],0.16,local?minSpan:28,local?1.5:10);
     const firstStop = stops[0];
     const lastStop = stops[stops.length - 1];
     return Object.assign(box, {
@@ -322,74 +321,6 @@
       modeLabelJa: stops.length === 1
         ? `自動ズーム：${firstStop.nameJa}`
         : `自動フィット（${stops.length}拠点）：${firstStop.nameJa} ↔ ${lastStop.nameJa}`
-    });
-  }
-
-  function layoutMapLabels(stops, box, rHub, fontSz, en) {
-    const placed = [];
-    stops.forEach(s => {
-      const rObs = rHub * 1.15;
-      placed.push({ x0: s.x - rObs, x1: s.x + rObs, y0: s.y - rObs, y1: s.y + rObs });
-    });
-    const charW = en ? fontSz * 0.56 : fontSz * 0.92;
-    const labelH = fontSz * 1.25;
-    const padX = fontSz * 0.65;
-    const makeRect = (txVal, tyVal, anchorVal, estW) => {
-      const x0 = anchorVal === "start" ? txVal : (txVal - estW);
-      const x1 = anchorVal === "start" ? (txVal + estW) : txVal;
-      return { x0: x0 - padX, x1: x1 + padX, y0: tyVal - labelH * 0.85, y1: tyVal + labelH * 0.3 };
-    };
-    const overlaps = (r) => placed.some(p => r.x0 < p.x1 && r.x1 > p.x0 && r.y0 < p.y1 && r.y1 > p.y0);
-
-    return stops.map((s) => {
-      const routeNum = (typeof s._routeIdx === "number" ? s._routeIdx : 0) + 1;
-      const rawText = `${routeNum}. ${(en ? s.nameEn : s.nameJa) || ""}`;
-      const estW = Math.max(fontSz * 3.5, rawText.length * charW + fontSz * 0.6);
-      const rightX = s.x + rHub * 1.45;
-      const leftX = s.x - rHub * 1.45;
-      const preferRight = s.x < box.vx + box.vw * 0.54;
-      let anchor = preferRight ? "start" : "end";
-      let tx = anchor === "start" ? rightX : leftX;
-      const baseTy = s.y + fontSz * 0.35 + (s.unrecognized ? fontSz * 1.15 : 0);
-
-      if (anchor === "start" && tx + estW > box.vx + box.vw * 0.96) {
-        anchor = "end";
-        tx = leftX;
-      } else if (anchor === "end" && tx - estW < box.vx + box.vw * 0.04) {
-        anchor = "start";
-        tx = rightX;
-      }
-
-      const dyStep = fontSz * 1.28;
-      const minY = box.vy + fontSz * 1.25;
-      const maxY = box.vy + box.vh - fontSz * 0.55;
-      let bestCandidate = { anchor, tx, ty: Math.max(minY, Math.min(maxY, baseTy)) };
-      let foundClean = false;
-
-      const sideOrder = anchor === "start"
-        ? [{ a: "start", x: rightX }, { a: "end", x: leftX }]
-        : [{ a: "end", x: leftX }, { a: "start", x: rightX }];
-
-      for (let ring = 0; ring <= 8 && !foundClean; ring++) {
-        const offsets = ring === 0 ? [0] : [ring, -ring];
-        for (const off of offsets) {
-          if (foundClean) break;
-          const tryY = Math.max(minY, Math.min(maxY, baseTy + off * dyStep));
-          for (const side of sideOrder) {
-            if (side.a === "start" && side.x + estW > box.vx + box.vw * 0.98) continue;
-            if (side.a === "end" && side.x - estW < box.vx + box.vw * 0.02) continue;
-            const rect = makeRect(side.x, tryY, side.a, estW);
-            if (!overlaps(rect)) {
-              bestCandidate = { anchor: side.a, tx: side.x, ty: tryY };
-              placed.push(rect);
-              foundClean = true;
-              break;
-            }
-          }
-        }
-      }
-      bestCandidate.crowded = !foundClean;
-      return bestCandidate;
     });
   }
 
@@ -486,11 +417,12 @@
       const c = labelCandidates[i];
       if (accepted.some(a => Math.abs(a.cx - c.cx) < minDistX && Math.abs(a.cy - c.cy) < minDistY)) continue;
       accepted.push(c);
-      labelsHtml.push(`<text class="gmaps-muni-label" x="${c.cx}" y="${c.cy}" text-anchor="middle" font-size="${lblSize}" style="stroke-width:${lblStroke}px;">${window.escapeHtml(c.name)}</text>`);
+      if (!cfg.screenLabels) labelsHtml.push(`<text class="gmaps-muni-label" x="${c.cx}" y="${c.cy}" text-anchor="middle" font-size="${lblSize}" style="stroke-width:${lblStroke}px;">${window.escapeHtml(c.name)}</text>`);
     }
 
     const out = {
       html: polys.join("") + labelsHtml.join(""),
+      labels:accepted.map(c=>({x:c.cx,y:c.cy,label:c.name})),
       sig
     };
     _muniLodCacheByNs.set(ns, { sig, res: out });
@@ -503,6 +435,7 @@
       box,
       en,
       focusedPrefId,
+      screenLabels:true,
       maxStroke: 0.62,
       strokeDivisor: 250,
       tier3AreaDivisor: 1400,
@@ -512,27 +445,21 @@
     });
   };
 
-  window.updateDynamicCityLayerForViewBox = function(svgEl) {
-    if (!svgEl) return;
-    const layer = svgEl.querySelector ? svgEl.querySelector("#gmapsDynamicMuniLayer") : null;
+  window.updateDynamicCityLayerForViewBox = function(svg) {
+    const layer = svg?.querySelector?.("#gmapsDynamicMuniLayer");
     if (!layer) return;
-    const raw = svgEl.getAttribute("viewBox") || "";
-    const parts = raw.trim().split(/\s+/).map(Number);
-    if (parts.length !== 4 || parts.some(n => isNaN(n))) return;
-    const box = { vx: parts[0], vy: parts[1], vw: parts[2], vh: parts[3] };
-    const en = window.isEn();
-    const res = window.buildDynamicCityLayerContent(box, en, state.focusedPrefId || null);
+    const box = window.parseSvgViewBox(svg);
+    const res = window.buildDynamicCityLayerContent(box,window.isEn(),state.focusedPrefId);
     if (res.sig !== _lastDynamicMuniSig) {
       _lastDynamicMuniSig = res.sig;
       layer.innerHTML = res.html;
     }
+    window.routeLayer.draw(svg,box,res.labels);
   };
-
 
   window._mapGeo = {
     getStopsForDayStrict,
     computeDynamicViewBox,
-    layoutMapLabels,
     setLastDynamicMuniSig: (s) => { _lastDynamicMuniSig = s; }
   };
 })();

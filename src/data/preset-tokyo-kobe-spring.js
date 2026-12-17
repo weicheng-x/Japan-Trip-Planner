@@ -9,35 +9,23 @@
   }
 
   function buildFoodPair(items) {
-    const en = [];
-    const ja = [];
-    items.forEach(it => {
-      en.push({
-        region: it.regEn,
-        dish: it.dishEn,
-        place: it.placeEn,
-        url: it.url,
-        tabelogUrl: tbEn(it.slug, it.tbQueryEn),
-        score: it.score,
-        transitLevel: it.lvl || "easy",
-        transit: it.trEn,
-        tag: it.tagEn,
-        note: it.noteEn
-      });
-      ja.push({
-        region: it.regJa,
-        dish: it.dishJa,
-        place: it.placeJa,
-        url: it.url,
-        tabelogUrl: tbJa(it.slug, it.tbQueryJa),
-        score: it.score,
-        transitLevel: it.lvl || "easy",
-        transit: it.trJa,
-        tag: it.tagJa,
-        note: it.noteJa
-      });
-    });
-    return { en, ja };
+    function localized(suffix,search) {
+      return items.map((item,i)=>({
+        id:`food_${i+1}`,
+        region:item["reg"+suffix],
+        dish:item["dish"+suffix],
+        place:item["place"+suffix],
+        url:item.url,
+        tabelogUrl:search(item.slug,item["tbQuery"+suffix]),
+        tabelogScore:item.score,
+        transitLevel:item.lvl || "easy",
+        transitText:item["tr"+suffix],
+        sourceTag:item["tag"+suffix],
+        note:item["note"+suffix],
+        tried:false
+      }));
+    }
+    return {en:localized("En",tbEn),ja:localized("Ja",tbJa)};
   }
 
   window.buildTokyoKobeSpringPreset = function() {
@@ -502,43 +490,43 @@
 
     const access = {
       en: [
-        { area: "Tokyo", day: "Days 1–3", place: "Tokyo Metro & Toei Subway Route Map PDF (24/48/72h Pass)", url: "https://www.tokyometro.jp/en/subwaymap/", note: "Full bilingual subway network covering Ueno, Yanaka, Komagome (Rikugien), Ikebukuro & Meguro.", isExisting: true },
-        { area: "Kawagoe", day: "Day 3", place: "Tobu Railway Kawagoe Discount Pass & Loop Bus Map", url: "https://www.tobu.co.jp/en/ticket/kawagoe/", note: "30-min express from Ikebukuro to Kawagoe + Koedo Loop Bus map for Kurazukuri & Hikawa Shrine.", isExisting: true },
-        { area: "Shuzenji / Izu", day: "Days 4–5", place: "JR East Odoriko Express & Izuhakone Sunzu Line / Tokai Bus", url: "https://www.izuhakone.co.jp/railway/en/", note: "Direct Tokyo → Shuzenji Odoriko timetable plus Shuzenji ↔ Mishima Shinkansen transfer guide.", isExisting: true },
-        { area: "Lake Biwa / Shiga", day: "Day 5", place: "JR West Biwako Line (Maibara • Hikone • Omi-Hachiman • Kyoto)", url: "https://www.westjr.co.jp/global/en/timetable/", note: "Frequent Special Rapid trains link Maibara Shinkansen, Hikone Castle, Omi-Hachiman & Kyoto.", isExisting: true },
-        { area: "Kyoto / Uji / Kurama", day: "Days 6–7", place: "Kyoto Subway & Bus Map PDF + Eizan Railway (Kurama / Kibune)", url: "https://www2.city.kyoto.lg.jp/kotsu/webguide/en/", note: "Official Kyoto transit PDF plus Keihan/Eizan Railway route to Kurama-dera & Kibune Shrine.", isExisting: true },
-        { area: "Osaka & Minoo", day: "Days 8–9", place: "Osaka Metro Route Map PDF & Hankyu Minoo Line", url: "https://subway.osakametro.co.jp/en/guide/routemap.php", note: "Complete Osaka Metro diagram plus 25-min Hankyu Railway ride from Osaka-Umeda to Minoo Falls.", isExisting: true },
-        { area: "Kobe / Arima / KIX", day: "Days 10–11", place: "Kobe City Loop Bus, Arima Onsen Access & Sannomiya ↔ KIX Airport Bus", url: "https://www.kate.co.jp/en/timetable/detail/KB", note: "Direct 65-min Sannomiya → KIX Limousine Bus timetable plus Kobe City Loop & Arima transit.", isExisting: true }
+        { id: "acc_1", area: "Tokyo", day: "Days 1–3", place: "Tokyo Metro & Toei Subway Route Map PDF (24/48/72h Pass)", url: "https://www.tokyometro.jp/en/subwaymap/", note: "Full bilingual subway network covering Ueno, Yanaka, Komagome (Rikugien), Ikebukuro & Meguro." },
+        { id: "acc_2", area: "Kawagoe", day: "Day 3", place: "Tobu Railway Kawagoe Discount Pass & Loop Bus Map", url: "https://www.tobu.co.jp/en/ticket/kawagoe/", note: "30-min express from Ikebukuro to Kawagoe + Koedo Loop Bus map for Kurazukuri & Hikawa Shrine." },
+        { id: "acc_3", area: "Shuzenji / Izu", day: "Days 4–5", place: "JR East Odoriko Express & Izuhakone Sunzu Line / Tokai Bus", url: "https://www.izuhakone.co.jp/railway/en/", note: "Direct Tokyo → Shuzenji Odoriko timetable plus Shuzenji ↔ Mishima Shinkansen transfer guide." },
+        { id: "acc_4", area: "Lake Biwa / Shiga", day: "Day 5", place: "JR West Biwako Line (Maibara • Hikone • Omi-Hachiman • Kyoto)", url: "https://www.westjr.co.jp/global/en/timetable/", note: "Frequent Special Rapid trains link Maibara Shinkansen, Hikone Castle, Omi-Hachiman & Kyoto." },
+        { id: "acc_5", area: "Kyoto / Uji / Kurama", day: "Days 6–7", place: "Kyoto Subway & Bus Map PDF + Eizan Railway (Kurama / Kibune)", url: "https://www2.city.kyoto.lg.jp/kotsu/webguide/en/", note: "Official Kyoto transit PDF plus Keihan/Eizan Railway route to Kurama-dera & Kibune Shrine." },
+        { id: "acc_6", area: "Osaka & Minoo", day: "Days 8–9", place: "Osaka Metro Route Map PDF & Hankyu Minoo Line", url: "https://subway.osakametro.co.jp/en/guide/routemap.php", note: "Complete Osaka Metro diagram plus 25-min Hankyu Railway ride from Osaka-Umeda to Minoo Falls." },
+        { id: "acc_7", area: "Kobe / Arima / KIX", day: "Days 10–11", place: "Kobe City Loop Bus, Arima Onsen Access & Sannomiya ↔ KIX Airport Bus", url: "https://www.kate.co.jp/en/timetable/detail/KB", note: "Direct 65-min Sannomiya → KIX Limousine Bus timetable plus Kobe City Loop & Arima transit." }
       ],
       ja: [
-        { area: "東京", day: "Day 1–3", place: "東京メトロ・都営地下鉄 路線図PDF（Tokyo Subway Ticket）", url: "https://www.tokyometro.jp/station/pdf/index.html", note: "上野・日暮里（谷中）・駒込（六義園）・池袋・目黒を網羅する公式路線図PDF。", isExisting: true },
-        { area: "川越", day: "Day 3", place: "東武東上線 川越割引パス＆小江戸巡回バス路線図", url: "https://www.tobu.co.jp/odekake/ticket/kawagoe/", note: "池袋〜川越往復割引乗車券と蔵造り・氷川神社への巡回バス案内。", isExisting: true },
-        { area: "修善寺・伊豆", day: "Day 4–5", place: "特急踊り子・伊豆箱根鉄道駿豆線＆東海バス案内", url: "https://www.izuhakone.co.jp/railway/", note: "東京〜修善寺直通踊り子と修善寺〜三島（新幹線接続）の時刻・路線案内。", isExisting: true },
-        { area: "琵琶湖・滋賀", day: "Day 5", place: "JR西日本 琵琶湖線（米原・彦根・近江八幡・京都）", url: "https://www.jr-odekake.net/", note: "米原新幹線接続から彦根城・近江八幡・京都を結ぶ新快速・普通時刻表。", isExisting: true },
-        { area: "京都・宇治・鞍馬", day: "Day 6–7", place: "京都市営地下鉄・市バス路線図PDF＆叡山電車案内", url: "https://www.city.kyoto.lg.jp/kotsu/", note: "蹴上・哲学の道・祇園の市バス地下鉄PDFと鞍馬・貴船方面の叡山電車案内。", isExisting: true },
-        { area: "大阪・箕面", day: "Day 8–9", place: "Osaka Metro 路線図PDF＆阪急箕面線アクセス", url: "https://subway.osakametro.co.jp/guide/routemap.php", note: "なんば・大阪城・梅田の地下鉄路線図と大阪梅田〜箕面大滝の阪急電車案内。", isExisting: true },
-        { area: "神戸・有馬・関空", day: "Day 10–11", place: "神戸シティループ・有馬温泉アクセス＆三宮〜関西空港リムジンバス", url: "https://www.kate.co.jp/timetable/detail/KB", note: "三宮駅前から関西国際空港へ直通約65分のリムジンバス時刻表＆神戸市内交通。", isExisting: true }
+        { id: "acc_1", area: "東京", day: "Day 1–3", place: "東京メトロ・都営地下鉄 路線図PDF（Tokyo Subway Ticket）", url: "https://www.tokyometro.jp/station/pdf/index.html", note: "上野・日暮里（谷中）・駒込（六義園）・池袋・目黒を網羅する公式路線図PDF。" },
+        { id: "acc_2", area: "川越", day: "Day 3", place: "東武東上線 川越割引パス＆小江戸巡回バス路線図", url: "https://www.tobu.co.jp/odekake/ticket/kawagoe/", note: "池袋〜川越往復割引乗車券と蔵造り・氷川神社への巡回バス案内。" },
+        { id: "acc_3", area: "修善寺・伊豆", day: "Day 4–5", place: "特急踊り子・伊豆箱根鉄道駿豆線＆東海バス案内", url: "https://www.izuhakone.co.jp/railway/", note: "東京〜修善寺直通踊り子と修善寺〜三島（新幹線接続）の時刻・路線案内。" },
+        { id: "acc_4", area: "琵琶湖・滋賀", day: "Day 5", place: "JR西日本 琵琶湖線（米原・彦根・近江八幡・京都）", url: "https://www.jr-odekake.net/", note: "米原新幹線接続から彦根城・近江八幡・京都を結ぶ新快速・普通時刻表。" },
+        { id: "acc_5", area: "京都・宇治・鞍馬", day: "Day 6–7", place: "京都市営地下鉄・市バス路線図PDF＆叡山電車案内", url: "https://www.city.kyoto.lg.jp/kotsu/", note: "蹴上・哲学の道・祇園の市バス地下鉄PDFと鞍馬・貴船方面の叡山電車案内。" },
+        { id: "acc_6", area: "大阪・箕面", day: "Day 8–9", place: "Osaka Metro 路線図PDF＆阪急箕面線アクセス", url: "https://subway.osakametro.co.jp/guide/routemap.php", note: "なんば・大阪城・梅田の地下鉄路線図と大阪梅田〜箕面大滝の阪急電車案内。" },
+        { id: "acc_7", area: "神戸・有馬・関空", day: "Day 10–11", place: "神戸シティループ・有馬温泉アクセス＆三宮〜関西空港リムジンバス", url: "https://www.kate.co.jp/timetable/detail/KB", note: "三宮駅前から関西国際空港へ直通約65分のリムジンバス時刻表＆神戸市内交通。" }
       ]
     };
 
     const guides = {
       en: [
-        { area: "Tokyo & Kawagoe", day: "Days 1–3", loc: "GO TOKYO Official Sakura & Rikugien / Yanaka Guide", url: "https://www.gotokyo.org/en/", note: "Real-time Tokyo cherry blossom bloom status, Rikugien weeping sakura illumination & Yanaka walking maps." },
-        { area: "Kawagoe", day: "Day 3", loc: "Koedo Kawagoe Official Tourism Guide", url: "https://koedo.or.jp/en/", note: "Kurazukuri warehouse district, Toki no Kane bell tower, Kitain Temple & Shingashi River sakura." },
-        { area: "Shuzenji / Izu", day: "Day 4", loc: "Izu City & Shuzenji Onsen Official Travel Guide", url: "https://kanko.city.izu.shizuoka.jp/", note: "Shuzenji Bamboo Path, Katsura River bridges, Tokko-no-Yu footbath & Izu Peninsula hot spring map." },
-        { area: "Hikone & Omi-Hachiman", day: "Day 5", loc: "Biwako Visitors Bureau (Hikone Castle & Omi-Hachiman)", url: "https://en.biwako-visitors.jp/", note: "National Treasure Hikone Castle sakura moat, Genkyuen Garden & Omi-Hachiman Hachiman-bori canal boats." },
-        { area: "Kyoto / Uji / Kurama", day: "Days 6–7", loc: "Kyoto City Official Travel Guide (Sakura & Hidden Gems)", url: "https://kyoto.travel/en/", note: "Philosopher's Path, Keage Incline, Kurama-Kibune trail map & Uji Byodoin Temple visitor hours." },
-        { area: "Osaka & Minoo", day: "Days 8–9", loc: "OSAKA-INFO Official Guide (Minoo Falls & Osaka Castle)", url: "https://osaka-info.jp/en/", note: "Minoo Park waterfall trail, Osaka Castle Nishinomaru Sakura Garden, Kuromon Market & Dotonbori." },
-        { area: "Kobe & Arima Onsen", day: "Days 10–11", loc: "Feel KOBE Official Guide (Kitano, Nada Sake & Arima Onsen)", url: "https://www.feel-kobe.jp/en/", note: "Kitano Ijinkan Western mansions, Nada Five Sake Districts map, Arima Kinsen/Ginsen baths & Harborland." }
+        { id: "gd_1", area: "Tokyo & Kawagoe", day: "Days 1–3", location: "GO TOKYO Official Sakura & Rikugien / Yanaka Guide", url: "https://www.gotokyo.org/en/", note: "Real-time Tokyo cherry blossom bloom status, Rikugien weeping sakura illumination & Yanaka walking maps." },
+        { id: "gd_2", area: "Kawagoe", day: "Day 3", location: "Koedo Kawagoe Official Tourism Guide", url: "https://koedo.or.jp/en/", note: "Kurazukuri warehouse district, Toki no Kane bell tower, Kitain Temple & Shingashi River sakura." },
+        { id: "gd_3", area: "Shuzenji / Izu", day: "Day 4", location: "Izu City & Shuzenji Onsen Official Travel Guide", url: "https://kanko.city.izu.shizuoka.jp/", note: "Shuzenji Bamboo Path, Katsura River bridges, Tokko-no-Yu footbath & Izu Peninsula hot spring map." },
+        { id: "gd_4", area: "Hikone & Omi-Hachiman", day: "Day 5", location: "Biwako Visitors Bureau (Hikone Castle & Omi-Hachiman)", url: "https://en.biwako-visitors.jp/", note: "National Treasure Hikone Castle sakura moat, Genkyuen Garden & Omi-Hachiman Hachiman-bori canal boats." },
+        { id: "gd_5", area: "Kyoto / Uji / Kurama", day: "Days 6–7", location: "Kyoto City Official Travel Guide (Sakura & Hidden Gems)", url: "https://kyoto.travel/en/", note: "Philosopher's Path, Keage Incline, Kurama-Kibune trail map & Uji Byodoin Temple visitor hours." },
+        { id: "gd_6", area: "Osaka & Minoo", day: "Days 8–9", location: "OSAKA-INFO Official Guide (Minoo Falls & Osaka Castle)", url: "https://osaka-info.jp/en/", note: "Minoo Park waterfall trail, Osaka Castle Nishinomaru Sakura Garden, Kuromon Market & Dotonbori." },
+        { id: "gd_7", area: "Kobe & Arima Onsen", day: "Days 10–11", location: "Feel KOBE Official Guide (Kitano, Nada Sake & Arima Onsen)", url: "https://www.feel-kobe.jp/en/", note: "Kitano Ijinkan Western mansions, Nada Five Sake Districts map, Arima Kinsen/Ginsen baths & Harborland." }
       ],
       ja: [
-        { area: "東京・谷中・六義園", day: "Day 1–3", loc: "GO TOKYO 東京観光公式サイト（桜・庭園案内）", url: "https://www.gotokyo.org/jp/", note: "上野公園・六義園しだれ桜ライトアップ・谷中銀座・小石川後楽園の開花＆散策ガイド。" },
-        { area: "川越", day: "Day 3", loc: "小江戸川越観光協会 公式サイト", url: "https://koedo.or.jp/", note: "蔵造りの町並み・時の鐘・喜多院・川越氷川神社裏の新河岸川桜並木モデルコース。" },
-        { area: "修善寺・伊豆", day: "Day 4", loc: "伊豆市観光情報サイト（修善寺温泉ガイド）", url: "https://kanko.city.izu.shizuoka.jp/", note: "竹林の小径・修禅寺・独鈷の湯・桂橋めぐり＆日帰り温泉マップ。" },
-        { area: "彦根・近江八幡", day: "Day 5", loc: "びわこビジターズビューロー（彦根城・近江八幡）", url: "https://www.biwako-visitors.jp/", note: "国宝彦根城の桜まつり・玄宮園・近江八幡の八幡堀水郷めぐり公式観光ガイド。" },
-        { area: "京都・宇治・鞍馬貴船", day: "Day 6–7", loc: "京都観光Navi（京都市観光協会公式）", url: "https://ja.kyoto.travel/", note: "蹴上インクライン・哲学の道・鞍馬〜貴船ハイキング＆宇治平等院の最新桜情報。" },
-        { area: "大阪・箕面", day: "Day 8–9", loc: "OSAKA-INFO 大阪公式観光情報（箕面大滝・大阪城）", url: "https://osaka-info.jp/", note: "箕面大滝ハイキングコース・大阪城西の丸庭園の桜・黒門市場・道頓堀ガイド。" },
-        { area: "神戸・有馬温泉", day: "Day 10–11", loc: "Feel KOBE 神戸公式観光サイト（北野・灘五郷・有馬）", url: "https://www.feel-kobe.jp/", note: "北野異人館街・灘五郷酒蔵めぐり・有馬温泉の金泉銀泉＆神戸ハーバーランド夜景ガイド。" }
+        { id: "gd_1", area: "東京・谷中・六義園", day: "Day 1–3", location: "GO TOKYO 東京観光公式サイト（桜・庭園案内）", url: "https://www.gotokyo.org/jp/", note: "上野公園・六義園しだれ桜ライトアップ・谷中銀座・小石川後楽園の開花＆散策ガイド。" },
+        { id: "gd_2", area: "川越", day: "Day 3", location: "小江戸川越観光協会 公式サイト", url: "https://koedo.or.jp/", note: "蔵造りの町並み・時の鐘・喜多院・川越氷川神社裏の新河岸川桜並木モデルコース。" },
+        { id: "gd_3", area: "修善寺・伊豆", day: "Day 4", location: "伊豆市観光情報サイト（修善寺温泉ガイド）", url: "https://kanko.city.izu.shizuoka.jp/", note: "竹林の小径・修禅寺・独鈷の湯・桂橋めぐり＆日帰り温泉マップ。" },
+        { id: "gd_4", area: "彦根・近江八幡", day: "Day 5", location: "びわこビジターズビューロー（彦根城・近江八幡）", url: "https://www.biwako-visitors.jp/", note: "国宝彦根城の桜まつり・玄宮園・近江八幡の八幡堀水郷めぐり公式観光ガイド。" },
+        { id: "gd_5", area: "京都・宇治・鞍馬貴船", day: "Day 6–7", location: "京都観光Navi（京都市観光協会公式）", url: "https://ja.kyoto.travel/", note: "蹴上インクライン・哲学の道・鞍馬〜貴船ハイキング＆宇治平等院の最新桜情報。" },
+        { id: "gd_6", area: "大阪・箕面", day: "Day 8–9", location: "OSAKA-INFO 大阪公式観光情報（箕面大滝・大阪城）", url: "https://osaka-info.jp/", note: "箕面大滝ハイキングコース・大阪城西の丸庭園の桜・黒門市場・道頓堀ガイド。" },
+        { id: "gd_7", area: "神戸・有馬温泉", day: "Day 10–11", location: "Feel KOBE 神戸公式観光サイト（北野・灘五郷・有馬）", url: "https://www.feel-kobe.jp/", note: "北野異人館街・灘五郷酒蔵めぐり・有馬温泉の金泉銀泉＆神戸ハーバーランド夜景ガイド。" }
       ]
     };
 

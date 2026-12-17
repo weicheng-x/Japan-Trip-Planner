@@ -16,6 +16,42 @@ function checkCatalog() {
   for (const id of ids) {
     load(c, id);
     assert.equal(c.isActiveTripDirty(), false, id);
+    const shared=ds=>ds.days.map(d=>d.timeSlots.map(slot=>[
+      slot.id,slot.timeFrom,slot.timeTo,slot.category,slot.linkType,slot.linkId
+    ]));
+    assert.deepEqual(clone(shared(s.dataEn)),clone(shared(s.dataJa)),id+" shared plan details");
+    for (const data of [s.dataEn,s.dataJa]) {
+      assert.ok(data.guides.every(g=>g.location && g.url),id+" missing guide");
+      assert.ok(data.access.every(a=>a.place && a.url),id+" missing transit link");
+      if (id==="tokyoKobe11") assert.ok(data.food.every(f=>f.tabelogScore && f.transitText && f.sourceTag));
+      const hotels=c.getDerivedHotelStays(data);
+      for (const d of data.days) for (const slot of d.timeSlots) {
+        if (!slot.linkId) continue;
+        const resolved=c.resolveSlotLinks(slot,d,data,data===s.dataEn,hotels);
+        assert.ok(resolved.linkedEntityName,id+" D"+d.day+" stale link "+slot.linkId);
+      }
+    }
+
+    const mapTrip=lang=>{
+      s.lang=lang;
+      const {stops,path,unplaced}=c.plannerRoute.build();
+      assert.equal(unplaced.length,0,id+" missing map visit in "+lang);
+      return clone({path:path.map(stop=>stop?.id),visits:stops.map(stop=>[stop.id,stop.plans.map(p=>p.slot.id)])});
+    };
+    assert.deepEqual(mapTrip("ja"),mapTrip("en"),id+" changed map on translation");
+
+    const originalDays=clone(s.dataEn.days);
+    c.applyStateFromParsed(clone(s));
+    assert.equal(c.isActiveTripDirty(),false,"Reopened untouched sample "+id);
+    assert.deepEqual(clone(s.dataEn.days),originalDays);
+    for (const d of s.dataEn.days) {
+      const legs=c.transitLegRecords(d);
+      assert.equal(legs.filter(l=>l.kind!=="air").reduce((sum,l)=>sum+l.fare,0),d.totalAllLegs,id+" ground D"+d.day);
+      assert.equal(legs.reduce((sum,l)=>sum+c.jrPortion(l),0),d.jrOnly,id+" JR D"+d.day);
+    }
+    c.togglePrepTask("draft-check");
+    assert.ok(c.isActiveTripDirty(),"Edited sample "+id);
+    load(c,id);
     const p = c.buildSnapshotFromActiveState("Copy " + id, "旅 " + id);
     const saved = c.validatePresetEnvelopeV3({ schema: c.PRESET_SCHEMA_ID, preset: clone(p) });
     assert.ok(saved.ok);
@@ -50,6 +86,35 @@ function checkCatalog() {
     assert.equal(outcomes.size, 1, "Sync order or language affected " + id);
     if (id === "tohoku22") assert.equal(total(), 718517);
   }
+}
+
+function checkExampleUpdate() {
+  const { ctx:c }=create();
+  const id="userpreset_feb2027_16d";
+  load(c,id);
+  const original=c.state.dataEn.days[0].timeSlots[0].locTo;
+  const old=clone(c.state);
+  old.savedCustomPresets=old.savedCustomPresets.filter(p=>p.id===id);
+  const sample=old.savedCustomPresets[0];
+  delete sample.appVersion;
+  delete sample.isExample;
+  for (const target of [old,sample]) target.dataEn.days[0].timeSlots[0].locTo="Earlier destination";
+  c.applyStateFromParsed(clone(old));
+  assert.equal(c.state.dataEn.days[0].timeSlots[0].locTo,original);
+  assert.equal(c.state.savedCustomPresets.length,1,"A deleted example must stay deleted");
+  assert.equal(c.isActiveTripDirty(),false);
+  old.dataEn.days[0].tip="Unfinished changes";
+  c.applyStateFromParsed(clone(old));
+  assert.equal(c.state.dataEn.days[0].tip,"Unfinished changes");
+  assert.equal(c.state.savedCustomPresets[0].dataEn.days[0].timeSlots[0].locTo,original);
+  assert.equal(c.isActiveTripDirty(),true);
+  sample.updatedAt=new Date().toISOString();
+  sample.dataEn.days[0].tip="Personal bookings";
+  c.applyStateFromParsed(clone(old));
+  const saved=c.state.savedCustomPresets[0];
+  assert.equal(saved.appVersion,c.APP_VERSION);
+  assert.equal(saved.dataEn.days[0].tip,"Personal bookings");
+  assert.equal(c.state.dataEn.days[0].tip,"Unfinished changes");
 }
 
 function checkTransit() {
@@ -139,10 +204,10 @@ function checkSchedule() {
   c.updateDayTimeSlotField(1, slot.id, "timeTo", "13:32");
   assert.equal(pair.timeTo, "13:32");
   Object.assign(getEl("pmDesc"), { value: slot.desc });
-  getEl("pmTimeTo").value = "13:48";
+  getEl("pmTimeTo").value = "18:48";
   c.savePlanModalEdit(1, slot.id);
   assert.equal(pair.desc, original);
-  assert.equal(pair.timeTo, "13:48");
+  assert.equal(pair.timeTo, "18:48");
   const old = JSON.stringify(s.dataEn.days[0].timeSlots);
   c.handleSlotDragStart(1, 0);
   c.handleSlotDrop(0, 1);
@@ -390,11 +455,98 @@ function checkServiceReview() {
   ds.food[0].place="Beta";
   assert.equal(c.buildReverseLinkIndex(ds).foodDays.one,undefined);
 }
+function checkDraftAndPins() {
+  const {ctx:c}=create();
+  const {tripDraft:d, routeGeometry:g}=c;
+  for (let total=1;total<=60;total++) {
+    for (let length=1;length<=Math.min(12,total);length++) {
+      const base=d.allocateDays(total,length);
+      const moved=d.moveDays(base,0,total);
+      assert.equal(moved.reduce((a,b)=>a+b),total);
+      assert.ok(moved.every(x=>x>=1));
+      assert.equal(moved[0],total-length+1);
+      assert.deepEqual(clone(d.fitDays(total,moved)),clone(moved));
+    }
+  }
+  assert.deepEqual(clone(d.allocateDays(6,4,[2,1,2,1])),[2,1,2,1]);
+  const rows=d.parsePlans("9:00 – 10:00 Museum\n11:00\t10:30\tInvalid\n10:00\t11:00\tLunch\tmeal\tA\tB",c.SLOT_CATEGORIES);
+  assert.deepEqual(clone(rows.errors),[2]);
+  assert.deepEqual(clone(rows.rows.map(x=>x.timeFrom)),["09:00","10:00"]);
+  assert.equal(rows.rows[1].locTo,"B");
+  assert.equal(c.normalizeTimeSlot({locFrom:"",locTo:"",placeName:"Museum"},"Tokyo",0).locFrom,"");
+  assert.ok(!d.validRange("10:00","10:00") && !d.validRange("17:05","13:48"));
+  assert.equal(c.readFareEntry("JR Rapid ¥2,000","auto","1300","").error,"conflict");
+  assert.equal(c.readFareEntry("Bus ¥300 + taxi ¥500","auto","","").error,"prices");
+  assert.equal(c.readFareEntry("Rail + bus","mixed","580","580").error,"split");
+  assert.equal(c.readFareEntry("Flight","auto","27000","").record.kind,"air");
+  const leg=c.readFareEntry("Local & JR","mixed","1700","1250").record;
+  const review=c.reviewTransitLeg({totalAllLegs:1700,jrOnly:1250,legs:["Mixed"],transitLegs:[leg]},0,"mixed","JR","Main","900");
+  assert.equal(review.jrOnly,900);
+
+  assert.equal(g.pointFromUrl("https://www.google.com/maps/@35.66,139.2,13z"),null);
+  assert.equal(g.coordinates("91,0"),null);
+  const point="34.967, 135.772";
+  assert.deepEqual(clone(g.pointFromUrl(g.mapsUrl(point))),{lat:34.967,lng:135.772});
+  assert.notDeepEqual(c.projectJapanLatLng(34.967,135.772,true),c.projectJapanLatLng(34.9671,135.772,true));
+  const stops=[{id:"a",x:10,y:10,label:"A"},{id:"b",x:11,y:10,label:"B"}];
+  const layout=w=>g.layout(stops,{vx:9,vy:9,vw:w,vh:w},400,300,text=>text.length*7,"b");
+  assert.equal(layout(20).groups.length,1);
+  assert.equal(layout(20).groups[0].stop.id,"b");
+  assert.equal(layout(4).groups.length,2);
+  load(c,kyushu);
+  const route=c.plannerRoute.build();
+  assert.ok(route.stops.some(s=>s.id==="anchor_kirishima_station" && s.days.includes(6)));
+  assert.ok(route.stops.some(s=>s.id==="anchor_udo" && s.plans.some(p=>p.day===8)));
+  for(const lang of ["ja","en"]) {
+    c.state.lang=lang;
+    const planned=c.plannerRoute.build();
+    assert.equal(planned.unplaced.length,0,lang+" unmapped Kyushu activities");
+    const visits=planned.stops.flatMap(s=>s.plans.map(p=>p.day+"-"+p.slot.id));
+    assert.equal(new Set(visits).size,113);
+    assert.deepEqual(clone(planned.stops.map(s=>s.id).sort()),clone(route.stops.map(s=>s.id).sort()),lang+" route changed on translation");
+  }
+  const mystery={day:1,region:"Tokyo",timeSlots:[
+    {id:"known",locTo:"Tokyo Station"},{id:"new",locTo:"Example Unmapped Venue"}
+  ]};
+  assert.equal(c.plannerRoute.stopForDay(mystery,mystery.timeSlots[1]),undefined);
+  const [unplaced]=c.plannerRoute.build(mystery).unplaced;
+  assert.equal(unplaced.slot.id,"new");
+  mystery.timeSlots[1].placeName="Nezu Shrine";
+  mystery.timeSlots[1].linkType="guide";
+  assert.equal(c.plannerRoute.stopForDay(mystery,mystery.timeSlots[1]).id,"anchor_nezu");
+
+  for (const [name,expected] of [["清水寺","kyoto"],["清水区","shizuoka"],["熱海銀座","shizuoka"],["Menya Shirakawa","gifu"]]) {
+    const slot={locTo:name};
+    const match=c.plannerRoute.stopForDay({day:1,timeSlots:[slot]},slot);
+    assert.equal(match?.prefId,expected,name);
+    if (name==="Menya Shirakawa") assert.equal(match.id,"takayama");
+  }
+  const names=route.stops.map(s=>s.id);
+  c.setMapQuickScope("tokyoOnly");
+  c.resetInteractiveMapView();
+  assert.deepEqual(c.plannerRoute.build().stops.map(s=>s.id),names);
+  assert.ok(!c.isActiveTripDirty());
+
+  const meals=()=>[c.state.dataEn,c.state.dataJa].map(data=>data.days.flatMap(d=>d.timeSlots)
+    .filter(s=>s.linkType==="food"));
+  const id=meals()[0].find(s=>s.linkId).linkId;
+  const before=clone(meals());
+  c.deleteFood(id);
+  const expected=clone(before);
+  for (const slots of expected) for (const s of slots) if (s.linkId===id) delete s.linkId;
+  assert.deepEqual(clone(meals()),expected,"Removing a restaurant must preserve the visit");
+  c.undoLastChange();
+  assert.deepEqual(clone(meals()),before,"Undo restores both language links");
+  assert.ok(!c.isActiveTripDirty());
+}
+
+checkDraftAndPins();
 checkDayCopies();
 checkServiceReview();
 checkExcludedLine();
 checkPlannerV4();
 checkCatalog();
+checkExampleUpdate();
 checkTransit();
 checkSchedule();
 checkCreationAndReset();

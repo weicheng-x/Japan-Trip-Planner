@@ -3,7 +3,6 @@
 (function() {
   let _wizardMode = "popular";
   let _wizardSelected = [];
-  let _wizardLastPopularKeys = [];
   let _wizardSearchQuery = "";
   let _wizardDragIdx = null;
 
@@ -28,46 +27,69 @@
     return makeSelectionItem(k, "📍", k, k, null);
   }
 
-  function renderSelectedBar() {
-    const bar = document.getElementById("wizardSelectedBar");
-    if (!bar) return;
-    const en = window.isEn();
-    const daysEl = document.getElementById("newTripDaysInput");
-    const daysCount = Math.max(1, Math.min(60, parseInt(daysEl ? daysEl.value : "7", 10) || 7));
-    const nights = Math.max(0, daysCount - 1);
-    const active = _wizardSelected;
-    const perStop = active.length > 0 ? (nights / active.length).toFixed(1).replace(/\.0$/, "") : "0";
-    const canDrag = _wizardSelected.length > 1;
+  const wizardDays = () => Math.max(1, Math.min(60, parseInt(document.getElementById("newTripDaysInput").value, 10) || 7));
+  function routeDays(total) {
+    return window.tripDraft.fitDays(total,_wizardSelected.map(s=>s.days));
+  }
 
-    bar.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px;">
-        <span style="font-size:11px;font-weight:800;color:var(--ink-muted);">
-          ${en
-            ? `Selected Route Order (${active.length} ${active.length === 1 ? "stop" : "stops"} • ~${perStop}N/stop across ${daysCount}d${canDrag ? " • drag chips to reorder" : ""}):`
-            : `選択順ルート（${active.length}地点 • 全${daysCount}日 / 各約${perStop}泊${canDrag ? " • ドラッグで順番入替可" : ""}）:`}
-        </span>
-        ${active.length ? `<button type="button" class="btn" style="padding:2px 7px;font-size:10.5px;" onclick="clearWizardSelection()">${en ? "Clear" : "クリア"}</button>` : ""}
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:5px;">
-        ${_wizardSelected.length === 0
-          ? `<span style="font-size:11.5px;color:var(--ink-muted);font-weight:700;">${en ? "No stops selected" : "訪問地の選択なし"}</span>`
-          : _wizardSelected.map((it, i) => `
-            <span class="map-tag-chip wizard-route-chip"
-              draggable="true"
-              data-wiz-idx="${i}"
-              ondragstart="handleWizardChipDragStart(${i}, event)"
-              ondragover="handleWizardChipDragOver(${i}, event)"
-              ondragleave="handleWizardChipDragLeave(event)"
-              ondrop="handleWizardChipDrop(${i}, event)"
-              ondragend="handleWizardChipDragEnd()"
-              title="${window.escapeAttr(en ? "Drag to reorder stop in trip route" : "ドラッグして訪問順序を並べ替え")}">
-              <span class="wiz-drag-grip" aria-hidden="true">⋮⋮</span>
-              <span>${i + 1}. ${it.icon} ${window.escapeHtml(en ? it.regEn : it.regJa)}</span>
-              <button type="button" data-idx="${i}" onclick="event.stopPropagation();removeWizardSelectionAt(Number(this.dataset.idx))" title="${en ? "Remove" : "削除"}">×</button>
-            </span>
-          `).join("")}
-      </div>
-    `;
+  function renderSelectedBar() {
+    const en = window.isEn();
+    const t = (a,b) => en ? a : b;
+    const start = document.getElementById("newTripStartInput").value;
+    const total = wizardDays(), stops = _wizardSelected.length;
+    const date = n => start ? window.tripTools.date(window.addDaysYmd(start,n-1).ymd, n) : `D${n}`;
+    const range = (i,j) => i === j ? date(i) : `${date(i)} – ${date(j)}`;
+    const status = document.getElementById("wizardRange");
+    status.textContent = `${range(1,total)} · ${total - 1}${t(total === 2 ? " night" : " nights","泊")}`;
+    const bar = document.getElementById("wizardSelectedBar");
+    bar.hidden = !stops;
+    if (!stops) return;
+    const allocation = routeDays(total);
+    const options = Array.from({length: total - stops + 1}, (_,i) => i+1);
+    let cursor = 1;
+    const rows = _wizardSelected.map((stop,i) => {
+      const count = allocation[i];
+      const label = window.escapeHtml(t(stop.regEn,stop.regJa));
+      const span = count ? range(cursor, cursor+count-1) : "";
+      cursor += count || 0;
+      const button = (action,icon,title,disabled=false) =>
+        `<button type="button" data-action="route-${action}" data-index="${i}" aria-label="${title} ${window.escapeAttr(t(stop.regEn,stop.regJa))}" title="${title}" ${disabled?"disabled":""}>${icon}</button>`;
+      return `<div class="wizard-route-chip" draggable="true" data-wiz-idx="${i}"
+        ondragstart="handleWizardChipDragStart(+this.dataset.wizIdx, event)" ondragover="handleWizardChipDragOver(+this.dataset.wizIdx, event)"
+        ondragleave="handleWizardChipDragLeave(event)" ondrop="handleWizardChipDrop(+this.dataset.wizIdx, event)" ondragend="handleWizardChipDragEnd()">
+        <div><strong>${i+1}. ${label}</strong><small>${span}</small></div>
+        ${count ? `<select aria-label="${t("Days in","滞在日数")} ${window.escapeAttr(t(stop.regEn,stop.regJa))}" data-index="${i}" data-change-action="route-days" ${stops===1?"disabled":""}>
+          ${options.map(n=>`<option value="${n}" ${n===count?"selected":""}>${n}${t(n===1?" day":" days","日")}</option>`).join("")}</select>` : ""}
+        ${button("up","↑",t("Move up","上へ"),!i)}
+        ${button("down","↓",t("Move down","下へ"),i===stops-1)}
+        ${button("repeat",t("Revisit","再訪"),t("Add return visit to","再訪を追加"),stops>=total)}
+        ${button("remove","×",t("Remove","削除"))}
+      </div>`;
+    }).join("");
+    const hint = stops > total ? t("Increase trip length or remove a stop.","日数を増やすか訪問地を減らしてください。")
+      : t("Adjust days per stop. The last day is departure.","各都市の日数を調整できます。最終日は出発日です。");
+    bar.innerHTML = `<div class="route-allocation"><strong>${t("Your route","旅程")}</strong>
+      <button type="button" onclick="clearWizardSelection()">${t("Clear","クリア")}</button></div>
+      <p>${hint}</p>${rows}`;
+  }
+
+  window.registerDelegatedChange("route-days", el => {
+    const days = window.tripDraft.moveDays(routeDays(wizardDays()), +el.dataset.index, +el.value);
+    _wizardSelected.forEach((stop,i) => { stop.days = days[i]; });
+    renderSelectedBar();
+    document.querySelector(`#wizardSelectedBar select[data-index="${el.dataset.index}"]`)?.focus();
+  });
+  window.registerDelegatedClick("route-repeat", el => {
+    _wizardSelected.push({..._wizardSelected[+el.dataset.index], days:undefined});
+    renderWizardBody();
+  });
+  window.registerDelegatedClick("route-remove", el => window.removeWizardSelectionAt(+el.dataset.index));
+  for (const [action,offset] of [["route-up",-1],["route-down",1]]) {
+    window.registerDelegatedClick(action, el => {
+      const i = Number(el.dataset.index);
+      window.reorderWizardSelection(i,i+offset);
+      document.querySelector(`#wizardSelectedBar select[data-index="${i+offset}"]`)?.focus();
+    });
   }
 
   function syncPopularChipsVisual() {
@@ -75,10 +97,6 @@
     if (!wrap || !Array.isArray(window.WIZARD_CITIES)) return;
     const en = window.isEn();
     const selKeys = new Set(_wizardSelected.map(x => x.key.toLowerCase()));
-    _wizardLastPopularKeys = _wizardSelected
-      .filter(x => window.WIZARD_CITIES.some(w => w.key.toLowerCase() === x.key.toLowerCase()))
-      .map(x => x.key);
-
     wrap.innerHTML = window.WIZARD_CITIES.map(c => {
       const isActive = selKeys.has(c.key.toLowerCase());
       return `<button type="button" class="pill wizard-city-chip ${isActive ? "active" : ""}" data-city="${window.escapeAttr(c.key)}" onclick="toggleWizardCityChip(this)">${window.escapeHtml(en ? c.labelEn : c.labelJa)}</button>`;
@@ -344,6 +362,9 @@
     if (startEl) startEl.value = "";
     document.getElementById("wizardExtras").open = false;
     document.getElementById("newTripParty").value = state.paxCount || 1;
+    document.getElementById("newTripMode").value = "group";
+    document.getElementById("newTripRoom").checked = true;
+    document.getElementById("newTripRoomOption").hidden = true;
     const currency = document.getElementById("newTripCurrency");
     currency.innerHTML = document.getElementById("currencyCodeSelect").innerHTML;
     currency.value = state.currencyCode;
@@ -358,52 +379,41 @@
     window.renderNewTripWizardChips([]);
 
     const modal = document.getElementById("newTripModalBackdrop");
-    if (modal && modal.classList) modal.classList.add("open");
+    window.showPlannerDialog(modal);
+    nameEl?.focus?.();
+  };
+
+  window.confirmNewTrip = function() {
+    if (!window.isActiveTripDirty()) return window.submitNewBlankTrip();
+    const {t}=window.tripTools;
+    window.showConfirmModal(t("Replace the current draft?","編集中の旅を切り替えますか？"),
+      t("This trip will replace the edits on this device. Cancel to save them first, or use Undo after creating the trip.",
+        "この端末で編集中の内容は新しい旅程に置き換わります。先に保存するにはキャンセルしてください。作成後は「元に戻す」も使用できます。"),
+      window.submitNewBlankTrip,t("Create trip","旅程を作成"));
   };
 
   window.submitNewBlankTrip = function() {
     const en = window.isEn();
     const nameEl = document.getElementById("newTripTitleInput");
     const startEl = document.getElementById("newTripStartInput");
-    const daysEl = document.getElementById("newTripDaysInput");
     const costSel = document.getElementById("newTripCostMode");
     const emptyChk = document.getElementById("newTripEmptySlots");
-    const chipWrap = document.getElementById("newTripCityChips");
 
     const cleanDesc = window.sanitizeTripDescriptor(nameEl ? nameEl.value : "") || (en ? "Custom Japan Itinerary" : "カスタム日本旅行プラン");
     const startDate = startEl ? startEl.value : "";
-    const daysCount = Math.max(1, Math.min(60, parseInt(daysEl ? daysEl.value : "7", 10) || 7));
+    const daysCount = wizardDays();
     const costMode = costSel ? costSel.value : "blank";
     const emptySlots = emptyChk ? !!emptyChk.checked : true;
 
-    let domPopularCities = [];
-    if (chipWrap && typeof chipWrap.querySelectorAll === "function") {
-      chipWrap.querySelectorAll(".wizard-city-chip.active").forEach(b => {
-        if (b && b.dataset && b.dataset.city) domPopularCities.push(b.dataset.city);
-      });
-    }
-
-    // Compare sorted sets so dragging selected route chips into a custom order is never overwritten by DOM chip order
-    const domSetKey = domPopularCities.slice().sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase())).join("\x01").toLowerCase();
-    const lastSetKey = _wizardLastPopularKeys.slice().sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase())).join("\x01").toLowerCase();
-    const domChanged = domSetKey !== lastSetKey;
-
-    let cities = [];
-    if (domChanged && domPopularCities.length > 0) {
-      cities = domPopularCities.slice();
-    } else if (_wizardSelected.length > 0) {
-      cities = _wizardSelected.map(x => x.key);
-    } else if (domPopularCities.length > 0) {
-      cities = domPopularCities.slice();
-    }
+    let cities = _wizardSelected.map(x=>x.key);
     if (!cities.length && (costMode === "estimate" || !emptySlots)) cities = ["Tokyo"];
 
     if (cities.length > daysCount) {
       window.showToast(en ? "Choose at least one day per stop or remove a stop." : "立ち寄り先の数以上の日数を指定してください。");
       return;
     }
+    const stopDays = routeDays(daysCount);
     _wizardSelected = [];
-    _wizardLastPopularKeys = [];
 
     window.pushUndoSnapshot("Create new blank trip");
     const payload = window.buildBlankTripPayload({
@@ -412,6 +422,7 @@
       startDate,
       daysCount,
       cities,
+      stopDays,
       costMode,
       emptySlots
     });
@@ -431,7 +442,8 @@
     state.passStartDay = 1;
     state.dataEn = payload.dataEn;
     state.dataJa = payload.dataJa;
-    state.shoppingList = [];
+    state.budgetMode = document.getElementById("newTripMode").value==="per_person" ? "per_person" : "group";
+    state.shareHotelRoom = state.budgetMode==="group" || !!document.getElementById("newTripRoom").checked;
     state.paxCount = Math.min(99, Math.max(1, parseInt(document.getElementById("newTripParty").value, 10) || state.paxCount || 1));
     const currency = document.getElementById("newTripCurrency").value;
     if (currency !== state.currencyCode && Object.hasOwn(window.CURRENCY_META, currency)) window.updateCurrencyCode(currency);
@@ -443,11 +455,12 @@
     }
     window.closeAllModals();
     window.applySeasonThemeFromStartDate();
+    window._dirtyTabs.delete("itinerary");
     window.switchTab("itinerary", null, { skipSave: true });
     window.saveState();
     window.refreshActiveViews();
     window.showToast(en
-      ? `Created ${daysCount}-day trip${cities.length ? " · " + cities.join(" → ") : ""}`
-      : `➕ 新規${daysCount}日間プランを作成しました（各カード編集後に保存できます）`);
+      ? `Created ${daysCount}-day trip`
+      : `${daysCount}日間の旅程を作成しました`);
   };
 })();

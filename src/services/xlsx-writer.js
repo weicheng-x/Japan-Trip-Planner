@@ -157,11 +157,12 @@
     <numFmt numFmtId="164" formatCode="&quot;¥&quot;#,##0"/>
     <numFmt numFmtId="165" formatCode="#,##0.00"/>
   </numFmts>
-  <fonts count="4">
+  <fonts count="5">
     <font><sz val="11"/><color rgb="FF1A2228"/><name val="Calibri"/></font>
     <font><b/><sz val="11"/><color rgb="FF1A2228"/><name val="Calibri"/></font>
     <font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
     <font><b/><sz val="13"/><color rgb="FF1E3A5F"/><name val="Calibri"/></font>
+    <font><u/><sz val="11"/><color rgb="FF075A93"/><name val="Calibri"/></font>
   </fonts>
   <fills count="4">
     <fill><patternFill patternType="none"/></fill>
@@ -182,7 +183,7 @@
   <cellStyleXfs count="1">
     <xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
   </cellStyleXfs>
-  <cellXfs count="10">
+  <cellXfs count="11">
     <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0"/>
     <xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
     <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
@@ -191,14 +192,15 @@
     <xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
     <xf numFmtId="164" fontId="1" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
     <xf numFmtId="165" fontId="1" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
-    <xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+    <xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment wrapText="1"/></xf>
     <xf numFmtId="1" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="4" fillId="0" borderId="1" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
   </cellXfs>
   <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
 </styleSheet>`;
   }
 
-  function buildWorksheetXml(sheet) {
+  function buildWorksheetXml(sheet,links) {
     const cols = sheet.cols || [];
     const colsXml = cols.length > 0
       ? `<cols>${cols.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols>`
@@ -212,22 +214,26 @@
       const cellsXml = row.map((cell, cIdx0) => {
         const cObj = (cell && typeof cell === "object" && "v" in cell) ? cell : { v: cell, s: rIdx0 === 0 && sheet.freezeTopRow ? 1 : 2 };
         const ref = colLetter(cIdx0) + rNum;
-        const styleId = cObj.s != null ? cObj.s : 2;
+        // Use explicit HTTP(S) relationships. Ordinary text always remains a literal cell.
+        const href=cObj.href && window.safeUrl(cObj.href);
+        if (href) links.push({ref,href});
+        const styleId = href ? 10 : cObj.s ?? 2;
         if (typeof cObj.v === "number" && isFinite(cObj.v)) {
           return `<c r="${ref}" s="${styleId}"><v>${cObj.v}</v></c>`;
         }
         return `<c r="${ref}" t="inlineStr" s="${styleId}"><is><t xml:space="preserve">${escXml(cObj.v)}</t></is></c>`;
       }).join("");
-      const ht = rIdx0 === 0 && sheet.freezeTopRow ? ` ht="24" customHeight="1"` : "";
+      const ht = rIdx0 === 0 && sheet.freezeTopRow ? ` ht="36" customHeight="1"` : "";
       return `<row r="${rNum}"${ht}>${cellsXml}</row>`;
     }).join("");
 
     return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
   ${freezeXml}
   <sheetFormatPr defaultRowHeight="18"/>
   ${colsXml}
   <sheetData>${rowsXml}</sheetData>
+  ${links.length ? `<hyperlinks>${links.map(({ref},i)=>`<hyperlink ref="${ref}" r:id="rId${i+1}"/>`).join("")}</hyperlinks>` : ""}
 </worksheet>`;
   }
 
@@ -267,7 +273,13 @@
       { name: "xl/styles.xml", data: buildStylesXml() }
     ];
     sheets.forEach((s, i) => {
-      zipEntries.push({ name: `xl/worksheets/sheet${i + 1}.xml`, data: buildWorksheetXml(s) });
+      const links = [], name=`sheet${i+1}.xml`;
+      zipEntries.push({ name: "xl/worksheets/"+name, data: buildWorksheetXml(s,links) });
+      if (links.length) {
+        const rels=links.map(({href},j)=>`<Relationship Id="rId${j+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="${escXml(href)}" TargetMode="External"/>`).join("");
+        zipEntries.push({name:"xl/worksheets/_rels/"+name+".rels",
+          data:`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels}</Relationships>`});
+      }
     });
 
     const bytes = buildZipStore(zipEntries);

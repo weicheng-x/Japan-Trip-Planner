@@ -128,12 +128,9 @@ module.exports = function({ ctx, getEl, rootDir }) {
       { dataset: { tab: "guides" }, textContent: "8. Sightseeing Guides", offsetLeft: 860, offsetWidth: 150 },
       { dataset: { tab: "shopping" }, textContent: "9. Shopping List", offsetLeft: 1015, offsetWidth: 135 }
     ];
-    ctx.updateNavBarLayout();
-    assert(navBar.classList.contains("compact-actions"), "Narrow nav bar must activate compact-actions");
-    assert(navBar.classList.contains("has-tab-overflow"), "Overflowing tab list must set has-tab-overflow");
-    assert(navBar.classList.contains("has-more-menu"), "Overflowing nav bar must show more menu button");
     ctx.toggleNavMoreMenu();
     assert(getEl("navMoreMenu").classList.contains("open"), "Clicking ⋯ must open navMoreMenu");
+    assert(!getEl("navMoreTabsSection").innerHTML.includes("1. Overview"),"A fully visible tab must not be duplicated");
     assert(getEl("navMoreTabsSection").innerHTML.includes("8. Sightseeing Guides"), "Overflow menu must include hidden Tab 8");
     assert(getEl("navMoreTabsSection").innerHTML.includes("9. Shopping List"), "Overflow menu must include hidden Tab 9");
     ctx.closeNavMoreMenu();

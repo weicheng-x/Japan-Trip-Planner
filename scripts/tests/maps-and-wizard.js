@@ -8,7 +8,7 @@ module.exports = function({ ctx, getEl }) {
   ctx.selectMapLocationPin("kyoto", "PREF:kyoto");
   const kyotoHighlightHtml = ctx.buildInteractiveJapanMapHtml();
   assert(kyotoHighlightHtml.includes('data-highlight-scope="city"') && kyotoHighlightHtml.includes('data-city-id="kyoto"'), "Selecting common city (Kyoto) must highlight its exact city boundary");
-  assert(kyotoHighlightHtml.includes('id="gmapsPlaceCard"') && kyotoHighlightHtml.includes("City Boundary Highlight"), "City selection must open Google Maps Place Card with city scope");
+  assert(kyotoHighlightHtml.includes('id="gmapsPlaceCard"') && kyotoHighlightHtml.includes('data-place-kind="city"'), "City selection must open Google Maps Place Card with city scope");
 
   // Uncommon city or prefectural stop falls back to whole prefecture boundary
   ctx.state.dataEn.days = [
@@ -39,17 +39,14 @@ module.exports = function({ ctx, getEl }) {
   assert.strictEqual(appendedDay.hotel, expectedTakayamaHotel.nameEn, "Appended Takayama day must default to curated 3-4 star Takayama hotel");
   assert(appendedDay.stay > 0, "Estimated preset should populate nightly hotel rate on appended day");
 
-  // Clean Blank ¥0 draft mode preserves stay === 0 while assigning real 3-4 star hotel
+  // Hotel suggestions are opt-in at ¥0.
   getEl("newTripTitleInput").value = "Clean Blank Map Add";
   getEl("newTripStartInput").value = "2027-07-01";
   getEl("newTripDaysInput").value = "3";
-  getEl("newTripCostMode").value = "blank";
+  getEl("newTripCostMode").value = "suggest";
   getEl("newTripEmptySlots").checked = true;
-  getEl("newTripCityChips").querySelectorAll = () => [
-    { classList: { contains: () => true }, dataset: { city: "Tokyo" } }
-  ];
+  ctx.renderNewTripWizardChips(["Tokyo"]);
   ctx.submitNewBlankTrip();
-  delete getEl("newTripCityChips").querySelectorAll;
   getEl("mapLocationInput").value = "Matsuyama";
   ctx.addCustomMapLocation();
   assert.strictEqual(ctx.state.dataEn.days.length, 4);
@@ -184,7 +181,7 @@ module.exports = function({ ctx, getEl }) {
   // Zoomed Miyagi LOD must show individual municipalities inside Miyagi (e.g. Sendai, Matsushima)
   const miyagiLod = ctx.buildDynamicCityLayerContent({ vx: 615, vy: 345, vw: 58, vh: 60 }, true);
   assert(miyagiLod.html.includes("gmaps-muni-poly") && miyagiLod.html.includes('data-pref-id="miyagi"'), "Further zoom inside Miyagi must render city boundaries");
-  assert(miyagiLod.html.includes("gmaps-muni-label"), "Further zoom inside Miyagi must reveal city labels");
+  assert(miyagiLod.labels.some(item=>item.label && Number.isFinite(item.x) && Number.isFinite(item.y)), "Further zoom inside Miyagi must reveal city labels");
 
   // 26. v2.0.0 Bug #4 Regression: Akiu in Schedule Must Point Map to Akiu (Miyagi), NOT Kawaguchiko
   ctx.loadTripPreset("userpreset_feb2027_16d", { skipUndo: true, force: true });
@@ -220,7 +217,7 @@ module.exports = function({ ctx, getEl }) {
 
   // Entering towns/villages in Schedule & Map must resolve prefecture, hotel & catalogs accurately
   ctx.state.dataEn.days = [
-    { day: 1, date: "2027-06-01", dow: "Tue", region: "Tokyo", routeJp: "Arrival", routeEn: "", hotel: "Tokyo Hotel", stay: 12000, travelBase: 500, fun: 3000, legs: [], timeSlots: [] }
+    { day: 1, date: "2027-06-01", dow: "Tue", region: "Tokyo", routeJp: "Arrival", routeEn: "", hotel: "Tokyo Hotel", suggestedHotel: true, stay: 12000, travelBase: 500, fun: 3000, legs: [], timeSlots: [] }
   ];
   ctx.state.dataJa.days = JSON.parse(JSON.stringify(ctx.state.dataEn.days));
   ctx.updateDayRegionAndMap(0, "Mogami");

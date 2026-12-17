@@ -56,14 +56,10 @@ module.exports = function({ ctx, getEl }) {
   getEl("newTripTitleInput").value = "Spring Tokyo Kyoto Draft";
   getEl("newTripStartInput").value = "2027-04-01";
   getEl("newTripDaysInput").value = "5";
-  getEl("newTripCostMode").value = "blank";
+  getEl("newTripCostMode").value = "suggest";
   getEl("newTripEmptySlots").checked = true;
-  getEl("newTripCityChips").querySelectorAll = () => [
-    { classList: { contains: () => true }, dataset: { city: "Tokyo" } },
-    { classList: { contains: () => true }, dataset: { city: "Kyoto" } }
-  ];
+  ctx.renderNewTripWizardChips(["Tokyo","Kyoto"]);
   ctx.submitNewBlankTrip();
-  delete getEl("newTripCityChips").querySelectorAll;
 
   assert.strictEqual(ctx.state.activePreset, "__draft__");
   assert.strictEqual(ctx.state.activeTab, "itinerary", "Wizard must switch user to Schedule tab");
@@ -193,7 +189,7 @@ module.exports = function({ ctx, getEl }) {
   const presetExport = ctx.buildPresetExportPayload();
   assert.strictEqual(presetExport.envelope.schema, "jp-trip-planner-preset-v3");
   assert.strictEqual(presetExport.envelope.appVersion, ctx.APP_VERSION);
-  assert.strictEqual(ctx.APP_VERSION, "4.2.0");
+  assert.strictEqual(ctx.APP_VERSION, "5.0.0");
   const xlsx = ctx.buildExcelWorkbookPayload();
   assert(xlsx.bytes.length > 20000);
   assert.strictEqual(xlsx.bytes[0], 0x50);

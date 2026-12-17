@@ -54,9 +54,10 @@
     const cats=categories(b);
     const remaining=s.remainingJpy;
     const note=cap ? `<b class="${remaining<0?"pending":""}">${yen(Math.abs(remaining))} ${remaining<0?t("over","超過"):t("left","残り")}</b> / ${yen(cap)} · ${s.usedPct}%` : t("No limit set","上限なし");
-    by("budgetHeroDashboard").innerHTML=`<div class="tool-bar"><h3>${t("Estimated total","旅費の見積り")}</h3>
+    by("budgetHeroDashboard").innerHTML=`<div class="tool-bar"><h3>${b.pax>1?t("Group total","全員の合計"):t("Estimated total","旅費の見積り")}</h3>
       <button class="text-btn" data-action="budget-settings">${icon("edit")} ${t("Budget limit","予算設定")}</button></div>
       <div class="tool-big">${yen(b.finalGrandTotalGroup)} <span>${fx(b.finalGrandTotalGroup)}</span></div>
+      ${b.pax>1?`<p>${yen(b.perPaxFinal)} ${t("per person"," / 人")}</p>`:""}
       <div class="budget-cap-track">${cats.strip}</div><div class="limit-note">${note}</div>${cats.rows}`;
     by("budgetChartsGrid").innerHTML=spending(s)+`<p id="budgetInfo" hidden>${t("Daily bars include all local fares. Shopping and any applied pass are added once to the trip total.","日別支出は現地交通費込み。買い物と適用済みパスは総額に一度だけ加算。")}</p>`;
     by("budgetAnalyticsLead").textContent=t("All-in average","総額の日平均")+" · "+yen(s.dailyAvg)+

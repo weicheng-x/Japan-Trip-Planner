@@ -2,8 +2,7 @@
 
 window.syncLocalTransitToBudget = function() {
   const en = window.isEn();
-  const dList = (window.curData().days) || [];
-  const totalAdd = dList.reduce((s, d) => s + (Number(d.travelActualAdd) || 0), 0);
+  const totalAdd = window.computeBudgetSummary().unmergedTransitGroup;
   if (state.syncedLocalTransit || totalAdd <= 0) {
     window.showToast(en
       ? "✓ Local & post-pass transit is already merged or ¥0"
@@ -93,13 +92,6 @@ window.renderStaticChrome = function() {
       ? (en ? "▶ Effects" : "▶ 演出ON")
       : (en ? "⏸ Effects" : "⏸ 演出OFF");
   }
-  const peekBtn = document.getElementById("btnHeroPeek");
-  if (peekBtn) {
-    peekBtn.textContent = state.heroPeek
-      ? (en ? "Show UI" : "UI表示")
-      : (en ? "Scenery" : "背景鑑賞");
-  }
-
   const defaultTitleEn = "Japan Autumn Foliage 2026: Tohoku, Nikko & Tokyo";
   const defaultTitleJa = "日本紅葉紀行 2026：東北・日光・東京";
   const rawTitle = en ? (state.customTitleEn || defaultTitleEn) : (state.customTitleJa || defaultTitleJa);
@@ -189,11 +181,6 @@ function renderNavigation(curTitleDesc, sInfo, en) {
   window.renderTripShell(curTitleDesc, sInfo);
 
   window.renderMergeTransit();
-  if (typeof window.scheduleNavBarLayout === "function") {
-    window.scheduleNavBarLayout();
-  } else if (typeof window.updateNavBarLayout === "function") {
-    window.updateNavBarLayout();
-  }
 }
 
 })();
@@ -207,7 +194,7 @@ window.renderTripEstimate = function() {
 window.renderMergeTransit = function() {
   const d=window.curData(), en=window.isEn();
   // Dynamic Merge Local Transit button: hide when zero unbooked transit exists, disable once merged
-  const unbookedAdd = (d.days || []).reduce((s, x) => s + (Number(x.travelActualAdd) || 0), 0);
+  const unbookedAdd = (d.days || []).reduce((s, x) => s + (Number(x.travelActualAdd) || 0), 0) * window.computeBudgetSummary().personMult;
   const mergeBtn = document.getElementById("btnMergeTransit");
   if (mergeBtn) {
     if (unbookedAdd <= 0) {

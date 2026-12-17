@@ -89,7 +89,10 @@
     clean.mapScopeMode = clean.mapScopeMode === "customOnly" ? "customOnly" : "schedule";
     clean.shoppingList = sanitizeShoppingList(clean.shoppingList);
     clean.dataEn = window.normalizeTripDataset(clean.dataEn);
-    clean.dataJa = window.normalizeTripDataset(clean.dataJa && typeof clean.dataJa === "object" ? clean.dataJa : clean.dataEn);
+    clean.dataJa = window.normalizeTripDataset(clean.dataJa || clean.dataEn);
+    window.hydrateDatasetSlotLinks(clean.dataEn,clean.dataJa);
+    window.reconcileTripDays(clean.dataEn, clean.dataJa);
+    clean.appVersion = window.APP_VERSION;
     return clean;
   }
 
@@ -115,6 +118,7 @@
 
     return {
       version: window.APP_STATE_VERSION,
+      appVersion: window.APP_VERSION,
       lang: parsed.lang === "ja" ? "ja" : "en",
       currencyCode: cur.code,
       fxRate: window.roundFxRate(fx) || window.roundFxRate(cur.defaultRate),
@@ -129,7 +133,6 @@
       taxFreeEnabled: !!parsed.taxFreeEnabled,
       darkMode: parsed.darkMode !== false,
       animationsPaused: parsed.animationsPaused !== false,
-      heroPeek: !!parsed.heroPeek,
       activeTab: ALLOWED_TABS.has(rawTab) ? rawTab : "overview",
       activePreset,
       activeRegionKey: typeof parsed.activeRegionKey === "string" ? parsed.activeRegionKey : "ALL",

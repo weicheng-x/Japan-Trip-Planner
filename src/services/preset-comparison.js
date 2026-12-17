@@ -2,7 +2,7 @@
 // normalize or serialize the entire itinerary on every keystroke.
 (function() {
   const savedCache = new WeakMap();
-  let activeCache = null;
+  let activeCache, catalog;
 
   function settings(obj) {
     return JSON.stringify({
@@ -34,23 +34,15 @@
 
   function datasets(obj) {
     if (obj === window.state) {
-      if (activeCache?.rev !== obj._rev) {
-        activeCache = { rev: obj._rev, value: JSON.stringify([
-          window.normalizeTripDataset(obj.dataEn), window.normalizeTripDataset(obj.dataJa)
-        ]) };
+      if (activeCache?.rev !== obj._rev || activeCache.en !== obj.dataEn || activeCache.ja !== obj.dataJa) {
+        activeCache = { rev:obj._rev, en:obj.dataEn, ja:obj.dataJa, value:JSON.stringify([obj.dataEn,obj.dataJa]) };
       }
       return activeCache.value;
     }
-    // A save replaces the snapshot object. Older snapshots may lack hydrated slots.
     const cached = savedCache.get(obj);
     if (cached && cached.updatedAt === obj.updatedAt) return cached.value;
-    const en = window.normalizeTripDataset(obj.dataEn);
-    const ja = window.normalizeTripDataset(obj.dataJa || obj.dataEn);
-    window.reconcileTripDays(en, ja);
-    window.hydrateDatasetSlotLinks(en, false);
-    window.hydrateDatasetSlotLinks(ja, true);
-    const value = JSON.stringify([window.normalizeTripDataset(en), window.normalizeTripDataset(ja)]);
-    savedCache.set(obj, { updatedAt: obj.updatedAt, value });
+    const value=JSON.stringify([obj.dataEn,obj.dataJa]);
+    savedCache.set(obj,{updatedAt:obj.updatedAt,value});
     return value;
   }
 
@@ -58,11 +50,29 @@
     return !!saved && settings(saved) === settings(state) && datasets(saved) === datasets(state);
   };
 
+  // Only the last opened sample is cached. Personal FX and room settings
+  // persist when switching samples, so they are not sample edits.
+  window.rememberCatalogTrip = function(id,payload) {
+    catalog = {
+      id, startDate:payload.startDate, endDate:payload.endDate, passStartDay:payload.passStartDay,
+      selectedPassId:payload.selectedPassId, customSubtitleEn:payload.subtitleEn, customSubtitleJa:payload.subtitleJa,
+      en:window.sanitizeTripDescriptor(payload.titleEn), ja:window.sanitizeTripDescriptor(payload.titleJa),
+      contents:JSON.stringify([payload.dataEn,payload.dataJa])
+    };
+  };
+  function catalogChanged(id) {
+    if (catalog?.id!==id) window.rememberCatalogTrip(id,window.getPresetPayload(id));
+    const {currencyCode,fxRate,paxCount,budgetMode,shareHotelRoom} = state;
+    return state.customTitleEn!==catalog.en || state.customTitleJa!==catalog.ja ||
+      settings({...catalog,currencyCode,fxRate,paxCount,budgetMode,shareHotelRoom})!==settings(state) ||
+      datasets(state)!==catalog.contents;
+  }
+
   window.isActiveTripDirty = function() {
     if (!state?.dataEn) return false;
     const id = String(state.activePreset || "");
     if (id === "__draft__") return true;
-    if (!id.startsWith("userpreset_")) return false;
+    if (!id.startsWith("userpreset_")) return id ? catalogChanged(id) : false;
     const saved = state.savedCustomPresets.find(p => p.id === id);
     if (!saved) return true;
     const en = String(saved.customTitleEn || window.sanitizeTripDescriptor(saved.labelEn || "")).trim();

@@ -159,7 +159,7 @@
       if (!cash) return;
       const legs = window.transitLegRecords(d).filter(l => l.kind !== "air");
       const all = legs.reduce((sum, l) => sum + l.fare, 0);
-      const jr = legs.reduce((sum, l) => sum + (l.kind === "jr" ? l.fare : 0), 0);
+      const jr = legs.reduce((sum, l) => sum + window.jrPortion(l), 0);
       d.totalAllLegs = all || cash;
       d.jrOnly = all ? jr : window.parseTransitLegMeta(d.routeJp).kind === "jr" ? cash : 0;
       d.airfareJpy = amounts.airfareJpy;

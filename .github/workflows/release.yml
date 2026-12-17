@@ -52,8 +52,10 @@ jobs:
           if (-not $exe -or -not (Test-Path $exe)) { throw "Built .exe not found in dist/" }
           if (-not $html -or -not (Test-Path $html)) { throw "Built HTML not found in dist-web/" }
 
-          $trip = "itineraries/Winter_Sakura_16d_Feb2027"
-          $assets = @($exe, $html, "$trip.jptrip.json", "$trip.xlsx")
+          $assets = @($exe, $html)
+          foreach ($trip in "Winter_Sakura_16d_Feb2027", "Kyushu_Unique_16d_Feb2027") {
+            $assets += "itineraries/$trip.jptrip.json", "itineraries/$trip.xlsx"
+          }
           $ErrorActionPreference = "Continue"
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) {

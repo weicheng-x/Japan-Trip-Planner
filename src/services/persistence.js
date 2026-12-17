@@ -131,70 +131,42 @@ if (typeof document !== "undefined" && typeof document.addEventListener === "fun
     if (document.visibilityState === "hidden") window.flushPendingSave();
   });
 }
-// The December itinerary shipped under the same preset ID. Only refresh exact
-// copies of its two datasets. Never reset an edited trip or a deleted preset.
-function refreshOriginalKyushuTrip() {
-  const saved = state.savedCustomPresets.find(p => p.id === "userpreset_kyushu_unique_feb2027_v2");
-  if (!saved?.dataEn?.access?.some(a => a.id === "acc_skymark")) return false;
-
-  // FNV-1a of the normalized EN/JA data in 248fdfe, before and after slot
-  // hydration. Compare both languages, including all hotel and booking fields.
-  function fingerprint(dataset) {
-    const text = JSON.stringify(dataset);
-    let hash = 2166136261;
-    for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 16777619);
-    return text.length + ":" + (hash >>> 0).toString(16);
-  }
-  function original(trip) {
-    const pair = fingerprint(trip.dataEn) + "/" + fingerprint(trip.dataJa);
-    return pair === "54444:f574c42c/40116:8b5162ac" || pair === "54549:b6f495fd/40252:647736d5";
-  }
-  if (!original(saved)) return false;
-  const fresh = window.buildUserKyushuFeb2027Preset();
-  function update(trip) {
-    trip.dataEn = window.normalizeTripDataset(fresh.dataEn);
-    trip.dataJa = window.normalizeTripDataset(fresh.dataJa);
-    trip.prepDone = { prep_nh273: true, ...trip.prepDone };
-  }
-  if (state.activePreset === saved.id && original(state)) {
-    update(state);
-    window.ensureAllDaysHaveTimeSlots();
-  }
-  update(saved);
-  return true;
-}
-
-window.ensureSeededUserPresets = function() {
-  if (!Array.isArray(state.savedCustomPresets)) state.savedCustomPresets = [];
-  if (!Array.isArray(state._seededPresetIds)) state._seededPresetIds = [];
-  let migrated = false;
-
-  if (!state._seededPresetIds.includes("userpreset_feb2027_16d") && typeof window.buildUserFeb2027Preset === "function") {
-    if (!state.savedCustomPresets.some(p => p.id === "userpreset_feb2027_16d")) {
-      const feb = window.buildUserFeb2027Preset();
-      if (typeof window.normalizeTripDataset === "function") {
-        feb.dataEn = window.normalizeTripDataset(feb.dataEn);
-        feb.dataJa = window.normalizeTripDataset(feb.dataJa);
+// Save and import turn a sample into a personal snapshot. Never reinsert a deleted sample.
+window.ensureSeededUserPresets = function(previous) {
+  const saved = state.savedCustomPresets ??= [];
+  const seeded = state._seededPresetIds ??= [];
+  const samples = [
+    ["userpreset_feb2027_16d", window.buildUserFeb2027Preset],
+    ["userpreset_kyushu_unique_feb2027_v2", window.buildUserKyushuFeb2027Preset]
+  ];
+  let changed = false;
+  for (const [id,build] of samples) {
+    const index = saved.findIndex(p=>p.id===id);
+    const old = Array.isArray(previous) && previous.find(p=>p?.id===id);
+    // Initial examples had no save timestamp. Personal saves always have one.
+    const managed = old && (old.isExample===true || (!old.appVersion && !old.updatedAt && !old._activeLangHint));
+    const install = index<0 && !seeded.includes(id);
+    const refresh = index>=0 && managed && old.appVersion!==window.APP_VERSION;
+    if (install || refresh) {
+      const [sample] = window.normalizeSavedPresets([build()], window.CURRENCY_META);
+      sample.isExample = true;
+      if (install) saved.unshift(sample);
+      else {
+        const pristine = state.activePreset===id && !window.isActiveTripDirty();
+        saved[index] = sample;
+        if (pristine) {
+          state.dataEn = window.deepCloneData(sample.dataEn);
+          state.dataJa = window.deepCloneData(sample.dataJa);
+        }
       }
-      state.savedCustomPresets.unshift(feb);
+      changed = true;
     }
-    state._seededPresetIds.push("userpreset_feb2027_16d");
-    migrated = true;
-  }
-
-  if (!state._seededPresetIds.includes("userpreset_kyushu_unique_feb2027_v2") && typeof window.buildUserKyushuFeb2027Preset === "function") {
-    const freshKyushu = window.buildUserKyushuFeb2027Preset();
-    if (typeof window.normalizeTripDataset === "function") {
-      freshKyushu.dataEn = window.normalizeTripDataset(freshKyushu.dataEn);
-      freshKyushu.dataJa = window.normalizeTripDataset(freshKyushu.dataJa);
+    if (!seeded.includes(id)) {
+      seeded.push(id);
+      changed = true;
     }
-    const existingIdx = state.savedCustomPresets.findIndex(p => p.id === "userpreset_kyushu_unique_feb2027_v2");
-    if (existingIdx < 0) state.savedCustomPresets.unshift(freshKyushu);
-    state._seededPresetIds.push("userpreset_kyushu_unique_feb2027_v2");
-    migrated = true;
   }
-  if (typeof window.buildUserKyushuFeb2027Preset === "function" && refreshOriginalKyushuTrip()) migrated = true;
-  return migrated;
+  return changed;
 };
 
 window.applyStateFromParsed = function(parsed) {
@@ -203,13 +175,14 @@ window.applyStateFromParsed = function(parsed) {
   clean._rev = Math.max(state._rev, clean._rev);
   Object.assign(state, clean);
   window.bumpStateRev();
-  const migrated = window.ensureSeededUserPresets();
+  window.ensureAllDaysHaveTimeSlots();
+  const migrated = window.ensureSeededUserPresets(parsed.savedCustomPresets) || (Array.isArray(parsed.savedCustomPresets) &&
+    parsed.savedCustomPresets.some(p=>p?.appVersion!==window.APP_VERSION));
   if (migrated && typeof window.saveState === "function") {
     window.saveState({ skipRevBump: true, immediate: true, syncPresets: true });
   }
   document.documentElement.lang = state.lang === "ja" ? "ja" : "en";
   document.body.classList.toggle("dark-mode", !!state.darkMode);
-  document.body.classList.toggle("hero-peek", !!state.heroPeek);
   return true;
 };
 
@@ -237,7 +210,7 @@ window.loadStateSync = function(diskState) {
     return true;
   }
   state.savedCustomPresets = window.normalizeSavedPresets(presets, window.CURRENCY_META);
-  window.ensureSeededUserPresets();
+  window.ensureSeededUserPresets(presets);
   window.loadTripPreset("tohoku22", { silent: true, skipUndo: true });
   return false;
 };
@@ -245,7 +218,6 @@ window.loadStateSync = function(diskState) {
 window.restoreVisibleTrip = function() {
   document.documentElement.lang = state.lang;
   document.body.classList.toggle("dark-mode", !!state.darkMode);
-  document.body.classList.toggle("hero-peek", !!state.heroPeek);
   window.clearItinerarySearch();
   window.ensureAllDaysHaveTimeSlots();
   window.applySeasonThemeFromStartDate();

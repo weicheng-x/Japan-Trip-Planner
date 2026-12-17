@@ -16,8 +16,10 @@
 <link rel="stylesheet" href="styles/planner.css">
 <link rel="stylesheet" href="styles/workspace.css">
 <link rel="stylesheet" href="styles/day.css">
+<link rel="stylesheet" href="styles/entry.css">
 <link rel="stylesheet" href="styles/responsive.css">
 <link rel="stylesheet" href="styles/tools.css">
+<link rel="stylesheet" href="styles/print.css">
 </head>
 <body class="dark-mode" data-season="autumn">
 
@@ -29,7 +31,7 @@
 
 <div id="toastBox" class="toast-box" role="status" aria-live="polite"></div>
 
-<div id="confirmModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle" onclick="if(event.target===this)closeConfirmModal()">
+<dialog id="confirmModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle" onclick="if(event.target===this)closeConfirmModal()">
   <div class="modal-card">
     <h3 id="confirmModalTitle">Confirm Action</h3>
     <p id="confirmModalBody">Are you sure?</p>
@@ -38,10 +40,10 @@
       <button type="button" class="btn btn-primary" id="confirmModalOk">Confirm</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- Save Preset Modal (Overwrite vs Save As New) -->
-<div id="savePresetModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="savePresetModalTitle" onclick="if(event.target===this)closeAllModals()">
+<dialog id="savePresetModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="savePresetModalTitle" onclick="if(event.target===this)closeAllModals()">
   <div class="modal-card">
     <h3 id="savePresetModalTitle">💾 Save Trip Preset</h3>
     <p id="savePresetModalDesc">Choose whether to update your existing saved preset or create a separate new preset.</p>
@@ -60,10 +62,10 @@
       <button type="button" class="btn btn-primary" id="btnModalOverwritePreset" onclick="confirmOverwritePreset()" style="display:none;">Overwrite</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- Create New Blank Trip Modal -->
-<div id="newTripModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="newTripModalTitle" onclick="if(event.target===this)closeAllModals()">
+<dialog id="newTripModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="newTripModalTitle" onclick="if(event.target===this)closeAllModals()">
   <div class="modal-card wide">
     <h3 id="newTripModalTitle">New trip</h3>
     <div class="start-options">
@@ -80,7 +82,7 @@
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
         <div>
           <label for="newTripStartInput" id="lblNewTripStart" style="display:block;font-size:12px;font-weight:800;margin-bottom:4px;">Start Date</label>
-          <input type="date" id="newTripStartInput" class="search-input" style="width:100%;min-width:0;">
+          <input type="date" id="newTripStartInput" onchange="wizardOnDaysInput()" class="search-input" style="width:100%;min-width:0;">
         </div>
         <div>
           <label for="newTripDaysInput" id="lblNewTripDays" style="display:block;font-size:12px;font-weight:800;margin-bottom:4px;">Days (1–60)</label>
@@ -90,6 +92,15 @@
       <div class="wizard-pair">
         <label><span data-copy="Travellers|人数"></span><input class="search-input" type="number" min="1" max="99" id="newTripParty"></label>
         <label><span data-copy="Home currency|表示通貨"></span><select class="search-input" id="newTripCurrency"></select></label>
+      </div>
+      <div class="wizard-pair">
+        <label><span data-copy="Enter costs for|費用の入力単位"></span>
+          <select id="newTripMode" class="search-input" onchange="document.getElementById('newTripRoomOption').hidden=this.value!=='per_person'">
+            <option value="group" data-copy="Whole group|全員分"></option><option value="per_person" data-copy="Each traveller|1名分"></option>
+          </select>
+        </label>
+        <label id="newTripRoomOption" hidden><input id="newTripRoom" type="checkbox" checked>
+          <span data-copy="Enter one shared room rate|客室料金は全員で共有"></span></label>
       </div>
       <details id="wizardExtras">
         <summary data-copy="Add destinations and estimates (optional)|訪問地・概算費用の追加（任意）"></summary>
@@ -102,7 +113,6 @@
             <button type="button" class="pill" id="btnWizMode_map" onclick="setWizardPickerMode('map')">🗺️ Pick on Map</button>
           </div>
         </div>
-        <div id="wizardSelectedBar" class="wizard-selected-bar"></div>
         <div id="newTripCityChips" class="wizard-city-grid"></div>
         <div id="wizardSearchPane" class="wizard-search-pane" style="display:none;">
           <div style="display:flex;gap:6px;margin-bottom:6px;">
@@ -117,6 +127,7 @@
         <div id="wizardMapPane" class="wizard-map-pane" style="display:none;">
           <div id="wizardMapPickerWrap"></div>
         </div>
+        <div id="wizardSelectedBar" class="wizard-selected-bar"></div>
       </div>
       <p data-copy="Estimates and starter plans use Tokyo if no city is selected.|概算・初期プランで訪問地未選択の場合は東京を使用します。"></p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end;">
@@ -124,6 +135,7 @@
           <label for="newTripCostMode" id="lblNewTripCostMode" style="display:block;font-size:12px;font-weight:800;margin-bottom:4px;">Starting Budget Mode</label>
           <select id="newTripCostMode" class="search-input" style="width:100%;min-width:0;">
             <option value="blank" id="optNewTripCostBlank">Clean Blank (¥0 — enter your own)</option>
+            <option value="suggest" data-copy="Hotel suggestions · ¥0|宿泊候補のみ · ¥0"></option>
             <option value="estimate" id="optNewTripCostEst">Quick Estimates (avg hotel/food/flight)</option>
           </select>
         </div>
@@ -135,14 +147,15 @@
       </details>
     </div>
     <div class="modal-actions">
+      <span id="wizardRange" aria-live="polite"></span>
       <button type="button" class="btn" id="btnCancelNewTrip" onclick="closeAllModals()">Cancel</button>
-      <button type="button" class="btn btn-primary" id="btnConfirmNewTrip" onclick="submitNewBlankTrip()">Create Blank Trip</button>
+      <button type="button" class="btn btn-primary" id="btnConfirmNewTrip" onclick="confirmNewTrip()">Create Blank Trip</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- Share / Export Modal (App Preset + Multi-Sheet Excel .xlsx) -->
-<div id="shareExportModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="shareExportModalTitle" onclick="if(event.target===this)closeAllModals()">
+<dialog id="shareExportModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="shareExportModalTitle" onclick="if(event.target===this)closeAllModals()">
   <div class="modal-card wide">
     <h3 id="shareExportModalTitle">📤 Share or Export Active Itinerary</h3>
     <p id="shareExportModalDesc" style="margin-bottom:14px;">Choose how you want to share this itinerary with friends or archive it.</p>
@@ -169,18 +182,18 @@
       <button type="button" class="btn" onclick="closeAllModals();printOrPdf()" data-copy="Print / PDF|印刷・PDF"></button><button type="button" class="btn" id="btnCloseShareModal" onclick="closeAllModals()">Close</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- Plan Detail & Dynamic Link Modal -->
-<div id="planDetailModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="planDetailModalTitle" onclick="if(event.target===this)closeAllModals()">
+<dialog id="planDetailModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="planDetailModalTitle" onclick="if(event.target===this)closeAllModals()">
   <div class="modal-card plan-modal-card" id="planDetailModalContent"></div>
-</div>
+</dialog>
 
 <input type="file" id="jsonImportFileInput" accept=".jptrip.json,.json,application/json" style="display:none;" onchange="handlePresetImportFile(event)">
 
 <canvas id="bodySeasonalCanvas" class="body-seasonal-canvas"></canvas>
 
-<div id="tripSettingsBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsHeading" onclick="if(event.target===this)closeAllModals()">
+<dialog id="tripSettingsBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsHeading" onclick="if(event.target===this)closeAllModals()">
   <div class="modal-card wide">
     <div class="sheet-head"><h3 id="settingsHeading" data-copy="Trip settings|旅の設定"></h3><button class="icon-btn" onclick="closeAllModals()" aria-label="Close">×</button></div>
     <div class="settings-fields">
@@ -281,22 +294,23 @@
     </div>
     <div class="modal-actions"><button class="btn btn-primary" onclick="closeAllModals()" data-copy="Done|完了"></button></div>
   </div>
-</div>
-<div id="scenePreview" class="modal-backdrop" onclick="closeAllModals()"><img alt=""><button class="btn" data-copy="Close|閉じる"></button></div>
+</dialog>
+<dialog id="mapViewer" aria-label="Map"></dialog>
+<dialog id="scenePreview" class="modal-backdrop" onclick="closeAllModals()" aria-label="Seasonal scenery"><img alt=""><button class="btn" data-copy="Close|閉じる"></button></dialog>
 <header class="planner-bar">
   <nav class="planner-nav" id="mainNavBar">
     <button class="planner-brand" onclick="switchTabById('overview')" aria-label="JP Trip Planner"><img class="mark" src="assets/mark.svg" alt=""><span>JP Trip Planner</span></button>
     <div class="tab-list-viewport" id="navTabViewport">
       <div class="tab-list" id="navTabList" role="tablist">
-        <button type="button" class="tab-btn active" data-tab="overview" onclick="switchTab('overview', this)" id="tabBtnOverview">🗾 1. Overview & Map</button>
-        <button type="button" class="tab-btn" data-tab="itinerary" onclick="switchTab('itinerary', this)" id="tabBtnItinerary">🗓️ 2. Schedule</button>
-        <button type="button" class="tab-btn" data-tab="hotels" onclick="switchTab('hotels', this)" id="tabBtnHotels">🏨 3. Hotels & Stays</button>
-        <button type="button" class="tab-btn" data-tab="budget" onclick="switchTab('budget', this)" id="tabBtnBudget">💴 4. Budget & Analytics</button>
-        <button type="button" class="tab-btn" data-tab="rail" onclick="switchTab('rail', this)" id="tabBtnRail">🚄 5. Rail Pass & Transit</button>
-        <button type="button" class="tab-btn" data-tab="gourmet" onclick="switchTab('gourmet', this)" id="tabBtnGourmet">🍜 6. Gourmet</button>
-        <button type="button" class="tab-btn" data-tab="access" onclick="switchTab('access', this)" id="tabBtnAccess">🚌 7. Metro PDFs & Bus</button>
-        <button type="button" class="tab-btn" data-tab="guides" onclick="switchTab('guides', this)" id="tabBtnGuides">📖 8. Sightseeing Guides</button>
-        <button type="button" class="tab-btn" data-tab="shopping" onclick="switchTab('shopping', this)" id="tabBtnShopping">🛍️ 9. Shopping List</button>
+        <button type="button" class="tab-btn active" data-tab="overview" role="tab" aria-controls="tab-overview" onclick="switchTab('overview', this)" id="tabBtnOverview">🗾 1. Overview & Map</button>
+        <button type="button" class="tab-btn" data-tab="itinerary" role="tab" aria-controls="tab-itinerary" onclick="switchTab('itinerary', this)" id="tabBtnItinerary">🗓️ 2. Schedule</button>
+        <button type="button" class="tab-btn" data-tab="hotels" role="tab" aria-controls="tab-hotels" onclick="switchTab('hotels', this)" id="tabBtnHotels">🏨 3. Hotels & Stays</button>
+        <button type="button" class="tab-btn" data-tab="budget" role="tab" aria-controls="tab-budget" onclick="switchTab('budget', this)" id="tabBtnBudget">💴 4. Budget & Analytics</button>
+        <button type="button" class="tab-btn" data-tab="rail" role="tab" aria-controls="tab-rail" onclick="switchTab('rail', this)" id="tabBtnRail">🚄 5. Rail Pass & Transit</button>
+        <button type="button" class="tab-btn" data-tab="gourmet" role="tab" aria-controls="tab-gourmet" onclick="switchTab('gourmet', this)" id="tabBtnGourmet">🍜 6. Gourmet</button>
+        <button type="button" class="tab-btn" data-tab="access" role="tab" aria-controls="tab-access" onclick="switchTab('access', this)" id="tabBtnAccess">🚌 7. Metro PDFs & Bus</button>
+        <button type="button" class="tab-btn" data-tab="guides" role="tab" aria-controls="tab-guides" onclick="switchTab('guides', this)" id="tabBtnGuides">📖 8. Sightseeing Guides</button>
+        <button type="button" class="tab-btn" data-tab="shopping" role="tab" aria-controls="tab-shopping" onclick="switchTab('shopping', this)" id="tabBtnShopping">🛍️ 9. Shopping List</button>
       </div>
     </div>
 
@@ -325,21 +339,20 @@
 <div class="planner-body">
   <aside class="planner-side">
     <button class="trip-select" id="currentTrip" onclick="openTripSettings(true)"></button>
-    <nav id="toolNav"></nav>
-    <div id="dateIndex"></div>
+    <nav id="dateIndex" class="day-picker-bar"></nav>
     <button class="trip-sum" onclick="switchTabById('budget')"><span data-copy="Trip estimate|旅費の見積り"></span><b id="sideTotal"></b> ›</button>
   </aside>
 <main class="container">
   <!-- TAB 1: OVERVIEW & MAP -->
-  <section id="tab-overview" class="tab-pane active">
+  <section id="tab-overview" class="tab-pane active" role="tabpanel" aria-labelledby="tabBtnOverview">
     <div class="trip-cover">
       <div class="hero-seasonal-scene" id="heroSeasonalScene">
-    <img id="heroSceneImg" class="hero-scene-img" src="assets/hero-autumn.webp" alt="Seasonal Japan Scenic Backdrop">
+    <img id="heroSceneImg" class="hero-scene-img" alt="Seasonal Japan Scenic Backdrop">
     <canvas id="heroSeasonalCanvas" class="hero-seasonal-canvas"></canvas>
   </div>
 
       <div id="tripIntro"></div>
-      <button class="photo-btn" onclick="openTripSettings()" data-copy="Trip settings|旅の設定"></button>
+      <button id="coverAction" class="photo-btn"></button>
     </div>
     <div class="trip-columns">
       <div class="trip-route">
@@ -349,44 +362,27 @@
       <div class="trip-context">
         <div id="tripBudget"></div>
         <div class="section-card" id="tripPrep">
-          <h2>
-            <span id="prepCardTitle">🎒 Pre-Trip & Reservation Checklist</span>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span class="pass-badge" id="checklistProgressBadge" style="font-size:12px;">0 / 0 Done</span>
-              <button type="button" class="btn btn-primary" id="btnAddNewPrepItem" onclick="togglePrepAddForm()" style="font-size:12px;padding:6px 12px;">Add new item</button>
-            </div>
-          </h2>
-          <p class="lead" style="margin-bottom:12px;" id="prepCardLead"></p>
-
-          <div id="prepAddFormWrap" class="prep-add-form">
+          <div class="context-title"><h2 id="prepCardTitle" data-copy="Trip checklist|旅行チェックリスト"></h2>
+            <button type="button" class="text-btn" id="btnAddNewPrepItem" aria-controls="prepAddFormWrap" aria-expanded="false"
+              onclick="togglePrepAddForm()" data-copy="+ Add|＋ 追加"></button></div>
+          <span id="checklistProgressBadge"></span>
+          <div class="bar-track"><div class="bar-fill" id="checklistProgressBar"></div></div>
+          <form id="prepAddFormWrap" class="prep-add-form" novalidate onsubmit="event.preventDefault();submitNewPrepItem()">
             <div id="prepErrorBanner" class="prep-error-banner" role="alert"></div>
-            <div style="display:grid;grid-template-columns:1fr;gap:10px;">
-              <div>
-                <label for="prepInputTitle" id="lblPrepInputTitle" style="display:block;font-size:12px;font-weight:800;margin-bottom:4px;">Title</label>
-                <input type="text" id="prepInputTitle" class="search-input" style="width:100%;" placeholder="Enter checklist header / title...">
-              </div>
-              <div>
-                <label for="prepInputDetails" id="lblPrepInputDetails" style="display:block;font-size:12px;font-weight:800;margin-bottom:4px;">Additional details</label>
-                <input type="text" id="prepInputDetails" class="search-input" style="width:100%;" placeholder="Enter additional details (optional)...">
-              </div>
-              <div style="display:flex;gap:8px;justify-content:flex-end;">
-                <button type="button" class="btn" id="btnCancelPrepItem" onclick="togglePrepAddForm(false)">Cancel</button>
-                <button type="button" class="btn btn-primary" id="btnUpdatePrepItem" onclick="submitNewPrepItem()">Update</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="bar-track" style="height:8px;margin-bottom:14px;">
-            <div class="bar-fill" id="checklistProgressBar" style="width:0%;background:linear-gradient(90deg, var(--forest), #34D399);transition:width 0.25s ease;"></div>
-          </div>
-          <div id="prepChecklistGrid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:8px;"></div>
+            <label><span data-copy="Task|項目名"></span><input type="text" id="prepInputTitle" class="search-input" required></label>
+            <label><span data-copy="Details (optional)|詳細（任意）"></span><input type="text" id="prepInputDetails" class="search-input"></label>
+            <label><span data-copy="Link (optional)|リンク（任意）"></span><input type="url" id="prepInputUrl" class="search-input" placeholder="https://"></label>
+            <div class="prep-actions"><button type="button" class="btn" id="btnCancelPrepItem" onclick="togglePrepAddForm(false)" data-copy="Cancel|キャンセル"></button>
+              <button type="submit" class="btn btn-primary" id="btnUpdatePrepItem"></button></div>
+          </form>
+          <div id="prepChecklistGrid"></div>
         </div>
       </div>
     </div>
   </section>
 
   <!-- TAB 2: SCHEDULE -->
-  <section id="tab-itinerary" class="tab-pane">
+  <section id="tab-itinerary" class="tab-pane" role="tabpanel" aria-labelledby="tabBtnItinerary">
     <div class="filter-bar">
       <div class="pill-group" id="regionFilters"></div>
       <input type="text" class="search-input" id="itinerarySearch" placeholder="Search places, hotels, slots..." oninput="debouncedRenderItineraryCards()">
@@ -396,31 +392,31 @@
   </section>
 
   <!-- TAB 3: HOTELS -->
-  <section id="tab-hotels" class="tab-pane tools" aria-labelledby="hotelsHeading">
+  <section id="tab-hotels" class="tab-pane tools" role="tabpanel" aria-labelledby="hotelsHeading">
     <div id="hotelsHead" class="tool-head"></div>
     <div id="hotelGrid"></div>
   </section>
-  <section id="tab-budget" class="tab-pane tools" aria-labelledby="budgetHeading">
+  <section id="tab-budget" class="tab-pane tools" role="tabpanel" aria-labelledby="budgetHeading">
     <div id="budgetHead" class="tool-head"></div>
     <div id="budgetView"></div>
   </section>
-  <section id="tab-rail" class="tab-pane tools" aria-labelledby="railHeading">
+  <section id="tab-rail" class="tab-pane tools" role="tabpanel" aria-labelledby="railHeading">
     <div id="railHead" class="tool-head"></div>
     <div id="railView"></div>
   </section>
-  <section id="tab-gourmet" class="tab-pane tools" aria-labelledby="gourmetHeading">
+  <section id="tab-gourmet" class="tab-pane tools" role="tabpanel" aria-labelledby="gourmetHeading">
     <div id="gourmetHead" class="tool-head"></div>
     <div id="gourmetGrid"></div>
   </section>
-  <section id="tab-access" class="tab-pane tools" aria-labelledby="accessHeading">
+  <section id="tab-access" class="tab-pane tools" role="tabpanel" aria-labelledby="accessHeading">
     <div id="accessHead" class="tool-head"></div>
     <div id="accessTableBody"></div>
   </section>
-  <section id="tab-guides" class="tab-pane tools" aria-labelledby="guidesHeading">
+  <section id="tab-guides" class="tab-pane tools" role="tabpanel" aria-labelledby="guidesHeading">
     <div id="guidesHead" class="tool-head"></div>
     <div id="guidesTableBody"></div>
   </section>
-  <section id="tab-shopping" class="tab-pane tools" aria-labelledby="shoppingHeading">
+  <section id="tab-shopping" class="tab-pane tools" role="tabpanel" aria-labelledby="shoppingHeading">
     <div id="shoppingHead" class="tool-head"></div>
     <div id="shoppingView"></div>
   </section>
@@ -431,6 +427,7 @@
 <script src="data/romanization.js"></script>
 <script src="data/japan-geo.js"></script>
 <script src="data/gazetteer.js"></script>
+<script src="data/map-landmarks.js"></script>
 <script src="data/japan-places-index.js"></script>
 <script src="data/prefectures-catalog.js"></script>
 <script src="data/cities-catalog.js"></script>
@@ -442,9 +439,12 @@
 <script src="domain/budget-engine.js"></script>
 <script src="domain/transit-model.js"></script>
 <script src="domain/trip-model.js"></script>
+<script src="domain/trip-draft.js"></script>
+<script src="domain/map-layout.js"></script>
 <script src="domain/rail-engine.js"></script>
 <script src="domain/itinerary-model.js"></script>
 <script src="domain/link-resolver.js"></script>
+<script src="domain/slot-templates.js"></script>
 <script src="data/preset-helpers.js"></script>
 <script src="data/preset-tokyo-kobe-spring.js"></script>
 <script src="data/presets.js"></script>
@@ -470,10 +470,12 @@
 <script src="js/wizard-map.js"></script>
 <script src="js/wizard-picker.js"></script>
 <script src="js/map-geo.js"></script>
+<script src="js/map-route.js"></script>
+<script src="js/tool-view.js"></script>
+<script src="js/map-layer.js"></script>
 <script src="js/map.js"></script>
 <script src="js/map-interact.js"></script>
 <script src="js/tool-art.js"></script>
-<script src="js/tool-view.js"></script>
 <script src="js/render-library.js"></script>
 <script src="js/rail-actions.js"></script>
 <script src="js/render-rail.js"></script>
@@ -487,7 +489,9 @@
 <script src="js/copy-days.js"></script>
 <script src="js/schedule-actions.js"></script>
 <script src="js/plan-modal.js"></script>
+<script src="js/plan-entry.js"></script>
 <script src="js/render-timeline.js"></script>
+<script src="js/render-day.js"></script>
 <script src="js/render-slot-editor.js"></script>
 <script src="js/render-schedule.js"></script>
 <script src="js/render-hotels.js"></script>
@@ -497,6 +501,7 @@
 <script src="js/render-access-guides.js"></script>
 <script src="js/render-shopping.js"></script>
 <script src="js/planner.js"></script>
+<script src="services/print.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

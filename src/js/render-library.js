@@ -13,9 +13,15 @@
     const input = (key,label,value="",type="text") => `<label>${label}<input type="${type}" id="new${s.prefix}${key}" value="${attr(value)}"></label>`;
     const fields = s.key==="food" ?
       input("Region",t("Area","エリア"),area)+input("Dish",t("Dish","料理名"))+input("Place",t("Restaurant","店名"))+
-      input("Rating",t("Tabelog score","食べログ評価"))+input("Access",t("Getting there","アクセス"))+
+      input("Rating",t("Tabelog score","食べログ評価"))+input("Access",t("Getting there","アクセス"))+input("Note",t("Notes","メモ"))+
+      `<label>${t("Access type","アクセスの種類")}<select id="newFoodLevel">
+       <option value="unknown">${t("Unspecified","未指定")}</option>
+       <option value="easy">${t("Near a station","駅チカ")}</option>
+       <option value="bus">${t("Bus","バス")}</option>
+       <option value="car">${t("By car","車")}</option>
+      </select></label>`+
       input("Url",t("Website","公式サイト"),"","url")+input("TabelogUrl",t("Tabelog link","食べログURL"),"","url") :
-      input("Area",t("Area","エリア"),area)+input(s.key==="access"?"Place":"Location",t("Title","名称"))+
+      input("Area",t("Area","エリア"),area)+input("Day",t("Day or dates (optional)","日程（任意）"))+input(s.key==="access"?"Place":"Location",t("Title","名称"))+
       input("Url","URL","","url")+input("Note",t("Notes","メモ"));
     return fields+`<button class="btn btn-primary" data-action="${s.add}">${t("Add","追加")}</button>`;
   }
@@ -29,11 +35,13 @@
     return `<span class="tabelog-badge"><a href="${attr(url)}" target="_blank" rel="noopener noreferrer" title="${t("Tabelog reviews","食べログ")}">${esc(item.tabelogScore)}</a></span>`;
   }
   function resourceEditor(s,x) {
-    const guide = s.key==="guides";
+    const shared = [["area",t("Area","エリア")],["day",t("Day or dates","日程")],[s.field,t("Title","名称")],["url","URL"],["note",t("Notes","メモ")]];
     return `<details><summary>${icon("edit")} ${t("Edit link","リンクを編集")}</summary>
-      ${[[s.field,t("Title","名称")],["url","URL"],["note",t("Notes","メモ")]].map(([key,label])=>
-        `<label>${label}<input data-id="${attr(x.id)}" data-change-action="update-${guide?"guide":"access"}" data-field="${key}" value="${attr(x[key])}"></label>`).join("")}</details>`;
+      ${shared.map(([key,label])=>`<label>${label}<input data-field="${key}" value="${attr(x[key])}"></label>`).join("")}
+      <button class="btn btn-primary" data-action="save-${s.prefix.toLowerCase()}" data-id="${attr(x.id)}">${t("Save changes","変更を保存")}</button>
+    </details>`;
   }
+
   function panel(s,x,days) {
     const dining=s.key==="food", area=x[s.group];
     const official=dining && window.TABELOG_HOST_RE.test(x.url) ? "" : x.url;
@@ -43,9 +51,9 @@
         <button class="text-btn" data-action="${s.remove}" data-id="${attr(x.id)}" aria-label="${t("Remove","削除")}">${icon("trash")}</button></div>
       <h2>${esc(dining?x.place:x[s.field])}</h2><p>${esc(dining?x.dish:x.day)}</p>
       <div class="tool-links">${dining?link(reviewUrl(x),t("Tabelog","食べログ")):""}${link(official,site)}</div>
-      ${dining ? `<div class="tool-note"><b>${t("Getting there","アクセス")}</b><p>${esc(x.transitText)}</p>
+      ${dining ? `<div class="tool-note">${x.transitText?`<b>${t("Getting there","アクセス")}</b><p>${esc(x.transitText)}</p>`:""}
         ${link(window.buildGoogleMapsSearchUrl(x.place,area),t("Open map","地図"))}</div>`:""}
-      ${x.note?`<div class="tool-note"><b>${dining?t("What to order","おすすめ"):t("Notes","メモ")}</b><p>${esc(x.note)}</p></div>`:""}
+      ${x.note?`<div class="tool-note"><b>${t("Notes","メモ")}</b><p>${esc(x.note)}</p></div>`:""}
       ${dining ? `<button class="btn tool-wide" data-action="toggle-food-tried" data-id="${attr(x.id)}">${icon("check")} ${x.tried?t("Tried · Undo","訪問済みを解除"):t("Mark as tried","訪問済みにする")}</button>`:resourceEditor(s,x)}
       ${days.length?`<div class="tool-note"><small>${t("Itinerary","日程")}</small><div class="tool-links">${dayLinks(days)}</div></div>`:""}
       </div>`;
@@ -141,7 +149,7 @@
       t(items.length+" saved · "+areas.length+" areas",items.length+"件 · "+areas.length+"エリア");
     head(tab,count,`<div id="${s.actions}"></div><details class="tool-add"><summary class="btn btn-primary">${icon("plus")} ${action}</summary><div id="${form}" class="tool-form"></div></details>`);
     by(s.actions).innerHTML=`<button class="text-btn" data-action="sync-catalogs">${t("Sync","日程から追加")}</button> ${window.buildCatalogDisclaimerIconHtml(window.isEn())}`;
-    by(form).innerHTML=fields(s,active==="ALL"?areas[0]||"":active);
+    by(form).innerHTML=fields(s,active==="ALL"?"":active);
     const filters=`<div class="tool-search"><input id="${tab}Query" type="search" data-library="${tab}" placeholder="${t("Search","検索")}" value="${attr(v.query)}" aria-label="${t("Search","検索")}">
       <select data-change-action="library-area" aria-label="${t("Area","エリア")}"><option value="ALL">${t("All areas","全エリア")}</option>
       ${areas.map(a=>`<option value="${attr(a)}" ${active===a?"selected":""}>${esc(a)}</option>`).join("")}</select></div>`;

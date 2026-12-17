@@ -36,7 +36,7 @@
  * @property {number} jrOnly
  * @property {number} totalAllLegs
  * @property {string[]} legs
- * @property {Array<{kind:string,fare:number,operator:string,added?:boolean,line?:string,needsReview?:boolean}>} [transitLegs]
+ * @property {Array<{kind:string,fare:number,jrFare?:number,operator:string,added?:boolean,line?:string,needsReview?:boolean}>} [transitLegs]
  * @property {number} [airfareJpy]
  * @property {number} [extraTransitJpy]
  * @property {string} [bookingRef]
@@ -349,8 +349,8 @@
       id: clean.id != null && String(clean.id).trim() ? String(clean.id) : `slot_${idx + 1}`,
       timeFrom: String(clean.timeFrom || "").trim(),
       timeTo: String(clean.timeTo || "").trim(),
-      locFrom: String(clean.locFrom || clean.placeName || dayRegion || "").trim(),
-      locTo: String(clean.locTo || clean.placeName || dayRegion || "").trim(),
+      locFrom: String(clean.locFrom ?? clean.placeName ?? dayRegion ?? "").trim(),
+      locTo: String(clean.locTo ?? clean.placeName ?? dayRegion ?? "").trim(),
       category: VALID_SLOT_CATS.has(rawCat) ? rawCat : "sightseeing",
       desc: String(clean.desc || "").trim()
     };
@@ -363,6 +363,8 @@
     if (clean.linkId != null && String(clean.linkId).trim() !== "") out.linkId = String(clean.linkId).trim();
     return out;
   }
+
+  window.normalizeTimeSlot = normalizeTimeSlot;
 
   function normalizeFoodList(raw) {
     if (!Array.isArray(raw)) return [];

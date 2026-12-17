@@ -102,6 +102,8 @@
       document.addEventListener("pointerdown", evt => {
         const svg = evt && evt.target && evt.target.closest ? evt.target.closest(svgSelector) : null;
         if (!svg || evt.button !== 0) return;
+        // A page-sized map should never trap a one-finger vertical scroll.
+        if (evt.pointerType==="touch" && svg.matches(".gmaps-svg") && !svg.closest("#mapViewer")) return;
         dragState = {
           svg,
           startX: evt.clientX,
@@ -134,14 +136,14 @@
         const scale = nextW / cur.vw;
         const nextH = cur.vh * scale;
 
-        const relX = Math.max(0, Math.min(1, (evt.clientX - rect.left) / rect.width));
-        const relY = Math.max(0, Math.min(1, (evt.clientY - rect.top) / rect.height));
-        const anchorX = cur.vx + relX * cur.vw;
-        const anchorY = cur.vy + relY * cur.vh;
+        // Account for the margins created by xMidYMid meet on tall and wide screens.
+        const frame = window.routeGeometry.viewport(cur,rect.width,rect.height);
+        const anchorX = frame.left + (evt.clientX-rect.left)*frame.unit;
+        const anchorY = frame.top + (evt.clientY-rect.top)*frame.unit;
 
         applyViewBox(svg, {
-          vx: Math.max(minX, Math.min(maxX, anchorX - relX * nextW)),
-          vy: Math.max(minY, Math.min(maxY, anchorY - relY * nextH)),
+          vx: Math.max(minX, Math.min(maxX, anchorX + (cur.vx-anchorX)*scale)),
+          vy: Math.max(minY, Math.min(maxY, anchorY + (cur.vy-anchorY)*scale)),
           vw: nextW,
           vh: nextH
         });

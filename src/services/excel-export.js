@@ -1,7 +1,7 @@
 // Multi-Sheet Excel (.xlsx) Workbook Builder (delegates OOXML/ZIP encoding to services/xlsx-writer.js)
 
 (function() {
-  window.buildExcelWorkbookPayload = function() {
+  window.tripExportData = function() {
     const en = window.isEn();
     const d = window.curData();
     const daysList = d.days || [];
@@ -35,7 +35,8 @@
     const b = window.computeBudgetSummary();
     const rail = typeof window.computeRailPassMetrics === "function" ? window.computeRailPassMetrics() : null;
     const sInfo = window.getSeasonInfoFromDate(startStr);
-    const sheets = window.buildTripSheets({
+    return { desc,
+      planLinks:(slot,day)=>window.resolveSlotLinks(slot,day,d,en,hotelsList),
       en, daysList, hotelsList, prepList, accessList, guidesList, shopList, b, rail, sInfo,
       fullTitle, subtitle, startStr, endStr, cCode, rate, num, fx, intCell,
       merged: state.syncedLocalTransit, prepDone: state.prepDone,
@@ -43,8 +44,13 @@
       foodList: foodList.map(f => ({
         ...f, tabelogUrl: window.resolveTabelogUrlForItem?.(f, !en) ?? f.tabelogUrl ?? ""
       }))
-    });
+    };
+  };
 
+  window.buildExcelWorkbookPayload = function() {
+    const data = window.tripExportData();
+    const {desc, daysList} = data;
+    const sheets = window.buildTripSheets(data);
     const { bytes, base64 } = window.buildXlsxFromSheets(sheets);
     const safeBase = typeof window.sanitizeFilenameBase === "function"
       ? window.sanitizeFilenameBase(desc, "Japan_Trip_Plan", 52)

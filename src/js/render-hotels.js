@@ -18,6 +18,11 @@ window.updateHotelMetaField = function(hotelKey, field, val) {
   const key = typeof window.normalizeHotelKey === "function" ? window.normalizeHotelKey(hotelKey) : String(hotelKey || "").trim().toLowerCase();
   if (!key || !["url", "access", "highlights"].includes(field)) return;
   const cleanVal = String(val == null ? "" : val).trim();
+  if (field==="url" && cleanVal && !window.safeUrl(cleanVal)) {
+    window.showToast(window.isEn()?"Enter a valid hotel website.":"正しい宿泊施設のURLを入力してください。");
+    return;
+  }
+  window.pushUndoSnapshot("Edit hotel details");
   const mirror = field === "url" || (typeof window.shouldMirrorCustomText === "function" && window.shouldMirrorCustomText());
   const targets = mirror ? [state.dataEn, state.dataJa] : [window.curData()];
 
@@ -35,7 +40,8 @@ window.updateHotelMetaField = function(hotelKey, field, val) {
     }
   });
   window.saveState({ debounce: true });
-  window.refreshActiveViews();
+  window.refreshAfterEdit("slots", true);
+  return true;
 };
 
 window.updateStayBookingNote = function(stayKey, val) {
@@ -44,6 +50,7 @@ window.updateStayBookingNote = function(stayKey, val) {
   const cleanVal = String(val == null ? "" : val).trim();
   const stay = window.getDerivedHotelStays(window.curData()).find(st => st.stayKey === key);
   if (!stay) return;
+  window.pushUndoSnapshot("Edit booking reference");
   for (const n of stay.dayNums) {
     for (const ds of [state.dataEn, state.dataJa]) {
       const d = ds.days[n - 1];
@@ -70,26 +77,31 @@ window.updateStayBookingNote = function(stayKey, val) {
       <small>${h.occurrenceNum>1?t("Return · ","再訪 · "):""}${esc(h.name)}</small></span>
       <span class="tool-tail"><b>${yen(h.totalJpy)}</b><small>${nights(h.nights)}</small></span>${icon("right")}</button>`;
   }
-  function details(h,ds,expanded) {
-    const n = h.dayNums[0], key = attr(h.stayKey);
+  function staySummary(h,ds) {
+    const n = h.dayNums[0];
     const dates = [[t("Check-in","チェックイン"),h.checkIn,n],[t("Check-out","チェックアウト"),h.checkOut,n+h.nights]];
-    const fields = [["access",t("Getting there","アクセス")],["highlights",t("Notes","メモ")],["url",t("Hotel website","公式サイト")]];
-    return `${window.tripLandscape(label(h))}<div class="tool-inner">
-      <div class="tool-bar"><small>${esc(label(h))}</small><button class="text-btn" data-action="edit-stay">${icon("edit")} ${t("Edit","編集")}</button></div>
+    return `<div class="tool-bar"><small>${esc(label(h))}</small><button class="text-btn" data-action="edit-stay">${icon("edit")} ${t("Edit","編集")}</button></div>
       <h2>${esc(h.name)}</h2>
       <div class="tool-links">${link(window.buildGoogleMapsSearchUrl(h.name,h.region),t("Map","地図"))}${link(h.url,t("Hotel website","公式サイト"))}</div>
       <div class="tool-dates">${dates.map(([title,iso,day])=>`<div><small>${title}</small>${date(iso,day,{day:"numeric",month:"short",weekday:"short"})}</div>`).join(icon("right"))}</div>
       ${line(t("Booking reference","予約番号"),`<button class="text-btn" data-action="edit-stay">${esc(h.bookingNote || t("Add reference","追加"))}</button>`)}
       ${line(nights(h.nights)+" · "+t("Avg ","平均 ")+yen(h.perNightJpy),yen(h.totalJpy))}
       <div class="tool-links">${ds.days.length>1?`<button class="day-tag" data-action="copy-days" data-stay="1" data-index="${n-1}">${t("Copy first night","初日をコピー")}</button>`:""}${dayLinks(h.dayNums)}<button class="day-tag" data-action="jump-budget-day" data-day-num="${n}">${t("Budget","予算")}</button></div>
-      ${h.access ? `<div class="tool-note"><b>${icon("train")} ${t("Getting there","アクセス")}</b><p>${esc(h.access)}</p></div>` : ""}
-      <details class="stay-editor" data-key="${key}" ${expanded?"open":""}><summary>${t("Booking & nightly rates","予約情報と宿泊費")}</summary>
-      ${h.highlights?`<p>${esc(h.highlights)}</p>`:""}
+      ${h.highlights ? `<div class="tool-note"><b>${t("Notes","メモ")}</b><p>${esc(h.highlights)}</p></div>` : ""}
+      ${h.access ? `<div class="tool-note"><b>${icon("train")} ${t("Getting there","アクセス")}</b><p>${esc(h.access)}</p></div>` : ""}`;
+  }
+  function details(h,ds,expanded) {
+    const n = h.dayNums[0], key = attr(h.stayKey);
+    const fields = [["access",t("Getting there","アクセス")],["highlights",t("Notes","メモ")],["url",t("Hotel website","公式サイト")]];
+    return `${window.tripLandscape(label(h))}<div class="tool-inner">
+      <div class="stay-summary">${staySummary(h,ds)}</div>
+      <details class="stay-editor" data-key="${key}" ontoggle="if(!this.open && this.dataset.edited) renderHotelsTab()" ${expanded?"open":""}><summary>${t("Booking & nightly rates","予約情報と宿泊費")}</summary>
       <div class="stay-quote"><label>${t("Total","合計")} (¥)<input type="number" min="0" required step="1" value="${h.totalJpy}"></label>
         <button class="btn" data-action="split-stay" data-stay="${key}">${t("Split","分配")}</button></div>
       <div class="night-prices">${h.dayNums.map(day=>`<button class="day-tag" data-action="jump-budget-day" data-day-num="${day}">D${day} · ${yen(ds.days[day-1].stay)}</button>`).join("")}</div>
       <label>${t("Booking reference","予約番号")}<input data-change-action="stay-booking" data-skey="${key}" value="${attr(h.bookingNote)}"></label>
       ${fields.map(([field,title])=>`<label>${title}<input value="${attr(h[field])}" data-hkey="${attr(h.hotelKey)}" data-field="${field}" data-change-action="hotel-meta"></label>`).join("")}
+      <button class="btn btn-primary" data-action="finish-stay">${t("Done","完了")}</button>
       <button class="text-btn" data-action="open-day-detail" data-day-num="${n}">${t("Edit hotel in itinerary","日程でホテルを編集")} ${icon("right")}</button></details>
       </div>`;
   }
@@ -134,11 +146,35 @@ window.updateStayBookingNote = function(stayKey, val) {
     const input=el.closest(".stay-quote").querySelector("input");
     if (input.reportValidity()) window.applyStayTotal(el.dataset.stay,input.value);
   });
+  // Keep the live form in place while tabbing. Re-filter the list only on close.
+  function refreshSummary(input) {
+    const form = input.closest(".stay-editor"), ds = window.curData();
+    const h = window.getDerivedHotelStays(ds).find(stay=>stay.stayKey===form.dataset.key);
+    if (!h) return;
+    form.dataset.edited="1";
+    form.previousElementSibling.innerHTML=staySummary(h,ds);
+    const badge=by("hotel-card-"+h.stayIndex)?.querySelector(".tool-subject span");
+    if (badge) {
+      badge.className=h.bookingNote?"ok":"pending";
+      badge.title=h.bookingNote?t("Reference saved","予約番号あり"):t("No reference","予約番号なし");
+      badge.innerHTML=icon(h.bookingNote?"check":"clock");
+    }
+  }
+  window.registerDelegatedClick("finish-stay",el=>{
+    const form=el.closest(".stay-editor");
+    form.open=false;
+    form.querySelector("summary").focus();
+  });
   window.registerDelegatedChange("stay-booking",el=>{
     window.updateStayBookingNote(el.dataset.skey,el.value);
-    window.renderHotelsTab();
+    refreshSummary(el);
   });
-  window.registerDelegatedChange("hotel-meta",el=>window.updateHotelMetaField(el.dataset.hkey,el.dataset.field,el.value));
+  window.registerDelegatedChange("hotel-meta",el=>{
+    if (window.updateHotelMetaField(el.dataset.hkey,el.dataset.field,el.value)) {
+      el.defaultValue=el.value;
+      refreshSummary(el);
+    } else el.value=el.defaultValue;
+  });
 
   window.renderHotelsTab = function() {
     const ds = window.curData(), stays = window.getDerivedHotelStays(ds), v = view("hotels");

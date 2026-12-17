@@ -1,6 +1,6 @@
 // Shared Utilities: Versioning, IDs, XSS Escaping, Safe URLs, Currency Formatting, Modals, CSV Export
 
-window.APP_VERSION = "4.2.0";
+window.APP_VERSION = "5.0.0";
 
 let _uidSeq = 0;
 window.makeUid = function(prefix) {
@@ -60,9 +60,54 @@ window.fmtSgd = function(jpyVal) {
   return meta.symbol + converted.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 };
 
+(function() {
+  // Native dialogs keep background controls inert and restore the invoking control on close.
+  const stack = [];
+  window.showPlannerDialog = function(dialog) {
+    if (!dialog || dialog.classList.contains("open")) return;
+    dialog.classList.add("open");
+    dialog.showModal?.();
+    stack.push(dialog);
+    dialog.oncancel = event => {
+      event.preventDefault();
+      if (dialog.id==="confirmModalBackdrop") window.closeConfirmModal();
+      else window.hidePlannerDialog(dialog);
+    };
+  };
+  window.hidePlannerDialog = function(dialog) {
+    if (!dialog) return;
+    const i = stack.indexOf(dialog);
+    if (i >= 0) stack.splice(i,1);
+    dialog.classList.remove("open");
+    dialog.close?.();
+    dialog.querySelector?.(".toast-box")?.remove?.();
+  };
+  window.closeAllModals = function() {
+    while (stack.length) {
+      const top=stack.at(-1);
+      if (top.id==="confirmModalBackdrop") window.closeConfirmModal();
+      else window.hidePlannerDialog(top);
+    }
+  };
+  window.activePlannerDialog = function() {
+    return stack.at(-1);
+  };
+})();
+
 window.showToast = function(msg) {
-  const box = document.getElementById("toastBox");
+  const dialog = window.activePlannerDialog();
+  let box = document.getElementById("toastBox");
   if (!box) return;
+  if (dialog?.open && dialog.querySelector) {
+    let local = dialog.querySelector(".toast-box");
+    if (!local) {
+      local = box.cloneNode(false);
+      local.removeAttribute("id");
+      dialog.appendChild(local);
+    }
+    box.classList.remove("show");
+    box = local;
+  }
   box.textContent = msg;
   box.classList.add("show");
   clearTimeout(window._toastTimer);
@@ -91,12 +136,12 @@ window.showConfirmModal = function(title, message, onConfirm, confirmLabel) {
     window.closeConfirmModal();
     if (typeof fn === "function") fn();
   };
-  backdrop.classList.add("open");
+  window.showPlannerDialog(backdrop);
 };
 
 window.closeConfirmModal = function() {
   const backdrop = document.getElementById("confirmModalBackdrop");
-  if (backdrop) backdrop.classList.remove("open");
+  window.hidePlannerDialog(backdrop);
   _confirmCallback = null;
 };
 

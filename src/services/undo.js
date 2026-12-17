@@ -7,7 +7,7 @@ window.pushUndoSnapshot = function(label, includePresets = false) {
     const snap = JSON.stringify({
       label: label || "",
       ...(includePresets ? { savedCustomPresets: state.savedCustomPresets, _seededPresetIds: state._seededPresetIds,
-        lang: state.lang, darkMode: state.darkMode, animationsPaused: state.animationsPaused, heroPeek: state.heroPeek } : {}),
+        lang: state.lang, darkMode: state.darkMode, animationsPaused: state.animationsPaused } : {}),
       activeTab: state.activeTab,
       scheduleViewMode: state.scheduleViewMode,
       selectedScheduleDay: state.selectedScheduleDay,

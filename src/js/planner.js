@@ -20,6 +20,7 @@
     "bed": "M3 19V5m0 11h18v3m0-3v-5a3 3 0 0 0-3-3h-6v8M3 13h9m-2-4a2 2 0 1 1-4 0 2 2 0 1 1 4 0z",
     "pin": "M19 10c0 5-7 11-7 11s-7-6-7-11a7 7 0 1 1 14 0Zm-4.5 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z",
     "clock": "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Zm-9-5v5l3 2",
+    "expand":"M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5",
     "edit": "m4 16 12-12q1-1 2 0l2 2q1 1 0 2L8 20l-5 1 1-5Zm10-10 4 4",
     "wallet": "M19 9V5l-1-1H6a3 3 0 0 0 0 6h14v10H6a3 3 0 0 1-3-3V7m17 6h-4a2 2 0 1 0 0 4h4",
     "filter": "M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Zm7 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z"
@@ -29,14 +30,14 @@
 
   window.openTripSettings = function(presets = false, fx = false) {
     window.closeAllModals();
-    byId("tripSettingsBackdrop").classList.add("open");
+    window.showPlannerDialog(byId("tripSettingsBackdrop"));
     window.autoResizeHeroTitle(null, true);
     byId(fx ? "fxRateInput" : presets ? "tripPresetSelect" : "heroTitleInput").focus();
   };
   window.showScenery = function() {
     const box = byId("scenePreview");
     box.querySelector("img").src = byId("heroSceneImg").src;
-    box.classList.add("open");
+    window.showPlannerDialog(box);
   };
 
   let dateIndexKey;
@@ -66,19 +67,25 @@
     const range = state.startDate ? [date(state.startDate),date(state.endDate)].filter(Boolean).join(" – ") : pick("Dates open","日程未定");
     byId("currentTrip").innerHTML = `<span>${esc(title)}</span>${icon("down")}<small>${esc(range)}</small>`;
     const party = en ? `${state.paxCount} traveller${state.paxCount === 1 ? "" : "s"}` : `${state.paxCount}名`;
-    byId("tripIntro").innerHTML = `<div class="eyebrow">${pick(season.titlePrefixEn,season.titlePrefixJa)} · ${days.length}${pick(" days","日間")}</div>
+    const sample = window.PRESET_CATALOG_META.some(p=>p.id===state.activePreset);
+    const lead = sample ? pick("Sample trip","サンプル旅程") : pick(season.titlePrefixEn,season.titlePrefixJa);
+    byId("tripIntro").innerHTML = `<div class="eyebrow">${esc(lead)} · ${days.length}${pick(" days","日間")}</div>
       <h1>${esc(title)}</h1><p>${esc(range)} · ${party}</p>`;
+    const action=byId("coverAction");
+    action.innerHTML=sample ? icon("plus")+pick("Plan my trip","旅を作成") : icon("edit")+pick("Trip settings","旅の設定");
+    action.onclick=sample ? window.openNewTripModal : ()=>window.openTripSettings();
+
     const indexKey=JSON.stringify([state.lang,state.startDate,days.map(d=>[d.day,d.date,d.dow,d.region,d.routeJp])]);
     if (indexKey !== dateIndexKey) {
       renderDateIndex(days,en,pick);
       dateIndexKey=indexKey;
     }
-    window.tripTools.navigation();
     window.updatePlannerView();
   };
 
   function renderDateIndex(days,en,pick) {
     const prev = byId("dateIndex").scrollTop;
+    byId("dateIndex").setAttribute("aria-label",pick("Select day","日付を選択"));
     let lastMonth;
     byId("dateIndex").innerHTML = days.map(d => {
       const dt = state.startDate && window.parseDateLocal(d.date);
@@ -86,27 +93,47 @@
       const divider = month !== lastMonth ? `<div class="index-month">${esc(month)}</div>` : "";
       lastMonth = month;
       const label = window.formatRegionLabel(d.region || "", en) || d.routeJp || pick("Open day","未定");
-      return divider + `<button class="index-day" data-action="open-day-detail" data-day-num="${Number(d.day)}" title="${window.escapeAttr(d.routeJp || label)}">
-        <small>${dt ? esc(d.dow) : "D"}</small><b>${dt ? dt.getDate() : d.day}</b><span>${esc(label)}</span>${icon("right")}</button>`;
+      return divider + `<button class="index-day" data-action="open-day-detail" data-day-num="${Number(d.day)}" aria-label="${window.escapeAttr(pick(`Day ${d.day}`,`${d.day}日目`)+` · ${dt ? d.date+" · " : ""}${label}`)}" title="${window.escapeAttr(d.routeJp || label)}">
+        <small>${dt ? esc(d.dow) : "D"}</small><b>${dt ? dt.getDate() : d.day}</b><span>${esc(label)}</span><em class="day-count"></em></button>`;
     }).join("");
     byId("dateIndex").scrollTop = prev;
   }
 
+  // The same date list becomes a horizontal strip on smaller screens.
+  function revealDate(btn) {
+    if (!btn) return;
+    const list=byId("dateIndex");
+    if (list.scrollWidth>list.clientWidth) {
+      list.scrollLeft=btn.offsetLeft-(list.clientWidth-btn.offsetWidth)/2;
+    } else if (btn.offsetTop<list.scrollTop || btn.offsetTop+btn.offsetHeight>list.scrollTop+list.clientHeight) {
+      list.scrollTop=btn.offsetTop-list.clientHeight/2;
+    }
+  }
+  window.addEventListener?.("resize",()=>revealDate(document.querySelector(".index-day.selected")));
+
   window.updatePlannerView = function() {
     const detail = state.activeTab === "itinerary" && state.scheduleViewMode === "day";
-    document.body.dataset.tab = state.activeTab;
-    document.body.classList.toggle("tool-view", !["overview","itinerary"].includes(state.activeTab));
-    document.querySelectorAll("#toolNav button").forEach(el => el.classList.toggle("current", el.dataset.tab === state.activeTab));
+    const days=window.curData().days;
+    let selected;
+    if (document.body.dataset.tab!==state.activeTab) document.body.dataset.tab = state.activeTab;
     document.body.classList.toggle("view-day", detail);
     document.querySelectorAll(".index-day").forEach(btn => {
-      const current = detail && Number(btn.dataset.dayNum) === state.selectedScheduleDay;
+      const n=Number(btn.dataset.dayNum);
+      const count=days[n-1]?.timeSlots?.length || 0;
+      const badge=btn.querySelector(".day-count");
+      const value=count ? String(count) : "+";
+      if (badge && badge.textContent!==value) {
+        badge.textContent=value;
+        badge.title=window.isEn() ? (count ? count+" plans" : "Plan this day") : (count ? count+"件" : "予定を追加");
+      }
+      const current = detail && n === state.selectedScheduleDay;
       btn.classList.toggle("selected", current);
       if (current) {
-        const list = byId("dateIndex");
-        if (btn.offsetTop < list.scrollTop || btn.offsetTop + btn.offsetHeight > list.scrollTop + list.clientHeight)
-          list.scrollTop = btn.offsetTop - list.clientHeight / 2;
-      }
+        selected=btn;
+        if (!btn.hasAttribute("aria-current")) btn.setAttribute("aria-current","date");
+      } else if (btn.hasAttribute("aria-current")) btn.removeAttribute("aria-current");
     });
+    revealDate(selected);
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.setAttribute("aria-selected", String(btn.dataset.tab === state.activeTab));
     });

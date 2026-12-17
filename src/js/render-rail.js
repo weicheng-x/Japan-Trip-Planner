@@ -62,6 +62,9 @@
       ${p.days?line(t("Fares covered","対象運賃"),"−"+yen(e.coveredJrSum))+line(t("Pass price","パス料金"),"+"+yen(price)):line("JR",yen(e.jrSum))+line(t("Local","その他"),yen(e.nonJrSum))}
       ${line(t("Ground transport","地上交通費"),yen(e.totalWithPass),"tool-sum")}
       <p>${window.fmtSgd(e.totalWithPass)} · ${p.days?difference(e.netSavings):t("Pay per ride","都度払い")}</p>
+      ${state.paxCount > 1 ? `<p>${state.budgetMode === "per_person"
+        ? t("Fares and pass price are per person. Budget multiplies both by ","運賃とパス料金は1名分。予算は人数分を計上します。× ") + state.paxCount
+        : t("Group inputs include one pass price. Use per-person inputs for one pass each.","全員分の入力にはパス1枚分が含まれます。人数分は1人単位に切り替えてください。")}</p>`:""}
       <button class="btn btn-primary tool-wide" id="btnSyncRailToBudget" onclick="syncRailFaresToBudget()">${t("Apply to budget","予算に適用")}</button>
       <button class="text-btn tool-wide" id="btnApplyPassWindow" onclick="applyPassWindowToSchedule()">${t("Only mark itinerary days","日程の対象日だけ変更")}</button>
       <p>${t("Budget includes the pass and uncovered fares. Check route eligibility before buying.","予算にパスと対象外の運賃を反映します。購入前に適用区間をご確認ください。")}</p>
@@ -78,9 +81,11 @@
       const label=d.legs?.[i] || source.legs[i];
       return `<form class="review-leg" data-day="${index}" data-leg="${i}">
         <b>${esc(label)}${needed?t(" · Check service"," · 要確認"):""}</b>
-        <label>${t("Type","区分")}<select name="kind">
+        <label>${t("Type","区分")}<select name="kind" onchange="this.form.elements.jrPart.closest('label').hidden = this.value!=='mixed'">
           <option value="jr" ${leg.kind==="jr"?"selected":""}>JR</option>
-          <option value="nonJr" ${leg.kind==="nonJr"?"selected":""}>${t("Non-JR","JR以外")}</option></select></label>
+          <option value="nonJr" ${leg.kind==="nonJr"?"selected":""}>${t("Non-JR","JR以外")}</option>
+          <option value="mixed" ${leg.kind==="mixed"?"selected":""}>${t("JR + local","JR＋その他")}</option></select></label>
+        <label ${leg.kind==="mixed"?"":"hidden"}>JR (¥)<input type="number" name="jrPart" step="1" value="${leg.jrFare||""}"></label>
         <label>${t("Operator","運行会社")}<input name="operator" required maxlength="80" value="${leg.line?attr(leg.operator):""}" placeholder="${t("e.g. JR East","例：JR東日本")}"></label>
         <label>${t("Line","路線")}<input name="line" required maxlength="100" value="${attr(leg.line||"")}" placeholder="${t("e.g. Yamanote","例：山手線")}"></label>
         <button class="btn" type="submit">${t("Confirm","確定")}</button>
@@ -89,7 +94,7 @@
     }).join("");
     if (!forms) return "";
     return `<details class="service-check"><summary>${pending?t("Check operator & line","運行会社と路線を確認"):t("Review services","運行情報を編集")}</summary>
-      <p>${t("Unclear journeys stay outside coverage. Enter each service separately for mixed fares.","不明な区間は対象外です。複数の交通機関は区間ごとに登録してください。")}</p>${forms}</details>`;
+      <p>${t("Confirm the operator, line and JR share before counting uncertain fares.","不明な区間は運行会社、路線とJR分を確認してください。")}</p>${forms}</details>`;
   }
   document.addEventListener("submit",event=>{
     const form=event.target;
@@ -97,7 +102,7 @@
     event.preventDefault();
     const index=+form.dataset.day, day=state.dataEn.days[index];
     const input=key=>form.elements.namedItem(key).value;
-    const update=window.reviewTransitLeg(day,+form.dataset.leg,input("kind"),input("operator"),input("line"));
+    const update=window.reviewTransitLeg(day,+form.dataset.leg,input("kind"),input("operator"),input("line"),input("jrPart"));
     if (!update) {
       form.querySelector("[role=alert]").textContent=t("Enter both names and check the JR and local totals.","運行会社名、路線名と金額をご確認ください。");
       return;
@@ -167,7 +172,10 @@
   window.registerDelegatedChange("fare-change",el=>window.updateRailDayFare(+el.dataset.index,el.dataset.kind,el.value));
   window.renderRailTable=function() {
     const m=window.computeRailPassMetrics(),days=window.curData().days,v=view("rail");
-    head("rail",days.length+t(" days · Ground fares only","日間 · 地上交通費のみ"),
+    const unit = state.budgetMode==="per_person" ? t("per person","1名分") : t("group input","全員分");
+    const air = state.dataEn.days.reduce((sum,day)=>sum+window.transitAmounts(day,state.syncedLocalTransit).airfareJpy,0);
+    const excluded = air ? t(" · Flights excluded "," · 航空券を除く ") + yen(air) : "";
+    head("rail",days.length+t(" days · Ground fares only","日間 · 地上交通費のみ")+" · "+unit+excluded,
       `<button class="btn" data-action="rail-fares">${icon(v.fares?"left":"train")} ${v.fares?t("Compare passes","比較に戻る"):t("Daily fares","日別運賃")}</button>`);
     if (v.fares) by("tab-rail").classList.remove("inspecting");
     by("railView").innerHTML=v.fares?fares(m,days):pair("rail",`<div id="railStrategyCards">${ranked(m,days)}</div>`,preview(m,days));

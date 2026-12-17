@@ -19,7 +19,7 @@ window.buildUserFeb2027Preset = function() {
       tipEn: "Add Apple Wallet Suica/PASMO before landing. Stay at APA Kabukicho Tower (public bath on top floor) steps from Shinjuku Bus & JR West Exit.",
       tipJa: "到着前にモバイルSuica準備が便利。大浴場完備の新宿アパホテルで初日の移動疲れを癒せます。",
       slotsEn: [
-        { id: "f1_1", timeFrom: "13:30", timeTo: "15:15", locFrom: "Haneda / Narita", locTo: "Shinjuku", category: "travel", desc: "Airport train/monorail transfer to JR Shinjuku Station (Suica/PASMO)" },
+        { id: "f1_1", timeFrom: "13:30", timeTo: "15:15", locFrom: "Haneda / Narita", locTo: "Shinjuku Station", category: "travel", desc: "Airport train/monorail transfer to JR Shinjuku Station (Suica/PASMO)" },
         { id: "f1_2", timeFrom: "15:30", timeTo: "16:30", locFrom: "JR Shinjuku", locTo: "APA Kabukicho", category: "stay", desc: "Check in at APA Hotel Shinjuku Kabukicho Tower & unpack" },
         { id: "f1_3", timeFrom: "17:30", timeTo: "20:00", locFrom: "Shinjuku", locTo: "Omoide Yokocho", category: "meal", desc: "Evening view at Tokyo Metropolitan Gov't Bldg South Deck & yakitori dinner" }
       ],
@@ -69,7 +69,7 @@ window.buildUserFeb2027Preset = function() {
       tipEn: "Book Shibuya Sky 16:40 sunset slot 4 weeks prior (~¥2,500). Try Unagi Irokawa / Hatsuogawa in Asakusa (Tabelog ★3.72).",
       tipJa: "渋谷スカイの16:40夕暮れ枠は4週間前に要予約。浅草で老舗うなぎ（色川・初小川 ★3.72）もおすすめ。",
       slotsEn: [
-        { id: "f3_1", timeFrom: "09:00", timeTo: "11:30", locFrom: "Shinjuku", locTo: "Asakusa", category: "sightseeing", desc: "Asakusa Senso-ji Kaminarimon, Nakamise Street & early Sumida riverside blooms" },
+        { id: "f3_1", timeFrom: "09:00", timeTo: "11:30", locFrom: "Shinjuku", locTo: "Senso-ji, Asakusa", category: "sightseeing", desc: "Asakusa Senso-ji Kaminarimon, Nakamise Street & early Sumida riverside blooms" },
         { id: "f3_2", timeFrom: "12:00", timeTo: "14:00", locFrom: "Asakusa", locTo: "Ueno Park", category: "meal", desc: "Asakusa Unagi lunch (★3.72), then Ueno Toshogu plum trees & kanzakura" },
         { id: "f3_3", timeFrom: "16:15", timeTo: "18:30", locFrom: "Ueno", locTo: "Shibuya Sky", category: "sightseeing", desc: "Sunset panorama from Shibuya Sky 46F rooftop over Tokyo & Mt. Fuji twilight" }
       ],
@@ -121,7 +121,7 @@ window.buildUserFeb2027Preset = function() {
       slotsEn: [
         { id: "f5_1", timeFrom: "06:45", timeTo: "09:15", locFrom: "JR Shizuoka", locTo: "EXPASA Fujikawa SA", category: "sightseeing", desc: "JR train to Fujikawa + 5-min uphill taxi for crisp 07:30 AM coffee & Mt. Fuji view at Starbucks terrace (local bus/25-min downhill walk back)" },
         { id: "f5_2", timeFrom: "10:45", timeTo: "16:30", locFrom: "Nihondaira", locTo: "Miho-no-Matsubara", category: "sightseeing", desc: "Nihondaira Yume Terrace, Kunozan Ropeway & UNESCO Miho Pine Grove overlooking Suruga Bay" },
-        { id: "f5_3", timeFrom: "18:00", timeTo: "20:00", locFrom: "Shizuoka City", locTo: "Aoba Oden Alley", category: "meal", desc: "Shizuoka dark-broth oden skewers & grilled black hanpen at Aoba Oden Alley (★3.56)" }
+        { id: "f5_3", timeFrom: "18:00", timeTo: "20:00", locFrom: "Shizuoka Station", locTo: "Aoba Oden Alley", category: "meal", desc: "Shizuoka dark-broth oden skewers & grilled black hanpen at Aoba Oden Alley (★3.56)" }
       ],
       slotsJa: [
         { id: "f5_1", timeFrom: "06:45", timeTo: "09:15", locFrom: "JR静岡駅", locTo: "富士川SAスタバ", category: "sightseeing", desc: "JR富士川駅着後タクシー5分でEXPASA富士川へ。朝の晴天時に富士山一望のスタバ絶景タイム（帰りはバス利用）" },
@@ -143,7 +143,7 @@ window.buildUserFeb2027Preset = function() {
       tipEn: "Sit on right-hand E seats from Shizuoka for Hamamatsu lake & Ibuki views. Your shipped luggage awaits at APA Hotel Kyoto Ekimae (3-min walk from JR Kyoto Central Exit). Dinner at Katsukura Kyoto Station Cube (Tabelog ★3.64).",
       tipJa: "新宿から送った大型荷物をアパホテル京都駅前で受取。夕方はJR奈良線5分の伏見稲荷へ。夕食は京都駅ビル「名代とんかつ かつくら（★3.64）」。",
       slotsEn: [
-        { id: "f6_1", timeFrom: "09:10", timeTo: "11:00", locFrom: "Shizuoka", locTo: "Kyoto Stn", category: "travel", desc: "Direct Tokaido Shinkansen Hikari from Shizuoka to JR Kyoto Station" },
+        { id: "f6_1", timeFrom: "09:10", timeTo: "11:00", locFrom: "Shizuoka Station", locTo: "Kyoto Stn", category: "travel", desc: "Direct Tokaido Shinkansen Hikari from Shizuoka to JR Kyoto Station" },
         { id: "f6_2", timeFrom: "11:15", timeTo: "15:00", locFrom: "APA Kyoto Ekimae", locTo: "Kyoto Station", category: "stay", desc: "Drop bags / retrieve Yamato luggage at APA Kyoto Ekimae & explore Nishikikouji / Station" },
         { id: "f6_3", timeFrom: "16:15", timeTo: "19:30", locFrom: "JR Inari", locTo: "Kyoto Station", category: "meal", desc: "Golden-hour Fushimi Inari Taisha climb, then crispy tonkatsu at Katsukura (★3.64)" }
       ],
@@ -168,13 +168,13 @@ window.buildUserFeb2027Preset = function() {
       tipJa: "2月最終週末の北野天満宮「梅苑」は1,500本が満開の見頃！昼は錦市場、夕暮れは石塀小路・祇園散策。",
       slotsEn: [
         { id: "f7_1", timeFrom: "07:30", timeTo: "10:30", locFrom: "Kyoto Stn", locTo: "Kiyomizu-dera", category: "sightseeing", desc: "Early taxi/bus up to Kiyomizu-dera -> Sannenzaka -> Ninenzaka -> Yasaka Shrine" },
-        { id: "f7_2", timeFrom: "11:30", timeTo: "13:15", locFrom: "Gion", locTo: "Nishiki Market", category: "meal", desc: "Kyoto Obanzai tasting & fresh yuba skewers at 400-year-old Nishiki Market" },
+        { id: "f7_2", linkType: "food", linkId: "20", timeFrom: "11:30", timeTo: "13:15", locFrom: "Gion", locTo: "Nishiki Market", category: "meal", desc: "Kyoto Obanzai tasting & fresh yuba skewers at 400-year-old Nishiki Market" },
         { id: "f7_3", timeFrom: "14:00", timeTo: "17:00", locFrom: "Nishiki", locTo: "Kitano Tenmangu", category: "sightseeing", desc: "Subway/bus to Kitano Tenmangu Shrine's blooming 1,500-tree Plum Blossom Grove" },
         { id: "f7_4", timeFrom: "18:00", timeTo: "20:30", locFrom: "Pontocho", locTo: "Gion", category: "meal", desc: "Lantern-lit Gion Hanamikoji stroll & Pontocho alley dinner (duck ramen ★3.70)" }
       ],
       slotsJa: [
         { id: "f7_1", timeFrom: "07:30", timeTo: "10:30", locFrom: "京都駅前", locTo: "清水寺・産寧坂", category: "sightseeing", desc: "開門直後の清水寺〜産寧坂・二年坂〜八坂神社を静かな時間帯に散策" },
-        { id: "f7_2", timeFrom: "11:30", timeTo: "13:15", locFrom: "祇園四条", locTo: "錦市場", category: "meal", desc: "京の台所・錦市場でおばんざいや生湯葉グルメ食べ歩き" },
+        { id: "f7_2", linkType: "food", linkId: "20", timeFrom: "11:30", timeTo: "13:15", locFrom: "祇園四条", locTo: "錦市場", category: "meal", desc: "京の台所・錦市場でおばんざいや生湯葉グルメ食べ歩き" },
         { id: "f7_3", timeFrom: "14:00", timeTo: "17:00", locFrom: "烏丸", locTo: "北野天満宮梅苑", category: "sightseeing", desc: "市バスで北野天満宮へ。見頃の紅白1,500本の梅苑鑑賞＆梅茶屋一服" },
         { id: "f7_4", timeFrom: "18:00", timeTo: "20:30", locFrom: "先斗町", locTo: "祇園花見小路", category: "meal", desc: "先斗町・花見小路の京情緒ある夜散歩＆祇園ダックヌードル等（★3.70）" }
       ]
@@ -242,13 +242,13 @@ window.buildUserFeb2027Preset = function() {
       tipJa: "金沢〜白川郷〜高山バスは全席予約制（1ヶ月前予約・白川郷BTに荷物預け可）。※高山市内にはAPAホテルがないため、駅近・天然温泉付のワットホテルを拠点に設定。夕食は飛騨牛丸明（★3.69）。",
       slotsEn: [
         { id: "f10_1", timeFrom: "08:40", timeTo: "10:05", locFrom: "Kanazawa Stn", locTo: "Shirakawa-go", category: "travel", desc: "Hokutetsu/Nohi Express Bus into snow-covered Shirakawa-go; store bags at terminal" },
-        { id: "f10_2", timeFrom: "10:15", timeTo: "13:50", locFrom: "Ogimachi", locTo: "Shiroyama Deck", category: "sightseeing", desc: "Walk Gassho-zukuri thatched farmhouses, Shiroyama snowy viewpoint & hearth irori tofu lunch (★3.52)" },
+        { id: "f10_2", timeFrom: "10:15", timeTo: "13:50", locFrom: "Ogimachi", locTo: "Shirakawa-go Shiroyama Deck", category: "sightseeing", desc: "Walk Gassho-zukuri thatched farmhouses, Shiroyama snowy viewpoint & hearth irori tofu lunch (★3.52)" },
         { id: "f10_3", timeFrom: "14:00", timeTo: "15:00", locFrom: "Shirakawa-go", locTo: "Takayama", category: "travel", desc: "Highway bus south to Takayama Nohi Bus Center & check into Wat Hotel & Spa Hida Takayama" },
         { id: "f10_4", timeFrom: "17:30", timeTo: "19:45", locFrom: "Takayama Stn", locTo: "Hidagyu Maruaki", category: "meal", desc: "Butcher-direct A5 Hida Wagyu grill & Hoba Miso dinner at Hidagyu Maruaki (Tabelog ★3.69)" }
       ],
       slotsJa: [
         { id: "f10_1", timeFrom: "08:40", timeTo: "10:05", locFrom: "金沢駅前", locTo: "白川郷", category: "travel", desc: "予約制高速バスで世界遺産・白川郷へ（バスターミナルに荷物ロッカー有）" },
-        { id: "f10_2", timeFrom: "10:15", timeTo: "13:50", locFrom: "荻町合掌集落", locTo: "城山展望台", category: "sightseeing", desc: "雪化粧の合掌造り集落＆城山展望台絶景と囲炉裏グルメランチ（★3.52）" },
+        { id: "f10_2", timeFrom: "10:15", timeTo: "13:50", locFrom: "荻町合掌集落", locTo: "白川郷 城山展望台", category: "sightseeing", desc: "雪化粧の合掌造り集落＆城山展望台絶景と囲炉裏グルメランチ（★3.52）" },
         { id: "f10_3", timeFrom: "14:00", timeTo: "15:00", locFrom: "白川郷", locTo: "高山駅前", category: "travel", desc: "濃飛バスで飛騨高山へ移動し、ワットホテル＆スパ飛騨高山チェックイン" },
         { id: "f10_4", timeFrom: "17:30", timeTo: "19:45", locFrom: "高山駅東口", locTo: "飛騨牛 丸明", category: "meal", desc: "飛騨牛専門店「丸明 飛騨高山店」（★3.69）でA5飛騨牛焼肉＆朴葉味噌ディナー" }
       ]
@@ -268,7 +268,7 @@ window.buildUserFeb2027Preset = function() {
       tipJa: "新穂高ロープウェイ往復（¥3,800は食遊予算に含む）は標高2,156mの西穂高口雪の回廊が圧巻。15:30頃に高山へ戻り古い町並＆麺屋しらかわ（★3.74）。",
       slotsEn: [
         { id: "f11_1", timeFrom: "08:40", timeTo: "10:25", locFrom: "Takayama Bus Ctr", locTo: "Shinhotaka", category: "travel", desc: "Nohi Bus scenic mountain ride past Hirayu Onsen up to Shinhotaka Ropeway base" },
-        { id: "f11_2", timeFrom: "10:30", timeTo: "13:30", locFrom: "Shinhotaka Base", locTo: "2,156m Summit", category: "sightseeing", desc: "Double-decker alpine gondola, Northern Alps 360° snow peaks & snow wall walk" },
+        { id: "f11_2", timeFrom: "10:30", timeTo: "13:30", locFrom: "Shinhotaka Base", locTo: "Nishihotakaguchi (2,156m)", category: "sightseeing", desc: "Double-decker alpine gondola, Northern Alps 360° snow peaks & snow wall walk" },
         { id: "f11_3", timeFrom: "15:15", timeTo: "19:30", locFrom: "Sanmachi Suji", locTo: "Menya Shirakawa", category: "meal", desc: "Return to Takayama for historic merchant streets, Takayama Jinya & Chuka Soba dinner (★3.74)" }
       ],
       slotsJa: [
@@ -316,12 +316,12 @@ window.buildUserFeb2027Preset = function() {
       tipJa: "ランチは湯畑すぐ「石臼挽蕎麦 三国家」（★3.49）、おやつに松むら饅頭＆温泉卵（★3.58）。雪見の西の河原露天風呂入浴後に高崎アパへ帰着。",
       slotsEn: [
         { id: "f13_1", timeFrom: "08:20", timeTo: "10:25", locFrom: "JR Takasaki", locTo: "Kusatsu Bus Term", category: "travel", desc: "JR Agatsuma Line mountain train + seamless JR Bus transfer up into snowy Kusatsu" },
-        { id: "f13_2", timeFrom: "10:35", timeTo: "13:30", locFrom: "Yubatake", locTo: "Mikuniya Soba", category: "meal", desc: "Steaming Yubatake sulfur field, Netsunoyu Yumomi stirring show & stone-milled soba at Mikuniya (★3.49)" },
+        { id: "f13_2", linkType: "food", linkId: "30", timeFrom: "10:35", timeTo: "13:30", locFrom: "Yubatake", locTo: "Mikuniya Soba", category: "meal", desc: "Steaming Yubatake sulfur field, Netsunoyu Yumomi stirring show & stone-milled soba at Mikuniya (★3.49)" },
         { id: "f13_3", timeFrom: "13:45", timeTo: "16:30", locFrom: "Sainokawara Park", locTo: "JR Bus / Takasaki", category: "sightseeing", desc: "Huge open-air Sainokawara snow hot spring soak, Yubatake dusk lights & return to Takasaki APA" }
       ],
       slotsJa: [
         { id: "f13_1", timeFrom: "08:20", timeTo: "10:25", locFrom: "JR高崎駅", locTo: "草津温泉", category: "travel", desc: "JR吾妻線〜長野原草津口駅乗換・JRバスで雪の草津温泉へ" },
-        { id: "f13_2", timeFrom: "10:35", timeTo: "13:30", locFrom: "草津 湯畑", locTo: "三国家そば", category: "meal", desc: "湯畑散策＆熱乃湯湯もみ見学、「石臼挽蕎麦 三国家」（★3.49）ランチと湯畑温泉卵" },
+        { id: "f13_2", linkType: "food", linkId: "30", timeFrom: "10:35", timeTo: "13:30", locFrom: "草津 湯畑", locTo: "三国家そば", category: "meal", desc: "湯畑散策＆熱乃湯湯もみ見学、「石臼挽蕎麦 三国家」（★3.49）ランチと湯畑温泉卵" },
         { id: "f13_3", timeFrom: "13:45", timeTo: "16:30", locFrom: "西の河原露天", locTo: "高崎駅", category: "sightseeing", desc: "開放感抜群の西の河原雪見露天風呂を堪能し夕方の列車・バスで高崎へ" }
       ]
     },
@@ -339,14 +339,14 @@ window.buildUserFeb2027Preset = function() {
       tipEn: "APA Nishishinjuku Gochome Eki Tower has an expansive outdoor/indoor onsen bath right beside Oedo Line. Try Ginza Hachigou or Shinjuku Fuunji ramen (Tabelog ★3.86) or Tonkatsu Maisen Omotesando (★3.68).",
       tipJa: "西新宿五丁目駅タワーのAPAは大江戸線徒歩1分・露天風呂付大浴場完備。夕食は原宿とんかつまい泉（★3.68）または新宿風雲児（★3.86）。",
       slotsEn: [
-        { id: "f14_1", timeFrom: "09:15", timeTo: "10:10", locFrom: "JR Takasaki", locTo: "JR Tokyo", category: "travel", desc: "Morning Shinkansen Takasaki → Tokyo; hop Oedo Line to APA Nishishinjuku Gochome to drop bags" },
+        { id: "f14_1", timeFrom: "09:15", timeTo: "10:10", locFrom: "JR Takasaki", locTo: "APA Nishishinjuku Gochome", category: "travel", desc: "Morning Shinkansen Takasaki → Tokyo; hop Oedo Line to APA Nishishinjuku Gochome to drop bags" },
         { id: "f14_2", timeFrom: "11:30", timeTo: "16:30", locFrom: "Meiji Jingu", locTo: "Omotesando", category: "sightseeing", desc: "Meiji Jingu Shrine, Yoyogi Park plum blossoms, Omotesando architecture & Tonkatsu Maisen (★3.68)" },
         { id: "f14_3", timeFrom: "17:00", timeTo: "20:00", locFrom: "Shibuya", locTo: "Shinjuku", category: "meal", desc: "Shibuya / Nakameguro evening stroll & Shinjuku Fuunji tsukemen dinner (★3.86)" }
       ],
       slotsJa: [
         { id: "f14_1", timeFrom: "09:15", timeTo: "10:10", locFrom: "JR高崎駅", locTo: "西新宿五丁目APA", category: "travel", desc: "新幹線で東京着、大江戸線でアパホテル西新宿五丁目駅タワーへ荷物預け" },
         { id: "f14_2", timeFrom: "11:30", timeTo: "16:30", locFrom: "明治神宮", locTo: "表参道", category: "sightseeing", desc: "明治神宮参拝・代々木公園・表参道ショッピング＆とんかつまい泉青山（★3.68）" },
-        { id: "f14_3", timeFrom: "17:00", timeTo: "20:00", locFrom: "中目黒・渋谷", locTo: "新宿駅", category: "meal", desc: "中目黒〜渋谷の夜散歩＆新宿の名店「風雲児」（★3.86）濃厚つけ麺" }
+        { id: "f14_3", timeFrom: "17:00", timeTo: "20:00", locFrom: "中目黒・渋谷", locTo: "新宿", category: "meal", desc: "中目黒〜渋谷の夜散歩＆新宿の名店「風雲児」（★3.86）濃厚つけ麺" }
       ]
     },
     {
@@ -431,10 +431,7 @@ window.buildUserFeb2027Preset = function() {
 
   const dataEn = { days: enDays, hotelMeta: enHotelMeta, stayBookingRefs: enStayBookingRefs, food: gList.en, access: aList.en, guides: gdList.en, prep: prep.en };
   const dataJa = { days: jaDays, hotelMeta: jaHotelMeta, stayBookingRefs: jaStayBookingRefs, food: gList.ja, access: aList.ja, guides: gdList.ja, prep: prep.ja };
-  if (typeof window.hydrateDatasetSlotLinks === "function") {
-    window.hydrateDatasetSlotLinks(dataEn, false);
-    window.hydrateDatasetSlotLinks(dataJa, true);
-  }
+  window.hydrateDatasetSlotLinks(dataEn,dataJa);
 
   const endStr = H.addDaysYmd(start, daySpecs.length - 1).ymd;
   return {

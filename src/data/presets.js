@@ -268,7 +268,7 @@
         },
         {
           regEn: "Tokyo", regJa: "東京",
-          titleEn: "Tokyo Last-Minute Shopping → Haneda / Narita Departure",
+          titleEn: "Tokyo Station & Ginza Shopping → Haneda / Narita Departure",
           titleJa: "東京駅・銀座ショッピング → 羽田 / 成田空港 出発帰国",
           subEn: "Souvenir shopping at Tokyo Station Daimaru before airport express transfer home",
           subJa: "東京駅・大丸東京でお土産購入後、空港特急で帰路へ",
@@ -472,7 +472,7 @@
           subJa: "福岡城跡・大濠公園のお花見散歩と、学問の神様・太宰府天満宮で焼きたて梅ヶ枝餅",
           stay: 14500, travelBase: 0, travelActualAdd: 1600, fun: 11000,
           hotelEn: "JR Kyushu Hotel Blossom Hakata Central", hotelJa: "JR九州ホテル ブラッサム博多中央",
-          hotelUrl: "https://www.jrk-hotels.co.jp/en/Hakata_central/", passCovered: true, jrOnly: 800, totalAllLegs: 1600,
+          hotelUrl: "https://www.jrk-hotels.co.jp/en/Hakata_central/", passCovered: false, jrOnly: 0, totalAllLegs: 1600,
           legsEn: ["Hakata ↔ Tenjin ↔ Dazaifu (Subway & Nishitetsu Train ¥1,600 • Non-JR)"],
           legsJa: ["博多 ↔ 天神 ↔ 太宰府（地下鉄＆西鉄電車 ¥1,600 • JR以外）"],
           tipEn: "Maizuru Park / Fukuoka Castle ruins beside Ohori Park are one of Kyushu's premier late-March sakura spots!",
@@ -536,7 +536,7 @@
         },
         {
           regEn: "Kyushu", regJa: "福岡・博多",
-          titleEn: "Hakata ↔ Yanagawa Canal Boat Punting & Hakata Motsunabe Farewell",
+          titleEn: "Hakata ↔ Yanagawa Canal Boat Punting → Hakata Motsunabe Farewell",
           titleJa: "博多 ↔ 柳川川下り（どんこ舟）または糸島 → 博多もつ鍋ディナー",
           subEn: "Relaxing wooden boat punt under spring willows in Yanagawa & final Kyushu feast",
           subJa: "水郷・柳川で春の川下りと鰻のせいろ蒸しを堪能後、博多もつ鍋・水炊きで乾杯",
@@ -926,10 +926,14 @@
 
   window.getPresetPayload = function(presetKey) {
     const payload = buildRawPresetPayload(presetKey);
-    if (payload && typeof window.hydrateDatasetSlotLinks === "function") {
-      if (payload.dataEn) window.hydrateDatasetSlotLinks(payload.dataEn, false);
-      if (payload.dataJa) window.hydrateDatasetSlotLinks(payload.dataJa, true);
+    payload.appVersion=window.APP_VERSION;
+    payload.dataEn=window.normalizeTripDataset(payload.dataEn);
+    payload.dataJa=window.normalizeTripDataset(payload.dataJa);
+    window.hydrateDatasetSlotLinks(payload.dataEn,payload.dataJa);
+    for (const data of [payload.dataEn,payload.dataJa]) {
+      for (const day of data.days) day.timeSlots=day.timeSlots.map((slot,i)=>window.normalizeTimeSlot(slot,day.region,i));
     }
+    window.reconcileTripDays(payload.dataEn,payload.dataJa);
     return payload;
   };
 })();

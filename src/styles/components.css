@@ -70,12 +70,23 @@ table.data-table tr:hover td { background: var(--surface-alt); }
 .wizard-city-chip { padding: 5px 10px; font-size: 11.5px; }
 .wizard-mode-tabs { display: flex; flex-wrap: wrap; gap: 5px; }
 .wizard-mode-tabs .pill { padding: 4px 9px; font-size: 11px; }
-.wizard-selected-bar {
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 7px 10px;
-  margin-bottom: 8px;
+.wizard-selected-bar {margin:14px 0}
+.route-allocation,.wizard-route-chip {display:flex;align-items:center;gap:5px}
+.route-allocation {justify-content:space-between}
+.wizard-selected-bar button {color:var(--accent);min-width:34px;min-height:36px;border-radius:7px;font-size:14px;padding:4px}
+.wizard-selected-bar button:enabled:hover {background:var(--accent-soft)}
+.wizard-route-chip {border-bottom:1px solid var(--border);padding:7px 0}
+.wizard-route-chip>div {flex:1;min-width:0;overflow-wrap:anywhere}
+.wizard-route-chip small {display:block;color:var(--ink-muted)}
+.wizard-route-chip select {background:var(--surface-alt);border:1px solid var(--border-strong);padding:6px;border-radius:7px;min-height:38px}
+#wizardRange {font-size:13px;color:var(--ink-muted);margin-right:auto}
+#wizardExtras {isolation:isolate}
+#newTripModalBackdrop .modal-actions {z-index:10;flex-wrap:wrap}
+@media(max-width:520px){
+  .wizard-route-chip {flex-wrap:wrap;gap:2px}
+  .wizard-route-chip>div {flex-basis:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .wizard-route-chip select {margin-right:auto}
+  #wizardRange {flex-basis:100%}
 }
 .wizard-search-results {
   display: grid;
@@ -140,13 +151,6 @@ body.dark-mode .wizard-mini-map-box { background: #17263C; }
   background: var(--indigo-soft);
   transform: translateY(-1px);
 }
-.wiz-drag-grip {
-  font-size: 11px;
-  line-height: 1;
-  color: var(--ink-muted);
-  letter-spacing: -1px;
-  margin-right: 1px;
-}
 .wiz-map-pref {
   fill: #EBECE8;
   stroke: #94A3B8;
@@ -192,31 +196,6 @@ body.dark-mode .wiz-map-pref.focused { fill: #334155; stroke: #F87171; }
   color: var(--ink);
 }
 .day-meta-hotel-input:focus { border-color: var(--accent); outline: none; }
-.leg-chip { display: inline-flex; align-items: center; gap: 5px; }
-.leg-del-btn {
-  border: none;
-  background: transparent;
-  color: var(--ink-muted);
-  cursor: pointer;
-  font-weight: 800;
-  font-size: 12px;
-  padding: 0 2px;
-  line-height: 1;
-}
-.leg-del-btn:hover { color: #DC2626; }
-.leg-add-inline { display: inline-flex; align-items: center; gap: 4px; }
-.leg-add-input {
-  min-width: 210px;
-  max-width: 310px;
-  font-size: 11.5px;
-  padding: 3px 8px;
-  border: 1px dashed var(--border-strong);
-  border-radius: 6px;
-  background: var(--bg);
-  color: var(--ink);
-}
-.leg-add-input:focus { border-style: solid; border-color: var(--accent); outline: none; }
-
 /* Offline Catalog Info Tip (?) & Popover */
 .info-tip-wrap {
   position: relative;
@@ -277,39 +256,3 @@ body.dark-mode .info-tip-popover {
   border-color: #475569;
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
 }
-
-
-/* Clean Print Stylesheet */
-@media print {
-  .nav-wrapper, .filter-bar, .hero-controls, .day-jump-strip, .body-seasonal-canvas,
-  .hero-seasonal-scene, .map-control-bar, .map-pref-zoom-bar, .gmaps-zoom-controls, .gmaps-place-card,
-  .info-tip-wrap, .action-bar, .btn, button,
-  .slot-add-bar, .leg-del-btn, .leg-add-inline, .day-actions-mini, .day-drag-handle, .day-move-select,
-  #foodFormBar, #accessFormBar, #guideFormBar, #shoppingFormBar {
-    display: none !important;
-  }
-  .hero {
-    min-height: auto !important;
-    background: #FFFFFF !important;
-    color: #000000 !important;
-    padding: 12px 0 !important;
-    border-bottom: 2px solid #333 !important;
-  }
-  .hero-left-glass {
-    background: transparent !important;
-    box-shadow: none !important;
-    border: none !important;
-    padding: 0 !important;
-    max-width: 100% !important;
-  }
-  .hero-title-input, .hero-subtitle-input { border: none !important; padding: 0 !important; }
-  .tab-pane { display: block !important; animation: none; margin-bottom: 20px; }
-  .data-table-wrap { overflow: visible; max-height: none; }
-  .data-table { min-width: 0; font-size: 9px; }
-  .data-table th, .data-table td { padding: 3px; white-space: normal; }
-  .data-table input { min-width: 0 !important; max-width: 100%; font-size: 9px; }
-  .day-detail-drawer.open { display: block !important; }
-  body { background: #FFFFFF !important; color: #000000 !important; padding: 0 !important; }
-  .section-card, .day-card { box-shadow: none !important; break-inside: avoid; }
-}
-

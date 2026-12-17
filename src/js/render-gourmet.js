@@ -7,6 +7,7 @@
   };
 
   window.toggleFoodTried = function(id) {
+    window.pushUndoSnapshot("Toggle restaurant visit");
     const sid = String(id);
     [state.dataEn.food, state.dataJa.food].forEach(arr => {
       const item = (arr || []).find(f => String(f.id) === sid);
@@ -17,10 +18,8 @@
   };
 
   window.deleteFood = function(id) {
-    const sid = String(id);
     window.pushUndoSnapshot("Delete gourmet spot");
-    state.dataEn.food = (state.dataEn.food || []).filter(f => String(f.id) !== sid);
-    state.dataJa.food = (state.dataJa.food || []).filter(f => String(f.id) !== sid);
+    for (const data of [state.dataEn, state.dataJa]) window.removeCatalogEntry(data, "food", id);
     window.saveState();
     window.refreshActiveViews();
     window.showToast(window.isEn() ? "🗑️ Removed gourmet spot" : "🗑️ グルメカードを削除しました");
@@ -28,7 +27,8 @@
 
   window.addCustomFood = function() {
     const en = window.isEn();
-    const regVal = (document.getElementById("newFoodRegion")?.value || "").trim() || (en ? "Tokyo" : "東京");
+    const regVal = (document.getElementById("newFoodRegion")?.value || "").trim();
+    const note = (document.getElementById("newFoodNote")?.value || "").trim();
     const dish = (document.getElementById("newFoodDish")?.value || "").trim();
     const place = (document.getElementById("newFoodPlace")?.value || "").trim();
     const rating = (document.getElementById("newFoodRating")?.value || "").trim();
@@ -45,25 +45,15 @@
       return;
     }
     window.pushUndoSnapshot("Add gourmet spot");
-    const resolvedPlace = place || "Custom Spot";
+    const resolvedPlace = place || dish;
     const newId = typeof window.makeNumericUid === "function" ? window.makeNumericUid() : Date.now();
-    const tbEn = typeof window.resolveTabelogUrlForItem === "function"
-      ? window.resolveTabelogUrlForItem({ place: resolvedPlace, region: regVal, tabelogUrl: rawTbUrl }, false)
-      : rawTbUrl;
-    const tbJa = typeof window.resolveTabelogUrlForItem === "function"
-      ? window.resolveTabelogUrlForItem({ place: resolvedPlace, region: regVal, tabelogUrl: rawTbUrl }, true)
-      : rawTbUrl;
     const entryEn = {
       id: newId, region: regVal, dish, place: resolvedPlace, url: rawHomeUrl,
-      tabelogScore: rating ? `★ ${rating}` : "", tabelogUrl: tbEn,
-      transitLevel: "easy", transitText: access ? `${access}` : "Public Transit Accessible",
-      sourceTag: "Custom Added", note: "User-added gourmet spot.", tried: false
+      tabelogScore: rating ? `★${rating.replace(/^[★☆\s]+/,"")}` : "", tabelogUrl: rawTbUrl,
+      transitLevel: document.getElementById("newFoodLevel")?.value || "unknown", transitText: access,
+      sourceTag: "Custom Added", note, tried: false
     };
-    const entryJa = Object.assign({}, entryEn, {
-      tabelogUrl: tbJa,
-      sourceTag: "カスタム追加",
-      note: "プランナー上で追加したグルメ候補です。"
-    });
+    const entryJa = { ...entryEn,sourceTag:"カスタム追加" };
     window.tripTools.follow("gourmet",newId);
     state.activeFoodKey = "ALL";
     state.dataEn.food.unshift(entryEn);

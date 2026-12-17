@@ -1,29 +1,27 @@
-// Exports the pre-built 16-day Feb 2027 itinerary to both:
-//   - itineraries/Winter_Sakura_16d_Feb2027.jptrip.json (App Preset)
-//   - itineraries/Winter_Sakura_16d_Feb2027.xlsx (8-sheet Excel Workbook)
-const fs = require("fs");
-const path = require("path");
+// Regenerate both public sample trips using the same serializers as the app.
+const fs = require("node:fs");
+const path = require("node:path");
+const assert = require("node:assert/strict");
 const { createDomSandbox } = require("./lib/dom-sandbox");
 
-const rootDir = path.resolve(__dirname, "..");
-const srcDir = path.join(rootDir, "src");
-const outDir = path.join(rootDir, "itineraries");
-fs.mkdirSync(outDir, { recursive: true });
+const root = path.resolve(__dirname,"..");
+const { ctx } = createDomSandbox(path.join(root,"src"));
+const out = path.join(root,"itineraries");
+fs.mkdirSync(out,{recursive:true});
 
-const { ctx } = createDomSandbox(srcDir);
-
-ctx.ensureSeededUserPresets();
-ctx.loadTripPreset("userpreset_feb2027_16d", { silent: true, skipUndo: true });
-ctx.renderAll();
-
-const presetOut = ctx.buildPresetExportPayload();
-const xlsxOut = ctx.buildExcelWorkbookPayload();
-
-const jptripPath = path.join(outDir, "Winter_Sakura_16d_Feb2027.jptrip.json");
-const xlsxPath = path.join(outDir, "Winter_Sakura_16d_Feb2027.xlsx");
-
-fs.writeFileSync(jptripPath, presetOut.json, "utf8");
-fs.writeFileSync(xlsxPath, Buffer.from(xlsxOut.bytes));
-
-console.log(`Exported App Preset: ${jptripPath} (${(fs.statSync(jptripPath).size / 1024).toFixed(1)} KB)`);
-console.log(`Exported Excel Workbook: ${xlsxPath} (${(fs.statSync(xlsxPath).size / 1024).toFixed(1)} KB)`);
+for (const [id, file] of [
+  ["userpreset_feb2027_16d", "Winter_Sakura_16d_Feb2027"],
+  ["userpreset_kyushu_unique_feb2027_v2", "Kyushu_Unique_16d_Feb2027"]
+]) {
+  const original = ctx.state.savedCustomPresets.find(p=>p.id===id);
+  assert.ok(original,`Missing sample ${id}`);
+  ctx.loadTripPreset(id,{silent:true,skipUndo:true});
+  const {envelope} = ctx.buildPresetExportPayload();
+  envelope.preset.id=id;
+  for (const key of ["createdAt","updatedAt"]) if (original[key]) envelope.preset[key]=original[key];
+  assert.ok(ctx.validatePresetEnvelopeV3(envelope).ok);
+  const base = path.join(out,file);
+  fs.writeFileSync(base+".jptrip.json",JSON.stringify(envelope,null,2)+"\n");
+  fs.writeFileSync(base+".xlsx",Buffer.from(ctx.buildExcelWorkbookPayload().bytes));
+  console.log(`${file} · v${envelope.appVersion} · ${envelope.preset.dataEn.days.length} days · JSON + Excel`);
+}

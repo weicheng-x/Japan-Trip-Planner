@@ -2,7 +2,6 @@
 
 (function() {
   const TABELOG_HOST_RE = window.TABELOG_HOST_RE || /^https?:\/\/(?:[a-z0-9-]+\.)?tabelog\.com\//i;
-  const TRANSIT_HINT_RE = /→|↔|shinkansen|新幹線|express|特急|flight|✈️|ferry|高速船|bus|バス/i;
 
   function cleanSafeUrl(raw) {
     if (typeof window.safeUrl === "function") return window.safeUrl(raw);
@@ -233,10 +232,6 @@
     const mapRegion = cat === "travel" && (destination || normStr(s.placeName)) ? "" : d.region;
     const googleMapsUrl = cleanSafeUrl(s.mapUrl) || window.buildGoogleMapsSearchUrl(venueName, mapRegion);
 
-    const dayStay = Math.max(0, Math.round(Number(d.stay) || 0));
-    const dayTravel = Math.max(0, Math.round(Number(d.travelBase) || 0));
-    const dayFun = Math.max(0, Math.round(Number(d.fun) || 0));
-
     return {
       venueName,
       googleMapsUrl,
@@ -247,16 +242,20 @@
       linkedEntityType,
       linkedEntityId,
       linkedEntityName,
-      targetTab,
-      budgetHint: {
-        day: Number(d.day) || 1,
-        categoryKey: cat,
-        dayStay,
-        dayTravel,
-        dayFun,
-        dayTotal: dayStay + dayTravel + dayFun
-      }
+      targetTab
     };
+  };
+
+  // A plan owns its venue, notes and explicit URLs. Only the catalog reference expires.
+  window.removeCatalogEntry = function(data, collection, id) {
+    const type = collection === "guides" ? "guide" : collection;
+    const sid = String(id);
+    data[collection] = (data[collection] || []).filter(item => String(item.id) !== sid);
+    for (const day of data.days) {
+      for (const slot of day.timeSlots || []) {
+        if (slot.linkType === type && String(slot.linkId) === sid) delete slot.linkId;
+      }
+    }
   };
 
   let _revLinkCache = null;
@@ -345,22 +344,35 @@
    */
   window.buildInterDayTransitConnector = function(prevDay, nextDay, en) {
     if (!prevDay || !nextDay) return null;
-    const prevReg = normStr(prevDay.region);
-    const nextReg = normStr(nextDay.region);
-    const regChanged = !!(prevReg && nextReg && normLower(prevReg) !== normLower(nextReg));
-    const legs = Array.isArray(nextDay.legs) ? nextDay.legs : [];
-    const majorLeg = legs.find(l => TRANSIT_HINT_RE.test(String(l || ""))) || "";
+    const fromLabel = normStr(prevDay.region), toLabel = normStr(nextDay.region);
+    if (!fromLabel || !toLabel || normLower(fromLabel)===normLower(toLabel)) return null;
 
-    if (!regChanged && !majorLeg) return null;
-    if (!regChanged && !/shinkansen|新幹線|特急|flight|✈️|ferry|高速船/i.test(majorLeg)) return null;
-
-    const slots = Array.isArray(nextDay.timeSlots) ? nextDay.timeSlots : [];
-    const travelSlot = slots.find(s => s.category === "travel") || null;
-    const fromLabel = prevReg || (travelSlot && normStr(travelSlot.locFrom)) || (en ? "Previous Base" : "前日拠点");
-    const toLabel = nextReg || (travelSlot && normStr(travelSlot.locTo)) || (en ? "Next Base" : "次の拠点");
-    const timeLabel = travelSlot && travelSlot.timeFrom ? normStr(travelSlot.timeFrom) : "";
-    const durMins = travelSlot ? window.computeSlotDurationMinutes(travelSlot) : null;
-    const durationLabel = durMins ? window.formatDurationLabel(durMins, en) : "";
+    // A local ride at the start of a transfer day is not the intercity journey.
+    // Only report elapsed time for a direct ride or a continuous, named chain.
+    const slots = nextDay.timeSlots || [];
+    const matches=(place,area)=>{
+      const name=normLower(place), city=normLower(area);
+      return name===city || name.startsWith(city+" ") || name.startsWith(city+"駅");
+    };
+    let timeLabel="", durationLabel="";
+    for (let i=0;i<slots.length && !timeLabel;i++) {
+      const start = slots[i];
+      if (start.category!=="travel" || !matches(start.locFrom,fromLabel)) continue;
+      for (let j=i;j<slots.length;j++) {
+        const leg=slots[j];
+        if (leg.category!=="travel" || !leg.locTo || !window.tripDraft.validRange(leg.timeFrom,leg.timeTo)) break;
+        if (j>i) {
+          const prev=slots[j-1];
+          const wait=window.parseTimeMinutes(leg.timeFrom)-window.parseTimeMinutes(prev.timeTo);
+          if (normLower(prev.locTo)!==normLower(leg.locFrom) || wait<0 || wait>60) break;
+        }
+        if (matches(leg.locTo,toLabel)) {
+          timeLabel=start.timeFrom;
+          durationLabel=window.formatDurationLabel(window.parseTimeMinutes(leg.timeTo)-window.parseTimeMinutes(timeLabel),en);
+          break;
+        }
+      }
+    }
 
     const dt = parseYmdMidnight(nextDay.date);
     const shortMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -373,8 +385,7 @@
       toLabel,
       dateLabel,
       timeLabel,
-      durationLabel,
-      legSummary: normStr(majorLeg)
+      durationLabel
     };
   };
 })();

@@ -1,117 +1,62 @@
-// Tabs 7 & 8: Metro PDFs & Bus Timetables + Sightseeing Guides Renderers & Actions
-
+// Transit resources and guides share the same editor, validation and undo behavior.
 (function() {
-  // --- TAB 7: ACCESS / METRO PDFs & BUSES ---
-  window.filterAccessKey = function(key) {
-    state.activeAccessKey = key;
-    window.renderAccessTable();
-  };
-
-  window.updateAccessField = function(id, field, val) {
-    if (!["area", "day", "place", "url", "note"].includes(field)) return;
-    const item = (window.curData().access || []).find(a => String(a.id) === String(id));
-    if (!item || (field === "url" && val && !window.safeUrl(val))) return;
-    window.pushUndoSnapshot("Edit resource");
-    item[field] = val;
-    if (typeof window.shouldMirrorCustomText === "function" && window.shouldMirrorCustomText()) {
-      const other = (window.isEn() ? state.dataJa : state.dataEn).access || [];
-      const otherItem = other.find(a => String(a.id) === String(id));
-      if (otherItem) otherItem[field] = val;
+  const {by,t,follow}=window.tripTools;
+  function resources(tab,prefix,field,filter,uid) {
+    const action=prefix.toLowerCase();
+    function edit(id,patch) {
+      const item=window.curData()[tab].find(x=>String(x.id)===String(id));
+      if (!item || !Object.keys(patch).every(k=>[field,"area","day","url","note"].includes(k))) return;
+      if (patch.url!==undefined && !window.safeUrl(patch.url)) return window.showToast(t("Enter a valid link.","正しいURLを入力してください。"));
+      if (patch[field]==="") return window.showToast(t("Enter a title.","タイトルを入力してください。"));
+      window.pushUndoSnapshot("Edit resource");
+      const other=(window.isEn()?state.dataJa:state.dataEn)[tab].find(x=>String(x.id)===String(id));
+      if (other) {
+        for (const [key,val] of Object.entries(patch)) {
+          if (other[key]===item[key] || window.shouldMirrorCustomText()) other[key]=val;
+        }
+      }
+      Object.assign(item,patch);
+      window.saveState({debounce:true});
+      window.renderTabById(tab);
     }
-    window.saveState({ debounce: true });
-    window.renderTabById(state.activeTab);
-  };
-
-  window.deleteAccessRow = function(id) {
-    window.pushUndoSnapshot("Delete transit link");
-    state.dataEn.access = (state.dataEn.access || []).filter(a => String(a.id) !== String(id));
-    state.dataJa.access = (state.dataJa.access || []).filter(a => String(a.id) !== String(id));
-    window.saveState();
-    window.refreshActiveViews();
-    window.showToast(window.isEn() ? "🗑️ Removed transit link" : "🗑️ 時刻表リンクを削除しました");
-  };
-
-  window.addAccessRow = function() {
-    const en = window.isEn();
-    const area = (document.getElementById("newAccessArea")?.value || "").trim() || (en ? "Tokyo" : "東京");
-    const place = (document.getElementById("newAccessPlace")?.value || "").trim();
-    const url = (document.getElementById("newAccessUrl")?.value || "").trim();
-    const note = (document.getElementById("newAccessNote")?.value || "").trim();
-    if (!place || !url) {
-      window.showToast(en ? "Enter both a route/PDF name and URL" : "名称とURLを入力してください");
-      return;
+    function add() {
+      const read=key=>(by("new"+prefix+key)?.value||"").trim();
+      const title=read(field==="place"?"Place":"Location"), url=read("Url");
+      if (!title || !window.safeUrl(url)) return window.showToast(t("Enter a title and a valid web address.","タイトルとURLを入力してください。"));
+      const item={id:window.makeUid(uid),area:read("Area"),day:read("Day"),[field]:title,url,note:read("Note")};
+      window.pushUndoSnapshot("Add resource");
+      for (const data of [state.dataEn,state.dataJa]) data[tab].unshift({...item});
+      state[filter]="ALL";
+      follow(tab,item.id);
+      window.saveState();
+      window.refreshActiveViews();
+      window.showToast(t("Link added","リンクを追加しました"));
     }
-    const cleanUrl = window.safeUrl(url);
-    if (!cleanUrl) {
-      window.showToast(en ? "⚠️ URL must start with http:// or https://" : "⚠️ URLは http:// または https:// で始まる必要があります");
-      return;
+    function remove(id) {
+      window.pushUndoSnapshot("Delete resource");
+      for (const data of [state.dataEn,state.dataJa]) window.removeCatalogEntry(data,tab,id);
+      window.saveState();
+      window.refreshActiveViews();
+      window.showToast(t("Link removed","リンクを削除しました"));
     }
-    window.pushUndoSnapshot("Add transit link");
-    const obj = { id: typeof window.makeUid === "function" ? window.makeUid("acc") : ("acc_" + Date.now()), area, day: en ? "Custom" : "カスタム", place, url: cleanUrl, note };
-    state.activeAccessKey="ALL";
-    window.tripTools.follow("access",obj.id);
-    state.dataEn.access.unshift(Object.assign({}, obj));
-    state.dataJa.access.unshift(Object.assign({}, obj));
-    window.saveState();
-    window.refreshActiveViews();
-    window.showToast(en ? "Added transit / metro PDF link!" : "路線図・時刻表リンクを追加しました！");
-  };
-
-  window.renderAccessTable = () => window.renderLibrary("access");
-  window.filterGuideKey = function(key) {
-    state.activeGuideKey = key;
-    window.renderGuidesTable();
-  };
-
-  window.updateGuideField = function(id, field, val) {
-    if (!["area", "day", "location", "url", "note"].includes(field)) return;
-    const item = (window.curData().guides || []).find(g => String(g.id) === String(id));
-    if (!item || (field === "url" && val && !window.safeUrl(val))) return;
-    window.pushUndoSnapshot("Edit resource");
-    item[field] = val;
-    if (typeof window.shouldMirrorCustomText === "function" && window.shouldMirrorCustomText()) {
-      const other = (window.isEn() ? state.dataJa : state.dataEn).guides || [];
-      const otherItem = other.find(g => String(g.id) === String(id));
-      if (otherItem) otherItem[field] = val;
-    }
-    window.saveState({ debounce: true });
-    window.renderTabById(state.activeTab);
-  };
-
-  window.deleteGuideRow = function(id) {
-    window.pushUndoSnapshot("Delete sightseeing guide");
-    state.dataEn.guides = (state.dataEn.guides || []).filter(g => String(g.id) !== String(id));
-    state.dataJa.guides = (state.dataJa.guides || []).filter(g => String(g.id) !== String(id));
-    window.saveState();
-    window.refreshActiveViews();
-    window.showToast(window.isEn() ? "🗑️ Removed sightseeing guide" : "🗑️ 観光ガイドを削除しました");
-  };
-
-  window.addGuideRow = function() {
-    const en = window.isEn();
-    const area = (document.getElementById("newGuideArea")?.value || "").trim() || (en ? "Tokyo" : "東京");
-    const location = (document.getElementById("newGuideLocation")?.value || "").trim();
-    const url = (document.getElementById("newGuideUrl")?.value || "").trim();
-    const note = (document.getElementById("newGuideNote")?.value || "").trim();
-    if (!location || !url) {
-      window.showToast(en ? "Enter both a guide title and URL" : "観光地名とURLを入力してください");
-      return;
-    }
-    const cleanUrl = window.safeUrl(url);
-    if (!cleanUrl) {
-      window.showToast(en ? "⚠️ URL must start with http:// or https://" : "⚠️ URLは http:// または https:// で始まる必要があります");
-      return;
-    }
-    window.pushUndoSnapshot("Add sightseeing guide");
-    const obj = { id: typeof window.makeUid === "function" ? window.makeUid("gd") : ("gd_" + Date.now()), area, day: en ? "Custom" : "カスタム", location, url: cleanUrl, note };
-    state.activeGuideKey="ALL";
-    window.tripTools.follow("guides",obj.id);
-    state.dataEn.guides.unshift(Object.assign({}, obj));
-    state.dataJa.guides.unshift(Object.assign({}, obj));
-    window.saveState();
-    window.refreshActiveViews();
-    window.showToast(en ? "Added sightseeing guide!" : "観光ガイドを追加しました！");
-  };
+    window.registerDelegatedClick("add-"+action+"-row",add);
+    window.registerDelegatedClick("delete-"+action+"-row",el=>remove(el.dataset.id));
+    window.registerDelegatedClick("save-"+action,el=>{
+      const inputs=el.closest("details").querySelectorAll("[data-field]");
+      edit(el.dataset.id,Object.fromEntries(Array.from(inputs,i=>[i.dataset.field,i.value.trim()])));
+    });
+    return {add,update:(id,key,value)=>edit(id,{[key]:value}),filter:key=>{
+      state[filter]=key;
+      window.renderTabById(tab);
+    }};
+  }
+  const access=resources("access","Access","place","activeAccessKey","acc");
+  const guide=resources("guides","Guide","location","activeGuideKey","gd");
+  window.addAccessRow=access.add;
+  window.updateAccessField=access.update;
+  window.filterAccessKey=access.filter;
+  window.filterGuideKey=guide.filter;
+  window.renderAccessTable=()=>window.renderLibrary("access");
 
   window.renderGuidesTable = function() {
     window.renderLibrary("guides");
@@ -138,16 +83,4 @@
     } else masterCard.parentElement?.remove?.();
   };
 
-  if (typeof window.registerDelegatedClick === "function") {
-    window.registerDelegatedClick("filter-access", el => window.filterAccessKey(el.dataset.key));
-    window.registerDelegatedClick("add-access-row", () => window.addAccessRow());
-    window.registerDelegatedClick("delete-access-row", el => window.deleteAccessRow(el.dataset.id));
-    window.registerDelegatedClick("filter-guide", el => window.filterGuideKey(el.dataset.key));
-    window.registerDelegatedClick("add-guide-row", () => window.addGuideRow());
-    window.registerDelegatedClick("delete-guide-row", el => window.deleteGuideRow(el.dataset.id));
-  }
-  if (typeof window.registerDelegatedChange === "function") {
-    window.registerDelegatedChange("update-access", el => window.updateAccessField(el.dataset.id, el.dataset.field, el.value));
-    window.registerDelegatedChange("update-guide", el => window.updateGuideField(el.dataset.id, el.dataset.field, el.value));
-  }
 })();

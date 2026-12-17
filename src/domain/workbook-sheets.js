@@ -1,5 +1,6 @@
 // Pure sheet builders. The export service supplies a localized snapshot and cell formatters.
 (function() {
+  const link=(href,label)=>href ? {v:label || href,href} : "";
   function overview({ en, prepDone, prepList, fullTitle, subtitle, sInfo, startStr, endStr, daysList, intCell, b, cCode, rate, num, fx, rail, hotelsList }) {
     const doneCount = prepList.filter(p => prepDone && prepDone[p.id]).length;
     const overviewRows = [
@@ -18,16 +19,23 @@
       [{ v: en ? "Itinerary Baseline (JPY)" : "旅程基本予算 (円)", s: 3 }, num(b.itineraryBaselineGroup, 6)],
       [{ v: en ? "Unmerged Local Transit (JPY)" : "未合算現地交通 (円)", s: 3 }, num(b.unmergedTransitGroup, 4)],
       [{ v: en ? "Net Shopping List (JPY)" : "買い物合計・税控除後 (円)", s: 3 }, num(b.shoppingNet, 4)],
-      [{ v: en ? `Final Grand Total (JPY / ${cCode})` : `最終総合計 (円)`, s: 3 }, num(b.finalGrandTotalGroup, 6)],
+      [{ v: en ? "Final Grand Total (JPY)" : `最終総合計 (円)`, s: 3 }, num(b.finalGrandTotalGroup, 6)],
       [{ v: en ? `Final Grand Total (${cCode})` : `最終総合計 (${cCode})`, s: 3 }, fx(b.finalGrandTotalGroup, 7)],
       [{ v: en ? "Per-Person Average (JPY)" : "1名あたり総額 (円)", s: 3 }, num(b.perPaxFinal, 4)],
       [{ v: en ? "Active Rail Pass" : "選択中の鉄道パス", s: 3 }, rail ? (en ? rail.passObj.nameEn : rail.passObj.nameJa) : "None"],
       [{ v: en ? "Hotels Count / Checklist Progress" : "宿泊拠点・チェックリスト", s: 3 }, `${hotelsList.length} ${en ? "Bases" : "拠点"} / ${doneCount}/${prepList.length} ${en ? "Ready" : "完了"}`]
     ];
-    return { name: en ? "Overview" : "旅の概要", freezeTopRow: false, cols: [30, 56], rows: overviewRows };
+    if (prepList.length) {
+      overviewRows.push([], [{v:en?"Checklist":"チェックリスト",s:1},{v:en?"Details":"詳細",s:1}]);
+      for (const task of prepList) {
+        const title=(prepDone[task.id]?"✓ ":"□ ")+task.title;
+        overviewRows.push([task.url ? link(task.url,title) : title,task.sub || ""]);
+      }
+    }
+    return { name: en ? "Overview" : "旅の概要", freezeTopRow: false, cols: [34, 68], rows: overviewRows };
   }
 
-  function schedule({ en, cCode, daysList, merged, intCell, num, fx }) {
+  function schedule({ en, cCode, daysList, b, intCell, num, fx }) {
     const schedRows = [[
       en ? "Day" : "日",
       en ? "Date" : "日付",
@@ -42,18 +50,14 @@
       en ? "Day Total (JPY)" : "日計(円)",
       en ? `Day Total (${cCode})` : `日計(${cCode})`,
       en ? "JR Fare (JPY)" : "JR運賃(円)",
-      en ? "Unmerged Local (JPY)" : "未合算現地(円)",
+      en ? "Incl. local extra (JPY)" : "追加交通費 内数(円)",
       en ? "Transit Legs" : "移動区間",
       en ? "Traveler Tip" : "メモ・予約ヒント"
     ]];
     let sStay = 0, sTravel = 0, sFun = 0, sJr = 0, sUnbooked = 0;
     daysList.forEach(dayObj => {
-      const stay = Number(dayObj.stay) || 0;
-      const travel = Number(dayObj.travelBase) || 0;
-      const fun = Number(dayObj.fun) || 0;
-      const tot = stay + travel + fun;
-      const jr = Number(dayObj.jrOnly) || 0;
-      const add = merged ? 0 : Number(dayObj.travelActualAdd) || 0;
+      const {stay, travel, fun, total:tot, extra:add} = window.dayEstimate(dayObj,b);
+      const jr = (Number(dayObj.jrOnly) || 0) * b.personMult;
       sStay += stay; sTravel += travel; sFun += fun; sJr += jr; sUnbooked += add;
       schedRows.push([
         intCell(dayObj.day),
@@ -70,7 +74,7 @@
     });
     schedRows.push([
       { v: en ? "TOTAL" : "合計", s: 3 }, "", "", "",
-      { v: `${daysList.length} ${en ? "Days Raw Ledger" : "日間ベース合計"}`, s: 3 },
+      { v: `${daysList.length} ${en ? "Days · Group" : "日間の総額"}`, s: 3 },
       "", "",
       num(sStay, 6), num(sTravel, 6), num(sFun, 6), num(sStay + sTravel + sFun, 6), fx(sStay + sTravel + sFun, 7),
       num(sJr, 6), num(sUnbooked, 6), "", ""
@@ -78,7 +82,7 @@
     return { name: en ? "Daily Schedule" : "日別スケジュール", freezeTopRow: true, cols: [6, 12, 6, 18, 44, 42, 34, 13, 13, 13, 14, 14, 13, 15, 42, 46], rows: schedRows };
   }
 
-  function slots({ en, daysList, intCell }) {
+  function slots({ en, daysList, intCell, planLinks }) {
     const slotRows = [[
       en ? "Day" : "日",
       en ? "Date" : "日付",
@@ -86,25 +90,30 @@
       en ? "End" : "終了",
       en ? "Category" : "種別",
       en ? "From -> To" : "移動・場所",
-      en ? "Activity Description" : "詳細内容"
+      en ? "Activity Description" : "詳細内容",
+      en ? "Place" : "場所", en ? "Map" : "地図", en ? "Reference" : "参考URL",
+      en ? "Website" : "公式サイト", en ? "Tabelog" : "食べログ"
     ]];
     daysList.forEach(dayObj => {
       (dayObj.timeSlots || []).forEach(sl => {
+        const links=planLinks(sl,dayObj);
         slotRows.push([
           intCell(dayObj.day),
           dayObj.date || "",
           sl.timeFrom || "",
           sl.timeTo || "",
           sl.category || "other",
-          `${sl.locFrom || ""} -> ${sl.locTo || ""}`.replace(/^ -> $/, ""),
-          sl.desc || ""
+          [...new Set([sl.locFrom,sl.locTo].filter(Boolean))].join(" → "),
+          sl.desc || "", sl.placeName || "",
+          link(links.googleMapsUrl,en?"Open map":"地図を表示"),link(links.refUrl,en?"Reference":"参考資料"),
+          link(links.officialUrl,en?"Website":"公式サイト"),link(links.tabelogUrl,en?"Tabelog":"食べログ")
         ]);
       });
     });
-    return { name: en ? "Hourly Time Slots" : "時間帯別プラン", freezeTopRow: true, cols: [6, 12, 9, 9, 14, 30, 54], rows: slotRows };
+    return { name: en ? "Hourly Time Slots" : "時間帯別プラン", freezeTopRow: true, cols: [6, 13, 9, 9, 14, 30, 54, 30, 15, 15, 15, 15], rows: slotRows };
   }
 
-  function hotels({ en, cCode, hotelsList, intCell, num, fx }) {
+  function hotels({ en, cCode, hotelsList, b, intCell, num, fx }) {
     const hotelRows = [[
       en ? "Order" : "順",
       en ? "Region" : "エリア",
@@ -117,12 +126,14 @@
       en ? `Total (${cCode})` : `換算(${cCode})`,
       en ? "Station Access" : "駅アクセス",
       en ? "Highlights" : "特徴・ポイント",
-      en ? "Official URL" : "公式サイト"
+      en ? "Official URL" : "公式サイト",
+      en ? "Booking reference" : "予約番号"
     ]];
     let hNights = 0, hTot = 0;
     hotelsList.forEach((h, idx) => {
       hNights += Number(h.nights) || 0;
-      hTot += Number(h.totalJpy) || 0;
+      const cost = (Number(h.totalJpy) || 0) * b.stayMult;
+      hTot += cost;
       hotelRows.push([
         intCell(h.order || idx + 1),
         h.region || "",
@@ -130,18 +141,19 @@
         h.checkIn || "",
         h.checkOut || "",
         intCell(h.nights),
-        num(h.perNightJpy),
-        num(h.totalJpy),
-        fx(h.totalJpy),
+        num(cost / Math.max(h.nights,1)),
+        num(cost),
+        fx(cost),
         h.access || "",
         h.highlights || "",
-        h.url || ""
+        link(h.url),
+        h.bookingNote || ""
       ]);
     });
     hotelRows.push([
-      { v: en ? "TOTAL" : "合計", s: 3 }, "", "", "", "", intCell(hNights), "", num(hTot, 6), fx(hTot, 7), "", "", ""
+      { v: en ? "TOTAL" : "合計", s: 3 }, "", "", "", "", intCell(hNights), "", num(hTot, 6), fx(hTot, 7), "", "", "", ""
     ]);
-    return { name: en ? "Hotels & Stays" : "宿泊ホテル", freezeTopRow: true, cols: [7, 16, 36, 13, 22, 8, 15, 15, 14, 38, 46, 28], rows: hotelRows };
+    return { name: en ? "Hotels & Stays" : "宿泊ホテル", freezeTopRow: true, cols: [7, 16, 36, 13, 13, 8, 15, 15, 14, 38, 46, 28, 26], rows: hotelRows };
   }
 
   function budget({ en, cCode, num, b, fx, hotelsList, passName, merged, shopList, rail, daysList }) {
@@ -149,8 +161,8 @@
       [{ v: en ? "Category" : "費用区分", s: 1 }, { v: "JPY", s: 1 }, { v: cCode, s: 1 }, { v: en ? "Notes" : "備考", s: 1 }],
       [{ v: en ? "Accommodation" : "宿泊費", s: 3 }, num(b.stayGroup), fx(b.stayGroup), `${hotelsList.length} ${en ? "bases" : "拠点"}`],
       [{ v: en ? "Ground & Air Transit" : "交通費・航空券", s: 3 }, num(b.travelGroup), fx(b.travelGroup), en ? "Schedule baseline travel" : "日程表の交通費計"],
-      ...(b.railPassGroup > 0 ? [[{ v: passName, s: 3 }, num(b.railPassGroup), fx(b.railPassGroup), en ? "Synced from Tab 5 Rail Pass" : "タブ5鉄道パス連動"]] : []),
-      [{ v: en ? "Dining & Attractions" : "食事・観光・体験", s: 3 }, num(b.funGroup), fx(b.funGroup), en ? "Food, ropes & tickets" : "グルメ・ロープウェイ・入場料"],
+      ...(b.railPassGroup > 0 ? [[{ v: passName, s: 3 }, num(b.railPassGroup), fx(b.railPassGroup), en ? "Synced from rail passes" : "鉄道パス連動"]] : []),
+      [{ v: en ? "Dining & Attractions" : "食事・観光・体験", s: 3 }, num(b.funGroup), fx(b.funGroup), en ? "Meals, activities & tickets" : "グルメ・ロープウェイ・入場料"],
       [{ v: en ? "Unmerged Local Transit" : "未合算現地交通費", s: 3 }, num(b.unmergedTransitGroup), fx(b.unmergedTransitGroup), merged ? (en ? "Already merged into days" : "日程表に合算済") : (en ? "Pending merge" : "未合算分")],
       [{ v: en ? "Shopping List (Net)" : "買い物リスト合計", s: 3 }, num(b.shoppingNet), fx(b.shoppingNet), `${shopList.length} ${en ? "items" : "件"}`],
       [{ v: en ? "Final Grand Total" : "最終総合計", s: 3 }, num(b.finalGrandTotalGroup, 6), fx(b.finalGrandTotalGroup, 7), `${b.pax} ${en ? "pax" : "名"}`],
@@ -192,7 +204,7 @@
     ]];
     foodList.forEach(f => {
       const tbLink = f.tabelogUrl;
-      foodRows.push([f.region || "", f.dish || "", f.place || "", f.tabelogScore || "", f.transitText || "", f.sourceTag || "", f.note || "", f.url || "", tbLink || ""]);
+      foodRows.push([f.region || "", f.dish || "", f.place || "", f.tabelogScore || "", f.transitText || "", f.sourceTag || "", f.note || "", link(f.url), link(tbLink)]);
     });
     return { name: en ? "Gourmet Guide" : "グルメ案内", freezeTopRow: true, cols: [22, 36, 36, 14, 38, 20, 48, 34, 38], rows: foodRows };
   }
@@ -207,10 +219,10 @@
       en ? "Official URL" : "公式URL"
     ]];
     accessList.forEach(a => {
-      guideRows.push([en ? "Transit / PDF" : "交通・路線図", a.area || "", a.day || "", a.place || "", a.note || "", a.url || ""]);
+      guideRows.push([en ? "Transit / PDF" : "交通・路線図", a.area || "", a.day || "", a.place || "", a.note || "", link(a.url)]);
     });
     guidesList.forEach(g => {
-      guideRows.push([en ? "Sightseeing Guide" : "観光ガイド", g.area || "", g.day || "", g.location || "", g.note || "", g.url || ""]);
+      guideRows.push([en ? "Sightseeing Guide" : "観光ガイド", g.area || "", g.day || "", g.location || "", g.note || "", link(g.url)]);
     });
     return { name: en ? "Transit & Guides" : "交通PDF・観光ガイド", freezeTopRow: true, cols: [18, 24, 22, 42, 52, 34], rows: guideRows };
   }
@@ -233,7 +245,7 @@
         const p = Math.max(0, Number(it.price) || 0);
         const q = Math.max(1, parseInt(it.qty, 10) || 1);
         const sub = p * q;
-        shopRows.push([it.bought ? "YES" : "NO", it.name || "", it.store || "", num(p), intCell(q), num(sub), fx(sub), it.url || ""]);
+        shopRows.push([it.bought ? "YES" : "NO", it.name || "", it.store || "", num(p), intCell(q), num(sub), fx(sub), link(it.url)]);
       });
     }
     shopRows.push([{ v: en ? "Net Shopping Total" : "買い物合計（免税反映後）", s: 3 }, "", "", "", "", num(b.shoppingNet, 6), fx(b.shoppingNet, 7), ""]);

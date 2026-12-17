@@ -166,8 +166,7 @@ function createDomSandbox(srcDir, opts) {
   ctx.self = ctx;
   vm.createContext(ctx);
 
-  const indexHtml = fs.readFileSync(path.join(resolvedSrc, "index.html"), "utf8");
-  const loadOrder = [...indexHtml.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]);
+  const loadOrder = require("./web-assets").sources(resolvedSrc).scripts;
   loadOrder.forEach(rel => {
     vm.runInContext(fs.readFileSync(path.join(resolvedSrc, rel), "utf8"), ctx, { filename: rel });
   });

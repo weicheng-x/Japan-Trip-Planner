@@ -13,6 +13,7 @@ window.deepCloneData = function(obj) {
 
 window.state = {
   version: 6,
+  appVersion: window.APP_VERSION,
   cleanBlank: null,
   emptySlots: null,
   lang: "en",
@@ -28,7 +29,6 @@ window.state = {
   taxFreeEnabled: false,
   darkMode: true,
   animationsPaused: true,
-  heroPeek: false,
   activeTab: "overview",
   activePreset: "tohoku22",
   activeRegionKey: "ALL",
@@ -102,13 +102,6 @@ window.setLanguage = function(lang) {
 window.toggleDarkMode = function() {
   state.darkMode = !state.darkMode;
   document.body.classList.toggle("dark-mode", state.darkMode);
-  window.saveState();
-  window.renderStaticChrome();
-};
-
-window.toggleHeroPeek = function() {
-  state.heroPeek = !state.heroPeek;
-  document.body.classList.toggle("hero-peek", state.heroPeek);
   window.saveState();
   window.renderStaticChrome();
 };
