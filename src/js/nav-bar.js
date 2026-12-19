@@ -3,6 +3,10 @@
   const by=id=>document.getElementById(id);
   const buttons=()=>Array.from(by("navTabList").querySelectorAll(".tab-btn"));
 
+  window.updateMoreIndicator=function() {
+    const current=document.querySelector("#navTabList .tab-btn.active");
+    by("btnNavMoreActions").classList.toggle("current",!!current && !current.offsetWidth);
+  };
   function renderMore() {
     const list=by("navTabList");
     const left=list.scrollLeft, right=left+list.clientWidth;
@@ -13,7 +17,7 @@
       hidden.map(b=>{
         const id=b.dataset.tab, current=id===state.activeTab;
         return `<button type="button" class="nav-more-tab-item ${current?"active":""}" data-tab="${window.escapeAttr(id)}"
-          onclick="switchTab(this.dataset.tab)"><span>${window.escapeHtml(b.textContent.trim())}</span>${current?"✓":""}</button>`;
+          data-action="switch-tab"><span>${window.escapeHtml(b.textContent.trim())}</span>${current?"✓":""}</button>`;
       }).join("");
   }
 
@@ -36,7 +40,10 @@
   }
   document.addEventListener("click",dismissOutside);
   document.addEventListener("focusin",dismissOutside);
-  window.addEventListener?.("resize",window.closeNavMoreMenu);
+  window.addEventListener?.("resize",()=>{
+    window.closeNavMoreMenu();
+    window.updateMoreIndicator();
+  });
   document.addEventListener("keydown",event=>{
     if (event.key==="Escape" && by("navMoreMenu").classList.contains("open")) {
       window.closeNavMoreMenu();

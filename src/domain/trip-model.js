@@ -48,4 +48,48 @@
     });
     if (en.days.some(d => d.bookingRef)) window.indexNightBookings(en, ja);
   };
+
+  // Shared times and links follow the slot ID. Preserve independently translated text.
+  window.applyPlanEdit = function(active, other, dayIdx, slot, edit) {
+    const { timeFrom, timeTo, category, desc, from, to, placeName, mapUrl, rawRef, linkVal } = edit;
+    const old = { ...slot };
+    const oldLink = old.linkType && old.linkId != null && old.linkId !== "" ? old.linkType + ":" + old.linkId : "";
+    const changedLink = oldLink !== linkVal || category !== old.category;
+    const separator = category !== old.category && oldLink === linkVal ? -1 : linkVal.indexOf(":");
+    const linkType = separator < 0 ? "" : linkVal.slice(0, separator);
+    const linkId = separator < 0 ? "" : linkVal.slice(separator + 1);
+    const hotel = linkType === "hotel" && window.getDerivedHotelStays(active)[Number(linkId)];
+    const isTabelog = window.TABELOG_HOST_RE.test(rawRef);
+    const fields = { desc, locFrom:from, locTo:to, mapUrl,
+      placeName: to !== old.locTo && placeName === old.locTo && !linkId ? to : placeName };
+
+    function apply(dataset, target) {
+      Object.assign(target, { timeTo, category });
+      for (const [field, value] of Object.entries(fields)) {
+        if (value === (old[field] || "")) continue;
+        if (dataset === active || !target[field] || target[field] === old[field]) target[field] = value;
+      }
+      if (rawRef !== (old.tabelogUrl || old.refUrl || "")) {
+        target.tabelogUrl = isTabelog ? rawRef : "";
+        target.refUrl = isTabelog ? "" : rawRef;
+      }
+      if (changedLink) {
+        delete target.manualHotel;
+        Object.assign(target, { linkType, linkId });
+        if (hotel) {
+          const stays = window.getDerivedHotelStays(dataset);
+          const index = stays.findIndex(h => h.dayNums.includes(hotel.dayNums[0]));
+          if (index >= 0) {
+            target.manualHotel = stays[index].hotelKey;
+            target.linkId = String(index);
+            if (placeName === old.placeName) target.placeName = stays[index].name;
+          }
+        }
+      }
+      window.moveSlotStart(dataset.days[dayIdx].timeSlots, target, timeFrom);
+    }
+    apply(active, slot);
+    const paired = other?.days[dayIdx]?.timeSlots?.find(s => String(s.id) === String(slot.id));
+    if (paired) apply(other, paired);
+  };
 })();

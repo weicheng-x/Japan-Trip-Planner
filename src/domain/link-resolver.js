@@ -166,6 +166,7 @@
     let linkedEntityType = "";
     let linkedEntityId = "";
     let linkedEntityName = "";
+    let mapRegion = d.region;
     let targetTab = "";
 
     if (linkType === "hotel" || (!linkType && cat === "stay")) {
@@ -176,6 +177,7 @@
       linkedEntityType = "hotel";
       linkedEntityId = hm ? String(hm.idx) : "";
       linkedEntityName = (hm && hm.item.name) || normStr(d.hotel);
+      if (hm?.item.region) mapRegion = hm.item.region;
       targetTab = "hotels";
     } else if (linkType === "food" || (!linkType && cat === "meal")) {
       const fm = findCatalogMatch(s, "food", ds.food, item => item.place);
@@ -229,7 +231,7 @@
     const venueName = normStr(s.placeName) || (linkedEntityType === "hotel" && linkedEntityName)
       || destination || linkedEntityName || normStr(s.locFrom) || normStr(d.region);
     // A transfer can end outside the day's home region.
-    const mapRegion = cat === "travel" && (destination || normStr(s.placeName)) ? "" : d.region;
+    if (cat === "travel" && (destination || normStr(s.placeName))) mapRegion = "";
     const googleMapsUrl = cleanSafeUrl(s.mapUrl) || window.buildGoogleMapsSearchUrl(venueName, mapRegion);
 
     return {

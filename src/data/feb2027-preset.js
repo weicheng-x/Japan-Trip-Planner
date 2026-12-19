@@ -436,6 +436,7 @@ window.buildUserFeb2027Preset = function() {
   const endStr = H.addDaysYmd(start, daySpecs.length - 1).ymd;
   return {
     id: "userpreset_feb2027_16d",
+    appVersion: window.APP_VERSION,
     labelEn: "[Winter] Tokyo, Kawazu Sakura, Fujikawa, Kyoto, Kanazawa, Takayama & Kusatsu (16 days)",
     labelJa: "[冬] 東京・河津桜・富士川SA・京都・金沢・飛騨高山＆草津温泉 (16日間)",
     startDate: start,

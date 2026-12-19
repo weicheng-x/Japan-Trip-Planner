@@ -139,15 +139,18 @@ module.exports = function({ ctx, getEl, srcDir, createDomSandbox }) {
     const pureCtx = { console, Math, Date, Number, String, Array, Object, JSON, RegExp, Set, Map, WeakMap, URL, parseInt, parseFloat, isNaN, isFinite, encodeURIComponent };
     pureCtx.window = pureCtx;
     vmMod.createContext(pureCtx);
-    ["date-utils.js", "schema.js", "state-schema.js", "budget-engine.js", "transit-model.js", "trip-model.js", "rail-engine.js", "itinerary-model.js", "link-resolver.js"].forEach(f => {
+    ["date-utils.js", "place-matcher.js", "schema.js", "state-schema.js", "budget-engine.js", "transit-model.js", "trip-model.js", "rail-engine.js", "itinerary-model.js", "link-resolver.js"].forEach(f => {
       vmMod.runInContext(fsMod.readFileSync(path.join(srcDir, "domain", f), "utf8"), pureCtx, { filename: `domain/${f}` });
     });
     assert.strictEqual(pureCtx.safeUrl("https://example.jp"), "https://example.jp/");
     assert.strictEqual(pureCtx.safeUrl("javascript:alert(1)"), "");
     assert.strictEqual(typeof pureCtx.resizeTripDays, "function");
+    assert.equal(pureCtx.getSeasonInfoFromDate("2027-02-19").key,"winter");
+    assert.equal(pureCtx.getSeasonInfoFromDate("").key,"sakura");
+    assert.equal(pureCtx.findMatchingGazetteerStops("").length,0);
   }
 
-  // v3.4.1: Seasonal Canvas Scroll Regression Test (no blank/blink frames when hero is scrolled off-screen)
+  // The cover resumes drawing on return. The workspace never receives particles.
   {
     const anim = createDomSandbox(srcDir);
     let bodyClears = 0;
@@ -201,8 +204,7 @@ module.exports = function({ ctx, getEl, srcDir, createDomSandbox }) {
         bodyClears = 0; bodyDraws = 0; heroClears = 0; heroDraws = 0;
         ts += 40;
         anim.flushAnimationFrame(ts);
-        assert.strictEqual(bodyClears, 1, `${s.key} scrolled frame ${f}: bodyCanvas must clear exactly once`);
-        assert(bodyDraws > 0, `${s.key} scrolled frame ${f}: bodyCanvas must draw particles immediately after clearing (no blank blink frame)`);
+        assert.strictEqual(bodyClears + bodyDraws, 0, `${s.key} must never paint behind the workspace`);
         assert.strictEqual(heroClears, 0, `${s.key} scrolled frame ${f}: off-screen heroCanvas must not clear`);
         assert.strictEqual(heroDraws, 0, `${s.key} scrolled frame ${f}: off-screen heroCanvas must not draw`);
       }
@@ -214,8 +216,7 @@ module.exports = function({ ctx, getEl, srcDir, createDomSandbox }) {
         bodyClears = 0; bodyDraws = 0; heroClears = 0; heroDraws = 0;
         ts += 40;
         anim.flushAnimationFrame(ts);
-        assert.strictEqual(bodyClears, 1, `${s.key} top frame ${f}: bodyCanvas must clear exactly once`);
-        assert(bodyDraws > 0, `${s.key} top frame ${f}: bodyCanvas must draw particles`);
+        assert.strictEqual(bodyClears + bodyDraws, 0, `${s.key} must never paint behind the workspace`);
         assert(heroDraws > 0, `${s.key} top frame ${f}: visible heroCanvas must resume drawing`);
       }
     });

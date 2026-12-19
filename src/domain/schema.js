@@ -42,6 +42,8 @@
  * @property {string} [bookingRef]
  * @property {string} tip
  * @property {TimeSlot[]|undefined} [timeSlots]
+ * @property {boolean} [suggestedHotel]
+ * @property {boolean} [_hotelManual]
  * @property {boolean} [_regionOverridden]
  * @property {number} [_syncedPassCost]
  * @property {number} [_syncedRailYouPay]
@@ -342,13 +344,18 @@
     return out;
   }
 
+  function timeField(raw) {
+    const text=String(raw ?? "").trim();
+    return window.parseTimeMinutes(text)===null ? text : text.padStart(5,"0");
+  }
+
   function normalizeTimeSlot(rawSlot, dayRegion, idx) {
     const clean = window.stripUnsafeKeys(rawSlot);
     const rawCat = String(clean.category || "sightseeing").toLowerCase().trim();
     const out = {
       id: clean.id != null && String(clean.id).trim() ? String(clean.id) : `slot_${idx + 1}`,
-      timeFrom: String(clean.timeFrom || "").trim(),
-      timeTo: String(clean.timeTo || "").trim(),
+      timeFrom: timeField(clean.timeFrom),
+      timeTo: timeField(clean.timeTo),
       locFrom: String(clean.locFrom ?? clean.placeName ?? dayRegion ?? "").trim(),
       locTo: String(clean.locTo ?? clean.placeName ?? dayRegion ?? "").trim(),
       category: VALID_SLOT_CATS.has(rawCat) ? rawCat : "sightseeing",
@@ -448,19 +455,9 @@
   window.normalizeTripDataset = function(raw) {
     const src = raw && typeof raw === "object" ? raw : {};
     const days = Array.isArray(src.days) ? src.days.filter(d => d && typeof d === "object").map((d, idx) => {
-      const clean = window.stripUnsafeKeys(d);
+      const clean = window.createTripDay(d);
       clean.day = idx + 1;
-      clean.stay = Math.max(0, Math.round(Number(clean.stay) || 0));
-      clean.travelBase = Math.max(0, Math.round(Number(clean.travelBase) || 0));
-      clean.travelActualAdd = Math.max(0, Math.round(Number(clean.travelActualAdd) || 0));
-      clean.fun = Math.max(0, Math.round(Number(clean.fun) || 0));
-      clean.jrOnly = Math.max(0, Math.round(Number(clean.jrOnly) || 0));
-      clean.totalAllLegs = Math.max(clean.jrOnly, Math.round(Number(clean.totalAllLegs != null ? clean.totalAllLegs : clean.jrOnly) || 0));
-      clean.passCovered = !!clean.passCovered;
-      clean.needsAttention = !!clean.needsAttention;
-      clean.legs = Array.isArray(clean.legs) ? clean.legs.slice() : [];
-      if (Array.isArray(clean.transitLegs)) clean.transitLegs = clean.transitLegs.map(l => ({ ...l }));
-      else delete clean.transitLegs;
+      // Missing slots allow a starter day. An explicit empty array is intentional.
       if (Array.isArray(clean.timeSlots)) {
         clean.timeSlots = clean.timeSlots
           .filter(s => s && typeof s === "object")

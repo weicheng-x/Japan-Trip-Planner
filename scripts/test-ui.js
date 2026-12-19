@@ -155,9 +155,12 @@ async function checkTools() {
   const stay = getDerivedHotelStays(curData())[1];
   jumpToLinkedEntity("hotels",{entityId:stay.stayIndex});
   check(one("#hotelGrid .tool-inner h2").textContent === stay.name,"Stay selection not linked");
+  check(one("#hotelGrid .stay-summary").textContent.includes("Booking note (optional)"),"Unclear booking note");
+  check(!one("#hotelGrid .pending, #hotelGrid .stay-note:not([hidden]), #hotelGrid .tool-chips"),"Empty notes treated as alerts");
   one("#hotelGrid .stay-editor").open=true;
   change(one("[data-change-action=stay-booking]"),"F-1");
   check(getDerivedHotelStays(curData())[1].bookingNote === "F-1","Booking not mirrored");
+  check(!one("#hotelGrid .picked .stay-note").hidden,"Missing saved note indicator");
   go("gourmet");
   const count = curData().food.length;
   change(el("gourmetQuery"),"zzzz-no-match","input");
@@ -167,7 +170,11 @@ async function checkTools() {
   switchTrip("userpreset_feb2027_16d");
   go("gourmet");
   check(curData().food.length===count,"Filter damaged catalogue");
-  one("[data-action=toggle-food-tried]").click();
+  const visit = one("[data-action=toggle-food-tried]");
+  visit.focus();
+  visit.click();
+  check(visit.isConnected && document.activeElement===visit && visit.textContent.includes("Undo"),"Dining update lost focus");
+  check(one("#gourmetGrid .picked .tool-subject b svg"),"Missing visit indicator");
   check(curData().food.some(f=>f.tried),"Mark tried");
   for (const [tab,prefix] of [["access","Access"],["guides","Guide"]]) {
     go(tab);
@@ -180,12 +187,21 @@ async function checkTools() {
     check(!curData()[tab].some(x=>x.url==="https://example.org/guide"),"Delete "+tab);
   }
   go("shopping");
+  one('#shoppingView [data-action="start-shopping"]').click();
+  check(document.activeElement===el("newShopName"),"Shopping starter did not open the form");
   el("newShopName").value="Tea";
   el("newShopQty").value="2";
   el("newShopPrice").value="5500";
   el("btnAddShoppingItem").click();
   check(total()===start+11000,"Shopping not added");
+  one(".shop-item summary").click();
+  const itemName=one(".shop-item input[data-field=name]");
+  itemName.focus();
+  change(itemName,"Matcha");
+  check(itemName.isConnected && document.activeElement===itemName,"Shopping edit lost focus");
+  one('#shoppingView [data-key="need"]').click();
   one("#shoppingView input[data-field=bought]").click();
+  check(!one(".shop-item") && document.activeElement===one('#shoppingView [data-key="need"]'),"Empty filter lost focus");
   check(state.shoppingList[0].bought && total()===start+11000,"Bought double counted");
   el("chkTaxFreeToggle").click();
   check(total()===start+10000,"Tax estimate mismatch");
@@ -229,7 +245,7 @@ async function exercisePlanner() {
   expect(events.itinerary === 1 && byId("tab-itinerary").classList.contains("active"), "Day navigation");
   const stay = state.dataEn.days[0].timeSlots.find(slot => slot.category === "stay");
   openPlanDetailModal(0, stay.id);
-  togglePlanModalEdit(true);
+  document.querySelector('[data-action="plan-edit"]').click();
   byId("pmLinkEntity").value = "hotel:1";
   byId("planModalEditForm").querySelector(".btn-primary").click();
   const resolved = resolveSlotLinks(stay, state.dataEn.days[0], state.dataEn, true);
@@ -252,8 +268,8 @@ async function exercisePlanner() {
     expect(byId("tab-"+btn.dataset.tab).getClientRects().length, "Inactive tab "+btn.dataset.tab);
   }
   click("btnNavMoreActions");
-  one("#navMoreTabsSection [data-tab=gourmet]").click();
-  expect(state.activeTab === "gourmet", "More menu routing");
+  one("#navMoreTabsSection [data-tab=guides]").click();
+  expect(state.activeTab === "guides", "More menu routing");
   one(".tab-btn[data-tab=rail]").click();
   const option = one("#railStrategyCards button[data-pass-id]");
   const id = option.dataset.passId;
@@ -386,6 +402,7 @@ app.whenReady().then(async () => {
   await win.loadFile(file);
   const run = code => page.executeJavaScript(code);
   await checkNavigation(page);
+  await require("./tests/responsive-layout")(page);
   assert.equal(await run("window.APP_VERSION"),require("../package.json").version);
   const result = await run("(" + exercisePlanner.toString() + ")()");
   await win.loadFile(file);

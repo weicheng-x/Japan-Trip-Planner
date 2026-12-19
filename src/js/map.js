@@ -1,37 +1,6 @@
 // Interactive Japan Route Map UI, Selection Actions & Place Card
 
 (function() {
-  // Move the one live SVG, including its zoom listeners, between two views.
-  window.parkPlannerMap = function() {
-    closeViewer();
-    if (!window.routeMapDay) return;
-    document.getElementById("mapHome").appendChild(document.getElementById("overviewMapCard"));
-    window.routeMapDay = null;
-    state.focusedPrefId = state.selectedMapStopId = state.manualMapZoom = null;
-    window._preserveLiveViewBox = false;
-    window._liveMapViewBox = null;
-    window._dirtyTabs.add("overview");
-  };
-
-  window.mountPlannerMap = function() {
-    const host = document.getElementById("dayMapHost");
-    const day = state.activeTab === "itinerary" && state.scheduleViewMode === "day" &&
-      window.curData()?.days?.[state.selectedScheduleDay-1];
-    if (!day || !host?.appendChild) {
-      const wasDayMap = !!window.routeMapDay;
-      window.parkPlannerMap();
-      if (wasDayMap && state.activeTab === "overview") window.renderOverviewMapOnly();
-      return;
-    }
-    if (window.routeMapDay === day) return;
-    window._liveMapViewBox = null;
-    window.routeMapDay = day;
-    state.focusedPrefId = state.selectedMapStopId = state.manualMapZoom = null;
-    window._preserveLiveViewBox = false;
-    host.appendChild(document.getElementById("overviewMapCard"));
-    window.renderOverviewMapOnly();
-  };
-
   function missingPins(unplaced,en) {
     if (!unplaced?.length) return "";
     const n=unplaced.length;
@@ -43,7 +12,7 @@
   }
 
   window.registerDelegatedClick("add-pin",el=>{
-    closeViewer();
+    window.closeMapViewer();
     if (el.dataset.slotId) window.openPlanDetailModal(+el.dataset.day-1,el.dataset.slotId);
     window.togglePlanModalEdit(true);
     document.getElementById("pmMapUrl")?.focus();
@@ -60,7 +29,7 @@
   }
 
   window.registerDelegatedClick("map-plan",el=>{
-    closeViewer();
+    window.closeMapViewer();
     window.openPlanDetailModal(+el.dataset.day-1,el.dataset.slotId);
   });
 
@@ -229,17 +198,17 @@
           <div class="gmaps-place-scope">${scope}${pref && !prefId ? " · "+esc(label(pref)) : ""}</div>
           <h4 class="gmaps-place-title">${esc(title)}</h4>
         </div>
-        <button class="gmaps-card-close" onclick="dismissMapPlaceCard()" aria-label="${t("Close","閉じる")}">×</button>
+        <button class="gmaps-card-close" data-action="map-dismiss" aria-label="${t("Close","閉じる")}">×</button>
       </div>
       ${places.length ? `<div class="map-related">${places.map(p=>`<button class="text-btn" data-action="map-stop" data-loc-id="${attr(p.id)}">${esc(label(p))}</button>`).join("")}</div>` : ""}
       ${hotel ? `<p class="gmaps-place-meta">${t("Suggested stay","宿泊候補")} · ${esc(label(hotel))}</p>` : ""}
       ${alternatives.length ? `<div class="map-related">${t("Also in","同名の場所")}
-        ${alternatives.map(alt=>`<button class="text-btn" data-geo-id="${attr(alt.id)}" onclick="selectMapCityGeo(this.dataset.geoId)">${esc(label(alt))}</button>`).join("")}</div>` : ""}
+        ${alternatives.map(alt=>`<button class="text-btn" data-geo-id="${attr(alt.id)}" data-action="map-city">${esc(label(alt))}</button>`).join("")}</div>` : ""}
       ${stop ? visitLinks(stop,en) : ""}
       <div class="gmaps-place-actions">
-        ${days.length ? dayLinks(days) : `<button type="button" class="btn btn-primary" data-place="${attr(label(location))}" onclick="quickAddPlaceFromMap(this.dataset.place)">
+        ${days.length ? dayLinks(days) : `<button type="button" class="btn btn-primary" data-place="${attr(label(location))}" data-action="map-add-place">
           ${icon("plus")} ${t("Add a day here","ここで日程追加")}</button>`}
-        ${prefId && days.length ? `<button class="btn" data-pref-key="PREF:${attr(prefId)}" onclick="jumpToRegionSchedule(this.dataset.prefKey)">${t("Filter itinerary","日程を絞り込む")}</button>` : ""}
+        ${prefId && days.length ? `<button class="btn" data-pref-key="PREF:${attr(prefId)}" data-action="map-region">${t("Filter itinerary","日程を絞り込む")}</button>` : ""}
         <a href="${attr(url)}" target="_blank" rel="noopener noreferrer" class="btn">${t("Google Maps","Googleマップ")} ${icon("upRight")}</a>
       </div>
     </section>`;
@@ -280,7 +249,7 @@
       const geo = prefPaths[pId];
       const hasStop = prefGroups.has(pId);
       const cls = `gmaps-pref${hasStop ? " has-stop" : ""}${activePrefId === pId ? " is-focused" : ""}`;
-      return `<path class="${cls}" data-pref-id="${window.escapeAttr(pId)}" d="${geo.d}" stroke-width="${borderW}" stroke-linejoin="round" onclick="focusMapPrefecture(this.dataset.prefId)"/>`;
+      return `<path class="${cls}" data-pref-id="${window.escapeAttr(pId)}" d="${geo.d}" stroke-width="${borderW}" stroke-linejoin="round" data-action="map-pref"/>`;
     }).join("");
 
     // Dynamic progressive City (市) LOD layer (rendered right above prefectures when zoomed in!)
@@ -297,13 +266,13 @@
     const mapPrefBarHtml = (prefEntries.length > 0 || activePrefId || selectedStop) ? `
       <div class="map-pref-zoom-bar" id="mapPrefZoomBar">
         <span class="map-pref-bar-label">${en ? "On your route" : "旅程の都道府県"}</span>
-        ${(activePrefId || selectedStop) ? `<button type="button" class="btn map-pref-chip map-pref-back" onclick="clearMapBoundarySelection()">← ${en ? "Back to Full Route" : "全体ルートへ戻る"}</button>` : ""}
+        ${(activePrefId || selectedStop) ? `<button type="button" class="btn map-pref-chip map-pref-back" data-action="map-clear">← ${en ? "Back to Full Route" : "全体ルートへ戻る"}</button>` : ""}
         ${prefEntries.map(([pId, pStops]) => {
           const pref = window.getPrefectureById ? window.getPrefectureById(pId) : null;
           if (!pref) return "";
           const isActive = activePrefId === pId;
           const cnt = pStops.length;
-          return `<button type="button" class="pill gmaps-pref-label map-pref-chip ${isActive ? "active" : ""}" data-pref-id="${window.escapeAttr(pId)}" onclick="focusMapPrefecture(this.dataset.prefId)" title="${window.escapeAttr(en ? `Highlight & zoom to ${pref.nameEn}` : `${pref.nameJa}の境界を拡大表示`)}">${window.escapeHtml(en ? pref.nameEn : pref.nameJa)} · ${cnt}</button>`;
+          return `<button type="button" class="pill gmaps-pref-label map-pref-chip ${isActive ? "active" : ""}" data-pref-id="${window.escapeAttr(pId)}" data-action="map-pref" title="${window.escapeAttr(en ? `Highlight & zoom to ${pref.nameEn}` : `${pref.nameJa}の境界を拡大表示`)}">${window.escapeHtml(en ? pref.nameEn : pref.nameJa)} · ${cnt}</button>`;
         }).join("")}
       </div>
     ` : "";
@@ -315,7 +284,7 @@
       return `
         <span class="map-tag-chip" style="${!isKnown ? "border-color:#EF4444;background:#FEF2F2;color:#B91C1C;" : ""}">
           ${isKnown ? `📍 ${safeLoc}` : (en ? `❗ ${safeLoc} (Not mapped)` : `❗ ${safeLoc}（地図に未表示）`)}
-          <button type="button" data-index="${idx}" onclick="removeCustomMapLocation(+this.dataset.index)" title="Remove">×</button>
+          <button type="button" data-index="${idx}" data-action="map-remove" aria-label="${en?"Remove":"削除"}">×</button>
         </span>
       `;
     }).join("");
@@ -328,7 +297,7 @@
 
     return `
       <div class="map-top"><h2>${day ? (en ? "Day map" : "日程の地図") : (en ? "Route map" : "ルート地図")}</h2>
-        <button class="btn map-layers" type="button" aria-controls="mapToolsPanel" aria-expanded="false" onclick="toggleMapTools(this)" ${day ? "hidden" : ""}>${window.tripIcon("filter")} ${en ? "Stops & layers" : "地点・表示"}</button>
+        <button class="btn map-layers" type="button" aria-controls="mapToolsPanel" aria-expanded="false" data-action="map-tools" ${day ? "hidden" : ""}>${window.tripIcon("filter")} ${en ? "Stops & layers" : "地点・表示"}</button>
         <button class="btn expand-map" type="button" data-action="expand-map" aria-label="${en?"Toggle large map":"地図の拡大切替"}" title="${en?"Toggle large map":"地図の拡大切替"}">
           <span>${window.tripIcon("expand")}</span><b>×</b>
         </button>
@@ -337,7 +306,7 @@
         : day ? `<p class="map-note">${en ? "Areas are approximate. Add coordinates to a plan for an exact pin." : "エリアは概略です。予定に緯度・経度を追加するとピンを表示します。"}</p>` : ""}
       <div class="map-tools" id="mapToolsPanel" hidden>
         <p class="lead">${mapLabel}</p>
-        <form class="map-control-bar" onsubmit="event.preventDefault();addCustomMapLocation()">
+        <form class="map-control-bar">
           <label>${en ? "Add a day at the end of the trip" : "旅程の最後に日程を追加"}
             <input type="text" id="mapLocationInput" class="search-input" required placeholder="${en ? "City or prefecture" : "市区町村・都道府県"}">
           </label>
@@ -346,7 +315,7 @@
         <div class="map-pref-zoom-bar">
           <span class="map-pref-bar-label">${en ? "Zoom to" : "表示範囲"}</span>
           ${[["tokyoOnly","Tokyo","東京"],["tokyoOkinawa","Tokyo & Okinawa","東京・沖縄"],["goldenRoute","Golden Route","ゴールデンルート"],["allJapan","All Japan","日本全域"]].map(([value,english,ja])=>`
-            <button class="btn" data-view="${value}" onclick="setMapQuickScope(this.dataset.view)">${en?english:ja}</button>`).join("")}
+            <button class="btn" data-view="${value}" data-action="map-scope">${en?english:ja}</button>`).join("")}
         </div>
         ${mapPrefBarHtml}
       </div>
@@ -365,9 +334,9 @@
       <div class="route-controls">
         ${window.routeLayer.list(stops)}
         <div class="gmaps-zoom-controls">
-          <button class="gmaps-ctrl-btn" onclick="zoomInteractiveMap(0.68)" aria-label="${en?"Zoom in":"拡大"}">+</button>
-          <button class="gmaps-ctrl-btn" onclick="zoomInteractiveMap(1.42)" aria-label="${en?"Zoom out":"縮小"}">−</button>
-          <button class="gmaps-ctrl-btn" onclick="resetInteractiveMapView()">${en?"Fit route":"全体表示"}</button>
+          <button class="gmaps-ctrl-btn" data-action="map-zoom-in" aria-label="${en?"Zoom in":"拡大"}">+</button>
+          <button class="gmaps-ctrl-btn" data-action="map-zoom-out" aria-label="${en?"Zoom out":"縮小"}">−</button>
+          <button class="gmaps-ctrl-btn" data-action="map-fit">${en?"Fit route":"全体表示"}</button>
         </div>
       </div>
       ${placeCardHtml}
@@ -377,36 +346,6 @@
   };
 
   window.registerDelegatedClick("fix-map-place",el=>window.jumpToLocationFilter(el.dataset.locId,"ALL"));
-
-  // The same map moves into a native dialog, so routes, zoom and listeners stay in sync.
-  window.closeMapViewer = closeViewer;
-  function closeViewer() {
-    const viewer = document.getElementById("mapViewer");
-    if (!viewer?.open) return;
-    const card = document.getElementById("overviewMapCard");
-    viewer.close();
-    const host = (window.routeMapDay && document.getElementById("dayMapHost")) || document.getElementById("mapHome");
-    host.appendChild(card);
-    card.querySelector(".expand-map")?.focus({preventScroll:true});
-  }
-  window.registerDelegatedClick("expand-map",el=>{
-    const viewer = document.getElementById("mapViewer");
-    if (viewer.open) return closeViewer();
-    viewer.oncancel = event=>{event.preventDefault();closeViewer();};
-    viewer.appendChild(document.getElementById("overviewMapCard"));
-    viewer.showModal();
-    el.focus();
-  });
-  document.addEventListener("click",event=>{
-    if (event.target.closest?.("#mapViewer .gmaps-place-actions button,#mapViewer .map-unmatched button")) closeViewer();
-  },true);
-
-  window.toggleMapTools = function(button) {
-    const tools = document.getElementById("mapToolsPanel");
-    tools.hidden = !tools.hidden;
-    button.setAttribute("aria-expanded", String(!tools.hidden));
-    if (!tools.hidden) tools.querySelector("input")?.focus({preventScroll:true});
-  };
 
   window.jumpToLocationFilter = function(locId, regionKey) {
     window.switchTab("itinerary", null);

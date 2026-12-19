@@ -192,3 +192,12 @@ window.computeTripCountdown = function(startDateYmd, endDateYmd, nowDate) {
     todayLabelJa
   };
 };
+
+// Seasons follow the departure month. Floating trips use the spring palette.
+window.getSeasonInfoFromDate = function(dateStr) {
+  const month=Number(String(dateStr || "").split("-")[1]);
+  if (!(month>=1 && month<=12) || (month>=3 && month<=5)) return {key:"sakura",titlePrefixEn:"Spring",titlePrefixJa:"春"};
+  if (month>=6 && month<=8) return {key:"summer",titlePrefixEn:"Summer",titlePrefixJa:"夏"};
+  if (month>=9 && month<=11) return {key:"autumn",titlePrefixEn:"Autumn",titlePrefixJa:"秋"};
+  return {key:"winter",titlePrefixEn:"Winter",titlePrefixJa:"冬"};
+};

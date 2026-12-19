@@ -335,7 +335,9 @@ body.dark-mode .tl-countdown-pill { color: #FDE68A; border-color: rgba(251, 191,
   border-radius: 18px;
   padding: 22px 24px;
 }
+.modal-card.plan-modal-card {max-width:540px;--plan-pad:clamp(16px,4vw,24px);padding:0 var(--plan-pad) 20px;scroll-padding-top:68px}
 .plan-modal-header {
+  position:sticky;top:0;z-index:3;padding:12px 0 8px;background:var(--surface);border-bottom:1px solid var(--border);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -443,12 +445,26 @@ body.dark-mode .tl-countdown-pill { color: #FDE68A; border-color: rgba(251, 191,
   border-top: 1px solid var(--border);
   margin-bottom: 10px;
 }
-.plan-edit-form {
+.plan-form-actions {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:6px}
+.plan-form-actions>div {margin-left:auto}
+.plan-modal-card .btn .trip-icon,.slot-cat-badge .trip-icon,.day-meta-grid .trip-icon {width:15px;height:15px}
+.plan-endpoints,.plan-times {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}
+.plan-times {grid-template-columns:repeat(3,minmax(0,1fr))}
+.plan-endpoints>div {min-width:0}
+.plan-endpoints label {display:grid;gap:5px;min-width:0}
+.plan-endpoints input,.plan-edit-form select,.plan-times>div {width:100%;min-width:0}
+.plan-edit-form {grid-template-columns:minmax(0,1fr);
   margin-top: 12px;
   padding-top: 12px;
   border-top: 1px dashed var(--border-strong);
   display: grid;
   gap: 9px;
+}
+
+@media(max-width:490px) {
+  .plan-times {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .plan-times>div:last-child {grid-column:1/-1}
+  .plan-endpoints {grid-template-columns:minmax(0,1fr)}
 }
 
 /* Cross-Tab Highlight Flash */

@@ -2,7 +2,7 @@
 (function() {
   const link=(href,label)=>href ? {v:label || href,href} : "";
   function overview({ en, prepDone, prepList, fullTitle, subtitle, sInfo, startStr, endStr, daysList, intCell, b, cCode, rate, num, fx, rail, hotelsList }) {
-    const doneCount = prepList.filter(p => prepDone && prepDone[p.id]).length;
+    const doneCount = prepList.filter(p => prepDone?.[p.id]).length;
     const overviewRows = [
       [{ v: fullTitle, s: 8 }, { v: "", s: 0 }],
       [{ v: subtitle, s: 2 }, { v: "", s: 0 }],
@@ -28,7 +28,7 @@
     if (prepList.length) {
       overviewRows.push([], [{v:en?"Checklist":"チェックリスト",s:1},{v:en?"Details":"詳細",s:1}]);
       for (const task of prepList) {
-        const title=(prepDone[task.id]?"✓ ":"□ ")+task.title;
+        const title=(prepDone?.[task.id]?"✓ ":"□ ")+task.title;
         overviewRows.push([task.url ? link(task.url,title) : title,task.sub || ""]);
       }
     }
@@ -127,7 +127,7 @@
       en ? "Station Access" : "駅アクセス",
       en ? "Highlights" : "特徴・ポイント",
       en ? "Official URL" : "公式サイト",
-      en ? "Booking reference" : "予約番号"
+      en ? "Booking note" : "予約メモ"
     ]];
     let hNights = 0, hTot = 0;
     hotelsList.forEach((h, idx) => {

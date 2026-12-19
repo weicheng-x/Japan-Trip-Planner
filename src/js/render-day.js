@@ -12,7 +12,24 @@
     by(dayView().editing ? "dayRegion" : "editDay")?.focus?.({preventScroll:true});
   };
 
+  window.registerDelegatedClick("day-jump", el => {
+    const section=by(el.dataset.target);
+    section?.focus({preventScroll:true});
+    section?.scrollIntoView({block:"start"});
+  });
+  function splitSummary(d) {
+    const total=window.dayEstimate(d,window.computeBudgetSummary()).total;
+    return `<span>${icon("bed")} ${esc(d.hotel || t("No stay","宿泊なし"))}</span>
+      <button data-action="jump-budget-day" data-day-num="${d.day}">${icon("wallet")} ${window.fmtJpy(total)} ${icon("upRight")}</button>
+      <button class="day-jump" data-action="day-jump" data-target="dayMapHost">${icon("pin")} ${t("Day map","地図へ")}</button>`;
+  }
+  function fitNotes(input) {
+    input.style.height="auto";
+    input.style.height=input.scrollHeight+2+"px";
+  }
   function editor(d,idx) {
+    const notes=(key,label)=>`<label class="day-field-${key}">${label}
+      <textarea rows="2" data-change-action="day-field" data-field="${key}">${esc(d[key] || "")}</textarea></label>`;
     const field = (name,label,id="",number=false) =>
       `<label class="day-field-${name}">${label}
         <input ${id?`id="${id}"`:""} type="${number?"number":"text"}" ${number?'min="0" step="1" inputmode="numeric"':""}
@@ -25,8 +42,8 @@
       ${field("hotel",t("Hotel for this night","今夜の宿"),"dayHotel")}
       ${field("stay",t("Night (¥)","宿泊費 (¥)")+(state.shareHotelRoom?"":unit),"dayRate",true)}
       ${field("fun",t("Food & activities (¥)","食事・観光 (¥)")+unit,"dayFun",true)}
-      ${field("routeEn",t("Summary","概要"))}
-      ${field("tip",t("Travel notes","メモ"))}
+      ${notes("routeEn",t("Summary","概要"))}
+      ${notes("tip",t("Travel notes","メモ"))}
       <p>${t("Use Fares for journeys or edit the transport total in Budget.","交通費は「運賃」で区間ごとに、または「予算」で合計額を編集できます。")}</p>
     </div>`;
   }
@@ -50,6 +67,7 @@
       const input = by(id);
       if (input && input!==document.activeElement) input.value = value ?? "";
     }
+    if (by("splitSummary")) by("splitSummary").innerHTML=splitSummary(d);
     if (by("dayCosts")) by("dayCosts").innerHTML = window.costBreakdown(d)+window.stayPreview(d);
     if (window.routeMapDay) window.renderOverviewMapOnly();
   };
@@ -100,6 +118,7 @@
           </button>
         </div>
       </header>
+      ${dayLayout==="split"?`<div id="splitSummary">${splitSummary(d)}</div>`:""}
       ${editing?editor(d,idx):""}
       ${window.dayFares(d)}`;
 
@@ -123,25 +142,24 @@
       if (isOverlap) {
         chips.push(`<span class="hourly-overlap-badge" title="${window.escapeAttr(en ? "Overlaps with an earlier scheduled activity" : "前の予定と時間帯が重複しています")}">⚠ ${en ? "Overlap" : "重複"}</span>`);
       }
-      const slotIcon = {travel:"train", stay:"bed",meal:"meal",sightseeing:"view",shopping:"wallet"};
       const route = [...new Set([s.locFrom,s.locTo].filter(Boolean))].join(" → ") || s.placeName || "";
       const gap = gapBefore(latest,s,slotIssues,en);
-      if (!latest || latest.timeTo < s.timeTo) latest = s;
+      if (!latest || window.parseTimeMinutes(latest.timeTo) < window.parseTimeMinutes(s.timeTo)) latest = s;
       return `
         ${gap}
         <li class="hourly-row" data-day-idx="${idx}" data-slot-idx="${sIdx}" draggable="false"
-          ${window.tripTools.slotDrag}>
+          data-reorder="slot">
           <div class="hourly-time-col">
             <div class="hourly-time-start">${window.escapeHtml(s.timeFrom || "")}</div>
             <div class="hourly-time-end">${window.escapeHtml(s.timeTo || "")}</div>
           </div>
-          <div class="hourly-track-col"><span class="stop-symbol symbol-${catMeta.key}" title="${window.escapeAttr(en ? catMeta.labelEn : catMeta.labelJa)}">${icon(slotIcon[catMeta.key] || "pin")}</span></div>
+          <div class="hourly-track-col"><span class="stop-symbol symbol-${catMeta.key}" title="${window.escapeAttr(en ? catMeta.labelEn : catMeta.labelJa)}">${window.tripTools.slotIcon(catMeta.key)}</span></div>
           <div class="hourly-slot-card" role="button" tabindex="0" data-slot-id="${window.escapeAttr(s.id)}"
             onclick="if(!event.target.closest('.hourly-drag-handle'))openPlanDetailModal(+this.closest('li').dataset.dayIdx, this.dataset.slotId)"
             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
             <div class="hourly-slot-top">
               <div style="display:flex;align-items:baseline;flex-wrap:wrap;">
-                <span class="hourly-drag-handle" onmousedown="armSlotDrag(+this.closest('li').dataset.slotIdx)" onmouseup="disarmSlotDrag(+this.closest('li').dataset.slotIdx)" title="${en ? "Drag to reorder (keeps timings unchanged)" : "ドラッグで並べ替え（時刻は変更されません）"}">⠿</span>
+                <span class="hourly-drag-handle" title="${en ? "Drag to reorder (keeps timings unchanged)" : "ドラッグで並べ替え（時刻は変更されません）"}">⠿</span>
                 <span class="hourly-slot-title">${window.escapeHtml(s.desc || s.placeName || s.locTo || "")}</span>
               </div>
               ${icon("right")}
@@ -162,7 +180,7 @@
 
     container.innerHTML = `${heroHtml}
       <div class="day-columns layout-${dayLayout}">
-        <div class="day-plans">
+        <div class="day-plans" id="dayPlans" tabindex="-1">
           <div class="plan-heading"><h2><span>${en?"Day plan":"予定"}</span><span class="phone-day">${en?"Day ":""}${idx+1}${en?"":"日目"}</span></h2>
             ${window.copyDaysButton(d,daysList.length,idx)}
             <button class="btn btn-primary" data-action="new-plan">${icon("plus")} ${en?"Add plan":"予定追加"}</button>
@@ -175,10 +193,14 @@
           </details>
         </div>
         <div class="trip-context" id="dayCosts">${window.costBreakdown(d)}${window.stayPreview(d)}</div>
-        ${dayLayout !== "list" ? '<div id="dayMapHost"></div>' : ""}
+        ${dayLayout !== "list" ? `<div id="dayMapHost" tabindex="-1">${dayLayout==="split"?`<button class="day-jump" data-action="day-jump" data-target="dayPlans">${icon("left")}${t("Back to plan","予定へ戻る")}</button>`:""}</div>` : ""}
       </div>
       ${navFooterHtml}
       ${window.planEntrySheet(d)}`;
+    if (editing) container.querySelectorAll?.(".day-editor textarea").forEach(input=>{
+      fitNotes(input);
+      input.addEventListener("input",()=>fitNotes(input));
+    });
     window.mountPlannerMap();
   };
 })();

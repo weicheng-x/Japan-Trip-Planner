@@ -1,20 +1,18 @@
 // Tab 6: Regional Gourmet Guide Renderer & Actions
 
 (function() {
-  window.filterFoodKey = function(key) {
-    state.activeFoodKey = key;
-    window.renderGourmet();
-  };
-
   window.toggleFoodTried = function(id) {
+    const find = ds => ds.food.find(x => String(x.id) === String(id));
+    const item = find(window.curData());
+    if (!item) return;
     window.pushUndoSnapshot("Toggle restaurant visit");
-    const sid = String(id);
-    [state.dataEn.food, state.dataJa.food].forEach(arr => {
-      const item = (arr || []).find(f => String(f.id) === sid);
-      if (item) item.tried = !item.tried;
-    });
-    window.saveState({ debounce: true });
-    window.renderGourmet();
+    const tried = !item.tried;
+    for (const ds of [state.dataEn,state.dataJa]) {
+      const entry = find(ds);
+      if (entry) entry.tried = tried;
+    }
+    window.saveState({debounce:true});
+    window.refreshFoodVisit(item);
   };
 
   window.deleteFood = function(id) {
@@ -64,7 +62,6 @@
   };
 
   if (typeof window.registerDelegatedClick === "function") {
-    window.registerDelegatedClick("filter-food", el => window.filterFoodKey(el.dataset.key));
     window.registerDelegatedClick("toggle-food-tried", el => window.toggleFoodTried(el.dataset.id));
     window.registerDelegatedClick("delete-food", el => window.deleteFood(el.dataset.id));
     window.registerDelegatedClick("add-custom-food", () => window.addCustomFood());

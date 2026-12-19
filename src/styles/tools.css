@@ -19,6 +19,7 @@
 .tool-pair.empty-pair {grid-template-columns:1fr}
 .tool-pair>* {min-width:0}
 .tool-detail,.receipt {position:sticky;top:calc(var(--bar) + 20px);max-height:calc(100dvh - var(--bar) - 38px);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent;border-radius:16px}
+.tool-panel:has(.resource-editor[open]) {overflow:clip}
 .tool-panel,.tool-form {background:var(--surface-alt);border:1px solid var(--border);border-radius:16px;overflow:hidden}
 .dark-mode .tool-panel {background:#17232d}
 .tool-inner {padding:clamp(18px,1.85vw,28px);overflow-wrap:anywhere}
@@ -61,7 +62,8 @@
 .tool-date {white-space:nowrap;width:45px;flex:none;text-align:center;font:normal 23px/1.15 var(--serif)}
 .tool-date small {letter-spacing:0;font-family:"Segoe UI",sans-serif;margin-bottom:5px}
 .tool-subject .trip-icon {width:15px;margin-left:5px;color:var(--forest)}
-.tool-subject .pending .trip-icon,.tools .pending {color:var(--gold)}
+.stay-note .trip-icon {color:var(--ink-muted)}
+.tools .pending {color:var(--gold)}
 .tool-empty {padding:36px 6px}
 .tools input:not([type=checkbox]),.tools select {width:100%;min-width:0;padding:9px 11px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
 .tools input:focus,.tools select:focus {outline:2px solid var(--accent);outline-offset:1px}
@@ -75,15 +77,33 @@
 .tool-add>summary {list-style:none}
 .tool-form {display:grid;align-items:end;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));padding:20px}
 .tool-form label {display:grid;gap:5px;min-width:0}
-.tool-add[open]>.tool-form {position:absolute;top:100%;right:0;width:min(100%,565px);z-index:3;box-shadow:0 12px 30px #08142624;max-height:60dvh;overflow:auto}
+.tool-add[open]>.tool-form {position:absolute;top:100%;right:0;width:min(100%,565px);z-index:20;background:var(--surface);border-color:var(--border-strong);box-shadow:0 12px 36px #08142630;max-height:60dvh;overflow:auto;overscroll-behavior:contain}
 .tool-search {display:grid;grid-template-columns:minmax(0,2fr) minmax(130px,1fr);gap:12px;margin-bottom:14px}
 .tool-city {display:flex;flex-wrap:nowrap;padding:18px 14px 9px;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
 .tool-city span {font-weight:400;letter-spacing:0;font-size:12px;text-align:right}
 .resource-row,.shop-item {position:relative}
-.resource-row:has(.tabelog-badge) .tool-row {padding-right:86px}
-.resource-row .tabelog-badge {position:absolute;right:12px;top:50%;transform:translateY(-50%)}
-.tools .tabelog-badge a {font-size:14px;font-weight:650;color:var(--gold);border:none}
-.route-note {margin:16px 8px}
+.resource-row:has(.tabelog-badge) {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px}
+.resource-row .tabelog-badge {min-width:0;max-width:6.25rem}
+.tools .tabelog-badge a {display:flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding-inline:5px;font-size:14px;font-weight:650;color:var(--gold);border:none;overflow-wrap:anywhere}
+.tools .review-detail {font-size:13px}
+.route-note {margin:16px 0;padding:14px 18px;border-radius:12px;border:1px solid var(--border);background:var(--surface)}
+@media(min-width:901px) {
+  .tool-detail:has(.resource-editor[open]) .art {display:none}
+  .tools .tool-panel .resource-editor label {margin-block:8px}
+  .tools .tool-panel .resource-editor .btn {width:100%;position:sticky;bottom:0}
+  .rail-inner.tool-inner {padding:16px 20px}
+  .rail-inner h2 {font-size:23px}
+  .rail-inner .rail-days {margin:6px 0}
+  .rail-inner .tool-line {min-height:27px;padding-block:1px}
+  .rail-inner .tool-bar {gap:6px;margin-bottom:3px}
+  .rail-inner h2 {margin-bottom:4px}
+  .rail-inner #passPrice {max-width:110px;padding:6px}
+  .rail-inner .pass-window .tool-bar {margin:0}
+  .rail-inner .pass-window {padding-block:4px;margin-block:7px}
+  .rail-inner .tool-sum {margin-top:8px;padding-top:8px}
+  .rail-inner .tool-wide {margin-top:6px}
+  .rail-inner p {font-size:13px;line-height:1.4}
+}
 .route-note h2 {font-size:18px;margin-top:12px}
 .shop-item {display:flex;align-items:baseline;gap:6px;padding-left:12px}
 .shop-item details {flex:1;min-width:0}
@@ -116,7 +136,7 @@
   .tool-pair {display:block}
   .tool-detail,.inspecting .tool-head,.inspecting .tool-list {display:none}
   .inspecting .tool-detail {display:block;max-height:none;overflow:visible;position:static;max-width:600px;margin:auto}
-  .tools .text-btn.tool-back {display:flex;margin:0 0 12px}
+  .tools .text-btn.tool-back {display:flex;margin:0 0 12px;min-height:44px;min-width:44px}
   .tool-panel .art {max-height:175px}
   .tool-row.picked {background:transparent}
   .tool-row.picked:after {display:none}
@@ -170,7 +190,9 @@
 .review-leg label {display:grid;gap:5px;min-width:0}
 .review-leg input,.review-leg select {width:100%;min-width:0;min-height:40px;text-align:left}
 .review-leg small:empty {display:none}
-.review-prompt {width:100%;justify-content:start;margin-block:8px}
+.rail-links {display:flex;flex-wrap:wrap;gap:0 12px;justify-content:space-between}
+.rail-links .text-btn {font-size:13px;gap:3px}
+body:not(.dark-mode) .tools .tabelog-badge a {color:#965400}
 @media(max-width:700px) {
   .review-leg {grid-template-columns:minmax(0,1fr)}
   .service-check summary {padding-block:12px}

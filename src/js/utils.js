@@ -1,6 +1,6 @@
 // Shared Utilities: Versioning, IDs, XSS Escaping, Safe URLs, Currency Formatting, Modals, CSV Export
 
-window.APP_VERSION = "5.0.1";
+window.APP_VERSION = "5.1.0";
 
 let _uidSeq = 0;
 window.makeUid = function(prefix) {
@@ -272,39 +272,42 @@ window.buildCatalogDisclaimerIconHtml = function(en) {
     : "事前収録のオフライン地域データについて";
   const bodyText = en
     ? "Note: Synced Gourmet, Transit & Guide entries are drawn from pre-populated offline data built into this app rather than a live online API. Ratings, train timetables, and store hours may have changed — always confirm latest info via the Tabelog / Official links."
-    : "ご注意：「旅程から同期」機能はアプリ内蔵の事前収録データ（オフライン）を参照しており、リアルタイムAPI検索ではありません。最新の評価点数・営業時間・時刻表は各Tabelog／公式リンクよりご確認ください。";
-  return `<span class="info-tip-wrap"><button type="button" class="info-tip-btn" aria-label="${window.escapeAttr(titleText)}" title="${window.escapeAttr(titleText)}" onclick="toggleInfoTipPopover(this, event)">?</button><span class="info-tip-popover" role="note"><strong>${en ? "ℹ️ Pre-Populated Offline Data" : "ℹ️ 事前収録データについて"}</strong><span>${window.escapeHtml(bodyText)}</span></span></span>`;
+    : "ご注意：「旅程から同期」機能はアプリ内蔵の事前収録データ（オフライン）を参照しており、リアルタイムAPI検索ではありません。最新の評価点数・営業時間・時刻表は食べログや公式サイトよりご確認ください。";
+  return `<span class="info-tip-wrap"><button type="button" class="info-tip-btn" aria-label="${window.escapeAttr(titleText)}" title="${window.escapeAttr(titleText)}" data-action="offline-note" aria-expanded="false">?</button><span class="info-tip-popover" role="note"><strong>${en ? "Offline catalogue" : "事前収録データについて"}</strong><span>${window.escapeHtml(bodyText)}</span></span></span>`;
 };
 
-window.toggleInfoTipPopover = function(btn, evt) {
-  if (evt && evt.stopPropagation) evt.stopPropagation();
-  const wrap = btn && btn.closest ? btn.closest(".info-tip-wrap") : null;
-  const pop = wrap ? wrap.querySelector(".info-tip-popover") : null;
-  if (!pop) return;
-  const wasOpen = pop.classList.contains("open");
-  if (typeof document !== "undefined") {
-    document.querySelectorAll(".info-tip-popover.open").forEach(el => el.classList.remove("open"));
-  }
-  if (!wasOpen) {
-    if (btn && typeof btn.getBoundingClientRect === "function" && typeof window !== "undefined") {
-      const rect = btn.getBoundingClientRect();
-      const vw = window.innerWidth || 1200;
-      const openLeftward = (rect.left > vw - 330) || (rect.left > 340 && vw - rect.right < 290);
-      pop.classList.toggle("align-left", !openLeftward);
-      pop.classList.toggle("align-right", openLeftward);
-    }
-    pop.classList.add("open");
-  }
+function closeOfflineNotes() {
+  document.querySelectorAll(".info-tip-popover.open").forEach(el=>{
+    el.classList.remove("open");
+    el.previousElementSibling.setAttribute("aria-expanded","false");
+  });
+}
+
+window.toggleInfoTipPopover = function(btn) {
+  const pop=btn.nextElementSibling, wasOpen=pop.classList.contains("open");
+  closeOfflineNotes();
+  if (wasOpen) return;
+  btn.setAttribute("aria-expanded","true");
+  pop.classList.add("open");
+  pop.style.left="0px";
+  pop.style.maxHeight="";
+  pop.classList.remove("above");
+  const box=pop.getBoundingClientRect(), rect=btn.getBoundingClientRect();
+  const bar=document.querySelector(".planner-bar")?.getBoundingClientRect().bottom || 0;
+  const above=rect.top-bar-16, below=window.innerHeight-rect.bottom-16;
+  const flip=box.height>below && above>below;
+  const x=Math.max(10,Math.min(rect.left,document.documentElement.clientWidth-box.width-10));
+  pop.classList.toggle("above",flip);
+  pop.style.maxHeight=Math.max(48,flip?above:below)+"px";
+  pop.style.left=(x-box.left)+"px";
 };
 
 if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
   document.addEventListener("click", evt => {
-    if (evt && evt.target && evt.target.closest && evt.target.closest(".info-tip-wrap")) return;
-    document.querySelectorAll(".info-tip-popover.open").forEach(el => el.classList.remove("open"));
+    if (!evt.target?.closest?.(".info-tip-wrap")) closeOfflineNotes();
   });
   document.addEventListener("keydown", evt => {
-    if (evt && evt.key === "Escape") {
-      document.querySelectorAll(".info-tip-popover.open").forEach(el => el.classList.remove("open"));
-    }
+    if (evt.key==="Escape") closeOfflineNotes();
   });
+  window.addEventListener?.("resize",closeOfflineNotes);
 }

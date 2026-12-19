@@ -4,6 +4,8 @@ window.tripTools = (function() {
   const t = (en,ja) => window.isEn() ? en : ja;
   const esc = window.escapeHtml, attr = window.escapeAttr;
   const icon = name => window.tripIcon(name);
+  const slotIcons={travel:"train",stay:"bed",meal:"meal",sightseeing:"view",shopping:"bag"};
+  const slotIcon=key=>icon(slotIcons[key] || "pin");
   const narrow = () => !!window.matchMedia?.("(max-width: 900px)").matches;
   const tabs = {
     overview:["Overview","概要","view"], itinerary:["Itinerary","日程","clock"], hotels:["Stays","宿泊","bed"],
@@ -81,16 +83,5 @@ window.tripTools = (function() {
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && isDetail(state.activeTab) && !document.querySelector(".modal-backdrop.open,dialog[open]")) back();
   });
-  // Drag handlers read indices from the row so compact and timeline views stay in sync.
-  const dayDrag = `ondragstart="handleDayDragStart(+this.dataset.dayIdx, event)"
-    ondragover="handleDayDragOver(+this.dataset.dayIdx, event)"
-    ondragleave="handleDayDragLeave(event)"
-    ondrop="handleDayDrop(+this.dataset.dayIdx, event)"
-    ondragend="handleDayDragEnd()"`;
-  const slotDrag = `ondragstart="handleSlotDragStart(+this.dataset.dayIdx, +this.dataset.slotIdx, event)"
-    ondragover="handleSlotDragOver(+this.dataset.slotIdx, event)"
-    ondragleave="handleSlotDragLeave(event)"
-    ondrop="handleSlotDrop(+this.dataset.dayIdx, +this.dataset.slotIdx, event)"
-    ondragend="handleSlotDragEnd()"`;
-  return {tabs:Object.keys(tabs),dayDrag,slotDrag,t,esc,attr,icon,by,name,view,isDetail,follow,head,pair,detail,date,chips,link,line,dayLinks,choose,narrow};
+  return {tabs:Object.keys(tabs),t,esc,attr,icon,slotIcon,by,name,view,isDetail,follow,head,pair,detail,date,chips,link,line,dayLinks,choose,narrow};
 })();

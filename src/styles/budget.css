@@ -12,9 +12,18 @@
 .category-link:hover,.ledger-place:hover,.day-chart button:hover {color:var(--accent)}
 .budget-donut-svg {width:138px;height:138px;fill:none;stroke-width:16;cursor:pointer;transform:rotate(-90deg);display:block;margin:auto}
 #regionalBars {margin-block:18px}
-.chart-scroll {overflow-x:auto;margin:22px 0 12px;scrollbar-width:thin}
-.day-chart {display:flex;position:relative;justify-content:space-around;gap:clamp(4px,.5vw,9px);width:max-content;min-width:100%;font-size:12px}
-.day-chart button {width:13px;flex:1 0 13px;max-width:40px;color:var(--ink-muted);font-weight:400}
+.donut-total {position:relative}
+.donut-total b {position:absolute;inset:0;display:grid;place-items:center;font-size:24px;pointer-events:none}
+.regional-summary>p:first-of-type {text-align:center;color:var(--ink);font-weight:600}
+.region-cost {margin-top:10px;background:linear-gradient(var(--surface-alt),var(--surface-alt)) bottom/100% 5px no-repeat}
+.region-cost>div:last-child {height:5px;background:var(--forest);border-radius:3px}
+.tools #chartCategory {width:auto;max-width:100%;padding:5px 9px;background:var(--surface)}
+.day-chart button[aria-pressed=true] svg,.day-chart button:focus-visible svg {outline:2px solid var(--accent);outline-offset:-2px}
+.cost-key {display:flex;gap:4px 14px;flex-wrap:wrap;font-size:13px}
+.cost-key i {display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.chart-scroll {overflow-x:auto;margin:15px 0 6px;scrollbar-width:thin}
+.day-chart {display:flex;position:relative;justify-content:space-around;gap:4px;width:max-content;min-width:100%;font-size:12px}
+.day-chart button {width:15px;flex:1 0 15px;max-width:40px;color:var(--ink-muted);font-weight:400}
 .day-chart:after {content:"";position:absolute;width:100%;bottom:calc(var(--avg) + 25px);border-top:1px dashed var(--ink-muted);opacity:.7;pointer-events:none}
 .budget-velocity-svg {display:block;width:100%;height:140px;margin-bottom:7px;border-radius:5px;background:var(--surface-alt)}
 .day-chart button:hover svg {outline:2px solid var(--accent);outline-offset:-2px}
@@ -41,7 +50,7 @@
 #budgetTable tfoot tr {grid-template-columns:1fr auto auto;gap:20px;padding:15px 12px;background:var(--surface-alt);font-weight:600}
 #budgetTable tfoot tr td+td {text-align:right}
 @media(max-width:1000px) {
-  .budget-top,#regionalBars {grid-template-columns:1fr}
+  .budget-top,#regionalBars {grid-template-columns:minmax(0,1fr)}
   .budget-top>div+div {padding:22px 0 0;border:0;border-top:1px solid var(--border)}
 }
 @media(max-width:790px) {
@@ -55,6 +64,7 @@
   #budgetTable tfoot td:first-child {grid-row:span 2}
   #budgetTable .text-btn {font-size:13px}
   .day-chart {gap:4px}
+  .day-chart button {flex-basis:24px}
 }
 @media(max-width:375px) {
   .category-link {font-size:13px;gap:7px}
@@ -62,7 +72,8 @@
 }
 
 .ledger-value {position:relative;padding:6px 7px;text-align:right}
-.ledger-value b {font-weight:400}
+.ledger-value b {font-weight:400;border-bottom:1px dashed var(--ink-muted);padding-bottom:2px}
+.ledger-value input {cursor:text}
 #budgetTable .ledger-value input {position:absolute;inset:0;height:100%;opacity:0}
 #budgetTable .ledger-value input:focus {opacity:1;background:var(--surface)}
 #budgetTable .ledger-value:hover {background:var(--surface-alt);border-radius:7px}

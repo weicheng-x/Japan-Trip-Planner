@@ -32,11 +32,14 @@
   function rating(item) {
     const url = reviewUrl(item);
     if (!url || !item.tabelogScore) return "";
-    return `<span class="tabelog-badge"><a href="${attr(url)}" target="_blank" rel="noopener noreferrer" title="${t("Tabelog reviews","食べログ")}">${esc(item.tabelogScore)}</a></span>`;
+    const score=String(item.tabelogScore).trim();
+    const primary=score.match(/^(?:★\s*)?\d(?:\.\d+)?(?=\s|$|[(/（])/u)?.[0] || score;
+    const label=attr(t("Tabelog reviews","食べログ")+" · "+score);
+    return `<span class="tabelog-badge"><a href="${attr(url)}" target="_blank" rel="noopener noreferrer" title="${label}" aria-label="${label}">${esc(primary)}</a></span>`;
   }
   function resourceEditor(s,x) {
     const shared = [["area",t("Area","エリア")],["day",t("Day or dates","日程")],[s.field,t("Title","名称")],["url","URL"],["note",t("Notes","メモ")]];
-    return `<details><summary>${icon("edit")} ${t("Edit link","リンクを編集")}</summary>
+    return `<details class="resource-editor"><summary>${icon("edit")} ${t("Edit link","リンクを編集")}</summary>
       ${shared.map(([key,label])=>`<label>${label}<input data-field="${key}" value="${attr(x[key])}"></label>`).join("")}
       <button class="btn btn-primary" data-action="save-${s.prefix.toLowerCase()}" data-id="${attr(x.id)}">${t("Save changes","変更を保存")}</button>
     </details>`;
@@ -51,13 +54,34 @@
         <button class="text-btn" data-action="${s.remove}" data-id="${attr(x.id)}" aria-label="${t("Remove","削除")}">${icon("trash")}</button></div>
       <h2>${esc(dining?x.place:x[s.field])}</h2><p>${esc(dining?x.dish:x.day)}</p>
       <div class="tool-links">${dining?link(reviewUrl(x),t("Tabelog","食べログ")):""}${link(official,site)}</div>
+      ${dining && x.tabelogScore ? `<p class="review-detail">${esc(x.tabelogScore)}</p>` : ""}
       ${dining ? `<div class="tool-note">${x.transitText?`<b>${t("Getting there","アクセス")}</b><p>${esc(x.transitText)}</p>`:""}
         ${link(window.buildGoogleMapsSearchUrl(x.place,area),t("Open map","地図"))}</div>`:""}
       ${x.note?`<div class="tool-note"><b>${t("Notes","メモ")}</b><p>${esc(x.note)}</p></div>`:""}
-      ${dining ? `<button class="btn tool-wide" data-action="toggle-food-tried" data-id="${attr(x.id)}">${icon("check")} ${x.tried?t("Tried · Undo","訪問済みを解除"):t("Mark as tried","訪問済みにする")}</button>`:resourceEditor(s,x)}
+      ${dining ? `<button class="btn tool-wide" data-action="toggle-food-tried" data-id="${attr(x.id)}">${icon("check")} <span>${visitLabel(x)}</span></button>`:resourceEditor(s,x)}
       ${days.length?`<div class="tool-note"><small>${t("Itinerary","日程")}</small><div class="tool-links">${dayLinks(days)}</div></div>`:""}
       </div>`;
   }
+  function diningCount(items) {
+    const tried = items.filter(x=>x.tried).length;
+    return t(items.length+" saved places · "+tried+" tried",items.length+"件 · 訪問済 "+tried+"件");
+  }
+  const visitLabel = x => x.tried ? t("Tried · Undo","訪問済みを解除") : t("Mark as tried","訪問済みにする");
+  window.refreshFoodVisit = function(item) {
+    const grid = by("gourmetGrid");
+    if (!grid?.querySelector) return;
+    if (view("gourmet").filter==="tried" && !item.tried) {
+      window.renderGourmet();
+      (grid.querySelector('[data-action="toggle-food-tried"]') || grid.querySelector('.tool-chips [aria-pressed="true"]'))?.focus();
+      return;
+    }
+    const button = grid.querySelector('[data-action="toggle-food-tried"]');
+    if (button?.dataset.id===String(item.id)) button.querySelector("span").textContent=visitLabel(item);
+    const title = by(specs.gourmet.id+item.id)?.querySelector(".tool-subject b");
+    if (title) title.innerHTML=esc(item.dish)+(item.tried?" "+icon("check"):"");
+    const count=by("gourmetHead").querySelector("p");
+    if (count) count.textContent=diningCount(window.curData().food);
+  };
   function row(s,x,selected) {
     const dining=s.key==="food";
     return `<div class="resource-row" id="${s.id}${attr(x.id)}">
@@ -73,7 +97,7 @@
   }
   function city(label,entries,days) {
     const nums=[...new Set(entries.flatMap(days))].sort((a,b)=>a-b);
-    return `<div class="tool-city">${esc(label)}<span>${nums.map(n=>"D"+Number(n)).join(" · ")}</span></div>`;
+    return `<div class="tool-city">${esc(label)}<span>${nums.map(n=>t("D"+Number(n),Number(n)+"日目")).join(" · ")}</span></div>`;
   }
   function connectSearch(input,s,v,candidates,days,group,chosen,empty) {
     if (!input?.closest) return;
@@ -145,7 +169,7 @@
     v.selected=String(chosen?.id??"");
     const action=t("Add ","追加") + (window.isEn()?(dining?"restaurant":tab==="guides"?"guide":"link"):"");
     const form=s.prefix.toLowerCase()+"FormBar";
-    const count = dining?t(items.length+" saved places · "+items.filter(x=>x.tried).length+" tried",items.length+"件 · 訪問済 "+items.filter(x=>x.tried).length+"件"):
+    const count = dining ? diningCount(items) :
       t(items.length+" saved · "+areas.length+" areas",items.length+"件 · "+areas.length+"エリア");
     head(tab,count,`<div id="${s.actions}"></div><details class="tool-add"><summary class="btn btn-primary">${icon("plus")} ${action}</summary><div id="${form}" class="tool-form"></div></details>`);
     by(s.actions).innerHTML=`<button class="text-btn" data-action="sync-catalogs">${t("Sync","日程から追加")}</button> ${window.buildCatalogDisclaimerIconHtml(window.isEn())}`;

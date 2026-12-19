@@ -149,7 +149,7 @@
     const day = window.curData().days[n-1];
     if (!origin.dataset.manual) {
       const prior = day.timeSlots.filter(s=>s.timeTo && s.timeTo<=input.value)
-        .sort((a,b)=>b.timeTo.localeCompare(a.timeTo))[0];
+        .sort((a,b)=>window.parseTimeMinutes(b.timeTo)-window.parseTimeMinutes(a.timeTo))[0];
       origin.value = prior?.locTo || day.region || "";
     }
     const end = field("TimeTo",n);

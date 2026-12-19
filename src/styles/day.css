@@ -38,13 +38,20 @@
 .day-plans .hourly-slot-top>div {min-width:0;gap:5px}
 .day-plans .hourly-slot-loc {font-size:14px;color:var(--ink-muted);font-weight:400;overflow-wrap:anywhere;margin-top:5px}
 .hourly-slot-card .trip-icon {color:var(--ink-muted)}
-.day-plans .hourly-drag-handle {position:absolute;right:0;bottom:10px;opacity:.6}
+.day-plans .hourly-drag-handle {position:absolute;right:0;bottom:10px;opacity:1;color:var(--ink-muted)}
 .day-plans .hourly-slot-loc {padding-right:24px}
 .time-gap {margin-left:115px;list-style:none}
 .time-gap button {width:100%;height:48px;color:var(--ink-muted);font-size:13px}
 .time-gap button::after {content:"";flex:1;border-top:1px dashed var(--border-strong)}
 .day-notes {margin:19px 0 6px;color:var(--ink-muted);font-size:14px}
-.day-notes p {margin:10px 0}
+.day-notes p {margin:10px 0;white-space:pre-line}
+.day-editor textarea {min-height:68px;resize:vertical}
+#splitSummary {display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding:10px 14px;margin-bottom:12px;border-radius:10px;background:var(--surface-alt);font-size:14px}
+#splitSummary span,#splitSummary button,.day-jump {display:flex;align-items:center;gap:6px;overflow-wrap:anywhere}
+#splitSummary span {flex:1 1 160px}
+#splitSummary button,.day-jump {color:var(--accent);font-weight:600;min-height:32px}
+#splitSummary .day-jump,#dayMapHost .day-jump {display:none}
+#dayPlans,#dayMapHost {scroll-margin-top:calc(var(--bar) + 8px)}
 .day-notes summary {font-weight:600}
 body .day-detail-nav-footer {gap:9px;justify-content:space-between}
 body .day-detail-nav-footer .btn {max-width:49%;overflow-wrap:anywhere;text-align:left}
@@ -60,7 +67,7 @@ body .day-detail-nav-footer .btn {max-width:49%;overflow-wrap:anywhere;text-alig
 }
 @media(max-width:845px){
  .day-columns.layout-split {display:flex}
- .day-columns.layout-split #dayMapHost {order:-1}
+ #splitSummary .day-jump,#dayMapHost .day-jump {display:flex;min-height:44px}
  #dayMapHost #overviewMapCard .gmaps-svg {height:320px}
 }
 @media(max-width:620px){

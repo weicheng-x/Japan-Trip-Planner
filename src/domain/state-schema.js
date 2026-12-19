@@ -3,7 +3,7 @@
   const ALLOWED_TABS = new Set([
     "overview", "itinerary", "hotels", "budget", "rail", "gourmet", "access", "guides", "shopping"
   ]);
-  const ALLOWED_FX_SOURCES = new Set(["default", "live", "cached", "manual", "offline", "stale"]);
+  const ALLOWED_FX_SOURCES = new Set(["default", "live", "cached", "manual", "offline", "stale", "saved"]);
 
   function sanitizeBoolMap(raw, fallbackObj) {
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
@@ -69,6 +69,8 @@
     const fx = Number(clean.fxRate);
     clean.currencyCode = cur.code;
     clean.fxRate = window.roundFxRate(fx) || window.roundFxRate(cur.defaultRate);
+    if (clean.fxManualOverride!==true) delete clean.fxManualOverride;
+    if (clean.fxManualOverride || !Number.isFinite(clean.fxLastUpdated)) delete clean.fxLastUpdated;
     clean.paxCount = Math.max(1, Math.min(99, parseInt(clean.paxCount, 10) || 1));
     clean.budgetMode = clean.budgetMode === "per_person" ? "per_person" : "group";
     clean.shareHotelRoom = typeof clean.shareHotelRoom === "boolean" ? clean.shareHotelRoom : true;

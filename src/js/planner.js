@@ -3,7 +3,17 @@
   const byId = id => document.getElementById(id);
   const esc = window.escapeHtml;
   const icons = {
+    "copy":"M8 8h12v13H8zM16 8V3H4v13h4",
+    "refresh":"M4 10a8 8 0 0 1 14-3l2 3m0-6v6h-6M20 14a8 8 0 0 1-14 3l-2-3m0 6v-6h6",
+    "moon":"M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z",
+    "sun":"M17 12a5 5 0 1 0-10 0 5 5 0 1 0 10 0ZM12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2",
+    "play":"M6 4v16l13-8Z",
+    "pause":"M8 4v16m8-16v16",
+    "sheet":"M3 4h18v16H3ZM3 9h18M3 14h18M10 9v11",
+    "print":"M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zm11-3h1",
+    "undo":"M9 4 3 10l6 6M3 10h10q8 0 8 9",
     "book": "M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14",
+    "note": "M5 3h14v12l-6 6H5ZM13 21v-6h6M9 8h6m-6 4h3",
     "bag": "M4 7h16l1 14H3L4 7Zm5 2V6a3 3 0 0 1 6 0v3",
     "bus": "M5 18h14V5Q12 2 5 5v13Zm0-11h14M5 13h14M8 15h.2m7.6 0h.2M6 18v3m12-3v3",
     "check": "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Zm-13 0 3 3 5-6",
@@ -137,7 +147,7 @@
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.setAttribute("aria-selected", String(btn.dataset.tab === state.activeTab));
     });
-    byId("btnNavMoreActions").classList.toggle("current", ["gourmet","access","guides","shopping"].includes(state.activeTab));
+    window.updateMoreIndicator();
   };
 
   window.costBreakdown = function(day, b = window.computeBudgetSummary()) {

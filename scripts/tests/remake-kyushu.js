@@ -108,13 +108,13 @@ module.exports = function remakeKyushu(trip) {
   click('#planDetailModalBackdrop [data-action="add-pin"]');
   check(document.activeElement===q("#pmMapUrl"),"Pin action must focus map input");
   fill("#pmMapUrl","34.967, 135.772");
-  click('#planDetailModalBackdrop [onclick^="savePlanModalEdit"]');
+  click('#planDetailModalBackdrop [data-action="plan-save"]');
   click(".hourly-slot-card");
-  click('#planDetailModalBackdrop [onclick^="focusDayOnOverviewMap"]');
+  click('#planDetailModalBackdrop [data-action="plan-map"]');
   check(state.selectedMapStopId==="point_34.967_135.772","Map shortcut lost exact pin");
   click(".map-visits button");
   check(q("#planDetailModalBackdrop[open]")?.textContent.includes("Fushimi Inari"),"Map to plan");
-  click('#planDetailModalBackdrop button[onclick="closeAllModals()"]');
+  click('#planDetailModalBackdrop [data-action="plan-close"]');
   const sheets=buildTripSheets(tripExportData());
   check(sheets[2].rows[1][8].href.includes("34.967,135.772"),"Exact pin missing in Excel");
   check(sheets[1].rows[1][10].v===29600 && sheets[3].rows[1][7].v===18000,"Group cost spreadsheet");

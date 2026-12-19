@@ -5,7 +5,6 @@
   let _lastAnimTs = 0;
   let _activeAnimSeason = null;
   let _heroParticles = [];
-  let _bodyParticles = [];
   let _fireworkRockets = [];
   let _fireworkSparks = [];
   let _salvoCooldown = 90;
@@ -23,7 +22,6 @@
     { fill: "#C83E2B", fillDark: "#7F1D1D", vein: "#FECACA", stem: "#7C2D12", type: "momiji" },
     { fill: "#EAB308", fillDark: "#B45309", vein: "#FEF9C3", stem: "#854D0E", type: "ginkgo" }
   ];
-  const SUMMER_EMBER_COLORS = ["#FDE047", "#FB7185", "#38BDF8", "#FBBF24"];
   const FIREWORK_PALETTES = [
     { main: "#FDE047", sub: "#FB923C", core: "#FFFFFF", kind: "kiku" },
     { main: "#FB7185", sub: "#F43F5E", core: "#FFE4E6", kind: "botan" },
@@ -45,9 +43,7 @@
 
   // Cached canvas refs, visibility & pre-rendered offscreen particle sprites (PERF-2)
   let _heroCanvas = null;
-  let _bodyCanvas = null;
   let _hCtx = null;
-  let _bCtx = null;
   let _heroVisible = true;
   let _heroObserverBound = false;
   let _metricsDirty = true;
@@ -107,10 +103,8 @@
     _metricsDirty = false;
     if (typeof document === "undefined") return;
     if (!_heroCanvas) _heroCanvas = document.getElementById("heroSeasonalCanvas");
-    if (!_bodyCanvas) _bodyCanvas = document.getElementById("bodySeasonalCanvas");
-    if (!_heroCanvas || !_bodyCanvas) return;
+    if (!_heroCanvas) return;
     if (!_hCtx && typeof _heroCanvas.getContext === "function") _hCtx = _heroCanvas.getContext("2d");
-    if (!_bCtx && typeof _bodyCanvas.getContext === "function") _bCtx = _bodyCanvas.getContext("2d");
 
     if (_heroCanvas.parentElement && typeof _heroCanvas.parentElement.getBoundingClientRect === "function") {
       if (!_heroObserverBound && typeof window.IntersectionObserver === "function") {
@@ -121,10 +115,14 @@
               const nextVis = !!entries[0].isIntersecting;
               if (nextVis && !_heroVisible) _metricsDirty = true;
               _heroVisible = nextVis;
+              if (nextVis && !_seasonAnimFrame && !state.animationsPaused && !document.hidden) {
+                _seasonAnimFrame = requestAnimationFrame(stepSeasonAnimation);
+              }
             }
           }, { threshold: 0 });
           io.observe(_heroCanvas.parentElement);
         } catch (e) {
+          _heroObserverBound = false;
           _heroVisible = true;
         }
       }
@@ -136,14 +134,9 @@
         if (_heroCanvas.width !== targetW || _heroCanvas.height !== targetH) {
           _heroCanvas.width = targetW;
           _heroCanvas.height = targetH;
+          if (_activeAnimSeason) window.initSeasonParticles(_activeAnimSeason,targetW,targetH);
         }
       }
-    }
-    const iw = window.innerWidth || 1280;
-    const ih = window.innerHeight || 800;
-    if (_bodyCanvas.width !== iw || _bodyCanvas.height !== ih) {
-      _bodyCanvas.width = iw;
-      _bodyCanvas.height = ih;
     }
   }
 
@@ -190,19 +183,6 @@
         palIdx,
         pal: AUTUMN_PALETTES[palIdx],
         alpha: 0.88 + Math.random() * 0.12
-      };
-    } else if (seasonKey === "summer") {
-      // Gentle night lantern sparkles for page body
-      return {
-        x: Math.random() * w,
-        y: Math.random() * h,
-        size: 1.6 + Math.random() * 2.2,
-        vx: (Math.random() - 0.5) * 0.25,
-        vy: -(0.22 + Math.random() * 0.35),
-        swayPhase: Math.random() * Math.PI * 2,
-        swayAmp: 0.2,
-        color: SUMMER_EMBER_COLORS[Math.floor(Math.random() * SUMMER_EMBER_COLORS.length)],
-        alpha: 0.28 + Math.random() * 0.32
       };
     } else {
       // Winter crystalline snowflakes & soft snow flurries
@@ -444,28 +424,22 @@
     }
   }
 
-  window.initSeasonParticles = function(seasonKey, wHero, hHero, wBody, hBody) {
+  window.initSeasonParticles = function(seasonKey, wHero, hHero) {
     _heroParticles = [];
-    _bodyParticles = [];
     _fireworkRockets = [];
     _fireworkSparks = [];
     _salvoCooldown = 80;
 
     if (seasonKey === "summer") {
-      // Grand Hanabi Taikai: 9 staggered launches + summer night embers on body canvas
+      // Grand Hanabi Taikai: 9 staggered launches over the cover
       for (let i = 0; i < 9; i++) {
         _fireworkRockets.push(createFireworkRocket(wHero, hHero, i * 11));
-      }
-      for (let i = 0; i < 24; i++) {
-        _bodyParticles.push(createSeasonalParticle("summer", wBody, hBody, true));
       }
       return;
     }
 
     const countHero = seasonKey === "winter" ? 72 : 44;
-    const countBody = seasonKey === "winter" ? 56 : 26;
     for (let i = 0; i < countHero; i++) _heroParticles.push(createSeasonalParticle(seasonKey, wHero, hHero, true));
-    for (let i = 0; i < countBody; i++) _bodyParticles.push(createSeasonalParticle(seasonKey, wBody, hBody, true));
   };
 
   function updateAndDrawSeasonalList(list, ctx, w, h, sKey, isDark, sprites) {
@@ -538,24 +512,18 @@
     }
     _lastAnimTs = typeof ts === "number" ? ts : Date.now();
 
-    if (_metricsDirty || !_heroCanvas || !_bodyCanvas) {
+    if (_metricsDirty || !_heroCanvas) {
       syncCanvasMetrics();
     }
     const heroCanvas = _heroCanvas;
-    const bodyCanvas = _bodyCanvas;
-    if (!heroCanvas || !bodyCanvas) {
+    if (!heroCanvas || !_hCtx || (!_heroVisible && _heroObserverBound)) {
       _seasonAnimFrame = null;
       return;
     }
 
     const isDark = document.body.classList.contains("dark-mode");
+    const hCtx = _hCtx;
     const heroVisible = _heroVisible;
-    const hCtx = heroVisible ? _hCtx : null;
-    const bCtx = _bCtx;
-    if (!bCtx) {
-      _seasonAnimFrame = null;
-      return;
-    }
     const sKey = _activeAnimSeason || "sakura";
     const sprites = ensureSprites();
 
@@ -649,29 +617,11 @@
         }
         hCtx.restore();
       }
-
-      // Gentle summer embers on body canvas
-      bCtx.clearRect(0, 0, bodyCanvas.width, bodyCanvas.height);
-      _bodyParticles.forEach(p => {
-        p.swayPhase += 0.02;
-        p.x += p.vx + Math.sin(p.swayPhase) * 0.2;
-        p.y += p.vy;
-        if (p.y < -12) { p.y = bodyCanvas.height + 10; p.x = Math.random() * bodyCanvas.width; }
-        bCtx.save();
-        bCtx.globalAlpha = p.alpha;
-        bCtx.fillStyle = p.color;
-        bCtx.beginPath();
-        bCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        bCtx.fill();
-        bCtx.restore();
-      });
     } else {
       if (heroVisible && hCtx) {
         hCtx.clearRect(0, 0, heroCanvas.width, heroCanvas.height);
         updateAndDrawSeasonalList(_heroParticles, hCtx, heroCanvas.width, heroCanvas.height, sKey, isDark, sprites);
       }
-      bCtx.clearRect(0, 0, bodyCanvas.width, bodyCanvas.height);
-      updateAndDrawSeasonalList(_bodyParticles, bCtx, bodyCanvas.width, bodyCanvas.height, sKey, isDark, sprites);
     }
 
     _seasonAnimFrame = requestAnimationFrame(stepSeasonAnimation);
@@ -695,11 +645,9 @@
     state.animationsPaused = !state.animationsPaused;
     window.saveState();
     const heroCanvas = document.getElementById("heroSeasonalCanvas");
-    const bodyCanvas = document.getElementById("bodySeasonalCanvas");
     if (state.animationsPaused) {
       if (_seasonAnimFrame) { cancelAnimationFrame(_seasonAnimFrame); _seasonAnimFrame = null; }
       if (heroCanvas) heroCanvas.getContext("2d").clearRect(0, 0, heroCanvas.width, heroCanvas.height);
-      if (bodyCanvas) bodyCanvas.getContext("2d").clearRect(0, 0, bodyCanvas.width, bodyCanvas.height);
     } else {
       window.applySeasonThemeFromStartDate();
     }
@@ -707,7 +655,6 @@
   };
 
   window.applySeasonParticles = function(seasonKey) {
-    // Respect OS prefers-reduced-motion on first load if user hasn't explicitly toggled
     if (state && state.animationsPaused) {
       if (_seasonAnimFrame) { cancelAnimationFrame(_seasonAnimFrame); _seasonAnimFrame = null; }
       return;
@@ -719,7 +666,7 @@
       if (_hCtx && _heroCanvas) _hCtx.clearRect(0, 0, _heroCanvas.width, _heroCanvas.height);
       const wH = heroCanvas ? (heroCanvas.width || 1200) : 1200;
       const hH = heroCanvas ? (heroCanvas.height || 320) : 320;
-      window.initSeasonParticles(seasonKey, wH, hH, window.innerWidth || 1280, window.innerHeight || 800);
+      window.initSeasonParticles(seasonKey, wH, hH);
     }
     if (!_seasonAnimFrame) {
       _seasonAnimFrame = requestAnimationFrame(stepSeasonAnimation);

@@ -1,12 +1,12 @@
 {
   "schema": "jp-trip-planner-preset-v3",
-  "exportedAt": "2026-12-17T20:29:29.171Z",
-  "appVersion": "5.0.1",
+  "exportedAt": "2026-12-19T21:21:42.694Z",
+  "appVersion": "5.1.0",
   "preset": {
     "id": "userpreset_kyushu_unique_feb2027_v2",
     "labelEn": "[Winter] Kyushu Nature, Shrines & 36+3 (16 days)",
     "labelJa": "[冬] 九州の自然・神社＆36ぷらす3 (16日間)",
-    "appVersion": "5.0.1",
+    "appVersion": "5.1.0",
     "cleanBlank": null,
     "emptySlots": null,
     "startDate": "2027-02-20",
@@ -51,9 +51,10 @@
           "fun": 5500,
           "hotel": "APA Hotel Suidobashi Ekimae",
           "hotelUrl": "https://www.apahotel.com/hotel/shutoken/tokyo/suidobashi-ekimae/",
+          "passCovered": false,
+          "needsAttention": false,
           "jrOnly": 0,
           "totalAllLegs": 1410,
-          "passCovered": false,
           "legs": [
             "Keisei Access Express Narita T1 → Higashi-Nihombashi → Toei Mita Suidobashi (¥1,410)"
           ],
@@ -107,7 +108,6 @@
               "linkType": "food"
             }
           ],
-          "needsAttention": false,
           "transitLegs": [
             {
               "fare": 1410,
@@ -129,9 +129,10 @@
           "fun": 9500,
           "hotel": "APA Hotel & Resort Hakata Ekihigashi",
           "hotelUrl": "https://www.apahotel.com/resort/hakataeki-higashi/",
+          "passCovered": false,
+          "needsAttention": false,
           "jrOnly": 400,
           "totalAllLegs": 2060,
-          "passCovered": false,
           "legs": [
             "Tokyo local rail (¥1,100)",
             "Keikyu Line → Haneda T2 (¥700)",
@@ -235,7 +236,6 @@
               "linkId": "food_hakata_issou"
             }
           ],
-          "needsAttention": false,
           "transitLegs": [
             {
               "fare": 1100,
@@ -274,9 +274,10 @@
           "fun": 13500,
           "hotel": "APA Hotel & Resort Hakata Ekihigashi",
           "hotelUrl": "https://www.apahotel.com/resort/hakataeki-higashi/",
+          "passCovered": false,
+          "needsAttention": false,
           "jrOnly": 840,
           "totalAllLegs": 1240,
-          "passCovered": false,
           "legs": [
             "JR Kagoshima Line Hakata ↔ Fukuma (¥840 RT)",
             "Nishitetsu Bus Fukuma ↔ Miyajidake (¥400 RT)"
@@ -353,7 +354,6 @@
               "linkType": "food"
             }
           ],
-          "needsAttention": false,
           "transitLegs": [
             {
               "fare": 840,
@@ -380,9 +380,10 @@
           "fun": 7500,
           "hotel": "APA Hotel Kagoshima Chuo Ekimae",
           "hotelUrl": "https://www.apahotel.com/hotel/kyushu-okinawa/kagoshima/kagoshimachuo-ekimae/",
+          "passCovered": false,
+          "needsAttention": false,
           "jrOnly": 11130,
           "totalAllLegs": 12650,
-          "passCovered": false,
           "legs": [
             "Nishitetsu Rail/Bus Hakata ↔ Dazaifu + Mahoroba Bus to Kamado Shrine (¥1,520)",
             "Kyushu Shinkansen Sakura Hakata → Kagoshima-Chuo (¥11,130)"
@@ -495,7 +496,6 @@
               "linkId": "food_kagoshima_kurobuta"
             }
           ],
-          "needsAttention": false,
           "transitLegs": [
             {
               "fare": 1520,
@@ -522,9 +522,10 @@
           "fun": 8500,
           "hotel": "APA Hotel Kagoshima Chuo Ekimae",
           "hotelUrl": "https://www.apahotel.com/hotel/kyushu-okinawa/kagoshima/kagoshimachuo-ekimae/",
+          "passCovered": false,
+          "needsAttention": false,
           "jrOnly": 0,
           "totalAllLegs": 2100,
-          "passCovered": false,
           "legs": [
             "Sakurajima Ferry RT (¥500)",
             "Sakurajima Island View Bus + Kagoshima City Tram/Bus (¥1,600)"
@@ -601,7 +602,6 @@
               "linkType": "food"
             }
           ],
-          "needsAttention": false,
           "transitLegs": [
             {
               "fare": 500,
@@ -628,9 +628,10 @@
           "fun": 7000,
           "hotel": "APA Hotel Kagoshima Chuo Ekimae",
           "hotelUrl": "https://www.apahotel.com/hotel/kyushu-okinawa/kagoshima/kagoshimachuo-ekimae/",
+          "passCovered": false,
+          "needsAttention": false,
           "jrOnly": 4180,
           "totalAllLegs": 5680,
-          "passCovered": false,
           "legs": [
             "JR Kirishima limited express return (¥4,180)",
             "Kirishima bus day pass including the mountain loop (¥1,500)",
@@ -770,7 +771,6 @@
               "linkType": "food"
             }
           ],
-          "needsAttention": false,
           "transitLegs": [
             {
               "fare": 4180,
@@ -802,9 +802,10 @@
           "fun": 9000,
           "hotel": "APA Hotel Miyazaki Eki Tachibanadori",
           "hotelUrl": "https://www.apahotel.com/hotel/kyushu-okinawa/miyazaki/miyazakieki-tachibanadori/",
+          "passCovered": false,
+          "needsAttention": false,
           "jrOnly": 7960,
           "totalAllLegs": 7960,
-          "passCovered": false,
           "legs": [
             "JR Kyushu '36+3' Friday Black Route Car 5 Green Seat-Only (30 seats): 11:22 Kagoshima-Chuo → 15:40 Miyazaki (¥7,960)"
           ],
@@ -870,7 +871,6 @@
               "linkId": "food_miyazaki_nanban"
             }
           ],
-          "needsAttention": false,
           "transitLegs": [
             {
               "fare": 7960,
@@ -892,9 +892,10 @@
           "fun": 8500,
           "hotel": "APA Hotel Miyazaki Eki Tachibanadori",
           "hotelUrl": "https://www.apahotel.com/hotel/kyushu-okinawa/miyazaki/miyazakieki-tachibanadori/",
+          "passCovered": false,
+          "needsAttention": false,
           "jrOnly": 0,
           "totalAllLegs": 4500,
-          "passCovered": false,
           "legs": [
             "Digital Visit Miyazaki Bus Pass via my route / Klook / KKday (¥2,000 — saves ¥500 vs paper)",
             "Yamato Takkyubin Suitcase Forward: Miyazaki APA → Tokyo Nishishinjuku APA (¥2,500, 2-day transit)"
@@ -1020,7 +1021,6 @@
               "linkType": "food"
             }
           ],
-          "needsAttention": false,
           "transitLegs": [
             {
               "fare": 2000,
@@ -1047,9 +1047,10 @@
           "fun": 11500,
           "hotel": "APA Hotel Kumamoto Sakuramachi Bus Terminal Minami",
           "hotelUrl": "https://www.apahotel.com/hotel/kyushu-okinawa/kumamoto/kumamoto-nichigin/",
+          "passCovered": false,
+          "needsAttention": false,
           "jrOnly": 0,
           "totalAllLegs": 6700,
-          "passCovered": false,
           "legs": [
             "Kagura Liner Miyazaki 08:30 → Takachiho BC 10:55 (¥3,500, 36 seats w/ toilet & USB)",
             "Fureai bus to Iwato (¥200 each way, ¥500 local allowance including ¥100 spare). Taxis extra.",
@@ -1212,7 +1213,6 @@
               "linkId": "4"
             }
           ],
-          "needsAttention": false,
           "transitLegs": [
             {
               "fare": 3500,
@@ -1244,13 +1244,15 @@
           "fun": 3000,
           "hotel": "Yamamizuki (山みず木) — Type C [BOOKED]",
           "hotelUrl": "https://www.489pro-x.com/ja/s/yamamizuki/",
+          "passCovered": false,
+          "needsAttention": false,
           "jrOnly": 0,
           "totalAllLegs": 3400,
-          "passCovered": false,
           "legs": [
             "Kyushu Odan Bus #3: 08:35 Kumamoto Sakuramachi BT [Stop 6] → 11:15 Kurokawa Onsen (¥3,400, book 2 mo prior Jan 1 on J-Bus)"
           ],
           "tip": "CONFIRMED BOOKING (¥67,650, Type C + basashi). 08:35→11:15 bus fits Yamamizuki pickup (10:30–17:00) cleanly; reserve pickup/drop-off in advance.",
+          "bookingRef": "Booked (Type C · Half-Board)",
           "timeSlots": [
             {
               "id": "d10_s1",
@@ -1324,8 +1326,6 @@
               "linkId": "guide_kurokawa"
             }
           ],
-          "needsAttention": false,
-          "bookingRef": "Booked (Type C · Half-Board)",
           "transitLegs": [
             {
               "fare": 3400,
@@ -1347,9 +1347,10 @@
           "fun": 7500,
           "hotel": "APA Hotel Kumamoto Sakuramachi Bus Terminal Minami",
           "hotelUrl": "https://www.apahotel.com/hotel/kyushu-okinawa/kumamoto/kumamoto-nichigin/",
+          "passCovered": false,
+          "needsAttention": false,
           "jrOnly": 1150,
           "totalAllLegs": 5950,
-          "passCovered": false,
           "legs": [
             "Kyushu Odan Bus #2: 10:45 Kurokawa → 11:33 Aso Stn (¥1,600, book 2 mo prior Jan 2 on J-Bus)",
             "Sanko Aso Tozan Line RT (¥2,000, non-reserved)",
@@ -1453,7 +1454,6 @@
               "linkId": "6"
             }
           ],
-          "needsAttention": false,
           "transitLegs": [
             {
               "fare": 1600,
@@ -1486,9 +1486,10 @@
           "fun": 7000,
           "hotel": "APA Hotel & Resort Nishishinjuku Gochome Eki Tower",
           "hotelUrl": "https://www.apahotel.com/resort/nishishinjuku-gochome-ekimae-tower/",
+          "passCovered": false,
+          "needsAttention": false,
           "jrOnly": 760,
           "totalAllLegs": 5180,
-          "passCovered": false,
           "legs": [
             "JR Hohi Line Kumamoto → Tateno (¥760)",
             "Minamiaso Railway Tateno → Takamori (¥550, post-Oct 2026 fare)",
@@ -1584,7 +1585,6 @@
               "linkId": "7"
             }
           ],
-          "needsAttention": false,
           "transitLegs": [
             {
               "fare": 760,
@@ -1631,9 +1631,10 @@
           "fun": 9500,
           "hotel": "APA Hotel & Resort Nishishinjuku Gochome Eki Tower",
           "hotelUrl": "https://www.apahotel.com/resort/nishishinjuku-gochome-ekimae-tower/",
+          "passCovered": false,
+          "needsAttention": false,
           "jrOnly": 600,
           "totalAllLegs": 1200,
-          "passCovered": false,
           "legs": [
             "Tokyo Metro / Toei / JR local transit (¥1,200)"
           ],
@@ -1695,7 +1696,6 @@
               "linkType": "food"
             }
           ],
-          "needsAttention": false,
           "transitLegs": [
             {
               "fare": 1200,
@@ -1718,9 +1718,10 @@
           "fun": 9500,
           "hotel": "APA Hotel & Resort Nishishinjuku Gochome Eki Tower",
           "hotelUrl": "https://www.apahotel.com/resort/nishishinjuku-gochome-ekimae-tower/",
+          "passCovered": false,
+          "needsAttention": false,
           "jrOnly": 5540,
           "totalAllLegs": 11550,
-          "passCovered": false,
           "legs": [
             "JR Tokaido / Kodama Tokyo ↔ Shin-Fuji / Fujikawa RT (¥10,350)",
             "Local Fujikawa bus/taxi (¥1,200)"
@@ -1794,7 +1795,6 @@
               "linkType": "food"
             }
           ],
-          "needsAttention": false,
           "transitLegs": [
             {
               "fare": 10350,
@@ -1822,9 +1822,10 @@
           "fun": 11900,
           "hotel": "APA Hotel & Resort Nishishinjuku Gochome Eki Tower",
           "hotelUrl": "https://www.apahotel.com/resort/nishishinjuku-gochome-ekimae-tower/",
+          "passCovered": false,
+          "needsAttention": false,
           "jrOnly": 600,
           "totalAllLegs": 1200,
-          "passCovered": false,
           "legs": [
             "Tokyo Metro / JR local transit (¥1,200)"
           ],
@@ -1886,7 +1887,6 @@
               "linkType": "food"
             }
           ],
-          "needsAttention": false,
           "transitLegs": [
             {
               "fare": 1200,
@@ -1909,9 +1909,10 @@
           "fun": 6000,
           "hotel": "Departure Day (No Stay)",
           "hotelUrl": "",
+          "passCovered": false,
+          "needsAttention": false,
           "jrOnly": 0,
           "totalAllLegs": 2210,
-          "passCovered": false,
           "legs": [
             "Toei Oedo + Keisei Access Express → Narita Airport (¥2,210)"
           ],
@@ -1964,7 +1965,6 @@
               "linkType": "access"
             }
           ],
-          "needsAttention": false,
           "transitLegs": [
             {
               "fare": 2210,
@@ -2582,9 +2582,10 @@
           "fun": 5500,
           "hotel": "アパホテル〈水道橋駅前〉",
           "hotelUrl": "https://www.apahotel.com/hotel/shutoken/tokyo/suidobashi-ekimae/",
+          "passCovered": false,
+          "needsAttention": false,
           "jrOnly": 0,
           "totalAllLegs": 1410,
-          "passCovered": false,
           "legs": [
             "Keisei Access Express Narita T1 → Higashi-Nihombashi → Toei Mita Suidobashi (¥1,410)"
           ],
@@ -2638,7 +2639,6 @@
               "linkType": "food"
             }
           ],
-          "needsAttention": false,
           "transitLegs": [
             {
               "fare": 1410,
@@ -2660,9 +2660,10 @@
           "fun": 9500,
           "hotel": "アパホテル＆リゾート〈博多駅東〉",
           "hotelUrl": "https://www.apahotel.com/resort/hakataeki-higashi/",
+          "passCovered": false,
+          "needsAttention": false,
           "jrOnly": 400,
           "totalAllLegs": 2060,
-          "passCovered": false,
           "legs": [
             "都内の鉄道（¥1,100）",
             "京急線 → 羽田空港第2ターミナル（¥700）",
@@ -2766,7 +2767,6 @@
               "linkId": "food_hakata_issou"
             }
           ],
-          "needsAttention": false,
           "transitLegs": [
             {
               "fare": 1100,
@@ -2805,9 +2805,10 @@
           "fun": 13500,
           "hotel": "アパホテル＆リゾート〈博多駅東〉",
           "hotelUrl": "https://www.apahotel.com/resort/hakataeki-higashi/",
+          "passCovered": false,
+          "needsAttention": false,
           "jrOnly": 840,
           "totalAllLegs": 1240,
-          "passCovered": false,
           "legs": [
             "JR Kagoshima Line Hakata ↔ Fukuma (¥840 RT)",
             "Nishitetsu Bus Fukuma ↔ Miyajidake (¥400 RT)"
@@ -2884,7 +2885,6 @@
               "linkType": "food"
             }
           ],
-          "needsAttention": false,
           "transitLegs": [
             {
               "fare": 840,
@@ -2911,9 +2911,10 @@
           "fun": 7500,
           "hotel": "アパホテル〈鹿児島中央駅前〉",
           "hotelUrl": "https://www.apahotel.com/hotel/kyushu-okinawa/kagoshima/kagoshimachuo-ekimae/",
+          "passCovered": false,
+          "needsAttention": false,
           "jrOnly": 11130,
           "totalAllLegs": 12650,
-          "passCovered": false,
           "legs": [
             "Nishitetsu Rail/Bus Hakata ↔ Dazaifu + Mahoroba Bus to Kamado Shrine (¥1,520)",
             "Kyushu Shinkansen Sakura Hakata → Kagoshima-Chuo (¥11,130)"
@@ -3026,7 +3027,6 @@
               "linkId": "food_kagoshima_kurobuta"
             }
           ],
-          "needsAttention": false,
           "transitLegs": [
             {
               "fare": 1520,
@@ -3053,9 +3053,10 @@
           "fun": 8500,
           "hotel": "アパホテル〈鹿児島中央駅前〉",
           "hotelUrl": "https://www.apahotel.com/hotel/kyushu-okinawa/kagoshima/kagoshimachuo-ekimae/",
+          "passCovered": false,
+          "needsAttention": false,
           "jrOnly": 0,
           "totalAllLegs": 2100,
-          "passCovered": false,
           "legs": [
             "Sakurajima Ferry RT (¥500)",
             "Sakurajima Island View Bus + Kagoshima City Tram/Bus (¥1,600)"
@@ -3132,7 +3133,6 @@
               "linkType": "food"
             }
           ],
-          "needsAttention": false,
           "transitLegs": [
             {
               "fare": 500,
@@ -3159,9 +3159,10 @@
           "fun": 7000,
           "hotel": "アパホテル〈鹿児島中央駅前〉",
           "hotelUrl": "https://www.apahotel.com/hotel/kyushu-okinawa/kagoshima/kagoshimachuo-ekimae/",
+          "passCovered": false,
+          "needsAttention": false,
           "jrOnly": 4180,
           "totalAllLegs": 5680,
-          "passCovered": false,
           "legs": [
             "特急きりしま 鹿児島中央〜霧島神宮 往復（¥4,180）",
             "霧島のったりおりたりマイプラン1日乗車券（¥1,500）",
@@ -3301,7 +3302,6 @@
               "linkType": "food"
             }
           ],
-          "needsAttention": false,
           "transitLegs": [
             {
               "fare": 4180,
@@ -3333,9 +3333,10 @@
           "fun": 9000,
           "hotel": "アパホテル〈宮崎駅橘通〉",
           "hotelUrl": "https://www.apahotel.com/hotel/kyushu-okinawa/miyazaki/miyazakieki-tachibanadori/",
+          "passCovered": false,
+          "needsAttention": false,
           "jrOnly": 7960,
           "totalAllLegs": 7960,
-          "passCovered": false,
           "legs": [
             "JR Kyushu '36+3' Friday Black Route Car 5 Green Seat-Only (30 seats): 11:22 Kagoshima-Chuo → 15:40 Miyazaki (¥7,960)"
           ],
@@ -3401,7 +3402,6 @@
               "linkId": "food_miyazaki_nanban"
             }
           ],
-          "needsAttention": false,
           "transitLegs": [
             {
               "fare": 7960,
@@ -3423,9 +3423,10 @@
           "fun": 8500,
           "hotel": "アパホテル〈宮崎駅橘通〉",
           "hotelUrl": "https://www.apahotel.com/hotel/kyushu-okinawa/miyazaki/miyazakieki-tachibanadori/",
+          "passCovered": false,
+          "needsAttention": false,
           "jrOnly": 0,
           "totalAllLegs": 4500,
-          "passCovered": false,
           "legs": [
             "Digital Visit Miyazaki Bus Pass via my route / Klook / KKday (¥2,000 — saves ¥500 vs paper)",
             "Yamato Takkyubin Suitcase Forward: Miyazaki APA → Tokyo Nishishinjuku APA (¥2,500, 2-day transit)"
@@ -3551,7 +3552,6 @@
               "linkType": "food"
             }
           ],
-          "needsAttention": false,
           "transitLegs": [
             {
               "fare": 2000,
@@ -3578,9 +3578,10 @@
           "fun": 11500,
           "hotel": "アパホテル〈熊本桜町バスターミナル南〉",
           "hotelUrl": "https://www.apahotel.com/hotel/kyushu-okinawa/kumamoto/kumamoto-nichigin/",
+          "passCovered": false,
+          "needsAttention": false,
           "jrOnly": 0,
           "totalAllLegs": 6700,
-          "passCovered": false,
           "legs": [
             "Kagura Liner Miyazaki 08:30 → Takachiho BC 10:55 (¥3,500, 36 seats w/ toilet & USB)",
             "ふれあいバス岩戸線（片道¥200、予備¥100込みで地元交通費¥500）。タクシー別途。",
@@ -3743,7 +3744,6 @@
               "linkId": "4"
             }
           ],
-          "needsAttention": false,
           "transitLegs": [
             {
               "fare": 3500,
@@ -3775,13 +3775,15 @@
           "fun": 3000,
           "hotel": "黒川温泉 山みず木（タイプC・予約済）",
           "hotelUrl": "https://www.489pro-x.com/ja/s/yamamizuki/",
+          "passCovered": false,
+          "needsAttention": false,
           "jrOnly": 0,
           "totalAllLegs": 3400,
-          "passCovered": false,
           "legs": [
             "Kyushu Odan Bus #3: 08:35 Kumamoto Sakuramachi BT [Stop 6] → 11:15 Kurokawa Onsen (¥3,400, book 2 mo prior Jan 1 on J-Bus)"
           ],
           "tip": "CONFIRMED BOOKING (¥67,650, Type C + basashi). 08:35→11:15 bus fits Yamamizuki pickup (10:30–17:00) cleanly; reserve pickup/drop-off in advance.",
+          "bookingRef": "Booked (Type C · Half-Board)",
           "timeSlots": [
             {
               "id": "d10_s1",
@@ -3855,8 +3857,6 @@
               "linkId": "guide_kurokawa"
             }
           ],
-          "needsAttention": false,
-          "bookingRef": "Booked (Type C · Half-Board)",
           "transitLegs": [
             {
               "fare": 3400,
@@ -3878,9 +3878,10 @@
           "fun": 7500,
           "hotel": "アパホテル〈熊本桜町バスターミナル南〉",
           "hotelUrl": "https://www.apahotel.com/hotel/kyushu-okinawa/kumamoto/kumamoto-nichigin/",
+          "passCovered": false,
+          "needsAttention": false,
           "jrOnly": 1150,
           "totalAllLegs": 5950,
-          "passCovered": false,
           "legs": [
             "Kyushu Odan Bus #2: 10:45 Kurokawa → 11:33 Aso Stn (¥1,600, book 2 mo prior Jan 2 on J-Bus)",
             "Sanko Aso Tozan Line RT (¥2,000, non-reserved)",
@@ -3984,7 +3985,6 @@
               "linkId": "6"
             }
           ],
-          "needsAttention": false,
           "transitLegs": [
             {
               "fare": 1600,
@@ -4017,9 +4017,10 @@
           "fun": 7000,
           "hotel": "アパホテル＆リゾート〈西新宿五丁目駅タワー〉",
           "hotelUrl": "https://www.apahotel.com/resort/nishishinjuku-gochome-ekimae-tower/",
+          "passCovered": false,
+          "needsAttention": false,
           "jrOnly": 760,
           "totalAllLegs": 5180,
-          "passCovered": false,
           "legs": [
             "JR Hohi Line Kumamoto → Tateno (¥760)",
             "Minamiaso Railway Tateno → Takamori (¥550, post-Oct 2026 fare)",
@@ -4115,7 +4116,6 @@
               "linkId": "7"
             }
           ],
-          "needsAttention": false,
           "transitLegs": [
             {
               "fare": 760,
@@ -4162,9 +4162,10 @@
           "fun": 9500,
           "hotel": "アパホテル＆リゾート〈西新宿五丁目駅タワー〉",
           "hotelUrl": "https://www.apahotel.com/resort/nishishinjuku-gochome-ekimae-tower/",
+          "passCovered": false,
+          "needsAttention": false,
           "jrOnly": 600,
           "totalAllLegs": 1200,
-          "passCovered": false,
           "legs": [
             "Tokyo Metro / Toei / JR local transit (¥1,200)"
           ],
@@ -4226,7 +4227,6 @@
               "linkType": "food"
             }
           ],
-          "needsAttention": false,
           "transitLegs": [
             {
               "fare": 1200,
@@ -4249,9 +4249,10 @@
           "fun": 9500,
           "hotel": "アパホテル＆リゾート〈西新宿五丁目駅タワー〉",
           "hotelUrl": "https://www.apahotel.com/resort/nishishinjuku-gochome-ekimae-tower/",
+          "passCovered": false,
+          "needsAttention": false,
           "jrOnly": 5540,
           "totalAllLegs": 11550,
-          "passCovered": false,
           "legs": [
             "JR Tokaido / Kodama Tokyo ↔ Shin-Fuji / Fujikawa RT (¥10,350)",
             "Local Fujikawa bus/taxi (¥1,200)"
@@ -4325,7 +4326,6 @@
               "linkType": "food"
             }
           ],
-          "needsAttention": false,
           "transitLegs": [
             {
               "fare": 10350,
@@ -4353,9 +4353,10 @@
           "fun": 11900,
           "hotel": "アパホテル＆リゾート〈西新宿五丁目駅タワー〉",
           "hotelUrl": "https://www.apahotel.com/resort/nishishinjuku-gochome-ekimae-tower/",
+          "passCovered": false,
+          "needsAttention": false,
           "jrOnly": 600,
           "totalAllLegs": 1200,
-          "passCovered": false,
           "legs": [
             "Tokyo Metro / JR local transit (¥1,200)"
           ],
@@ -4417,7 +4418,6 @@
               "linkType": "food"
             }
           ],
-          "needsAttention": false,
           "transitLegs": [
             {
               "fare": 1200,
@@ -4440,9 +4440,10 @@
           "fun": 6000,
           "hotel": "帰国日（宿泊なし）",
           "hotelUrl": "",
+          "passCovered": false,
+          "needsAttention": false,
           "jrOnly": 0,
           "totalAllLegs": 2210,
-          "passCovered": false,
           "legs": [
             "Toei Oedo + Keisei Access Express → Narita Airport (¥2,210)"
           ],
@@ -4495,7 +4496,6 @@
               "linkType": "access"
             }
           ],
-          "needsAttention": false,
           "transitLegs": [
             {
               "fare": 2210,

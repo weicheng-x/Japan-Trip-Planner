@@ -9,7 +9,7 @@ window.updateCurrencyCode = function(code) {
   if (cachedRate !== null) {
     state.fxRate = cachedRate;
     state.fxLastUpdated = cachedEntry.fetchedAt || null;
-    state.fxSource = "cached";
+    state.fxSource = cachedEntry.stale ? "stale" : "cached";
   } else {
     state.fxRate = window.roundFxRate(meta.defaultRate);
     state.fxLastUpdated = null;
@@ -51,6 +51,7 @@ window.handleFxInput = function(el, isBlurOrChange) {
     state.fxRate = rate;
     state.fxManualOverride = false;
     state.fxSource = "default";
+    state.fxLastUpdated = null;
     window.saveState();
     window.refreshAfterEdit("financial");
     window.showToast(window.isEn() ? "Restored default exchange rate" : "基準為替レートに復元しました");
@@ -61,6 +62,7 @@ window.handleFxInput = function(el, isBlurOrChange) {
   state.fxRate = rate;
   state.fxManualOverride = true;
   state.fxSource = "manual";
+  state.fxLastUpdated = null;
   window.saveState({ debounce: true });
   window.refreshAfterEdit("financial");
 };

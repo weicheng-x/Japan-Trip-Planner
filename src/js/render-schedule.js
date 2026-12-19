@@ -1,82 +1,6 @@
-// Tab 2: Detailed Daily Schedule Renderer & Intuitive Drag-and-Drop Reordering UI
+// Itinerary filters and compact day editor.
 
 (function() {
-  let _dragFromIdx = null;
-
-  function clearDragVisuals() {
-    if (typeof document === "undefined") return;
-    document.querySelectorAll(".day-card.dragging, .day-card.drag-over-top, .day-card.drag-over-bottom, .day-jump-btn.dragging, .day-jump-btn.drag-over-pill").forEach(el => {
-      el.classList.remove("dragging", "drag-over-top", "drag-over-bottom", "drag-over-pill");
-    });
-  }
-
-  window.armDayDrag = function(idx) {
-    const card = typeof document !== "undefined" ? document.querySelector(`article.day-card[data-day-idx="${idx}"]`) : null;
-    if (card) card.setAttribute("draggable", "true");
-  };
-
-  window.disarmDayDrag = function(idx) {
-    const card = typeof document !== "undefined" ? document.querySelector(`article.day-card[data-day-idx="${idx}"]`) : null;
-    if (card) card.setAttribute("draggable", "false");
-  };
-
-  window.handleDayDragStart = function(idx, evt) {
-    _dragFromIdx = idx;
-    if (evt && evt.dataTransfer) {
-      evt.dataTransfer.effectAllowed = "move";
-      evt.dataTransfer.setData("text/plain", String(idx));
-    }
-    const el = evt && evt.currentTarget;
-    if (el && el.classList) setTimeout(() => el.classList.add("dragging"), 0);
-  };
-
-  window.handleDayDragOver = function(targetIdx, evt) {
-    if (evt) {
-      evt.preventDefault();
-      if (evt.dataTransfer) evt.dataTransfer.dropEffect = "move";
-      if (typeof window !== "undefined" && typeof window.scrollBy === "function") {
-        if (evt.clientY < 110) window.scrollBy(0, -14);
-        else if (evt.clientY > (window.innerHeight || 900) - 90) window.scrollBy(0, 14);
-      }
-    }
-    if (_dragFromIdx === null || _dragFromIdx === targetIdx) return;
-    const el = evt && evt.currentTarget;
-    if (!el || !el.classList) return;
-    if (el.classList.contains("day-jump-btn")) {
-      document.querySelectorAll(".day-jump-btn.drag-over-pill").forEach(x => { if (x !== el) x.classList.remove("drag-over-pill"); });
-      el.classList.add("drag-over-pill");
-      return;
-    }
-    const rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
-    const isBottom = rect ? (evt.clientY > rect.top + rect.height / 2) : (_dragFromIdx < targetIdx);
-    el.classList.toggle("drag-over-top", !isBottom);
-    el.classList.toggle("drag-over-bottom", isBottom);
-  };
-
-  window.handleDayDragLeave = function(evt) {
-    const el = evt && evt.currentTarget;
-    if (el && el.classList) el.classList.remove("drag-over-top", "drag-over-bottom", "drag-over-pill");
-  };
-
-  window.handleDayDrop = function(targetIdx, evt) {
-    if (evt) evt.preventDefault();
-    const fromIdx = _dragFromIdx;
-    clearDragVisuals();
-    _dragFromIdx = null;
-    if (fromIdx === null || isNaN(fromIdx) || fromIdx === targetIdx) return;
-    if (typeof window.reorderItineraryDay === "function") {
-      window.reorderItineraryDay(fromIdx, targetIdx);
-    }
-  };
-
-  window.handleDayDragEnd = function() {
-    clearDragVisuals();
-    _dragFromIdx = null;
-    if (typeof document !== "undefined") {
-      document.querySelectorAll("article.day-card[draggable='true']").forEach(c => c.setAttribute("draggable", "false"));
-    }
-  };
-
   function getDynamicRegionPills(dayPrefMap) {
     const en = window.isEn();
     const days = (window.curData().days) || [];
@@ -219,8 +143,8 @@
     `).join("") + `
       <button type="button" class="btn btn-primary" style="padding:5px 10px;font-size:11.5px;margin-left:4px;" onclick="addItineraryDay()">${en ? "+ Add Day" : "+ 日程追加"}</button>
       ${collapseBtnHtml}
-      ${isCompact ? `<button type="button" class="btn" style="padding:5px 10px;font-size:11.5px;" onclick="setAllDaysExpanded(true)">📂 ${en ? "Expand All" : "全展開"}</button>
-      <button type="button" class="btn" style="padding:5px 10px;font-size:11.5px;" onclick="setAllDaysExpanded(false)">📁 ${en ? "Collapse All" : "全折畳"}</button>` : ""}
+      ${isCompact ? `<button type="button" class="btn" style="padding:5px 10px;font-size:11.5px;" onclick="setAllDaysExpanded(true)">${window.tripIcon("expand")} ${en ? "Expand All" : "全展開"}</button>
+      <button type="button" class="btn" style="padding:5px 10px;font-size:11.5px;" onclick="setAllDaysExpanded(false)">${window.tripIcon("down")} ${en ? "Collapse All" : "全折畳"}</button>` : ""}
     `;
 
     const searchBox = document.getElementById("itinerarySearch");
@@ -231,10 +155,10 @@
     const jumpStrip = document.getElementById("dayJumpStrip");
     if (jumpStrip) {
       jumpStrip.style.display = viewMode === "day" ? "none" : "";
-      jumpStrip.innerHTML = `<span style="font-size:11px;font-weight:800;color:var(--ink-muted);align-self:center;margin-right:4px;" title="${window.escapeAttr(en ? "Click to jump or drag pills (e.g. D15 → D2) to reorder instantly" : "クリックで移動、ドラッグ（例：D15→D2）で瞬時に並べ替え")}">${en ? "⚡ Jump / Drag:" : "⚡ ジャンプ・並替:"}</span>` +
+      jumpStrip.innerHTML = `<span style="font-size:11px;font-weight:800;color:var(--ink-muted);align-self:center;margin-right:4px;" title="${window.escapeAttr(en ? "Click to jump or drag pills (e.g. D15 → D2) to reorder instantly" : "クリックで移動、ドラッグ（例：D15→D2）で瞬時に並べ替え")}">${en ? "Jump / Drag:" : "ジャンプ・並替:"}</span>` +
         daysList.map((d, idx) => `
           <button type="button" draggable="true" data-day-idx="${idx}" class="day-jump-btn ${d.passCovered ? "pass-day" : ""}"
-            ${window.tripTools.dayDrag}
+            data-reorder="day"
             onclick="jumpToDayCard(+this.dataset.dayIdx+1)"
             title="${window.escapeAttr(en ? `Day ${d.day}: ${d.routeJp} (Drag to swap/move)` : `Day ${d.day}：${d.routeJp}（ドラッグで移動可）`)}">
             D${d.day} ${d.date ? "(" + window.escapeHtml(d.date.slice(5).replace("-", "/")) + ")" : ""}
@@ -296,7 +220,7 @@
 
       const dayPref = dayPrefMap.get(d) || null;
       const prefBadgeHtml = dayPref
-        ? `<span class="pref-day-badge" title="${en ? "Detected Prefecture" : "判定された都道府県"}">📍 ${window.escapeHtml(en ? `${dayPref.nameEn} Pref.` : dayPref.nameJa)}</span>`
+        ? `<span class="pref-day-badge" title="${en ? "Detected Prefecture" : "判定された都道府県"}">${window.tripIcon("pin")} ${window.escapeHtml(en ? `${dayPref.nameEn} Pref.` : dayPref.nameJa)}</span>`
         : "";
 
       const moveOptionsHtml = totalDaysCnt > 1
@@ -312,16 +236,16 @@
       const catCounts = {};
       slots.forEach(s => { const k = s.category || "sightseeing"; catCounts[k] = (catCounts[k] || 0) + 1; });
       const catSummaryHtml = window.SLOT_CATEGORIES.filter(c => catCounts[c.key] > 0).map(c => `
-        <span class="slot-cat-badge slot-cat-${c.key}">${c.icon} ${en ? c.labelEn : c.labelJa}: ${catCounts[c.key]}</span>
+        <span class="slot-cat-badge slot-cat-${c.key}">${window.tripTools.slotIcon(c.key)} ${en ? c.labelEn : c.labelJa}: ${catCounts[c.key]}</span>
       `).join("");
 
       return `
         <article id="day-card-${d.day}" data-day-idx="${idx}" draggable="false"
-          ${window.tripTools.dayDrag}
+          data-reorder="day"
           class="day-card ${d.passCovered ? "pass-active" : ""} ${d.needsAttention || isUnrec ? "needs-attention" : ""}">
           <div class="day-header">
             <div class="day-title-group">
-              <span class="day-drag-handle" onmousedown="armDayDrag(+this.closest('article').dataset.dayIdx)" onmouseup="disarmDayDrag(+this.closest('article').dataset.dayIdx)" title="${en ? "Drag handle to reorder day" : "ここをドラッグして日付を並べ替え"}">⠿</span>
+              <span class="day-drag-handle" title="${en ? "Drag handle to reorder day" : "ここをドラッグして日付を並べ替え"}">⠿</span>
               <span class="day-num">DAY ${d.day}</span>
               <span class="day-date">${d.date ? window.escapeHtml(d.date + " " + d.dow) : ""}</span>
               <input type="text" class="editable-text" style="width:130px;min-width:105px;font-weight:800;font-size:11.5px;padding:3px 8px;background:var(--surface-alt);border:1px solid var(--border);"
@@ -329,16 +253,16 @@
               ${prefBadgeHtml}
               ${unrecHtml}
               <span style="font-size:11px;color:var(--ink-muted);background:var(--bg);border:1px solid var(--border);padding:2px 8px;border-radius:999px;font-weight:600;">${window.escapeHtml(weatherTip)}</span>
-              ${d.passCovered ? `<span class="pass-badge">🚄 ${en ? "Pass Active" : "パス適用"}</span>` : ""}
+              ${d.passCovered ? `<span class="pass-badge">${window.tripIcon("train")} ${en ? "Pass Active" : "パス適用"}</span>` : ""}
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <div class="day-actions-mini">
                 ${moveOptionsHtml}
-                <button type="button" class="btn" style="padding:3px 7px;font-size:11px;" onclick="duplicateDay(+this.closest('article').dataset.dayIdx, event)" title="${en ? "Duplicate day" : "この日を複製"}">📋</button>
-                <button type="button" class="btn" style="padding:3px 7px;font-size:11px;" onclick="insertDayAfter(+this.closest('article').dataset.dayIdx, event)" title="${en ? "Insert day after this" : "この後に1日追加"}">+📄</button>
+                <button type="button" class="btn" style="padding:3px 7px;font-size:11px;" onclick="duplicateDay(+this.closest('article').dataset.dayIdx, event)" title="${en ? "Duplicate day" : "この日を複製"}">${window.tripIcon("copy")}</button>
+                <button type="button" class="btn" style="padding:3px 7px;font-size:11px;" onclick="insertDayAfter(+this.closest('article').dataset.dayIdx, event)" title="${en ? "Insert day after this" : "この後に1日追加"}">${window.tripIcon("plus")}</button>
                 <button type="button" class="btn" style="padding:3px 7px;font-size:11px;" onclick="moveDayOrder(+this.closest('article').dataset.dayIdx, -1, event)" ${idx === 0 ? "disabled" : ""} title="${en ? "Move day earlier" : "上へ移動"}">↑</button>
                 <button type="button" class="btn" style="padding:3px 7px;font-size:11px;" onclick="moveDayOrder(+this.closest('article').dataset.dayIdx, 1, event)" ${idx === daysList.length - 1 ? "disabled" : ""} title="${en ? "Move day later" : "下へ移動"}">↓</button>
-                <button type="button" class="btn btn-danger" style="padding:3px 7px;font-size:11px;" onclick="deleteSpecificDay(+this.closest('article').dataset.dayIdx, event)" title="${en ? "Delete this day" : "この日を削除"}">🗑️</button>
+                <button type="button" class="btn btn-danger" style="padding:3px 7px;font-size:11px;" onclick="deleteSpecificDay(+this.closest('article').dataset.dayIdx, event)" title="${en ? "Delete this day" : "この日を削除"}">${window.tripIcon("trash")}</button>
               </div>
               <div class="day-cost-pill" id="day-cost-pill-${d.day}">${window.fmtJpy(dayTotal)} <small>(${window.fmtSgd(dayTotal)})</small></div>
             </div>
@@ -349,28 +273,28 @@
 
           <div class="day-meta-grid">
             <div class="meta-item">
-              <strong>🏨 ${en ? "Hotel Base" : "宿泊先"}</strong>
+              <strong>${window.tripIcon("bed")} ${en ? "Hotel Base" : "宿泊先"}</strong>
               <div style="display:flex;align-items:center;gap:5px;">
                 <input type="text" class="day-meta-hotel-input" value="${window.escapeAttr(d.hotel || "")}" data-change-action="day-field" data-field="hotel">
-                ${cleanUrl ? `<a id="day-hotel-link-${d.day}" href="${window.escapeAttr(cleanUrl)}" target="_blank" rel="noopener" title="${en ? "Open hotel site" : "公式サイトを開く"}" style="font-size:12px;font-weight:800;white-space:nowrap;">↗</a>` : ""}
+                ${cleanUrl ? `<a id="day-hotel-link-${d.day}" href="${window.escapeAttr(cleanUrl)}" target="_blank" rel="noopener" title="${en ? "Open hotel site" : "公式サイトを開く"}" style="font-size:12px;font-weight:800;white-space:nowrap;">${window.tripIcon("upRight")}</a>` : ""}
               </div>
             </div>
             <div class="meta-item">
-              <strong>🛏️ ${en ? "Stay (¥)" : "宿泊費 (¥)"}</strong>
+              <strong>${window.tripIcon("bed")} ${en ? "Stay (¥)" : "宿泊費 (¥)"}</strong>
               <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
                 <input type="number" class="editable-num day-meta-num" min="0" step="100" value="${Number(d.stay) || 0}" data-change-action="day-field" data-field="stay">
                 <small id="day-stay-fx-${d.day}" style="color:var(--ink-muted);">(${window.fmtSgd(d.stay)})</small>
               </div>
             </div>
             <div class="meta-item">
-              <strong>🚆 ${en ? "Travel (¥)" : "交通費 (¥)"}</strong>
+              <strong>${window.tripIcon("train")} ${en ? "Travel (¥)" : "交通費 (¥)"}</strong>
               <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
                 <input type="number" class="editable-num day-meta-num" min="0" step="100" value="${Number(d.travelBase) || 0}" data-change-action="day-field" data-field="travelBase">
                 <small id="day-travel-fx-${d.day}" style="color:var(--ink-muted);">(${window.fmtSgd(d.travelBase)})</small>
               </div>
             </div>
             <div class="meta-item">
-              <strong>🍱 ${en ? "Dining & Fun (¥)" : "食・遊 (¥)"}</strong>
+              <strong>${window.tripIcon("meal")} ${en ? "Dining & Fun (¥)" : "食・遊 (¥)"}</strong>
               <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
                 <input type="number" class="editable-num day-meta-num" min="0" step="100" value="${Number(d.fun) || 0}" data-change-action="day-field" data-field="fun">
                 <small id="day-fun-fx-${d.day}" style="color:var(--ink-muted);">(${window.fmtSgd(d.fun)})</small>
@@ -380,13 +304,13 @@
 
           <div class="legs-strip">${legsHtml}${window.copyDaysButton(d,daysList.length,idx)}</div>
           <div class="day-notes">
-            <span>💡</span>
+            <span>${window.tripIcon("note")}</span>
             <input type="text" class="editable-text" style="font-size:12px;color:var(--ink-muted);" value="${window.escapeAttr(d.tip || "")}" data-change-action="day-field" data-field="tip">
           </div>
 
           <button type="button" id="toggle-slots-${d.day}" class="day-detail-toggle-bar" data-action="toggle-slots" aria-expanded="${!!isExpanded}" aria-controls="day-detail-drawer-${d.day}">
             <span class="day-detail-toggle-title">
-              <span><span id="day-detail-arrow-${d.day}">${isExpanded ? "▼" : "▶"}</span> 🕒 ${en ? `Day ${d.day} Time Slots (${slots.length})` : `Day ${d.day} 時間別スケジュール（${slots.length}件）`}</span>
+              <span><span id="day-detail-arrow-${d.day}">${isExpanded ? "▼" : "▶"}</span> ${window.tripIcon("clock")} ${en ? `Day ${d.day} Time Slots (${slots.length})` : `Day ${d.day} 時間別スケジュール（${slots.length}件）`}</span>
               <span id="day-detail-hint-${d.day}" style="font-size:11px;font-weight:600;color:var(--ink-muted);">${en ? (isExpanded ? "— Click to collapse" : "— Click to expand") : (isExpanded ? "— 閉じる" : "— 開く")}</span>
             </span>
             <span class="day-cat-summary-pills">${catSummaryHtml}</span>

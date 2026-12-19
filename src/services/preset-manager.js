@@ -64,6 +64,7 @@ function buildSnapshotFromActiveState(descEn, descJa, existingId) {
     customSubtitleJa: state.customSubtitleJa || "",
     currencyCode: state.currencyCode || "SGD",
     fxRate: window.roundFxRate(state.fxRate) || 122,
+    ...(state.fxManualOverride ? {fxManualOverride:true} : state.fxLastUpdated ? {fxLastUpdated:state.fxLastUpdated} : {}),
     paxCount: parseInt(state.paxCount, 10) || 1,
     budgetMode: state.budgetMode || "group",
     shareHotelRoom: typeof state.shareHotelRoom === "boolean" ? state.shareHotelRoom : true,
@@ -299,6 +300,10 @@ window.loadTripPreset = function(presetKey, opts) {
       state.customSubtitleJa = found.customSubtitleJa;
       if (found.currencyCode) state.currencyCode = found.currencyCode;
       if (found.fxRate !== undefined) state.fxRate = window.roundFxRate(found.fxRate) || window.roundFxRate(window.CURRENCY_META[state.currencyCode]?.defaultRate) || 122;
+      // A preset owns its quoted rate. Never carry a source or date from the previous trip.
+      state.fxManualOverride = !!found.fxManualOverride;
+      state.fxLastUpdated = state.fxManualOverride ? null : found.fxLastUpdated || null;
+      state.fxSource = state.fxManualOverride ? "manual" : state.fxLastUpdated ? "cached" : "saved";
       if (found.paxCount !== undefined) state.paxCount = found.paxCount;
       if (found.budgetMode) state.budgetMode = found.budgetMode;
       if (typeof found.shareHotelRoom === "boolean") state.shareHotelRoom = found.shareHotelRoom;
@@ -360,8 +365,11 @@ window.confirmResetDefaultData = function() {
       : "現在の旅程・予算編集・買い物リスト・通貨設定を初期の東北22日間プランに戻します（保存済みカスタムプリセットは保持されます）。",
     function() {
       window.pushUndoSnapshot("Reset");
-      state.fxRate = 122;
       state.currencyCode = "SGD";
+      state.fxRate = window.CURRENCY_META.SGD.defaultRate;
+      state.fxSource = "default";
+      state.fxManualOverride = false;
+      state.fxLastUpdated = null;
       state.paxCount = 1;
       state.budgetMode = "group";
       state.shareHotelRoom = true;

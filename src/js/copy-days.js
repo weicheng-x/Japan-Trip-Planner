@@ -28,11 +28,11 @@
       <div class="copy-body">
         ${hasStay?check("stay",(from.hotel||t("Stay","宿泊"))+" · "+yen(from.stay),true):""}
         ${legs}
-        <p>${t("Booking references and timed plans stay on the original day. Duplicate journeys are skipped.","予約番号と時間別の予定はコピーされません。重複する移動は除外します。")}</p>
+        <p>${t("Booking notes and timed plans stay on the original day. Duplicate journeys are skipped.","予約メモと時間別の予定はコピーされません。重複する移動は除外します。")}</p>
         <h3>${t("Copy to days","コピー先")}</h3>
         <div class="copy-targets">${days.map((d,i)=>i===source?"":check("dest"+i,
           (d.date?"D"+(i+1)+" · ":"")+date(d.date,i+1)+" · "+(d.region || d.routeJp || "—"))).join("")}</div>
-        ${hasStay?check("replace",t("Replace stays without a booking reference","予約番号がない宿泊を置き換える")):""}
+        ${hasStay?check("replace",t("Replace stays without a booking note","予約メモがない宿泊を置き換える")):""}
       </div>
       <div class="copy-preview" aria-live="polite"></div>
       <footer><button class="btn" value="cancel">${t("Cancel","キャンセル")}</button>
@@ -42,7 +42,7 @@
     const apply=dialog.querySelector('[value="apply"]');
     const reasons={
       departure:t("Final day, no stay","最終日のため宿泊なし"),
-      booked:t("Booked stay protected","予約済みのため変更なし"),
+      booked:t("Stay with booking note protected","予約メモがあるため変更なし"),
       occupied:t("Existing stay kept","既存の宿泊を維持"),
       same:t("Same stay","同じ宿泊"),
       duplicate:t("Duplicate journey skipped","同じ移動を除外")

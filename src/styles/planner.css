@@ -30,9 +30,10 @@ body.dark-mode[data-season="autumn"] {--accent:#ff9874;--accent-dark:#ffb08e}
 body.dark-mode[data-season="summer"] {--accent:#6bd9cc;--accent-dark:#9beade}
 body.dark-mode[data-season="winter"] {--accent:#8cc9ff;--accent-dark:#b4dfff}
 body.dark-mode[data-season="sakura"] {--accent:#ff9fbf;--accent-dark:#ffbdd3}
-body:not(.dark-mode)[data-season="winter"] {--accent:#086aa2}
-body:not(.dark-mode)[data-season="summer"] {--accent:#097673;--accent-dark:#065f61}
-body:not(.dark-mode)[data-season="autumn"] {--accent:#bc3a28;--accent-dark:#b13625}
+body:not(.dark-mode)[data-season="sakura"] {--bg:#fcf8fa;--accent:#ac2a5b}
+body:not(.dark-mode)[data-season="winter"] {--bg:#f4f8fb;--accent:#086aa2}
+body:not(.dark-mode)[data-season="summer"] {--bg:#f6f9fc;--accent:#097673;--accent-dark:#065f61}
+body:not(.dark-mode)[data-season="autumn"] {--bg:#faf8f5;--accent:#bc3a28;--accent-dark:#b13625}
 [hidden] {display:none!important}
 body:has(.modal-backdrop.open) {overflow:hidden}
 button,input,textarea,select {font:inherit;color:inherit}
@@ -108,7 +109,15 @@ body .modal-card label {font-size:14px!important;font-weight:550!important}
 }
 .planner-nav .tab-btn:hover,.planner-nav .tab-btn.active,#btnNavMoreActions.current {color:var(--accent);transform:none;background:none}
 .planner-nav .tab-btn.active::after,#btnNavMoreActions.current::after {content:"";height:3px;position:absolute;inset:auto 0 0;background:var(--accent);border-radius:2px}
+.planner-nav .tab-btn:focus-visible,#btnNavMoreActions:focus-visible {outline:2px solid var(--accent);outline-offset:-4px;border-radius:6px}
 .planner-nav .tab-btn:nth-child(n+6) {display:none}
+@media(min-width:1400px) {
+  .planner-nav .tab-btn[data-tab=gourmet] {display:inline-flex}
+  .planner-nav .tab-list {gap:clamp(14px,1.34vw,22px)}
+}
+@media(min-width:1560px) {
+  .planner-nav .tab-btn[data-tab=shopping] {display:inline-flex}
+}
 .planner-nav .action-bar {position:relative;margin:0 clamp(13px,1.85vw,29px)}
 #btnNavMoreActions {display:flex;gap:4px;width:auto}
 #btnNavMoreActions svg {width:14px}
@@ -139,7 +148,13 @@ body.dark-mode .planner-side {background:var(--surface)}
 .index-day.selected {color:var(--accent);background:var(--accent-soft);font-weight:650}
 .index-day.selected small {color:inherit}
 .trip-sum {padding:21px var(--inset);border-top:1px solid var(--border);font-size:14px;gap:6px}
-.trip-sum span {color:var(--ink-muted)}
+.trip-sum span {color:var(--ink-muted);text-align:left;line-height:1.35}
+:lang(ja):is(.trip-select span,.tools h1,.tools h2,.trip-cover h1) {line-break:strict;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:0}
+#fxStatusMeta[data-mode=stale] {color:var(--accent);font-weight:600}
 .trip-sum b {margin-left:auto;font-size:16px}
 .planner-body>.container {min-width:0;width:100%;padding:26px var(--pad) 48px;max-width:none}
 .tab-pane {min-width:0}
+@media(prefers-reduced-motion:reduce) {
+  .tab-pane,.cross-tab-highlight {animation:none!important}
+  .planner-body * {scroll-behavior:auto!important}
+}

@@ -91,27 +91,18 @@
   };
 
   try {
-    try {
-      if (!localStorage.getItem(window.STORAGE_KEY) && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        state.animationsPaused = true;
-      }
-    } catch (e) {
-      console.warn("[JP Trip Planner] Reduced-motion check failed:", e);
-    }
-
     let diskState;
     try {
       if (window.jpDesktopAPI?.loadState) diskState = await window.jpDesktopAPI.loadState();
     } catch (error) {
       console.warn("[JP Trip Planner] Desktop state load failed:", error);
     }
-    window.loadStateSync(diskState);
+    if (!window.loadStateSync(diskState)) window.ensureAllDaysHaveTimeSlots();
 
     if (state.activeTab) {
       window.switchTab(state.activeTab, null, { skipSave: true });
     }
 
-    window.ensureAllDaysHaveTimeSlots();
     window.renderActiveViews();
     if (typeof window.initLiveFxOnStartup === "function") {
       window.initLiveFxOnStartup();

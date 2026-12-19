@@ -4,7 +4,7 @@ window.buildUserKyushuFeb2027Preset = function() {
   "id": "userpreset_kyushu_unique_feb2027_v2",
   "labelEn": "[Winter] Kyushu Nature, Shrines & 36+3 (16 days)",
   "labelJa": "[冬] 九州の自然・神社＆36ぷらす3 (16日間)",
-  "appVersion": "5.0.1",
+  "appVersion": window.APP_VERSION,
   "cleanBlank": null,
   "emptySlots": null,
   "startDate": "2027-02-20",

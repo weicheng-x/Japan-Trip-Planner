@@ -42,7 +42,8 @@
 
   function isCacheFresh(entry) {
     if (!entry || typeof entry.fetchedAt !== "number" || !entry.rates) return false;
-    return (Date.now() - entry.fetchedAt) < FX_CACHE_TTL_MS;
+    const age = Date.now() - entry.fetchedAt;
+    return age >= 0 && age < FX_CACHE_TTL_MS;
   }
 
   function extractRatesFromMap(rawMap, lowercaseKeys) {
@@ -104,7 +105,8 @@
   }
 
   window.getCachedFxEntry = function() {
-    return readFxCache();
+    const entry = readFxCache();
+    return entry && { ...entry, stale: !isCacheFresh(entry) };
   };
 
   window.fetchLiveFxRates = async function(opts) {
@@ -124,7 +126,7 @@
         return {
           ok: true,
           fromCache: true,
-          stale: true,
+          stale: !isCacheFresh(cached),
           fetchedAt: cached.fetchedAt,
           source: cached.source || "cache",
           rates: cached.rates
@@ -164,7 +166,7 @@
         return {
           ok: true,
           fromCache: true,
-          stale: true,
+          stale: !isCacheFresh(cached),
           fetchedAt: cached.fetchedAt,
           source: cached.source || "cache",
           rates: cached.rates
@@ -201,7 +203,7 @@
       return { applied: false, reason: "superseded" };
     }
     if (!res || !res.ok || !res.rates || typeof res.rates[targetCode] !== "number") {
-      if (st && !st.fxManualOverride && st.fxSource !== "live" && st.fxSource !== "cached") {
+      if (st && !st.fxManualOverride && !["live","cached","stale","saved"].includes(st.fxSource)) {
         st.fxSource = "offline";
       }
       if (typeof window.renderStaticChrome === "function") {
@@ -219,7 +221,7 @@
 
     const nextRate = window.roundFxRate(res.rates[targetCode]);
     if (!nextRate) return { applied: false, reason: "invalid_rate" };
-    const nextSource = res.fromCache ? "cached" : "live";
+    const nextSource = res.fromCache ? (res.stale ? "stale" : "cached") : "live";
     const unchanged = !!(st && st.fxRate === nextRate && st.fxSource === nextSource && st.fxLastUpdated === res.fetchedAt && (!options.force || !st.fxManualOverride));
 
     if (st) {
@@ -241,7 +243,7 @@
     return {
       applied: true,
       rate: st ? st.fxRate : res.rates[targetCode],
-      source: st ? st.fxSource : (res.fromCache ? "cached" : "live"),
+      source: nextSource,
       fetchedAt: res.fetchedAt
     };
   };
@@ -253,7 +255,9 @@
 
     const res = await window.applyFxRateForCurrency(code, { force: true, silent: true });
     if (typeof window.showToast === "function") {
-      if (res && res.applied) {
+      if (res?.applied && res.source !== "live") {
+        window.showToast(window.getFxStatusMeta(en).text + ` · 1 ${code} = ¥${res.rate.toFixed(2)}`);
+      } else if (res?.applied) {
         window.showToast(en
           ? `🔄 Live FX updated: 1 ${code} = ¥${res.rate.toFixed(2)}`
           : `🔄 最新為替を取得しました（1 ${code} = ${res.rate.toFixed(2)}円）`);
@@ -280,6 +284,14 @@
     const st = window.state || {};
     if (st.fxManualOverride || st.fxSource === "manual") {
       return { mode: "manual", text: isEn ? "Manual" : "手動" };
+    }
+    if (st.fxSource === "saved") return { mode:"saved", text:isEn?"Saved rate":"保存時のレート" };
+    const updated = new Date(st.fxLastUpdated);
+    if (st.fxSource === "stale" || (["live","cached"].includes(st.fxSource)
+        && (!st.fxLastUpdated || !Number.isFinite(+updated) || Date.now()-updated >= FX_CACHE_TTL_MS))) {
+      const date = st.fxLastUpdated && Number.isFinite(+updated)
+        ? updated.toLocaleDateString(isEn?"en-GB":"ja-JP",{day:"numeric",month:"short",year:"numeric"}) : "";
+      return { mode:"stale", text:[isEn?"Old rate":"古いレート",date].filter(Boolean).join(" · ") };
     }
     if (st.fxSource === "live" && st.fxLastUpdated) {
       return { mode: "live", text: (isEn ? "Live • " : "最新 • ") + formatClockHHMM(st.fxLastUpdated) };

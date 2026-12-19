@@ -38,7 +38,7 @@ body[data-season=winter] .hero-scene-img {object-position:50% 17%}
 .prep-row .icon-btn {color:var(--ink-muted);width:32px;height:36px;min-height:36px}
 .prep-row .trip-icon {width:16px;height:16px}
 .prep-row a {display:flex;align-items:center;gap:5px;grid-column:1/-1;margin-left:26px;font-size:13px;min-height:32px;color:var(--accent);border:0}
-.prep-actions,.outline-head,.outline-actions,.outline-actions span,.route-row>button,.route-row>div {display:flex;align-items:center;gap:8px}
+.prep-actions,.outline-head,.outline-actions,.outline-actions>span,.route-row>button,.route-row>div {display:flex;align-items:center;gap:8px}
 .prep-actions {justify-content:end}
 .outline-head {justify-content:space-between;flex-wrap:wrap}
 .outline-head h2,.outline-head p {margin:0}
@@ -81,20 +81,23 @@ body[data-season=winter] .hero-scene-img {object-position:50% 17%}
 .stay-quote p {width:100%;color:var(--ink-muted);font-size:13px}
 body .day-card {box-shadow:none;border-color:var(--border);border-radius:12px}
 body .data-table-wrap {overscroll-behavior-inline:contain;max-width:100%;overflow:auto}
-body .data-table :is(td,th) {padding:12px;font-size:13px}
-body .data-table th {font-weight:650;letter-spacing:0;text-transform:none}
 body .data-table-wrap :is(textarea,input) {color:var(--ink)}
-body .data-table tbody tr:hover {background:var(--surface-alt)}
 body .pill-group {row-gap:6px}
 body .filter-bar {position:static;box-shadow:none}
 body .day-jump-strip {position:static}
 .start-options {display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px 0 12px}
 .start-options strong {margin-right:auto}
-#newTripModalBackdrop .modal-card {max-width:680px}
-#newTripModalBackdrop .modal-card:has(details[open]) {max-width:890px}
+#newTripModalBackdrop .modal-card {max-width:680px;display:flex;flex-direction:column;overflow:hidden;padding:20px clamp(14px,3vw,26px) 16px}
+#newTripModalBackdrop .wizard-body {min-height:0;overflow:auto;overscroll-behavior:contain;padding:5px 6px;margin-inline:-6px}
+#newTripModalBackdrop .modal-actions {align-items:center}
+@media(prefers-reduced-motion:no-preference) {#newTripModalBackdrop .modal-card {transition:max-width .18s ease}}
+@media(max-width:420px) {.wizard-pair:has(#newTripMode) {grid-template-columns:minmax(0,1fr)}}
+#newTripModalBackdrop .modal-card.wizard-map-expanded {max-width:890px}
 #newTripModalBackdrop label {font-size:13px!important;font-weight:600!important}
-.wizard-pair {display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.wizard-pair label {min-width:0}
+.wizard-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.wizard-pair label,.wizard-pair>div {min-width:0}
+.wizard-estimates {align-items:end}
+@media(max-width:600px) {.wizard-pair.wizard-estimates {grid-template-columns:minmax(0,1fr)}}
 .wizard-pair .search-input {display:block;width:100%;min-width:0;margin-top:4px}
 #wizardExtras {border-block:1px solid var(--border);padding:13px 0;min-width:0}
 #wizardExtras summary {font-size:14px;font-weight:600;color:var(--indigo)}

@@ -1,8 +1,15 @@
-# Japan Trip Planner · v5.0.1
+# Japan Trip Planner · v5.1.0
 
 Plan a Japan trip in English or Japanese, with an itinerary, offline map, hotel nights, rail comparisons and a shared budget.
 
 [Open the web app](https://weicheng-x.github.io/Japan-Trip-Planner/) · [Download the portable Windows app, single-file HTML or example trips](https://github.com/weicheng-x/Japan-Trip-Planner/releases/latest)
+
+## What changed in 5.1
+
+- Check the group cost of a stay against the budget and the exported workbook. The rate editor keeps the original quote.
+- Select a bar in **Budget** for the day's costs, or choose a category to compare days. Narrow screens scroll the chart independently.
+- **Split** keeps the day's hotel and cost visible with the map. Wider screens put more tools in the top bar. Seasonal effects stay on the cover.
+- Shopping and dining edits keep keyboard focus. **Sort by time** supports Undo. Older cached exchange rates show their date.
 
 ## Plan your first day
 
@@ -29,10 +36,12 @@ The map runs locally without a tile service, sign-up, API key or third-party log
 
 ### Check what the trip costs
 
-- **Stays** groups consecutive nights at one hotel and keeps separate return stays. Edit the booking reference on the stay. Splitting ¥10,000 across three nights allocates ¥3,333, ¥3,333 and ¥3,334. In per-person mode, choose whether to share the room.
+- **Stays** groups consecutive nights at one hotel and keeps return visits separate. A day can end in a different city. When the hotel name identifies one area in the offline place list, the stay uses that area. Otherwise it uses the day area.
+- **Booking note** is optional. Save a confirmation number or reminder for one stay. The note icon means you entered text. The planner cannot verify a reservation.
+- **Nightly rates** let you split ¥10,000 across three nights as ¥3,333, ¥3,333 and ¥3,334. In per-person mode, choose whether to share the room. With separate rooms, enter the total for one person. Stays and Budget show the cost for everyone.
 - **Budget** shows category shares, daily spending, the ledger, your spending limit and trip-wide costs. Enter amounts in whole yen. Trip settings includes the currency and rate.
 - **Rail passes** compares individual tickets and eligible passes. Check the operator, line, dates and JR portion for uncertain services. A preview changes the budget only when applied. Prices, coverage and sample schedules are estimates. Verify them with the operator before booking.
-- **More** includes dining, local transport, guides and shopping. A plan can link to an existing entry. Official sites and Tabelog reviews have separate links. Use the checklist on Overview for reservations and other preparation.
+- **More** lists the tools that do not fit in the top bar, including local transport and guides. A plan can link to an existing entry. Official sites and Tabelog reviews have separate links. Use the checklist on Overview for reservations and other preparation.
 
 ## Where your trips live
 
@@ -62,7 +71,7 @@ npm start
 npm run smoke
 ```
 
-The UI suite uses an isolated, offline Electron profile. It creates a blank trip and enters the 16-day Kyushu schedule and fares through the planner controls. It also covers day navigation, shared costs, map interaction, editing, undo and a 60-day trip.
+The UI suite uses an isolated, offline Electron profile. It creates a blank trip and enters the 16-day Kyushu schedule and fares through the planner controls. It also covers day navigation, shared costs, map interaction, editing, Undo and a 60-day trip. The layout tests cover the 22-day sample in both languages at 320, 390 and 1440 CSS pixels.
 
 ```sh
 node scripts/export-feb2027-files.js
@@ -72,7 +81,7 @@ npm run build:win
 ```
 
 - `dist-web/JP_Trip_Planner.html` embeds the offline app. `dist-pages/` contains the web deployment. On Windows, `dist/` contains the portable executable and unpacked build. Run `npm run build:icon` after changing `src/assets/mark.svg`.
-- Pushes to `main` run [Pages](.github/workflows/pages.yml). A matching version tag such as `v5.0.1` runs the [Windows release](.github/workflows/release.yml) with the HTML, Windows executable and both itinerary/workbook pairs.
+- Pushes to `main` run [Pages](.github/workflows/pages.yml). A matching version tag such as `v5.1.0` runs the [Windows release](.github/workflows/release.yml) with the HTML, Windows executable and both itinerary/workbook pairs.
 
 ## Map data and credits
 

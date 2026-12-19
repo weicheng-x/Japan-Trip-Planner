@@ -65,7 +65,7 @@
     const guide = g=>row(join([g.day,g.area]),`${link(g.url,g.place || g.location)} <em>${esc(g.note)}</em>`);
     return section(t("Stays","宿泊先"),hotelsList,h=>row(join([h.checkIn,h.checkOut]),
       `<b>${link(h.url,h.name)}</b> ${esc(h.bookingNote)}<br>${join([h.access,h.highlights])}`,yen(h.totalJpy*b.stayMult)))+
-      section(t("Checklist","チェックリスト"),prepList,p=>row(check(prepDone[p.id]),`<b>${link(p.url,p.title)}</b> <em>${esc(p.sub)}</em>`))+
+      section(t("Checklist","チェックリスト"),prepList,p=>row(check(prepDone?.[p.id]),`<b>${link(p.url,p.title)}</b> <em>${esc(p.sub)}</em>`))+
       section(t("Food & dining","グルメ"),foodList,f=>row(join([f.region,f.dish]),
         `${link(f.url,f.place)} <em>${join([f.transitText,f.note])}</em>`,f.tabelogUrl?link(f.tabelogUrl,"Tabelog"):""))+
       section(t("Transport","交通"),accessList,guide)+section(t("Travel guides","ガイド"),guidesList,guide)+

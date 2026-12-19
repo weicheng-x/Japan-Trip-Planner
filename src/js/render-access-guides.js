@@ -45,17 +45,12 @@
       const inputs=el.closest("details").querySelectorAll("[data-field]");
       edit(el.dataset.id,Object.fromEntries(Array.from(inputs,i=>[i.dataset.field,i.value.trim()])));
     });
-    return {add,update:(id,key,value)=>edit(id,{[key]:value}),filter:key=>{
-      state[filter]=key;
-      window.renderTabById(tab);
-    }};
+    return {add,update:(id,key,value)=>edit(id,{[key]:value})};
   }
   const access=resources("access","Access","place","activeAccessKey","acc");
-  const guide=resources("guides","Guide","location","activeGuideKey","gd");
+  resources("guides","Guide","location","activeGuideKey","gd");
   window.addAccessRow=access.add;
   window.updateAccessField=access.update;
-  window.filterAccessKey=access.filter;
-  window.filterGuideKey=guide.filter;
   window.renderAccessTable=()=>window.renderLibrary("access");
 
   window.renderGuidesTable = function() {
@@ -63,6 +58,7 @@
     const en = window.isEn();
     const preset = state.activePreset || "tohoku22";
     const masterCard = document.getElementById("nikkoMasterplanCard");
+    if (!masterCard) return;
 
     if (preset === "tohoku22") {
       masterCard.innerHTML = en ? `

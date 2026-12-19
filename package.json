@@ -1,6 +1,6 @@
 {
   "name": "jp-trip-planner",
-  "version": "5.0.1",
+  "version": "5.1.0",
   "description": "Japan Master Trip & Budget Planner (EN <-> JP) Desktop Application",
   "main": "electron/main.js",
   "scripts": {

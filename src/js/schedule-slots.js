@@ -116,11 +116,11 @@
   window.sortDayTimeSlots = function(dayIdx, evt) {
     if (evt && evt.stopPropagation) evt.stopPropagation();
     window.ensureAllDaysHaveTimeSlots();
-    [state.dataEn.days[dayIdx], state.dataJa.days[dayIdx]].forEach(target => {
-      if (target && Array.isArray(target.timeSlots)) {
-        target.timeSlots.sort((a, b) => String(a.timeFrom || "").localeCompare(String(b.timeFrom || "")));
-      }
-    });
+    const days = [state.dataEn.days[dayIdx], state.dataJa.days[dayIdx]];
+    const start = slot => window.parseTimeMinutes(slot.timeFrom) ?? Infinity;
+    if (!days.some(d => d?.timeSlots.some((s,i,a) => i && start(s) < start(a[i-1])))) return;
+    window.pushUndoSnapshot("Sort plans by time");
+    for (const day of days) day?.timeSlots.sort((a,b) => start(a) - start(b));
     window.saveState();
     window.refreshAfterEdit("slots");
     window.showToast(window.isEn() ? "⇅ Sorted time slots chronologically" : "⇅ 時間順に整列しました");

@@ -1,77 +1,6 @@
-// Day list, mode changes and plan drag ordering.
+// Day list and schedule mode changes.
 
 (function() {
-  let _slotDragState = { dayIdx: null, fromIdx: null };
-
-  function clearSlotDragVisuals() {
-    if (typeof document === "undefined") return;
-    document.querySelectorAll(".hourly-row.slot-dragging, .hourly-row.slot-drag-over-top, .hourly-row.slot-drag-over-bottom").forEach(el => {
-      el.classList.remove("slot-dragging", "slot-drag-over-top", "slot-drag-over-bottom");
-    });
-  }
-
-  window.armSlotDrag = function(slotIdx) {
-    const row = typeof document !== "undefined" ? document.querySelector(`.hourly-row[data-slot-idx="${slotIdx}"]`) : null;
-    if (row) row.setAttribute("draggable", "true");
-  };
-
-  window.disarmSlotDrag = function(slotIdx) {
-    const row = typeof document !== "undefined" ? document.querySelector(`.hourly-row[data-slot-idx="${slotIdx}"]`) : null;
-    if (row) row.setAttribute("draggable", "false");
-  };
-
-  window.handleSlotDragStart = function(dayIdx, slotIdx, evt) {
-    evt?.stopPropagation?.();
-    _slotDragState = { dayIdx, fromIdx: slotIdx };
-    if (evt && evt.dataTransfer) {
-      evt.dataTransfer.effectAllowed = "move";
-      evt.dataTransfer.setData("text/plain", String(slotIdx));
-    }
-    const el = evt && evt.currentTarget;
-    if (el && el.classList) setTimeout(() => el.classList.add("slot-dragging"), 0);
-  };
-
-  window.handleSlotDragOver = function(targetIdx, evt) {
-    evt?.stopPropagation?.();
-    if (evt) {
-      evt.preventDefault();
-      if (evt.dataTransfer) evt.dataTransfer.dropEffect = "move";
-    }
-    if (_slotDragState.fromIdx === null || _slotDragState.fromIdx === targetIdx) return;
-    const el = evt && evt.currentTarget;
-    if (!el || !el.classList) return;
-    const rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
-    const isBottom = rect ? (evt.clientY > rect.top + rect.height / 2) : (_slotDragState.fromIdx < targetIdx);
-    el.classList.toggle("slot-drag-over-top", !isBottom);
-    el.classList.toggle("slot-drag-over-bottom", isBottom);
-  };
-
-  window.handleSlotDragLeave = function(evt) {
-    evt?.stopPropagation?.();
-    const el = evt && evt.currentTarget;
-    if (el && el.classList) el.classList.remove("slot-drag-over-top", "slot-drag-over-bottom");
-  };
-
-  window.handleSlotDrop = function(dayIdx, targetIdx, evt) {
-    evt?.stopPropagation?.();
-    if (evt) evt.preventDefault();
-    const fromIdx = _slotDragState.dayIdx === dayIdx ? _slotDragState.fromIdx : null;
-    clearSlotDragVisuals();
-    _slotDragState = { dayIdx: null, fromIdx: null };
-    if (fromIdx === null || isNaN(fromIdx) || fromIdx === targetIdx) return;
-    if (typeof window.reorderDayTimeSlot === "function") {
-      window.reorderDayTimeSlot(dayIdx, fromIdx, targetIdx);
-    }
-  };
-
-  window.handleSlotDragEnd = function() {
-    clearSlotDragVisuals();
-    _slotDragState = { dayIdx: null, fromIdx: null };
-    if (typeof document !== "undefined") {
-      document.querySelectorAll(".hourly-row[draggable='true']").forEach(r => r.setAttribute("draggable", "false"));
-    }
-  };
-
   const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const FULL_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -139,9 +68,9 @@
     if (!slots.length) return en ? "No plans yet" : "予定未登録";
     let first = "", last = "";
     for (const s of slots) {
-      if (s.timeFrom && (!first || s.timeFrom < first)) first = s.timeFrom;
+      if (s.timeFrom && (!first || window.parseTimeMinutes(s.timeFrom) < window.parseTimeMinutes(first))) first = s.timeFrom;
       const end = s.timeTo || s.timeFrom;
-      if (end && end > last) last = end;
+      if (end && (!last || window.parseTimeMinutes(end) > window.parseTimeMinutes(last))) last = end;
     }
     return first && last && last !== first ? `${first} – ${last}` : first;
   };
@@ -207,12 +136,12 @@
         <div class="tl-item-wrap">
           <span class="tl-node-circle" aria-hidden="true"></span>
           <article id="day-card-${d.day}" data-day-idx="${idx}" draggable="false"
-            ${window.tripTools.dayDrag}
+            data-reorder="day"
             onclick="if(!event.target.closest('button,a,input,select,.day-drag-handle'))openScheduleDayDetail(+this.dataset.dayIdx+1)"
             class="day-card tl-day-card ${d.passCovered ? "pass-active" : ""} ${d.needsAttention || isUnrec ? "needs-attention" : ""}">
             <div class="tl-day-top">
               <div class="tl-day-date-left">
-                <span class="day-drag-handle" onmousedown="armDayDrag(+this.closest('article').dataset.dayIdx)" onmouseup="disarmDayDrag(+this.closest('article').dataset.dayIdx)" title="${en ? "Drag to reorder day" : "ドラッグして並べ替え"}">⠿</span>
+                <span class="day-drag-handle" title="${en ? "Drag to reorder day" : "ドラッグして並べ替え"}">⠿</span>
                 <span>${window.escapeHtml(formatPrettyDate(d.date, d.dow, en))}</span>
                 ${prefHtml}
                 ${unrecHtml}

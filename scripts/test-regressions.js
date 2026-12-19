@@ -6,6 +6,34 @@ const clone = value => JSON.parse(JSON.stringify(value));
 const load = (ctx, id) => ctx.loadTripPreset(id, { force: true, silent: true, skipUndo: true });
 const kyushu = "userpreset_kyushu_unique_feb2027_v2";
 
+function checkStayAreas() {
+  const {ctx:c} = create();
+  load(c,kyushu);
+  for (const [lang,area,sight] of [["en","Kumamoto","Takachiho"],["ja","熊本","高千穂"]]) {
+    c.state.lang = lang;
+    const ds=c.curData(), stays=c.getDerivedHotelStays(ds), day=ds.days[8];
+    assert.equal(day.region,sight);
+    assert.equal(stays[4].region,area);
+    assert.equal(stays[6].region,area);
+    assert.equal(stays.filter(h=>h.bookingNote).length,1);
+    const links=c.resolveSlotLinks(day.timeSlots.at(-1),day,ds,lang==="en",stays);
+    const query=new URL(links.googleMapsUrl).searchParams.get("query");
+    assert.ok(query.includes(area) && !query.includes(sight),query);
+    c.buildXlsxFromSheets=sheets=>{
+      assert.equal(sheets[3].rows[5][1],area);
+      assert.equal(sheets[3].rows[0].at(-1),lang==="en"?"Booking note":"予約メモ");
+      return {};
+    };
+    c.buildExcelWorkbookPayload();
+  }
+  const area=hotel=>c.deriveHotelStaysFromDays([{hotel,region:"Day area",stay:100}])[0].region;
+  assert.equal(area("Hotel Nikko Kanazawa"),"Kanazawa");
+  assert.equal(area("JR Kyushu Hotel Blossom Hakata Central"),"Fukuoka");
+  assert.equal(area("JR九州ホテル ブラッサム博多中央"),"福岡");
+  assert.equal(area("Kyoto or Osaka"),"Day area");
+  assert.equal(area("The Lantern"),"Day area");
+}
+
 function checkCatalog() {
   const { ctx: c } = create();
   const s = c.state;
@@ -171,7 +199,7 @@ function checkTransit() {
 }
 
 function checkSchedule() {
-  const { ctx: c, getEl } = create();
+  const { ctx: c, getEl, dispatchDocumentEvent } = create();
   const s = c.state;
   const stays = () => c.getDerivedHotelStays(c.curData());
   c.updateStayBookingNote(stays()[0].stayKey, "BOOK-A");
@@ -209,8 +237,8 @@ function checkSchedule() {
   assert.equal(pair.desc, original);
   assert.equal(pair.timeTo, "18:48");
   const old = JSON.stringify(s.dataEn.days[0].timeSlots);
-  c.handleSlotDragStart(1, 0);
-  c.handleSlotDrop(0, 1);
+  dispatchDocumentEvent("dragstart",{target:{matches:()=>true,dataset:{reorder:"slot",dayIdx:"1",slotIdx:"0"},classList:{remove(){},add(){}}}});
+  dispatchDocumentEvent("drop",{target:{closest:()=>({dataset:{dayIdx:"0",slotIdx:"1"}})},preventDefault(){}});
   assert.equal(JSON.stringify(s.dataEn.days[0].timeSlots), old);
   for (const tab of ["gourmet", "access", "guides", "hotels"]) assert.ok(c._dirtyTabs.has(tab));
 }
@@ -545,10 +573,16 @@ checkDayCopies();
 checkServiceReview();
 checkExcludedLine();
 checkPlannerV4();
+checkStayAreas();
 checkCatalog();
 checkExampleUpdate();
 checkTransit();
 checkSchedule();
 checkCreationAndReset();
 checkRecovery();
-console.log("PLANNER_REGRESSIONS_PASSED");
+require("./tests/planning-regressions")().then(() => {
+  console.log("PLANNER_REGRESSIONS_PASSED");
+}).catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});

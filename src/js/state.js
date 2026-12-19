@@ -154,7 +154,6 @@ window.switchTab = function(tabId, btnEl, opts) {
 
 window.switchTabById = function(tabId) {
   window.switchTab(tabId, null);
-  window.scrollTo({ top: 0, behavior: "smooth" });
 };
 
 window.jumpToRegionSchedule = function(regKey) {

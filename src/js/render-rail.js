@@ -42,7 +42,7 @@
   function preview(m,days) {
     const {currentEval:e,passObj:p,passPrice:price}=m;
     const start=e.startDay, end=Math.min(e.endDay,days.length);
-    const dates=days.map((d,i)=>`<button data-action="pass-day" data-day="${i+1}" title="${attr(date(d.date,i+1))}" class="${i+1===start?"first":i+1>start&&i+1<=end?"in":""}">${i+1}</button>`).join("");
+    const dates=days.map((d,i)=>`<button data-action="pass-day" data-day="${i+1}" title="${attr(date(d.date,i+1))}" aria-label="${t("Day "+(i+1),(i+1)+"日目")}" class="${i+1===start?"first":i+1>start&&i+1<=end?"in":""}">${i+1}</button>`).join("");
     const controls=p.days?`<div class="tool-bar"><label>${t("Price","価格")} (¥) <input aria-label="${t("Pass price","パス料金")}" type="number" min="0" id="passPrice" value="${price}" onchange="updateCustomPassPrice(this.value)"></label>
       <button class="text-btn" onclick="updateCustomPassPrice(null)">${t("Reset price","標準料金")}</button></div>
       <div class="pass-window">
@@ -68,8 +68,8 @@
       <button class="btn btn-primary tool-wide" id="btnSyncRailToBudget" onclick="syncRailFaresToBudget()">${t("Apply to budget","予算に適用")}</button>
       <button class="text-btn tool-wide" id="btnApplyPassWindow" onclick="applyPassWindowToSchedule()">${t("Only mark itinerary days","日程の対象日だけ変更")}</button>
       <p>${t("Budget includes the pass and uncovered fares. Check route eligibility before buying.","予算にパスと対象外の運賃を反映します。購入前に適用区間をご確認ください。")}</p>
-      ${pending.length?`<button class="text-btn review-prompt" data-action="review-fare" data-index="${pending[0].day-1}">${t("Check operator & line","運行情報を確認")} · ${pending.length}${t(pending.length===1?" day":" days","日")} ${icon("right")}</button>`:""}
-      <button class="text-btn" data-action="rail-fares">${t("Coverage by day","日別の適用範囲")} ${icon("right")}</button>
+      <div class="rail-links">${pending.length?`<button class="text-btn review-prompt" data-action="review-fare" data-index="${pending[0].day-1}">${t("Check route","運行情報を確認")} · ${pending.length}${t(pending.length===1?" day":" days","日")} ${icon("right")}</button>`:""}
+      <button class="text-btn" data-action="rail-fares">${t("Coverage by day","日別の適用範囲")} ${icon("right")}</button></div>
     </div>`;
   }
   function legEditor(d,index,pass) {

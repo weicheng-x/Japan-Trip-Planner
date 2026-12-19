@@ -39,7 +39,7 @@
       planLinks:(slot,day)=>window.resolveSlotLinks(slot,day,d,en,hotelsList),
       en, daysList, hotelsList, prepList, accessList, guidesList, shopList, b, rail, sInfo,
       fullTitle, subtitle, startStr, endStr, cCode, rate, num, fx, intCell,
-      merged: state.syncedLocalTransit, prepDone: state.prepDone,
+      merged: state.syncedLocalTransit, prepDone: state.prepDone || {},
       passName: en ? (state.syncedRailPassNameEn || "Synced Rail Pass") : (state.syncedRailPassNameJa || "適用済み鉄道パス"),
       foodList: foodList.map(f => ({
         ...f, tabelogUrl: window.resolveTabelogUrlForItem?.(f, !en) ?? f.tabelogUrl ?? ""

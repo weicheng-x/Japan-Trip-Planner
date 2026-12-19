@@ -11,27 +11,13 @@
   padding: 3px 9px;
   border-radius: 999px;
 }
-body.dark-mode .unrecognized-badge,
-body.dark-mode #mapUnrecognizedBanner {
+body.dark-mode .unrecognized-badge {
   background: rgba(185, 28, 28, 0.24) !important;
   border-color: rgba(248, 113, 113, 0.45) !important;
   color: #FCA5A5 !important;
 }
 
 .data-table-wrap { overflow-x: auto; }
-table.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-table.data-table th {
-  background: var(--surface-alt);
-  color: var(--ink);
-  font-weight: 700;
-  text-align: left;
-  padding: 10px 11px;
-  border-bottom: 2px solid var(--border-strong);
-  white-space: nowrap;
-}
-table.data-table td { padding: 9px 11px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-table.data-table tr:hover td { background: var(--surface-alt); }
-
 .editable-num {
   width: 90px;
   padding: 4px 7px;
@@ -246,9 +232,8 @@ body.dark-mode .wiz-map-pref.focused { fill: #334155; stroke: #F87171; }
   text-align: left;
   white-space: normal;
 }
-.info-tip-popover.align-left { left: 0; right: auto; }
-.info-tip-popover.align-right { right: 0; left: auto; }
-.info-tip-popover.open { display: flex; flex-direction: column; gap: 4px; }
+.info-tip-popover.above {top:auto;bottom:calc(100% + 7px)}
+.info-tip-popover.open { right:auto;overflow:auto;overscroll-behavior:contain;display: flex; flex-direction: column; gap: 4px; }
 .info-tip-popover strong { font-size: 12.5px; font-weight: 800; color: var(--accent); }
 body.dark-mode .info-tip-popover {
   background: #1E293B;

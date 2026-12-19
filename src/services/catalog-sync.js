@@ -14,36 +14,28 @@
     return _areaToTabelogRegexes;
   }
 
-  function resolvePrefSlugFromMeta(prefId, areaText) {
-    if (prefId && window.getPrefectureById) {
-      const p = window.getPrefectureById(prefId);
-      if (p && p.tabelogSlug) return p.tabelogSlug;
-    }
-    const raw = String(areaText || "");
-    if (!raw.trim()) return "";
-    if (typeof window.findMatchingGazetteerStops === "function") {
-      const hits = window.findMatchingGazetteerStops(raw);
-      const bestStop = hits.find(g => !g.isPrefFallback && g.prefId) || hits.find(g => g.prefId);
-      if (bestStop) {
-        const p = window.getPrefectureById ? window.getPrefectureById(bestStop.prefId) : null;
-        return (p && p.tabelogSlug) || bestStop.prefId;
-      }
-    }
-    const low = raw.toLowerCase();
-    const norm = typeof window.normalizeJapanRomaji === "function" ? window.normalizeJapanRomaji(low) : low;
-    const areaRegexes = getAreaToTabelogRegexes();
-    for (let i = 0; i < areaRegexes.length; i++) {
-      const [re, slug] = areaRegexes[i];
-      if (re.test(low) || re.test(norm)) return slug;
-    }
-    if (typeof window.resolveLocationInputStops === "function") {
-      const resolved = window.resolveLocationInputStops(raw);
-      if (resolved[0] && resolved[0].prefId) {
-        const p = window.getPrefectureById ? window.getPrefectureById(resolved[0].prefId) : null;
-        return (p && p.tabelogSlug) || resolved[0].prefId;
-      }
-    }
-    return "";
+  // A region can span prefectures. Directions can narrow that set, but a
+  // departure station must never override a known venue or single region.
+  function prefectures(text) {
+    if (!text) return [];
+    const hits = window.resolveLocationInputStops(text);
+    const ids = hits.map(hit => hit.prefId).filter(Boolean);
+    if (ids.length) return [...new Set(ids.map(id=>window.getPrefectureById(id)?.tabelogSlug || id))];
+    const norm = window.normalizeJapanRomaji(String(text).toLowerCase());
+    const slugs = getAreaToTabelogRegexes().filter(([re]) => re.test(norm)).map(([,slug]) => slug);
+    return [...new Set(slugs)];
+  }
+
+  function searchRegion(prefId, venue, region, directions) {
+    const explicit = prefId && window.getPrefectureById(prefId)?.tabelogSlug;
+    if (explicit) return explicit;
+    const place = prefectures(venue);
+    if (place.length === 1) return place[0];
+    const areas = prefectures(region);
+    if (areas.length === 1) return areas[0];
+    if (!areas.length) return "";
+    const nearby = prefectures(directions).filter(id=>areas.includes(id));
+    return nearby.length === 1 ? nearby[0] : "";
   }
 
   function cleanVenueQuery(placeName) {
@@ -59,9 +51,9 @@
     return q || String(placeName || "").trim();
   }
 
-  window.buildTabelogSearchUrl = function(placeName, areaName, isJa, prefId) {
+  window.buildTabelogSearchUrl = function(placeName, areaName, isJa, prefId, directions) {
     const q = cleanVenueQuery(placeName);
-    const slug = resolvePrefSlugFromMeta(prefId, placeName) || resolvePrefSlugFromMeta(prefId, areaName);
+    const slug = searchRegion(prefId, placeName, areaName, directions);
     if (!q) {
       if (slug) return isJa ? `https://tabelog.com/${slug}/` : `https://tabelog.com/en/${slug}/`;
       return isJa ? "https://tabelog.com/" : "https://tabelog.com/en/";
@@ -71,7 +63,7 @@
         ? `https://tabelog.com/${slug}/rstLst/?vs=1&sw=${encodeURIComponent(q)}`
         : `https://tabelog.com/en/${slug}/rstLst/?sw=${encodeURIComponent(q)}`;
     }
-    const combined = areaName ? `${q} ${String(areaName).split("/")[0].trim()}` : q;
+    const combined = areaName && prefectures(areaName).length < 2 ? `${q} ${String(areaName).split("/")[0].trim()}` : q;
     return isJa
       ? `https://tabelog.com/rstLst/?vs=1&sw=${encodeURIComponent(combined)}`
       : `https://tabelog.com/en/rstLst/?sw=${encodeURIComponent(combined)}`;
@@ -80,10 +72,10 @@
   window.resolveTabelogUrlForItem = function(item, isJa) {
     if (!item) return "";
     const raw = String((isJa ? (item.tabelogUrlJa || item.tabelogUrl) : (item.tabelogUrl || item.tabelogUrlJa)) || "").trim();
-    if (raw && /^https?:\/\/(?:[a-z0-9-]+\.)?tabelog\.com\//i.test(raw)) {
+    if (raw && window.TABELOG_HOST_RE.test(raw)) {
       return raw;
     }
-    return window.buildTabelogSearchUrl(item.place || "", item.region || "", !!isJa, item.prefId || "");
+    return window.buildTabelogSearchUrl(item.place || "", item.region || "", !!isJa, item.prefId, item.transitText);
   };
 
   function getPackByRef(ref) {
@@ -106,6 +98,7 @@
         place: isJa ? (it.placeJa || it.placeEn) : (it.placeEn || it.placeJa),
         region: isJa ? (it.regionJa || it.regionEn) : (it.regionEn || it.regionJa),
         prefId: it.prefId || "",
+        transitText: isJa ? it.transitJa : it.transitEn,
         tabelogUrl: it.tabelogUrl || "",
         tabelogUrlJa: it.tabelogUrlJa || ""
       }, isJa),

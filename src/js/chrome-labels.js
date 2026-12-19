@@ -23,17 +23,17 @@ window.renderChromeLabels = (function() {
     lblNewTripEmptySlots: ["Leave plans empty", "時間別スケジュールを空欄で開始"],
     btnCancelNewTrip: ["Cancel", "キャンセル"],
     btnConfirmNewTrip: ["Create trip", "旅程を作成"],
-    shareExportModalTitle: ["Share or Export Active Itinerary", "旅程を共有・エクスポート"],
-    shareExportModalDesc: ["Share with fellow JP Trip Planner users or export a complete multi-sheet Excel workbook.", "同じアプリユーザーへの共有用ファイル、またはExcelブック形式を選択できます。"],
-    shareModeAppTitle: ["🗾 1. Share for App Users (.jptrip.json)", "🗾 1. アプリ共有用プリセット (.jptrip.json)"],
-    shareModeAppDesc: ["Exports this trip preset with exact seasonal backdrop, currency, FX rate, rail pass, hotels, map stops & hourly schedule so recipients view it identically.", "季節背景・通貨・為替・鉄道パス・宿泊・マップ・時間帯プランまで完全そのまま他の端末と共有できます。"],
-    btnShareAppPreset: ["Export This Preset (.jptrip.json)", "このプリセットを書き出す (.jptrip.json)"],
+    shareExportModalTitle: ["Share or export", "共有と書き出し"],
+    shareExportModalDesc: ["Choose a format for the current trip, or back up all your trips below.", "現在の旅の形式を選ぶか、下から全旅程をバックアップできます。"],
+    shareModeAppTitle: ["Trip file", "旅程ファイル"],
+    shareModeAppDesc: ["Open this trip in JP Trip Planner on another device or send an editable copy to a travel companion.", "別の端末で旅程を開いたり、同行者と編集できるコピーを共有できます。"],
+    btnShareAppPreset: ["Export trip (.jptrip.json)", "旅程の書出 (.jptrip.json)"],
     btnShareImportFromModal: ["Import Preset File", "プリセットを読み込む"],
-    shareModeExcelTitle: ["2. Export as Excel Workbook (.xlsx)", "2. Excelブック形式 (.xlsx)"],
-    shareModeExcelDesc: ["Generates an 8-sheet Excel workbook (Overview, Schedule, Time Slots, Hotels, Budget & Rail Pass, Gourmet, Guides & Shopping) for anyone without the app.", "概要・日別日程・時間帯・宿泊・予算＆鉄道パス・グルメ・観光ガイド・買い物の全8シートExcelブックを生成します。"],
+    shareModeExcelTitle: ["Spreadsheet", "表計算ファイル"],
+    shareModeExcelDesc: ["Download the trip, costs and links in an eight-sheet workbook, or just the daily budget as a CSV.", "旅程や費用、リンクを含む全8シートのExcelブック、または日別予算のCSVを保存できます。"],
     btnShareExcel: ["Export Excel (.xlsx)", "Excel出力 (.xlsx)"],
     btnShareCsv: ["Export Simple CSV", "簡易CSV出力"],
-    btnShareFullBackup: ["Full All-Presets Backup (.json)", "全設定バックアップ (.json)"],
+    btnShareFullBackup: ["Back up all trips (.json)", "全設定バックアップ (.json)"],
     btnCloseShareModal: ["Close", "閉じる"],
     lblStartDate: ["Start", "出発日"],
     lblEndDate: ["End", "終了日"],
@@ -43,16 +43,22 @@ window.renderChromeLabels = (function() {
     btnHeroImportPreset: ["Import", "読込"],
     btnExportJson: ["Export / Share", "共有・書出"],
     btnImportJson: ["Import", "読込"],
-    btnResetData: ["↺ Reset", "↺ 初期値"],
-    btnPrint: ["🖨️ Print / PDF", "🖨️ 印刷・PDF"]
+    btnHeroPeek: ["Scenery","風景を見る"],
+    btnResetData: ["Reset", "初期値"],
+    btnPrint: ["Print / PDF", "印刷・PDF"]
   };
+  const icons={shareModeAppTitle:"book",shareModeExcelTitle:"sheet",btnHeroPeek:"view",btnPrint:"print",btnExportJson:"share",btnResetData:"undo"};
   const badges = {gourmet:"food", access:"access", guides:"guides", shopping:"shopping"};
   let lastLanguage;
   return function(en, data, shopping) {
     if (lastLanguage !== en) {
       for (const [id, pair] of Object.entries(labels)) {
         const el = document.getElementById(id);
-        if (el) el.textContent = pair[en ? 0 : 1];
+        if (!el) continue;
+        const label=pair[en ? 0 : 1];
+        if (icons[id]) el.innerHTML=window.tripIcon(icons[id])+window.escapeHtml(label);
+        else el.textContent=label;
+        if (id==="btnHeroPeek") el.title=label;
       }
       lastLanguage = en;
     }

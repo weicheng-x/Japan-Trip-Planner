@@ -44,6 +44,8 @@
     });
   }
 
+  window.registerDelegatedClick("offline-note", el => window.toggleInfoTipPopover(el));
+
   // Shared cross-tab navigation actions
   window.registerDelegatedClick("switch-tab", el => {
     if (el.dataset.tab && typeof window.switchTabById === "function") window.switchTabById(el.dataset.tab);

@@ -7,37 +7,43 @@
  */
 window.createTripDay = function(opts) {
   const o = opts || {};
-  const stay = Math.max(0, Math.round(Number(o.stay) || 0));
-  const travelBase = Math.max(0, Math.round(Number(o.travelBase) || 0));
-  const travelActualAdd = Math.max(0, Math.round(Number(o.travelActualAdd) || 0));
-  const fun = Math.max(0, Math.round(Number(o.fun) || 0));
-  const jrOnly = Math.max(0, Math.round(Number(o.jrOnly) || 0));
-  const totalAllLegs = Math.max(jrOnly, Math.round(Number(o.totalAllLegs != null ? o.totalAllLegs : jrOnly) || 0));
-
-  const dayObj = {
-    day: Math.max(1, parseInt(o.day, 10) || 1),
-    dow: String(o.dow || "Mon"),
-    date: String(o.date || ""),
-    region: String(o.region ?? "Tokyo"),
-    routeJp: String(o.routeJp || ""),
-    routeEn: String(o.routeEn || ""),
-    stay,
-    travelBase,
-    travelActualAdd,
-    ...(o.airfareJpy != null ? { airfareJpy: Math.max(0, Math.round(Number(o.airfareJpy) || 0)) } : {}),
-    fun,
-    hotel: String(o.hotel || ""),
-    hotelUrl: String(o.hotelUrl || ""),
-    passCovered: !!o.passCovered,
-    needsAttention: !!o.needsAttention,
-    jrOnly,
-    totalAllLegs,
-    legs: Array.isArray(o.legs) ? o.legs.slice() : [],
-    tip: String(o.tip || ""),
-    timeSlots: o.timeSlots !== undefined ? o.timeSlots : undefined
+  const yen = value => {
+    const rounded = Math.round(Number(value));
+    return Number.isSafeInteger(rounded) && rounded>0 ? rounded : 0;
   };
-  if (o._regionOverridden) dayObj._regionOverridden = true;
-  return dayObj;
+  const jrOnly = yen(o.jrOnly);
+  const day = {
+    day: Math.max(1, parseInt(o.day,10) || 1),
+    dow: String(o.dow ?? "Mon"), date: String(o.date ?? ""), region: String(o.region ?? "Tokyo"),
+    routeJp: String(o.routeJp ?? ""), routeEn: String(o.routeEn ?? ""),
+    stay: yen(o.stay), travelBase: yen(o.travelBase), travelActualAdd: yen(o.travelActualAdd), fun: yen(o.fun),
+    hotel: String(o.hotel ?? ""), hotelUrl: String(o.hotelUrl ?? ""),
+    passCovered: !!o.passCovered, needsAttention: !!o.needsAttention,
+    jrOnly, totalAllLegs: Math.max(jrOnly, yen(o.totalAllLegs)),
+    legs: Array.isArray(o.legs) ? o.legs.map(label=>String(label ?? "")) : [],
+    tip: String(o.tip ?? "")
+  };
+  for (const key of ["_syncedPassCost","_syncedRailYouPay","airfareJpy","extraTransitJpy"]) {
+    if (o[key]!=null) day[key]=yen(o[key]);
+  }
+  for (const key of ["_regionOverridden","suggestedHotel","_hotelManual"]) {
+    if (o[key]!=null) day[key]=!!o[key];
+  }
+  if (o.bookingRef!=null) day.bookingRef=String(o.bookingRef);
+  if (Array.isArray(o.timeSlots)) day.timeSlots=o.timeSlots;
+  if (Array.isArray(o.transitLegs)) {
+    // Preserve positions even when a malformed record must fall back to its label.
+    day.transitLegs=o.transitLegs.slice(0,day.legs.length).map(raw=>{
+      if (!raw || !["jr","nonJr","air","mixed"].includes(raw.kind)) return {};
+      const leg={fare:yen(raw.fare),kind:raw.kind,operator:String(raw.operator ?? "")};
+      if (raw.jrFare!=null) leg.jrFare=Math.min(leg.fare,yen(raw.jrFare));
+      if (raw.line!=null) leg.line=String(raw.line);
+      if (raw.added!=null) leg.added=!!raw.added;
+      if (raw.needsReview!=null) leg.needsReview=!!raw.needsReview;
+      return leg;
+    });
+  }
+  return day;
 };
 
 /**
@@ -49,15 +55,7 @@ window.createTripDay = function(opts) {
  * @returns {string}
  */
 window.getSeasonWeatherTip = function(regionStr, dateStr, en, seasonKeyOverride) {
-  let key = seasonKeyOverride;
-  if (!key) {
-    if (typeof window.getSeasonInfoFromDate === "function") {
-      key = window.getSeasonInfoFromDate(dateStr).key;
-    } else {
-      const m = parseInt(String(dateStr || "").split("-")[1], 10);
-      key = (m >= 6 && m <= 8) ? "summer" : (m >= 9 && m <= 11) ? "autumn" : (m === 12 || m <= 2) ? "winter" : "sakura";
-    }
-  }
+  const key = seasonKeyOverride || window.getSeasonInfoFromDate(dateStr).key;
   const r = String(regionStr || "").toLowerCase();
   const isNorth = /hokkaido|北海道|札幌|函館|aomori|青森|iwate|岩手|miyagi|宮城|yamagata|山形/.test(r);
   const isSouth = /okinawa|沖縄|ishigaki|石垣|kyushu|九州|福岡/.test(r);
@@ -193,6 +191,20 @@ window.analyzeTimeSlotIssues = function(slots) {
   return { reversedIds, overlapIds, outOfOrder };
 };
 
+// A sightseeing day can end in another city. Use only an unambiguous place
+// named by the property itself, never a nearby stop from a combined map label.
+function overnightArea(hotel, fallback) {
+  const stops = hotel && window.findMatchingGazetteerStops?.(hotel);
+  if (stops?.length !== 1) return fallback;
+  const {nameEn, nameJa} = stops[0];
+  const text = window.prepareGazetteerText(hotel);
+  const labels = [nameEn, nameJa].flatMap(name => name.split(/\s*\/\s*|・/));
+  // "Fukuoka (Hakata)" describes one area. "Kumamoto / Mt. Aso" describes two.
+  const hits = labels.filter(label =>
+    label.split(/[()（）]/).some(part => window.gazetteerKeyMatches(text, part)));
+  return hits.length === 1 ? hits[0].split(/[（(]/)[0].trim() : fallback;
+}
+
 /**
  * Derives chronological overnight hotel stays directly from TripDay[] + hotelMeta + stayBookingRefs.
  * Consecutive overnight days with the same normalized hotel name merge into one stay block;
@@ -244,7 +256,7 @@ window.deriveHotelStaysFromDays = function(days, hotelMeta, stayBookingRefs) {
         hotelKey: hKey,
         stayKey: "",
         name: effectiveName,
-        region: String(d.region || "").trim(),
+        region: overnightArea(hotelName, String(d.region || "").trim()),
         checkIn: String(d.date || "").trim(),
         checkOut: "",
         nights: 1,

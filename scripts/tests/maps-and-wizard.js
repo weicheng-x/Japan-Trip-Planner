@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
 
-module.exports = function({ ctx, getEl }) {
+module.exports = function({ ctx, getEl, dispatchDocumentEvent }) {
   // 18. v2.3.0 Google Maps MLIT Geography & City vs Prefecture Highlight
   assert.strictEqual(Object.keys(ctx.JAPAN_PREF_PATHS || {}).length, 47, "MLIT geometry must include all 47 prefectures");
   assert(Object.keys(ctx.JAPAN_CITY_PATHS || {}).length >= 820, "MLIT geometry must include all 792 shi + curated tourist areas");
@@ -70,9 +70,10 @@ module.exports = function({ ctx, getEl }) {
   const day15Route = febDaysOrig[14];
   const day2Route = febDaysOrig[1];
   ctx.state.expandedDays = { 15: true };
-  // Test direct drag-drop handler moving Day 15 (idx 14) -> Day 2 (idx 1)
-  ctx.handleDayDragStart(14, { dataTransfer: { effectAllowed: "", setData() {} }, currentTarget: null });
-  ctx.handleDayDrop(1, { preventDefault() {}, dataTransfer: { getData: () => "14" } });
+  // Start on Day 15 and drop on Day 2 through the shared document handlers.
+  const dragged={matches:()=>true, dataset:{reorder:"day",dayIdx:"14"},classList:{remove(){},add(){}}};
+  dispatchDocumentEvent("dragstart",{target:dragged});
+  dispatchDocumentEvent("drop",{target:{closest:()=>({dataset:{dayIdx:"1"}})},preventDefault(){}});
   assert.strictEqual(ctx.state.dataEn.days[1].routeJp, day15Route, "Day 15 moved to Day 2 must sit at index 1");
   assert.strictEqual(ctx.state.dataEn.days[2].routeJp, day2Route, "Previous Day 2 must shift smoothly to Day 3");
   assert.strictEqual(ctx.state.expandedDays[2], true, "Expanded drawer state must follow moved day to Day 2");
@@ -305,9 +306,15 @@ module.exports = function({ ctx, getEl }) {
   const firstEnFoodReg = ctx.state.dataEn.food[0].region;
   const firstEnAccArea = ctx.state.dataEn.access[0].area;
   const firstEnGuideArea = ctx.state.dataEn.guides[0].area;
-  ctx.filterFoodKey(firstEnFoodReg);
-  ctx.filterAccessKey(firstEnAccArea);
-  ctx.filterGuideKey(firstEnGuideArea);
+  for (const [tab,value] of [["gourmet",firstEnFoodReg],["access",firstEnAccArea],["guides",firstEnGuideArea]]) {
+    ctx.state.activeTab=tab;
+    const input={value,dataset:{changeAction:"library-area"}};
+    dispatchDocumentEvent("change",{target:{closest:()=>input}});
+  }
+  assert.equal(ctx.state.activeFoodKey,firstEnFoodReg);
+  assert.equal(ctx.state.activeAccessKey,firstEnAccArea);
+  assert.equal(ctx.state.activeGuideKey,firstEnGuideArea);
+  ctx.state.activeTab="gourmet";
   ctx.setLanguage("ja");
   assert.strictEqual(ctx.state.activeFoodKey, "ALL", "Switching EN->JP must reset stale Gourmet filter to ALL instead of showing empty grid");
   assert.strictEqual(ctx.state.activeAccessKey, "ALL", "Switching EN->JP must reset stale Access filter to ALL");

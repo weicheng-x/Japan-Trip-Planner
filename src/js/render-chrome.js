@@ -63,7 +63,7 @@ window.renderEditControls = function() {
   const undoBtn = document.getElementById("btnUndo");
   if (undoBtn) {
     undoBtn.style.display = window.canUndo() ? "inline-flex" : "none";
-    undoBtn.textContent = en ? "↩ Undo" : "↩ 元に戻す";
+    undoBtn.innerHTML = window.tripIcon("undo") + (en ? "Undo" : "元に戻す");
   }
 };
 (function() {
@@ -83,14 +83,14 @@ window.renderStaticChrome = function() {
   document.getElementById("heroLangJa").classList.toggle("active", !en);
 
   document.getElementById("heroBadge1").textContent = en
-    ? `${sInfo.heroIcon} Japan Trip & Budget Planner (${daysLen} Days / ${nightsLen} Nights)`
-    : `${sInfo.heroIcon} 日本旅行プランナー（${daysLen}日間 / ${nightsLen}泊）`;
+    ? `Japan Trip & Budget Planner (${daysLen} Days / ${nightsLen} Nights)`
+    : `日本旅行プランナー（${daysLen}日間 / ${nightsLen}泊）`;
 
   const animBtn = document.getElementById("btnToggleAnim");
   if (animBtn) {
-    animBtn.textContent = state.animationsPaused
-      ? (en ? "▶ Effects" : "▶ 演出ON")
-      : (en ? "⏸ Effects" : "⏸ 演出OFF");
+    animBtn.innerHTML = window.tripIcon(state.animationsPaused?"play":"pause")+(en?"Effects":"演出");
+    animBtn.title=state.animationsPaused ? (en?"Play effects":"演出を再生") : (en?"Pause effects":"演出を一時停止");
+    animBtn.setAttribute("aria-pressed",String(!state.animationsPaused));
   }
   const defaultTitleEn = "Japan Autumn Foliage 2026: Tohoku, Nikko & Tokyo";
   const defaultTitleJa = "日本紅葉紀行 2026：東北・日光・東京";
@@ -166,7 +166,7 @@ function renderCurrencyControls(en) {
   }
   const fxRefreshBtn = document.getElementById("btnRefreshFx");
   if (fxRefreshBtn) {
-    fxRefreshBtn.textContent = "🔄";
+    fxRefreshBtn.innerHTML = window.tripIcon("refresh");
     fxRefreshBtn.title = en ? "Refresh live FX rate" : "最新の為替レートを取得";
     if (typeof fxRefreshBtn.setAttribute === "function") fxRefreshBtn.setAttribute("aria-label", fxRefreshBtn.title);
   }
@@ -174,9 +174,13 @@ function renderCurrencyControls(en) {
 }
 
 function renderNavigation(curTitleDesc, sInfo, en) {
-  document.getElementById("themeBtn").textContent = state.darkMode
-    ? (en ? "☀️ Light Mode" : "☀️ ライト表示")
-    : (en ? "🌙 Dark Mode" : "🌙 ダーク表示");
+  document.getElementById("themeBtn").innerHTML = state.darkMode
+    ? window.tripIcon("sun") + (en ? "Light mode" : "ライト表示")
+    : window.tripIcon("moon") + (en ? "Dark mode" : "ダーク表示");
+  const remove=document.getElementById("btnDeleteCustomPreset");
+  remove.innerHTML=window.tripIcon("trash");
+  remove.title=en?"Delete saved trip":"保存した旅を削除";
+  remove.setAttribute("aria-label",remove.title);
 
   window.renderTripShell(curTitleDesc, sInfo);
 
@@ -187,7 +191,11 @@ function renderNavigation(curTitleDesc, sInfo, en) {
 
 window.renderTripEstimate = function() {
   const summary = window.computeBudgetSummary();
-  document.getElementById("sideTotal").textContent = window.fmtJpy(summary.finalGrandTotalGroup);
+  const total = document.getElementById("sideTotal");
+  total.textContent = window.fmtJpy(summary.finalGrandTotalGroup);
+  document.getElementById("sideTotalLabel").textContent = summary.pax > 1
+    ? window.tripTools.t(`Group total · ${summary.pax} travellers`, `${summary.pax}名合計`)
+    : window.tripTools.t("Trip estimate","旅費の見積り");
   document.getElementById("tripBudget").innerHTML = window.costBreakdown(null, summary);
 };
 

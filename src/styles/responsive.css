@@ -43,7 +43,6 @@
   #overviewMapCard {margin-bottom:0}
   .trip-context {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px}
   .trip-cover{min-height:152px;padding:22px}
-  #passSimLabel select {width:100%}
   .planner-body>.container {padding-top:16px}
   .section-card h2 {flex-wrap:wrap;gap:10px}
 }
@@ -94,6 +93,10 @@
 }
 @media(max-width:620px){
  .planner-nav .tab-list-viewport {margin-right:54px}
+}
+@media(max-width:380px){
+ .planner-actions #btnUndo .trip-icon {display:none}
+ .planner-actions .btn {padding-inline:6px!important}
 }
 @media(max-width:350px){
  .planner-nav .tab-btn[data-tab=hotels] {display:none}
