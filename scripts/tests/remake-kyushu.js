@@ -74,8 +74,8 @@ module.exports = function remakeKyushu(trip) {
     }
   }
   const rail=computeRailPassMetrics().noPassEval;
-  check(count===113 && fares===35 && rail.jrSum===33160 && rail.allSum===74990,"Incomplete fare or plan recreation");
-  check(computeBudgetSummary().finalGrandTotalGroup===496540,"Itinerary total before shopping");
+  check(count===137 && fares===44 && rail.jrSum===30250 && rail.allSum===69430,"Incomplete fare or plan recreation");
+  check(computeBudgetSummary().finalGrandTotalGroup===490980,"Itinerary total before shopping");
   preparePrint();
   check(q("#printTrip").querySelectorAll(".print-day").length===16 && q("#printTrip").textContent.includes(trip.days[15].timeSlots[0].desc),"Missing PDF detail");
   finishPrint();

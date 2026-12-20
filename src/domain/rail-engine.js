@@ -92,6 +92,9 @@
   // Regional passes can exclude a specific line even when both stations are in scope.
   // For mixed days only use itemized, reconciled JR fares. Unknown splits get no credit.
   const tokaido = /t[oō]kaid[oō][\s-]*shinkansen|東海道新幹線/i;
+  // 36+3 has a separate express/Green charge even with a JR Kyushu pass.
+  // Match the itemized supplement only, leaving the basic fare eligible.
+  const greenSupplement = /36\s*(?:\+|plus|ぷらす)\s*3\s*(?:green supplement|特急・グリーン料金)/i;
   function jrDeductions(d,pass,jr) {
     const result={excludedJr:0,pendingJr:0};
     if (!jr || pass.nonJr) return result;
@@ -102,7 +105,8 @@
       const evidence=leg.line ? leg.operator+" "+leg.line : label+" "+leg.operator;
       if (leg.kind==="air") return;
       const jrFare=window.jrPortion(leg);
-      const excluded=pass.excludeTokaidoShinkansen && tokaido.test(evidence);
+      const excluded=(pass.excludeTokaidoShinkansen && tokaido.test(evidence)) ||
+        (pass.id?.startsWith("kyushu") && greenSupplement.test(evidence));
       const pending=jrFare>0 && window.legNeedsReview(leg,label,pass);
       known+=jrFare;
       if (excluded || pending) {

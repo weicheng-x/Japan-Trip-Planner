@@ -129,7 +129,7 @@
       return `<div class="fare-row" id="fare-${i}"><div><button class="text-btn" data-action="open-day-detail" data-day-num="${i+1}">D${i+1} · ${date(d.date,i+1)}</button>
         <b>${esc(d.routeJp)}</b><p>${(d.legs||[]).map(esc).join(" / ")}</p></div>
         ${field("jr",t("JR (¥)","JR（円）"),ev.jr)}${field("local",t("Local (¥)","その他（円）"),ev.nonJr)}
-        <span class="tool-tail"><b>${yen(ev.youPay)} / ${yen(ev.all)}</b><small>${reason}</small>${ev.excludedJr ? `<small>${t("Tokaido Shinkansen excluded","東海道新幹線は対象外")}</small>` : ""}</span>${legEditor(d,i,p)}</div>`;
+        <span class="tool-tail"><b>${yen(ev.youPay)} / ${yen(ev.all)}</b><small>${reason}</small>${ev.excludedJr ? `<small>${p.excludeTokaidoShinkansen ? t("Tokaido Shinkansen excluded","東海道新幹線は対象外") : t("36+3 Green supplement excluded","36ぷらす3の特急・グリーン料金は対象外")}</small>` : ""}</span>${legEditor(d,i,p)}</div>`;
     }).join("");
     return `<div class="tool-bar"><h3>${esc(name(p))} · ${yen(e.totalWithPass)}</h3>
       <button class="text-btn" onclick="pullScheduleTravelToRail()">${t("Import missing fares","運賃を日程から補完")}</button></div>

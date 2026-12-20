@@ -15,7 +15,8 @@ function checkStayAreas() {
     assert.equal(day.region,sight);
     assert.equal(stays[4].region,area);
     assert.equal(stays[6].region,area);
-    assert.equal(stays.filter(h=>h.bookingNote).length,1);
+    assert.deepEqual(Array.from(stays.filter(h=>h.bookingNote),h=>[h.dayNums[0],h.totalJpy]),
+      [[2,24000],[4,33000],[7,33000],[10,67650]]);
     const links=c.resolveSlotLinks(day.timeSlots.at(-1),day,ds,lang==="en",stays);
     const query=new URL(links.googleMapsUrl).searchParams.get("query");
     assert.ok(query.includes(area) && !query.includes(sight),query);
@@ -145,6 +146,39 @@ function checkExampleUpdate() {
   assert.equal(c.state.dataEn.days[0].tip,"Unfinished changes");
 }
 
+function checkItineraryRevision() {
+  const {ctx:c} = create();
+  load(c,kyushu);
+  const old=clone(c.state);
+  const sample=old.savedCustomPresets.find(p=>p.id===kyushu);
+  assert.equal(sample.appVersion,c.APP_VERSION);
+  sample.updatedAt="2026-12-17T19:07:44.828Z";
+  for (const trip of [old,sample]) {
+    trip.dataEn.days[0].hotel="Previous hotel";
+    trip.dataJa.days[0].hotel="以前の宿";
+    trip.prepDone={prep_yamamizuki:true,prep_nh273:true};
+    trip.customSubtitleEn="Earlier itinerary";
+  }
+  c.applyStateFromParsed(clone(old));
+  assert.match(c.state.dataEn.days[0].hotel,/Sengakuji/);
+  assert.match(c.state.dataJa.days[0].hotel,/泉岳寺/);
+  assert.equal(c.state.prepDone.prep_sq12,true);
+  assert.equal(c.isActiveTripDirty(),false);
+  assert.equal(c.ensureSeededUserPresets(clone(c.state.savedCustomPresets)),false,"Revision must be installed only once");
+
+  old.prepDone.prep_personal=true;
+  c.applyStateFromParsed(clone(old));
+  assert.equal(c.state.prepDone.prep_personal,true);
+  assert.equal(c.state.dataEn.days[0].hotel,"Previous hotel","Preserve the open draft");
+  assert.equal(c.isActiveTripDirty(),true);
+  delete sample.isExample;
+  c.applyStateFromParsed(clone(old));
+  assert.equal(c.state.savedCustomPresets.find(p=>p.id===kyushu).dataEn.days[0].hotel,"Previous hotel","Do not replace a personal save");
+  old.savedCustomPresets=old.savedCustomPresets.filter(p=>p.id!==kyushu);
+  c.applyStateFromParsed(clone(old));
+  assert.ok(!c.state.savedCustomPresets.some(p=>p.id===kyushu),"Do not reinstall a deleted itinerary");
+}
+
 function checkTransit() {
   const { ctx: c, getEl } = create();
   const s = c.state;
@@ -177,7 +211,13 @@ function checkTransit() {
   s.passStartDay = 1;
   for (const lang of ["ja", "en"]) {
     s.lang = lang;
-    assert.equal(c.computeRailPassMetrics().currentEval.totalWithPass, 76880);
+    assert.equal(c.computeRailPassMetrics().currentEval.totalWithPass, 76080);
+    const pass = c.JR_PASS_CATALOG.find(p=>p.id==="kyushuSouth3");
+    const day = c.curData().days[6];
+    const result = c.evaluateRailDay(day,pass,5,7);
+    assert.equal(result.coveredJr,2860);
+    assert.equal(result.excludedJr,5100);
+    assert.equal(result.youPay,5100+3630,"Car 5 supplement and prepaid suitcase remain payable");
   }
   assert.deepEqual(Array.from(c.findMatchingGazetteerStops("鹿児島"), g => g.nameEn), ["Kagoshima"]);
   assert.deepEqual(Array.from(c.findMatchingGazetteerStops("東京都"), g => g.nameEn), ["Tokyo Central"]);
@@ -530,7 +570,7 @@ function checkDraftAndPins() {
     const planned=c.plannerRoute.build();
     assert.equal(planned.unplaced.length,0,lang+" unmapped Kyushu activities");
     const visits=planned.stops.flatMap(s=>s.plans.map(p=>p.day+"-"+p.slot.id));
-    assert.equal(new Set(visits).size,113);
+    assert.equal(new Set(visits).size,137);
     assert.deepEqual(clone(planned.stops.map(s=>s.id).sort()),clone(route.stops.map(s=>s.id).sort()),lang+" route changed on translation");
   }
   const mystery={day:1,region:"Tokyo",timeSlots:[
@@ -576,6 +616,7 @@ checkPlannerV4();
 checkStayAreas();
 checkCatalog();
 checkExampleUpdate();
+checkItineraryRevision();
 checkTransit();
 checkSchedule();
 checkCreationAndReset();

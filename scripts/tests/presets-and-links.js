@@ -59,8 +59,8 @@ module.exports = function({ ctx, getEl, rootDir }) {
     assert.strictEqual(derivedKyushuStays[6].occurrenceNum, 2, "APA Kumamoto #2 must be marked as Return Stay (2/2)");
 
     // Verify Tabs 6, 7, 8 canonical fields on Kyushu (fixing blank Tabs 7 & 8)
-    assert.strictEqual(ctx.state.dataEn.access.length, 21);
-    assert.strictEqual(ctx.state.dataEn.guides.length, 20);
+    assert.strictEqual(ctx.state.dataEn.access.length, 50);
+    assert.strictEqual(ctx.state.dataEn.guides.length, 36);
     assert.strictEqual(ctx.state.dataEn.food.length, 9);
     ctx.state.dataEn.access.forEach(a => assert(a.area && a.place && a.url, "Kyushu access item must have area, place, url"));
     ctx.state.dataEn.guides.forEach(g => assert(g.area && g.location && g.url, "Kyushu guide item must have area, location, url"));
@@ -68,33 +68,45 @@ module.exports = function({ ctx, getEl, rootDir }) {
 
     const bSum = ctx.computeBudgetSummary();
     assert.strictEqual(bSum.shoppingGross, 12400, "Approved 7-item shoppingList must total ¥12,400");
-    assert.strictEqual(bSum.finalGrandTotalGroup, 508940, "Kyushu grand total must equal ¥508,940");
+    assert.strictEqual(bSum.finalGrandTotalGroup, 503380, "Kyushu grand total must equal ¥503,380");
     const seed = ctx.buildUserKyushuFeb2027Preset();
     assert.deepStrictEqual(JSON.parse(JSON.stringify(seed)), JSON.parse(rawText).preset, "Kyushu seed and portable itinerary must match");
-    assert.strictEqual(ctx.state.prepDone.prep_nh273, true);
+    const confirmed = ["prep_hakata","prep_kagoshima","prep_miyazaki","prep_nh273","prep_sq12","prep_yamamizuki"];
+    assert.deepStrictEqual(Object.keys(ctx.state.prepDone).filter(id => ctx.state.prepDone[id]).sort(), confirmed);
     for (const lang of ["dataEn", "dataJa"]) {
       const data = ctx.state[lang];
       const slots = n => data.days[n - 1].timeSlots;
       const times = (n, id) => Array.from(slots(n).filter(s => s.linkId === id), s => s.timeFrom + "-" + s.timeTo);
       assert.deepStrictEqual(times(2, "acc_ana_fuk"), ["16:45-19:35", "19:35-21:40"]);
-      assert.deepStrictEqual(times(6, "acc_kirishima_loop"), ["12:30-13:29", "15:30-16:26"]);
+      assert.deepStrictEqual(times(4, "acc_sakura"), ["15:01-16:34"]);
+      assert.deepStrictEqual(times(6, "acc_kirishima"), ["09:51-10:04", "13:09-13:24", "14:08-15:02"]);
+      assert.deepStrictEqual(times(6, "acc_kirishima_loop"), []);
+      assert.deepStrictEqual(times(7, "acc_jr36p3"), ["11:22-15:40"]);
+      assert.match(data.prep.find(t => t.id === "prep_36p3_seat").title, /Car 5 only|5号車限定/);
+      assert.deepStrictEqual(Array.from(data.prep.filter(t => ctx.state.prepDone[t.id]), t => t.id).sort(), confirmed);
       assert.deepStrictEqual(times(8, "acc_nichinan"), ["07:40-08:28", "12:03-12:37", "15:27-16:01", "17:06-18:00"]);
       assert.deepStrictEqual(times(9, "acc_iwato"), ["13:54-14:09", "16:10-16:25"]);
       assert.deepStrictEqual(times(9, "acc_takachiho_bus"), ["16:57-19:50"]);
+      assert.ok(times(9, "guide_takachiho").includes("12:00-12:30"));
+      assert.ok(times(11, "acc_aso_direct").includes("16:07-17:47"));
+      assert.deepStrictEqual(times(12, "acc_town"), ["10:30-10:46", "13:56-14:24"]);
+      assert.deepStrictEqual(times(12, "acc_takamori_bus"), ["15:00-16:03"]);
+      assert.ok(times(12, "acc_ana_kmj").includes("19:00-20:35"));
+      assert.deepStrictEqual(times(16, "acc_nex"), ["09:05-10:28"]);
       assert.ok(data.guides.find(g => g.id === "guide_kamishikimi").url.endsWith("/1951.html"));
       assert.ok(data.food.find(f => f.id === "food_aso_akaushi").url.includes("newkusasenri.com"));
-      for (const day of data.days.slice(1, 12)) {
+      for (const day of data.days) {
         let lastEnd = "00:00";
         for (const slot of day.timeSlots) {
           assert.ok(lastEnd <= slot.timeFrom && slot.timeFrom < slot.timeTo, "Invalid Kyushu timing " + slot.id);
           lastEnd = slot.timeTo;
-          const list = { guide: data.guides, food: data.food, access: data.access }[slot.linkType];
+          const list = { guide: data.guides, food: data.food, access: data.access, shopping: seed.shoppingList }[slot.linkType];
           if (list && slot.linkId) assert.ok(list.some(item => item.id === slot.linkId), "Missing Kyushu link " + slot.linkId);
         }
       }
       for (const { days } of [seed[lang], ctx.state[lang]]) {
         assert.strictEqual(days[6].jrOnly, 7960, "36+3 fare must also count as rail travel");
-        for (const [day, ground, flight] of [[6, 5680, 0], [7, 7960, 0], [9, 6700, 0], [10, 3400, 0], [11, 5950, 0], [12, 5180, 15000]]) {
+        for (const [day, ground, flight] of [[2, 1730, 12500], [4, 13530, 0], [6, 4480, 0], [7, 11590, 0], [8, 2000, 0], [9, 11100, 0], [10, 3400, 0], [11, 4600, 0], [12, 4280, 15000], [14, 1960, 0], [16, 3510, 0]]) {
           assert.strictEqual(days[day - 1].totalAllLegs, ground, `Kyushu D${day} ground travel`);
           assert.strictEqual(days[day - 1].travelBase, ground + flight, `Kyushu D${day} travel including flights`);
         }
@@ -103,6 +115,7 @@ module.exports = function({ ctx, getEl, rootDir }) {
 
     const railM = ctx.computeRailPassMetrics();
     assert.strictEqual(railM.passObj.id, "none", "Point-to-point beats JR Kyushu passes on Option 2 Improved");
+    assert.ok(!railM.bestAlt || railM.bestAlt.eval.netSavings <= 0, "Do not advertise savings on the Car 5 supplement");
 
     ctx.setLanguage("en");
     ctx.renderAll();

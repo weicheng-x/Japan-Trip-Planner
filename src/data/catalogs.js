@@ -138,7 +138,7 @@ window.JR_PASS_CATALOG = [
     nameEn: "JR Kyushu Rail Pass (Southern Kyushu • 3 Days)",
     nameJa: "JR九州レールパス（南部九州・3日間）",
     days: 3,
-    price: 10000,
+    price: 11000, // JR Kyushu online rate, https://www.jrkyushu.co.jp/english/kyushurailpass/
     eligibleRegions: ["Kyushu"],
     requiresRegions: ["Kyushu"],
     excludeKeywords: ["hakata", "fukuoka", "sasebo", "nagasaki", "fukutsu", "博多", "福岡", "佐世保", "長崎", "福津"]

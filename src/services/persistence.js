@@ -146,7 +146,9 @@ window.ensureSeededUserPresets = function(previous) {
     // Initial examples had no save timestamp. Personal saves always have one.
     const managed = old && (old.isExample===true || (!old.appVersion && !old.updatedAt && !old._activeLangHint));
     const install = index<0 && !seeded.includes(id);
-    const refresh = index>=0 && managed && old.appVersion!==window.APP_VERSION;
+    // A dated itinerary can be revised between app releases.
+    const newer = build.updatedAt && (!old?.updatedAt || old.updatedAt < build.updatedAt);
+    const refresh = index>=0 && managed && (old.appVersion!==window.APP_VERSION || newer);
     if (install || refresh) {
       const [sample] = window.normalizeSavedPresets([build()], window.CURRENCY_META);
       sample.isExample = true;
@@ -157,6 +159,9 @@ window.ensureSeededUserPresets = function(previous) {
         if (pristine) {
           state.dataEn = window.deepCloneData(sample.dataEn);
           state.dataJa = window.deepCloneData(sample.dataJa);
+          state.prepDone = window.deepCloneData(sample.prepDone);
+          state.customSubtitleEn = sample.customSubtitleEn;
+          state.customSubtitleJa = sample.customSubtitleJa;
         }
       }
       changed = true;
