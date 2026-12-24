@@ -40,38 +40,46 @@ module.exports = function({ ctx, getEl, rootDir }) {
     assert(imp && imp.mode === "preset", "Kyushu preset must import cleanly");
     assert.strictEqual(ctx.state.dataEn.days.length, 16);
     assert.strictEqual(ctx.state.dataJa.days.length, 16);
-    assert.strictEqual(ctx.state.fxRate, 124.66);
+    assert.strictEqual(ctx.state.fxRate, 124.64);
     assert.strictEqual(ctx.state.selectedPassId, "none");
 
     const derivedKyushuStays = ctx.getDerivedHotelStays(ctx.state.dataEn);
-    assert.strictEqual(derivedKyushuStays.length, 8, "Kyushu must derive 8 chronological stays");
+    assert.strictEqual(derivedKyushuStays.length, 9, "Kyushu must derive 9 chronological stays");
     const totalHotelNights = derivedKyushuStays.reduce((s, h) => s + h.nights, 0);
     const totalHotelJpy = derivedKyushuStays.reduce((s, h) => s + h.totalJpy, 0);
     const totalDayStay = ctx.state.dataEn.days.reduce((s, d) => s + d.stay, 0);
     assert.strictEqual(totalHotelNights, 15, "Kyushu preset must cover 15 hotel nights");
-    assert.strictEqual(totalHotelJpy, 259150);
+    assert.strictEqual(totalHotelJpy, 189250);
     assert.strictEqual(totalDayStay, totalHotelJpy, "Daily stay sum must match derived hotel totalJpy");
 
-    // Verify exact non-overlapping day references for APA Kumamoto #1 (D9), Yamamizuki (D10), APA Kumamoto #2 (D11)
+    // Verify exact non-overlapping day references for APA Kumamoto #1 (D9), Yamamizuki (D10), APA Kumamoto #2 (D11), and Tokyo stays (D12-13, D14-15)
     assert.deepStrictEqual(Array.from(derivedKyushuStays[4].dayNums), [9], "APA Kumamoto #1 must reference only D9");
     assert.deepStrictEqual(Array.from(derivedKyushuStays[5].dayNums), [10], "Yamamizuki must reference only D10");
     assert.deepStrictEqual(Array.from(derivedKyushuStays[6].dayNums), [11], "APA Kumamoto #2 must reference only D11");
     assert.strictEqual(derivedKyushuStays[6].occurrenceNum, 2, "APA Kumamoto #2 must be marked as Return Stay (2/2)");
+    assert.strictEqual(derivedKyushuStays[7].name, "APA Hotel Komagome");
+    assert.strictEqual(derivedKyushuStays[8].name, "Ritz Carlton Omiya");
+    assert.strictEqual(derivedKyushuStays[8].occurrenceNum, 2, "Ritz Carlton Omiya #2 must be marked as Return Stay (2/2)");
 
     // Verify Tabs 6, 7, 8 canonical fields on Kyushu (fixing blank Tabs 7 & 8)
-    assert.strictEqual(ctx.state.dataEn.access.length, 50);
+    assert.strictEqual(ctx.state.dataEn.access.length, 60);
     assert.strictEqual(ctx.state.dataEn.guides.length, 36);
     assert.strictEqual(ctx.state.dataEn.food.length, 9);
     ctx.state.dataEn.access.forEach(a => assert(a.area && a.place && a.url, "Kyushu access item must have area, place, url"));
     ctx.state.dataEn.guides.forEach(g => assert(g.area && g.location && g.url, "Kyushu guide item must have area, location, url"));
     ctx.state.dataEn.food.forEach(f => assert(f.region && f.dish && f.place && f.transitText, "Kyushu food item must have region, dish, place, transitText"));
+    assert.strictEqual(ctx.state.dataEn.access.find(a => a.id === "acc_kr_train").url, "https://www.jrkyushu-timetable.jp/cgi-bin/sp/sp-tt_dep.cgi/2900702/");
+    assert.strictEqual(ctx.state.dataEn.access.find(a => a.id === "acc_kokubu").url, "https://www.jrkyushu-timetable.jp/cgi-bin/sp/sp-tt_dep.cgi/2895901/");
+    assert.strictEqual(ctx.state.dataEn.access.find(a => a.id === "acc_fukuma_return").url, "https://www.jrkyushu-timetable.jp/cgi-bin/sp/sp-tt_dep.cgi/2830501/");
+    assert.strictEqual(ctx.state.dataEn.access.find(a => a.id === "acc_kagoshima_to_sengan").url, "https://www.jrkyushu-timetable.jp/cgi-bin/sp/sp-tt_dep.cgi/2893301/");
+    assert.ok(ctx.state.dataEn.access.find(a => a.id === "acc_aso_direct_pdf").url.endsWith("tt-asosanjo-fromaso-20230401.pdf"));
 
     const bSum = ctx.computeBudgetSummary();
     assert.strictEqual(bSum.shoppingGross, 12400, "Approved 7-item shoppingList must total ¥12,400");
-    assert.strictEqual(bSum.finalGrandTotalGroup, 503380, "Kyushu grand total must equal ¥503,380");
+    assert.strictEqual(bSum.finalGrandTotalGroup, 378580, "Kyushu grand total must equal ¥378,580");
     const seed = ctx.buildUserKyushuFeb2027Preset();
     assert.deepStrictEqual(JSON.parse(JSON.stringify(seed)), JSON.parse(rawText).preset, "Kyushu seed and portable itinerary must match");
-    const confirmed = ["prep_hakata","prep_kagoshima","prep_miyazaki","prep_nh273","prep_sq12","prep_yamamizuki"];
+    const confirmed = ["prep_hakata","prep_hotel_kuma2","prep_hotel_tokyo","prep_hotels","prep_kagoshima","prep_miyajidake","prep_miyazaki","prep_nh273","prep_sq12","prep_yamamizuki"];
     assert.deepStrictEqual(Object.keys(ctx.state.prepDone).filter(id => ctx.state.prepDone[id]).sort(), confirmed);
     for (const lang of ["dataEn", "dataJa"]) {
       const data = ctx.state[lang];

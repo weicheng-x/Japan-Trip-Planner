@@ -16,7 +16,7 @@ function checkStayAreas() {
     assert.equal(stays[4].region,area);
     assert.equal(stays[6].region,area);
     assert.deepEqual(Array.from(stays.filter(h=>h.bookingNote),h=>[h.dayNums[0],h.totalJpy]),
-      [[2,24000],[4,33000],[7,33000],[10,67650]]);
+      [[2,25000],[4,25000],[7,29800],[9,4500],[10,67650],[11,5000],[12,20300]]);
     const links=c.resolveSlotLinks(day.timeSlots.at(-1),day,ds,lang==="en",stays);
     const query=new URL(links.googleMapsUrl).searchParams.get("query");
     assert.ok(query.includes(area) && !query.includes(sight),query);
@@ -160,8 +160,8 @@ function checkItineraryRevision() {
     trip.customSubtitleEn="Earlier itinerary";
   }
   c.applyStateFromParsed(clone(old));
-  assert.match(c.state.dataEn.days[0].hotel,/Sengakuji/);
-  assert.match(c.state.dataJa.days[0].hotel,/泉岳寺/);
+  assert.match(c.state.dataEn.days[0].hotel,/Ritz Carlton Omiya/);
+  assert.match(c.state.dataJa.days[0].hotel,/リッツカールトン大宮/);
   assert.equal(c.state.prepDone.prep_sq12,true);
   assert.equal(c.isActiveTripDirty(),false);
   assert.equal(c.ensureSeededUserPresets(clone(c.state.savedCustomPresets)),false,"Revision must be installed only once");
@@ -570,7 +570,7 @@ function checkDraftAndPins() {
     const planned=c.plannerRoute.build();
     assert.equal(planned.unplaced.length,0,lang+" unmapped Kyushu activities");
     const visits=planned.stops.flatMap(s=>s.plans.map(p=>p.day+"-"+p.slot.id));
-    assert.equal(new Set(visits).size,137);
+    assert.equal(new Set(visits).size,141);
     assert.deepEqual(clone(planned.stops.map(s=>s.id).sort()),clone(route.stops.map(s=>s.id).sort()),lang+" route changed on translation");
   }
   const mystery={day:1,region:"Tokyo",timeSlots:[
